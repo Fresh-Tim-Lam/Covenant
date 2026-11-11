@@ -54,9 +54,11 @@
 
 ### prompts/
 
-- [README.md](prompts/README.md) —— 范式 MD 编写决策（P1–P6）与两份文档的结构说明。
+- [README.md](prompts/README.md) —— 范式 MD 编写决策（P1–P6）与文档结构说明。
 - [paradigm-declaration-v2.md](prompts/paradigm-declaration-v2.md) —— **范式宣言 v2（可复制）**：三契约、代价、不适用场景、失败模式。
 - [paradigm-spec-v2.md](prompts/paradigm-spec-v2.md) —— **范式规范 v2（可校验）**：目录/索引/图示三契约细则、判定编号（D/I/G/P）、0→1 流程、自检清单、5 个附录模板。
+- [new-project-kickoff-v2.md](prompts/new-project-kickoff-v2.md) —— **新项目初始化 Prompt v2（可直接复制）**：9 步严格初始化（目录/文档/AGENT/团队/索引/图示/自检）。
+- [agent-team-contract-template.md](prompts/agent-team-contract-template.md) —— **Agent 团队契约模板（AGENTS.md 可复制）**：L1–L12 不变量、验收阶梯、漂移审计、记忆机制、实战教训 E1–E8。
 
 ### 本目录根文件
 

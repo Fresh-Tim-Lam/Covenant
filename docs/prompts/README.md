@@ -11,9 +11,11 @@
 |------|------|------|
 | `paradigm-declaration-v2.md` | **宣言（为什么）**：三契约、代价、不适用场景、失败模式 | ✅ 草案 v2 |
 | `paradigm-spec-v2.md` | **规范（怎么做，可校验）**：三契约细则 + 判定编号 + 模板 + 自检清单 | ✅ 草案 v2 |
+| `new-project-kickoff-v2.md` | **初始化 Prompt v2（可复制）**：可直接粘给新项目 Agent 的 9 步严格初始化 | ✅ 新增（2026-11-11） |
+| `agent-team-contract-template.md` | **团队契约模板（AGENTS.md 可复制）**：L1–L12 / 验收阶梯 / 漂移审计 / 记忆机制 | ✅ 新增（2026-11-11） |
 | `../../new-project-init-prompt` | 前身，v1 历史（放在仓库外） | 🗄 历史 |
 
-> **v1 历史**：`new-project-init-prompt.md` 与 `纯agent团队开发基础设施新范式.md`（均在 `D:\AAA_Project\`）作为 v1 保留，不再更新。v2 的新增点是"图示契约"这一层。
+> **v1 历史**：`new-project-init-prompt.md` 与 `纯agent团队开发基础设施新范式.md`（均在 `D:\AAA_Work\`）作为 v1 保留，不再更新。v2 的新增点是「图示契约」层；**初始化 Prompt v2 与团队契约模板**是 2026-11-11 补齐的第三层——团队协作契约（v2 规范 P3 决策曾排除，现按用户要求单独立文件，不污染三契约规范）。
 
 ---
 
