@@ -6,6 +6,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { COVENANT_VERSION, parseDocument } from "@covenant/core";
 import type { CovenantDoc, Finding } from "@covenant/core";
 import { checkDocument } from "@covenant/validate";
+import { computeAlignment } from "@covenant/validate/alignment";
 import { applyPatch, gatePatch, parseActor, parsePatch } from "@covenant/patch";
 import type { Patch } from "@covenant/patch";
 import { diffDocs, formatDiff } from "@covenant/diff";
@@ -18,19 +19,12 @@ import { renderHtml, renderSvg } from "@covenant/render";
 import type { DocView } from "@covenant/render";
 import { startServer } from "./serve";
 import { runDoctor } from "./doctor";
+import { collectFiles, loadDoc, renderFinding } from "./load";
+import { EXIT, EXIT_SERVE } from "./exit-codes";
+import { cmdAlign } from "./align";
+import { cmdBridge } from "./bridge";
 
 const VERSION = COVENANT_VERSION;
-
-/** 门禁退出码（见 docs/design/gate-spec-v0.md §2） */
-const EXIT_SERVE = -1;
-
-const EXIT = {
-  OK: 0,
-  ERROR: 1,
-  WARNING_STRICT: 2,
-  TOOL_FAILURE: 3,
-  GATE_FAILURE: 4,
-} as const;
 
 function usage(): string {
   return [
@@ -52,40 +46,11 @@ function usage(): string {
     "  covenant serve [dir] [--port 4173] [--host 127.0.0.1]",
     "  covenant edit <doc> <edits.json> [--out <file>] [--diff] [--accept] [--actor human:you]",
       "  covenant doctor [--json]",
+    "  covenant align <file-or-dir>... [--json]        设计与实现对齐计算（covenant/alignment/v1，不写回）",
+    "  covenant bridge chorus <file-or-dir>... --out <file>   open 批注 → chorus/annotation-task/v1 JSONL",
     "",
     "退出码: 0 通过 / 1 有 error / 2 仅 warning 且 --strict / 3 工具失败 / 4 门禁自身异常",
   ].join("\n");
-}
-
-function collectFiles(target: string): string[] {
-  const abs = resolve(target);
-  const st = statSync(abs);
-  if (st.isFile()) return [abs];
-  if (!st.isDirectory()) return [];
-  const out: string[] = [];
-  for (const entry of readdirSync(abs, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name.startsWith(".")) continue;
-    const child = join(abs, entry.name);
-    if (entry.isDirectory()) out.push(...collectFiles(child));
-    else if (entry.name.endsWith(".cvn.yaml") || entry.name.endsWith(".cvn")) {
-      out.push(child);
-    }
-  }
-  return out;
-}
-
-function renderFinding(f: Finding): string {
-  const where = f.elementId ? ` ${f.elementId}` : "";
-  const lines = [`  ${f.severity.toUpperCase().padEnd(5)} ${f.level} ${f.code}${where}  ${f.message}`];
-  if (f.fixHint) lines.push(`  ${" ".repeat(5)}fix: ${f.fixHint}`);
-  return lines.join("\n");
-}
-
-function loadDoc(file: string): { doc?: CovenantDoc; findings: Finding[] } {
-  const text = readFileSync(file, "utf8");
-  const parsed = parseDocument(text, file);
-  if (!parsed.doc) return { findings: parsed.findings };
-  return { doc: parsed.doc, findings: [...parsed.findings, ...checkDocument(parsed.doc, file)] };
 }
 
 function cmdCheck(args: string[], flags: { strict: boolean; json: boolean }): number {
@@ -106,6 +71,7 @@ function cmdCheck(args: string[], flags: { strict: boolean; json: boolean }): nu
   let errors = 0;
   let warnings = 0;
   const report: { file: string; findings: Finding[] }[] = [];
+  const docsForAlign: CovenantDoc[] = [];
   // evidence 覆盖统计（impl_status/evidence 是可选字段，不校验路径存在性）
   const evidence = { elements: 0, elementTotal: 0, relations: 0, relationTotal: 0, docs: 0 };
 
@@ -121,6 +87,7 @@ function cmdCheck(args: string[], flags: { strict: boolean; json: boolean }): nu
     const findings = loaded.findings;
     report.push({ file: display, findings });
     if (loaded.doc) {
+      docsForAlign.push(loaded.doc);
       const els = loaded.doc.elements ?? [];
       const rels = loaded.doc.relations ?? [];
       const elWithEvidence = els.filter((el) => (el.evidence ?? []).length > 0).length;
@@ -139,7 +106,19 @@ function cmdCheck(args: string[], flags: { strict: boolean; json: boolean }): nu
 
   if (flags.json) {
     console.log(
-      JSON.stringify({ version: VERSION, scanned: files.length, errors, warnings, evidence, report }, null, 2),
+      JSON.stringify(
+        {
+          version: VERSION,
+          scanned: files.length,
+          errors,
+          warnings,
+          evidence,
+          report,
+          ...(flags.strict ? { alignment: computeAlignment(docsForAlign) } : {}),
+        },
+        null,
+        2,
+      ),
     );
   } else {
     console.log(`covenant check v${VERSION}`);
@@ -156,6 +135,13 @@ function cmdCheck(args: string[], flags: { strict: boolean; json: boolean }): nu
     console.log(
       `evidence: ${evidence.elements}/${evidence.elementTotal} elements, ${evidence.relations}/${evidence.relationTotal} relations (docs: ${evidence.docs})`,
     );
+    if (flags.strict) {
+      const al = computeAlignment(docsForAlign);
+      const n = (s: string) => String(al.counts[s as keyof typeof al.counts] ?? 0);
+      console.log(
+        `alignment: aligned ${n("aligned")} / drifted ${n("drifted")} / planned ${n("planned")} / not_connected ${n("not_connected")} / unknown ${n("unknown")}`,
+      );
+    }
   }
 
   if (errors > 0) return EXIT.ERROR;
@@ -1006,6 +992,10 @@ function main(): number {
       return cmdEdit(positional, { actor, out, diff: editDiff, accept: editAccept });
     case "doctor":
       return cmdDoctor(json);
+    case "align":
+      return cmdAlign(positional, json);
+    case "bridge":
+      return cmdBridge(positional, out, json);
     case "serve":
       void cmdServe(positional, { host: serveHost, port: servePort, edit: serveEdit, open: serveOpen }).then((code) => {
         if (code !== EXIT.OK) process.exit(code);

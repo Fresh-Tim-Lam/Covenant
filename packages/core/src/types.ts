@@ -119,7 +119,7 @@ export interface ViewDef {
 export type AnnotationTarget =
   | { kind: "relation"; id: string; aspect?: string; segment?: number }
   | { kind: "element" | "frame" | "view" | "document"; id: string; aspect?: string }
-  | { kind: "region"; view: string; rect: [number, number, number, number] };
+  | { kind: "region"; view: string; rect: [number, number, number, number]; quote?: string };
 
 export interface ThreadItem {
   author: string;
@@ -130,7 +130,7 @@ export interface ThreadItem {
 export interface AnnotationDef {
   id: string;
   target: AnnotationTarget;
-  type: "risk" | "question" | "decision" | "todo" | "defect" | "smell";
+  type: "risk" | "question" | "decision" | "todo" | "defect" | "smell" | "conflict";
   severity: "blocker" | "high" | "medium" | "low";
   title: string;
   body?: string;

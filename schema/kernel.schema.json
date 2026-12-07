@@ -316,7 +316,8 @@
               "items": { "type": "number" },
               "minItems": 4,
               "maxItems": 4
-            }
+            },
+            "quote": { "type": "string", "maxLength": 2048, "description": "文本选区内容（人-agent 交流底座的区域批注锚点）" }
           }
         }
       ]
@@ -349,7 +350,7 @@
       "properties": {
         "id": { "$ref": "#/$defs/ulid" },
         "target": { "$ref": "#/$defs/target" },
-        "type": { "enum": ["risk", "question", "decision", "todo", "defect", "smell"] },
+        "type": { "enum": ["risk", "question", "decision", "todo", "defect", "smell", "conflict"] },
         "severity": { "enum": ["blocker", "high", "medium", "low"] },
         "title": { "type": "string", "minLength": 1, "maxLength": 200 },
         "body": { "type": "string", "maxLength": 8192 },

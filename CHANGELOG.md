@@ -11,6 +11,24 @@
 - 待新增关系 overlay 改为正交路由（端口出线 + 中间通道 + 箭头），与正式边同一视觉语言。
 - 新增交互用例规范 v0（docs/design/interaction-usecases-v0.md）与 ADR-0005。
 
+## [0.5.0] — 2026-12-07
+
+**CDV 人-agent 交流底座 · B1 契约与计算**（设计与实现对齐 + Chorus 批注桥接）。
+
+### Added — CDV B1
+- `annotation.type` 新增 **`conflict`**：表达同一对象上「人的设计意图」与「实现投影」冲突。
+- `annotation.target.region` 新增 **`quote`**：区域批注保存文本选区内容。
+- **`covenant align <dir> --json`**：输出 `covenant/alignment/v1`（aligned / drifted / planned / not_connected / unknown + items + reasons + intent_refs / implementation_refs）；**不写回** `.cvn.yaml`。
+- **`covenant check --strict`** 输出追加 alignment 摘要（JSON 模式含 `alignment` 字段）。
+- **`covenant bridge chorus <dir> --out <file>`**：open 批注 → `chorus/annotation-task/v1` JSONL；字段按 Chorus `chorus/task-record/v1` 适配（`ownerId`、`acceptance` 字符串 + `acceptance_items` 数组、`UNROUTED_ATTENTION`、不输出任务 id）。
+- CLI 模块拆分：`load.ts`（文件收集/文档加载）、`exit-codes.ts`（退出码共享）、`align.ts` / `bridge.ts`（新命令）；`index.ts` 行数下降。
+
+### Changed
+- 版本 **0.5.0**（根 package.json + 全部 packages/* + `COVENANT_VERSION`）。
+
+### 计划
+- B2 viewer 投影（双区 inspector / alignment 徽章 / 层级切换）；B3 profiles 与六层视图。见 [docs/design/cdv-v0.5.0-plan.md](docs/design/cdv-v0.5.0-plan.md)。
+
 ## [0.4.0] — 2026-11-05
 
 图上编辑闭环 + 写回增强 + 治理机械化。

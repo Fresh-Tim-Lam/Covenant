@@ -340,13 +340,14 @@ Finding：
 
 ### 8.1 目标
 
-批注可锚定到：`element` / `relation` / `view` / `region`（视图内矩形）/ `document`；
+批注可锚定到：`element` / `relation` / `view` / `region`（视图内矩形，可选 `quote` 保存文本选区）/ `document`；
 对 `relation` 还可选 `segment`——一条多段连线的**每一段**都可以独立批注（每段可表示一个数据）。
 
 ```yaml
 - id: a.<ULID>                    # 机器生成，避免合并冲突
   target: { kind: element|relation|view|region|document, id: ..., view: v.main, rect: [x,y,w,h],
-            segment: 0 }          # 可选：仅 kind=relation；渲染折线的第 segment 段（0-based）
+            segment: 0,            # 可选：仅 kind=relation；渲染折线的第 segment 段（0-based）
+            quote: "被选中的文本" }  # 可选：仅 kind=region；保存文本选区内容（≤2048 字）
 ```
 
 **`relation.segment` 语义（v0.1 增补）**
@@ -356,7 +357,7 @@ Finding：
 - **布局相关**：增删元素、改 `pins`/方向/路由都会改变段数与段位置，旧下标可能指向别的物理段或越界。渲染/构建期对越界段给出 `annotation/segment-range` warning（不阻断；`--strict` 可升级为 error），不视为语义错误。
 - v0 简化：首尾 20px 端口 stub 也计入段；后续可在布局层区隔"内容段"。
 - 兼容：没有 `segment` 的旧文档/旧补丁行为不变；旧版工具（schema 严格）读取含 `segment` 的新文档会拒读，需升级工具。
-  type: risk|question|decision|todo|defect|smell
+  type: risk|question|decision|todo|defect|smell|conflict   # conflict：设计意图与实现投影冲突（CDV）
   severity: blocker|high|medium|low
   title: 一句话结论
   body: 详细描述（含证据）
@@ -387,6 +388,20 @@ open ──ack──> open ──resolve──> resolved
 ```
 
 **架构问题 → 批注 → ADR** 是完整闭环：临时讨论留在批注，长期结论冻结为 ADR 并 `links` 回批注。
+
+### 8.4 CDV 对齐与桥接（v0.5.0）
+
+**设计意图**（既有字段：`meta.purpose` / `element.summary` / `props` / `constraints` / human 批注 / `links.kind=doc`）与**实现投影**（`impl_status` / `evidence[]` / `links.kind=code` / L5 代码锚点）并列，由 CLI 计算对齐：
+
+| alignment | 判定 |
+|---|---|
+| `drifted` | 有 `open` 的 `conflict` / `defect` / `decision` 批注 |
+| `planned` / `not_connected` / `unknown` | 按 `impl_status`；`unknown` 另含「无实现证据」（无 `evidence` 且无 `links.kind=code`） |
+| `aligned` | 其余（默认 `implemented` 且有实现证据） |
+
+- **不写回**：alignment 不进入 `.cvn.yaml`；`covenant align <dir> --json` 输出 `covenant/alignment/v1`，`covenant check --strict` 附 alignment 摘要。
+- **桥接**：`covenant bridge chorus <dir> --out <file>` 把 `open` 批注转为 `chorus/annotation-task/v1` JSONL（字段按 Chorus `chorus/task-record/v1` 适配；无 owner 时 `routing=UNROUTED_ATTENTION`）。
+- 关系缺省状态取两端**较弱**端点（implemented < partial < planned < not_connected < unknown）。
 
 ---
 

@@ -1,13 +1,14 @@
 # FRAS 索引：机器只维护 source_sha256；F/R/A/S 由人或 Agent 撰写
 entries:
   - file: packages/core/src/types.ts
-    f: 领域类型：CovenantDoc / Finding / 元素与批注模型
+    f: 领域类型：文档/元素/关系/批注模型（含 conflict 与 region.quote）
     r: []
     a:
       - packages/core/src/index.ts
     s:
       - 批注 ai_hint 是人给 AI 的指令，AI 不得写
-    source_sha256: c0199c151ffa19e9ff5c43edd1d1abfdda97bff631078d849871265e4fddad30
+      - CDV：annotation.type 可表达 conflict（设计意图与实现投影冲突）
+    source_sha256: d244c54f4c69100634ee4270f43bd35a5f50a277606378bec8257dd4735d6309
   - file: packages/core/src/parse.ts
     f: YAML 解析（CORE_SCHEMA）与锚点禁令
     r:
@@ -35,7 +36,7 @@ entries:
     s:
       - 必须等于根 package.json 的 version，由 pnpm agent:audit 的 A9 检查强制
       - 其它包禁止再写版本字面量（历史事故：三处硬编码停在 0.1.0 而 package.json 已 0.3.0）
-    source_sha256: e7ffd6318fd933dd05745f87e811cfa7ca71443bf92dbc15dda03668e8e01c7f
+    source_sha256: 99998c4f2d7cb888999578c6828271837ca4e18e101090cc80f4bd2e93e1b5aa
   - file: packages/profile/src/index.ts
     f: 剖面注册表：10 个内置剖面的词表、关系矩阵与专有规则
     r:
@@ -56,6 +57,19 @@ entries:
     s:
       - 'L2 通配与 tag: 选择器不做精确 id 校验'
     source_sha256: b6b8e89903f8e49606226cbccb843ddaae4d1b6ecd4034d14d2ec95046596a3f
+  - file: packages/validate/src/alignment.ts
+    f: CDV 对齐计算：充分类 + covenant/alignment/v1 输出模型
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/cli/src/align.ts
+      - packages/cli/src/index.ts
+    s:
+      - 只计算不写回 .cvn.yaml（viewer 只投影）
+      - drifted = open 的 conflict/defect/decision 批注，优先于 impl_status
+      - unknown 另含「无实现证据」（无 evidence 且无 links.kind=code）
+      - 关系缺省状态取两端较弱者（implemented<partial<planned<not_connected<unknown）
+    source_sha256: 12403c0f7a194ac6f00a2563d8b51a765fe00347627d514a7a6364b57e65beb9
   - file: packages/layout/src/index.ts
     f: 分层布局、barycenter 交叉最小化、长边通道、视图选择器
     r:
@@ -174,10 +188,11 @@ entries:
       - 机器只更新哈希，不编造 F/R/A/S 语义
     source_sha256: b38ada0fb03f59488f84ad6b1debb75f374a975086b1593dea2917a4c30c7714
   - file: packages/cli/src/index.ts
-    f: 命令入口：13 个子命令（含 bundle/serve/edit/ai/adr 等）
+    f: 命令入口：15 个子命令（含 bundle/serve/edit/ai/adr/align/bridge 等）
     r:
       - packages/core/src/index.ts
       - packages/validate/src/index.ts
+      - packages/validate/src/alignment.ts
       - packages/layout/src/index.ts
       - packages/render/src/index.ts
       - packages/patch/src/index.ts
@@ -188,11 +203,15 @@ entries:
       - packages/editor/src/index.ts
       - packages/cli/src/serve.ts
       - packages/cli/src/doctor.ts
+      - packages/cli/src/load.ts
+      - packages/cli/src/exit-codes.ts
+      - packages/cli/src/align.ts
+      - packages/cli/src/bridge.ts
       - packages/cli/src/edit-flow.ts
     a: []
     s:
       - 退出码 0/1/2/3/4 是门禁契约，改动需同步 gate-spec
-    source_sha256: 05a9bf4951bef36b59d6c2c5d4e89ffde721f64f0d6c2b33b19a57de0b77e2b0
+    source_sha256: d5588acf61c6cd58eec09c3399bb1fd6f007945dd0b9514c302003624e5f5514
   - file: scripts/svg-to-png.mjs
     f: 开发期视觉核对：SVG→PNG
     r: []
@@ -303,6 +322,52 @@ entries:
     s:
       - doctor 不能依赖网络；检查项失败要给出 fix 命令
     source_sha256: 7c04576cc27043fd9fcfe0cf89110bb4b53d79d41785caf8071b02d11169f35f
+  - file: packages/cli/src/load.ts
+    f: CLI 共享加载：文件收集、finding 渲染、文档解析 + 校验
+    r:
+      - packages/core/src/index.ts
+      - packages/validate/src/index.ts
+    a:
+      - packages/cli/src/index.ts
+      - packages/cli/src/align.ts
+      - packages/cli/src/bridge.ts
+    s:
+      - loadDoc 返回 checkDocument 的 findings，调用方决定是否当错误处理
+    source_sha256: afb74f061f0dbd4a430957aa68b99607f76199174c27165e31783b8ea72494d4
+  - file: packages/cli/src/exit-codes.ts
+    f: CLI 退出码与 serve 哨兵常量（0/1/2/3/4 与 -1）
+    r: []
+    a:
+      - packages/cli/src/index.ts
+      - packages/cli/src/align.ts
+      - packages/cli/src/bridge.ts
+    s:
+      - 退出码是 CI 契约（见 gate-spec），改动必须同步 docs
+    source_sha256: c0da5aa9cb14b5a7ae5bcceb2d4b16f3aa20296407903f997a6eb7b83274d5c7
+  - file: packages/cli/src/align.ts
+    f: covenant align 命令：输出 covenant/alignment/v1 设计与实现对齐（只读）
+    r:
+      - packages/validate/src/alignment.ts
+      - packages/cli/src/load.ts
+      - packages/cli/src/exit-codes.ts
+    a:
+      - packages/cli/src/index.ts
+    s:
+      - 不写回 .cvn.yaml；drifted 只展示不改变退出码
+      - 扫描 0 文件返回 GATE_FAILURE（防假通过）
+    source_sha256: a34832b0e6c3d03c995ad08d76f4f99634d182e32bebc74f6fdd89c191baa109
+  - file: packages/cli/src/bridge.ts
+    f: covenant bridge chorus：批注 → annotation-task JSONL
+    r:
+      - packages/cli/src/load.ts
+      - packages/cli/src/exit-codes.ts
+    a:
+      - packages/cli/src/index.ts
+    s:
+      - 字段按 Chorus chorus/task-record/v1 适配：ownerId、acceptance 字符串 + acceptance_items、无任务 id
+      - 无 owner 时 routing=UNROUTED_ATTENTION（ownerId 省略）
+      - 只桥接 status=open 的批注
+    source_sha256: 5fa286ab59d406341b36792b60b2026c769bf6da6e1e379778c4e5061598c7ad
   - file: packages/editor/src/index.ts
     f: 受控语义编辑：set 属性/pins + YAML 序列化 + 统一 diff
     r:
