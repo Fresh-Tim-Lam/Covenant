@@ -13,6 +13,8 @@ import { SCRIPT_EDIT_ELEMENTS } from "./viewer/script-edit-elements";
 import { SCRIPT_EDIT_RELATIONS } from "./viewer/script-edit-relations";
 import { SCRIPT_STATE } from "./viewer/script-state";
 import { SCRIPT_ELEM_TOOLBAR } from "./viewer/script-elem-toolbar";
+import { SCRIPT_CDV } from "./viewer/script-cdv";
+import { projectCdvFields } from "./viewer/projection";
 
 /**
  * 运行时路由底层注入（ADR-0005 后编辑板块必须与正式边同源）：
@@ -47,7 +49,6 @@ const GROUP_ORDER = ["自身架构", "系统契约", "示例演示", "模板", "
 function groupFromId(id: string): string {
   if (id === "covenant/self-architecture") return "自身架构";
   if (id === "covenant/self") return "系统契约";
-  // 示例工程的命名空间（与 examples/ 下文件对应）
   if (id === "covenant/package-graph") return "示例演示";
   if (/^templates?\//.test(id)) return "模板";
   if (/^(example|examples|order|orders|payments|topology|quickstart)\//.test(id)) return "示例演示";
@@ -245,12 +246,10 @@ function projectEvidence(list: Evidence[] | undefined): ProjectedEvidence[] | un
 
 function projectDoc(view: DocView) {
   const d = view.doc;
-  // 与 CLI 构建一致地解析当前视图（junction 的 node_style 影响边的实际绘制几何）
   const viewDef: ViewDef | undefined = view.viewId
     ? (d.views ?? []).find((v) => v.id === view.viewId)
     : (d.views && d.views.length === 1 ? d.views[0] : undefined);
   const segments = relationSegments(view.layout, d, viewDef);
-  // 元素有效状态先算好，关系缺省时按弱端继承
   const elementStatus = new Map<string, ImplStatus>();
   for (const e of d.elements ?? []) elementStatus.set(e.id, e.impl_status ?? "implemented");
   return {
@@ -265,6 +264,7 @@ function projectDoc(view: DocView) {
     rev: d.meta?.rev ?? 0,
     profile: d.profile,
     size: { width: view.layout.width, height: view.layout.height },
+    cdv: projectCdvFields(d, viewDef),
     anchors: anchors(view.layout),
     centers: centers(view.layout, segments),
     segments: segments,
@@ -281,7 +281,6 @@ function projectDoc(view: DocView) {
         summary: e.summary,
         tech: e.tech ?? "",
       };
-      // 仅"有值"时输出键：显式声明，或有效值不是缺省 implemented
       if (explicit || status !== "implemented") {
         out.implStatus = status;
         out.implStatusExplicit = explicit;
@@ -1853,6 +1852,7 @@ ${SCRIPT_ROUTE_PRELUDE}
 ${SCRIPT_EDIT_ELEMENTS}
 ${SCRIPT_ELEM_TOOLBAR}
 ${SCRIPT_EDIT_RELATIONS}
+${SCRIPT_CDV}
   if (DATA.docs.length) switchDoc(DATA.docs[0].key);
   setTimeout(fitView, 0);
 })();

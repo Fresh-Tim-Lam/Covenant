@@ -182,4 +182,25 @@ body:not(.editing) .connect-top-btn{display:none}
 .cvn-create-actions{display:flex;gap:8px;margin-top:12px}
 .cvn-create-actions button{flex:1;width:auto;margin-top:0;font:inherit;font-size:13px;padding:7px;border-radius:6px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:#fff}
 .cvn-create-actions #ce-cancel{background:#fff;color:#334155;border-color:var(--line)}
+/* —— CDV（v0.5.0）：双区 inspector / alignment 徽章 / 层级切换 / 关系线型 —— */
+.cdv-extra{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.cdv-sec{margin:4px 0 10px}
+.cdv-sec-title{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.04em;margin-bottom:4px}
+.cdv-row{font-size:12px;margin:2px 0;line-height:1.45}
+.cdv-row b{display:inline-block;min-width:84px;color:var(--muted);font-weight:600}
+.cdv-list{margin:1px 0 1px 84px;padding-left:14px}
+.cdv-list li{font-size:11.5px;color:var(--ink)}
+.cdv-align{font-weight:700;padding:0 5px;border-radius:3px;background:#f1f5f9}
+.cdv-aligned{color:#2e7d32}
+.cdv-drifted{color:#c62828}
+.cdv-planned{color:#b26a00}
+.cdv-not_connected{color:#757575}
+.cdv-unknown{color:#b26a00}
+.cdv-layers{display:flex;gap:4px;align-items:center;margin-left:8px}
+.cdv-layer-btn{font:inherit;font-size:11px;padding:2px 9px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--muted);cursor:pointer}
+.cdv-layer-btn:hover{border-color:var(--accent);color:var(--accent)}
+.cvn-cdv-badge{pointer-events:none}
+.cvn-dur-ephemeral path{stroke-dasharray:7 4}
+.cvn-dur-until-closed path{stroke-dasharray:2 3}
+.cvn-closed path{opacity:.45}
 `;

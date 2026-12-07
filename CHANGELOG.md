@@ -13,7 +13,7 @@
 
 ## [0.5.0] — 2026-12-07
 
-**CDV 人-agent 交流底座 · B1 契约与计算**（设计与实现对齐 + Chorus 批注桥接）。
+**CDV 人-agent 交流底座 · B1 契约与计算 + B2 viewer 投影**（设计与实现对齐 + Chorus 批注桥接）。
 
 ### Added — CDV B1
 - `annotation.type` 新增 **`conflict`**：表达同一对象上「人的设计意图」与「实现投影」冲突。
@@ -23,11 +23,19 @@
 - **`covenant bridge chorus <dir> --out <file>`**：open 批注 → `chorus/annotation-task/v1` JSONL；字段按 Chorus `chorus/task-record/v1` 适配（`ownerId`、`acceptance` 字符串 + `acceptance_items` 数组、`UNROUTED_ATTENTION`、不输出任务 id）。
 - CLI 模块拆分：`load.ts`（文件收集/文档加载）、`exit-codes.ts`（退出码共享）、`align.ts` / `bridge.ts`（新命令）；`index.ts` 行数下降。
 
+### Added — CDV B2（viewer 投影，全部运行时注入，静态 SVG 不变 → golden 零 diff）
+- **Inspector 双区**：Design Intent（职责/属性/约束/设计链接/人工批注）与 Implementation Projection（impl_status/alignment/实现证据/duration/关闭原因）。
+- **alignment 徽章**：节点/边角标（✓ aligned / ▲ drifted / ○ planned / ◌ not_connected / ? unknown），状态与 `covenant align` 同源。
+- **层级切换**：视图 `x-layer`（L0/L0.5/L1…）→ 顶部层级按钮，切换对应视图。
+- **duration 线型**：`relation.props.duration` → solid / dashed(ephemeral) / dotted(until-closed)。
+- **closeReason**：已关闭关系在当前视图隐藏（`x-include-closed: true` 的历史视图显示，置灰）。
+- 新分片 `packages/render/src/viewer/script-cdv.ts`（300 行）+ 投影数据 `projection.ts`；`html.ts` 保持冻结 1948 行。
+
 ### Changed
 - 版本 **0.5.0**（根 package.json + 全部 packages/* + `COVENANT_VERSION`）。
 
 ### 计划
-- B2 viewer 投影（双区 inspector / alignment 徽章 / 层级切换）；B3 profiles 与六层视图。见 [docs/design/cdv-v0.5.0-plan.md](docs/design/cdv-v0.5.0-plan.md)。
+- B3 profiles 与六层视图（见 [docs/design/cdv-v0.5.0-plan.md](docs/design/cdv-v0.5.0-plan.md)）。
 
 ## [0.4.0] — 2026-11-05
 

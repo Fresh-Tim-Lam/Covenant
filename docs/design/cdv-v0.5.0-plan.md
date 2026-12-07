@@ -56,7 +56,7 @@ StoredTask: id / title / acceptance?: string / writeScopes: string[] / evidence:
 
 **B1 验收**：D1（strict 含 alignment）· D2（align JSON schema）· D6（conflict）· D7（quote）· D9（bridge JSONL）· D11（CLI 兼容）· 单测。
 
-### B2 viewer 投影
+### B2 viewer 投影（已完成 2026-12-07）
 
 | 内容 | 对应交付 |
 |---|---|

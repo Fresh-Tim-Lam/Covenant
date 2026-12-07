@@ -91,25 +91,50 @@ entries:
       - 渲染必须确定性：同输入逐字节一致
     source_sha256: a2a0af6125c168f5f75365798a113ba6f7c135ade3f329b489859e830afd0b63
   - file: packages/render/src/html.ts
-    f: 可标注自包含 HTML：内联 SVG/JSON + 多小窗查看器（悬停/固定/钉住、引导线）
+    f: 可标注自包含 HTML：内联 SVG/JSON + 多小窗查看器 + CDV 投影（层级/双区/徽章）
     r:
       - packages/core/src/index.ts
       - packages/layout/src/index.ts
+      - packages/render/src/viewer/projection.ts
+      - packages/render/src/viewer/script-cdv.ts
     a:
       - packages/cli/src/index.ts
     s:
       - 内联 JSON 必须转义 <，否则 </script> 提前闭合
       - 无外部请求：禁止 CDN/字体/图片
-    source_sha256: 09f1726037837cc80797ddabd4eead524a8ed568c1975e18e00c147ac327cbee
+      - CDV 新逻辑在分片 script-cdv.ts，html.ts 只接线（行数冻结 1948 只减不增）
+    source_sha256: 85a3d0ec9186db2a222a5755f383e66b22e4d4caa9f2d31c77db0132868be880
   - file: packages/render/src/viewer.css.ts
-    f: 看板样式表：布局/小窗/徽章/侧栏/回收桶的纯静态 CSS（无插值）
+    f: 看板样式表：布局/小窗/徽章/侧栏/回收桶/CDV 双区与层级的纯静态 CSS
     r: []
     a:
       - packages/render/src/html.ts
     s:
       - 纯静态字符串：禁止插值（${}）与反引号，否则拆分会破坏模板
       - 从 html.ts 拆出以满足文件粒度棘轮（L12）
-    source_sha256: d4b8fd9e390958856a03407e39670a9f32cfc97c59d30e5926a8afeb9da8620e
+    source_sha256: dfb6ca4452ed7d2553051523a95bd610b9519ba562c981a7d104bd53427b6706
+  - file: packages/render/src/viewer/projection.ts
+    f: CDV 投影数据：设计意图字段 + 视图 x-layer / x-include-closed
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/render/src/html.ts
+    s:
+      - 只投影原始字段，alignment 由 viewer 运行时按同源规则计算
+      - 视图层级/历史开关走 x-* 扩展位（schema 允许）
+    source_sha256: 77b661b32a6a5c55e13a0d337de84e8f19b4f344e1767b397f82a97743cafa91
+  - file: packages/render/src/viewer/script-cdv.ts
+    f: CDV 查看器分片：alignment 计算、徽章、双区 inspector、层级切换、duration 线型
+    r:
+      - packages/render/src/html.ts
+      - packages/render/src/viewer/projection.ts
+    a:
+      - packages/render/src/html.ts
+    s:
+      - 运行时注入，不改静态 SVG（黄金图零 diff）
+      - drifted=open conflict/defect/decision 批注；unknown 含无实现证据
+      - closeReason 关系当前视图隐藏、历史视图（x-include-closed）显示
+    source_sha256: 500b9063f8f3066bc72b603bc14cd7440ad9dfd9578b93fe1f331ad1099c396d
   - file: packages/render/src/viewer/script-state.ts
     f: 看板运行时状态与纯工具分片：指针封印、localStorage 存取、转义/取景/几何
     r:

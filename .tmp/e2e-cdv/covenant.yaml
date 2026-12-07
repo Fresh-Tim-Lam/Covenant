@@ -1,0 +1,7 @@
+covenant: "0.1"
+
+project: e2e-cdv
+profiles: [c4-container@1]
+documents:
+  - arch/a.cvn.yaml
+  - arch/b.cvn.yaml

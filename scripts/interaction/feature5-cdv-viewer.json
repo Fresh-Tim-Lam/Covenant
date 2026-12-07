@@ -1,0 +1,25 @@
+{
+  "name": "feature5-cdv-viewer",
+  "desc": "剧本 F5：CDV viewer 投影（层级切换 / 双区 inspector / alignment 徽章 / duration 线型 / closeReason 隐藏）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/.tmp/e2e-cdv/out/covenant.html", "desc": "打开 CDV 夹具" },
+    { "action": "assertExists", "selector": "#cdv-layers", "desc": "顶部层级选择器存在" },
+    { "action": "assertCount", "selector": ".cdv-layer-btn", "count": 2, "desc": "L0 与 L1 两个层级按钮" },
+    { "action": "screenshot", "tag": "L0-open", "desc": "L0 初始截图" },
+    { "action": "click", "selector": ".cdv-layer-btn[data-layer=\"L1\"]", "desc": "点击 L1 层级" },
+    { "action": "assertEval", "fn": "Array.from(document.querySelectorAll('section.doc')).filter(function(s){return !s.hidden;})[0].getAttribute('data-doc').indexOf('e2e/cdv-l1') >= 0", "expect": true, "desc": "切换到 L1 视图（e2e/cdv-l1）" },
+    { "action": "screenshot", "tag": "L1-switched", "desc": "L1 历史视图截图" },
+    { "action": "assertEval", "fn": "document.querySelector('.edge[data-id=\"r.ab\"]').style.display !== 'none'", "expect": true, "desc": "历史视图显示已关闭关系" },
+    { "action": "click", "selector": ".cdv-layer-btn[data-layer=\"L0\"]", "desc": "切回 L0" },
+    { "action": "waitFor", "selector": ".cvn-cdv-badge", "state": "attached", "desc": "alignment 徽章存在" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('.cvn-cdv-badge').length >= 3", "expect": true, "desc": "至少 3 个徽章（节点）" },
+    { "action": "assertEval", "fn": "document.querySelector('.node[data-id=\"e.only\"] .cvn-cdv-badge').getAttribute('data-align')", "expect": "drifted", "desc": "e.only 有 open conflict → drifted 徽章" },
+    { "action": "assertEval", "fn": "document.querySelector('.edge[data-id=\"r.edge\"] path').style.strokeDasharray", "expect": "7, 4", "desc": "ephemeral 关系为虚线（7 4）" },
+    { "action": "assertEval", "fn": "document.querySelector('.edge[data-id=\"r.closed\"]').style.display", "expect": "none", "desc": "closeReason 关系在当前视图隐藏" },
+    { "action": "mouseClickAtSelector", "selector": ".node[data-id=\"e.only\"]", "desc": "真实点击节点打开 inspector" },
+    { "action": "waitFor", "selector": ".cvn-win:not([hidden]) .cdv-intent", "state": "visible", "desc": "Design Intent 区可见" },
+    { "action": "waitFor", "selector": ".cvn-win:not([hidden]) .cdv-impl", "state": "visible", "desc": "Implementation Projection 区可见" },
+    { "action": "assertText", "selector": ".cvn-win:not([hidden]) .cdv-impl", "contains": "drifted", "desc": "投影区显示 alignment" },
+    { "action": "screenshot", "tag": "inspector-dual", "desc": "双区 inspector 截图" }
+  ]
+}
