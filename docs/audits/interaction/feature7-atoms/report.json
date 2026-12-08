@@ -1,0 +1,283 @@
+{
+  "scenario": "feature7-atoms",
+  "date": "2026-12-08T13:52:53.686Z",
+  "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html",
+  "total": 34,
+  "passed": 34,
+  "failed": 0,
+  "consoleErrors": [],
+  "steps": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开看板（需先 pnpm build:html）",
+      "pass": true,
+      "ms": 403,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\01-goto.png"
+    },
+    {
+      "step": 2,
+      "action": "click",
+      "desc": "P0-1：切到 2 点边（junction）视图",
+      "pass": true,
+      "ms": 60,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\02-click.png"
+    },
+    {
+      "step": 3,
+      "action": "waitFor",
+      "desc": "段热区已注入",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\03-waitFor.png"
+    },
+    {
+      "step": 4,
+      "action": "mouseClickAtSelector",
+      "desc": "真实点击 2 点边段热区",
+      "pass": true,
+      "ms": 202,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\04-mouseClickAtSelector.png"
+    },
+    {
+      "step": 5,
+      "action": "assertEval",
+      "desc": "2 点边默认开整边窗口（无 data-segment）",
+      "pass": true,
+      "ms": 35,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\05-assertEval.png"
+    },
+    {
+      "step": 6,
+      "action": "click",
+      "desc": "关闭窗口",
+      "pass": true,
+      "ms": 55,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\06-click.png"
+    },
+    {
+      "step": 7,
+      "action": "click",
+      "desc": "P0-1：切到多段边视图",
+      "pass": true,
+      "ms": 112,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\07-click.png"
+    },
+    {
+      "step": 8,
+      "action": "waitFor",
+      "desc": "多段段热区已注入",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\08-waitFor.png"
+    },
+    {
+      "step": 9,
+      "action": "dispatchClick",
+      "desc": "点第 2 段 → 段窗（合成点击，避免相邻整边抢命中）",
+      "pass": true,
+      "ms": 103,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\09-dispatchClick.png"
+    },
+    {
+      "step": 10,
+      "action": "assertEval",
+      "desc": "多段边单击仍开段窗（不回归）",
+      "pass": true,
+      "ms": 41,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\10-assertEval.png"
+    },
+    {
+      "step": 11,
+      "action": "click",
+      "desc": "关闭段窗",
+      "pass": true,
+      "ms": 48,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\11-click.png"
+    },
+    {
+      "step": 12,
+      "action": "dispatchClick",
+      "desc": "Alt+点击段热区 → 整边窗口",
+      "pass": true,
+      "ms": 43,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\12-dispatchClick.png"
+    },
+    {
+      "step": 13,
+      "action": "assertEval",
+      "desc": "Alt+点击直达整边窗口",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\13-assertEval.png"
+    },
+    {
+      "step": 14,
+      "action": "click",
+      "desc": "关闭整边窗口",
+      "pass": true,
+      "ms": 48,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\14-click.png"
+    },
+    {
+      "step": 15,
+      "action": "waitFor",
+      "desc": "边标签已渲染",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\15-waitFor.png"
+    },
+    {
+      "step": 16,
+      "action": "assertEval",
+      "desc": "运行时边标签已绑定 data-id",
+      "pass": true,
+      "ms": 32,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\16-assertEval.png"
+    },
+    {
+      "step": 17,
+      "action": "mouseClickAtSelector",
+      "desc": "P0-2：真实点击边标签",
+      "pass": true,
+      "ms": 44,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\17-mouseClickAtSelector.png"
+    },
+    {
+      "step": 18,
+      "action": "assertEval",
+      "desc": "点边标签开整边窗口（不是点空白）",
+      "pass": true,
+      "ms": 32,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\18-assertEval.png"
+    },
+    {
+      "step": 19,
+      "action": "click",
+      "desc": "关闭窗口",
+      "pass": true,
+      "ms": 49,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\19-click.png"
+    },
+    {
+      "step": 20,
+      "action": "click",
+      "desc": "P0-3：切到含 frame 的图",
+      "pass": true,
+      "ms": 91,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\20-click.png"
+    },
+    {
+      "step": 21,
+      "action": "waitFor",
+      "desc": "frame 命中带已注入",
+      "pass": true,
+      "ms": 31,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\21-waitFor.png"
+    },
+    {
+      "step": 22,
+      "action": "assertEval",
+      "desc": "frame 命中带数量 = frame 数",
+      "pass": true,
+      "ms": 35,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\22-assertEval.png"
+    },
+    {
+      "step": 23,
+      "action": "assertEval",
+      "desc": "命中带只吃边界、内部穿透",
+      "pass": true,
+      "ms": 32,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\23-assertEval.png"
+    },
+    {
+      "step": 24,
+      "action": "mouseClickAtSelectorEdge",
+      "desc": "真实点击 frame 左边界",
+      "pass": true,
+      "ms": 46,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\24-mouseClickAtSelectorEdge.png"
+    },
+    {
+      "step": 25,
+      "action": "assertEval",
+      "desc": "frame 边界 → frame 窗口",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\25-assertEval.png"
+    },
+    {
+      "step": 26,
+      "action": "click",
+      "desc": "展开 frame 批注表单",
+      "pass": true,
+      "ms": 68,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\26-click.png"
+    },
+    {
+      "step": 27,
+      "action": "fill",
+      "desc": "填写 frame 批注标题",
+      "pass": true,
+      "ms": 41,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\27-fill.png"
+    },
+    {
+      "step": 28,
+      "action": "click",
+      "desc": "提交 frame 批注",
+      "pass": true,
+      "ms": 59,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\28-click.png"
+    },
+    {
+      "step": 29,
+      "action": "assertEval",
+      "desc": "批注 target.kind=frame 已写入",
+      "pass": true,
+      "ms": 41,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\29-assertEval.png"
+    },
+    {
+      "step": 30,
+      "action": "assertEval",
+      "desc": "frame 角标已出现",
+      "pass": true,
+      "ms": 30,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\30-assertEval.png"
+    },
+    {
+      "step": 31,
+      "action": "click",
+      "desc": "关闭 frame 窗口",
+      "pass": true,
+      "ms": 49,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\31-click.png"
+    },
+    {
+      "step": 32,
+      "action": "mouseClickAtSelector",
+      "desc": "点 frame 内部（应穿透，不选 frame）",
+      "pass": true,
+      "ms": 46,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\32-mouseClickAtSelector.png"
+    },
+    {
+      "step": 33,
+      "action": "assertEval",
+      "desc": "内部点击不产生 frame 窗口",
+      "pass": true,
+      "ms": 31,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\33-assertEval.png"
+    },
+    {
+      "step": 34,
+      "action": "screenshot",
+      "desc": "P0-1~P0-3 修复后截图",
+      "pass": true,
+      "ms": 29,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature7-atoms\\34-feature7-atoms.png"
+    }
+  ]
+}

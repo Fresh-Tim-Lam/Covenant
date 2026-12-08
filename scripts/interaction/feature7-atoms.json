@@ -1,0 +1,44 @@
+{
+  "name": "feature7-atoms",
+  "desc": "剧本 F7：P0-1 整边/段选择 + P0-2 边标签可点选 + P0-3 frame 只读选择/批注（先 pnpm build:html，使 dist 含 SCRIPT_ATOMS）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html", "desc": "打开看板（需先 pnpm build:html）" },
+
+    { "action": "click", "selector": "#views button[data-doc=\"topology/junction#v.main\"]", "desc": "P0-1：切到 2 点边（junction）视图" },
+    { "action": "waitFor", "selector": ".doc[data-doc=\"topology/junction#v.main\"] .seg-hit", "state": "attached", "desc": "段热区已注入" },
+    { "action": "mouseClickAtSelector", "selector": ".doc[data-doc=\"topology/junction#v.main\"] .seg-hit", "desc": "真实点击 2 点边段热区" },
+    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"relation\"]'); return !!w && !w.hasAttribute('data-segment');})()", "expect": true, "desc": "2 点边默认开整边窗口（无 data-segment）" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"relation\"] .insp-close", "desc": "关闭窗口" },
+
+    { "action": "click", "selector": "#views button[data-doc=\"covenant/self#v.main\"]", "desc": "P0-1：切到多段边视图" },
+    { "action": "waitFor", "selector": ".doc[data-doc=\"covenant/self#v.main\"] .seg-hit", "state": "attached", "desc": "多段段热区已注入" },
+    { "action": "dispatchClick", "selector": ".doc[data-doc=\"covenant/self#v.main\"] .seg-hit[data-seg=\"1\"]", "desc": "点第 2 段 → 段窗（合成点击，避免相邻整边抢命中）" },
+    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"relation\"]'); return !!w && w.getAttribute('data-segment')==='1';})()", "expect": true, "desc": "多段边单击仍开段窗（不回归）" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"relation\"] .insp-close", "desc": "关闭段窗" },
+    { "action": "dispatchClick", "selector": ".doc[data-doc=\"covenant/self#v.main\"] .seg-hit[data-seg=\"0\"]", "alt": true, "desc": "Alt+点击段热区 → 整边窗口" },
+    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"relation\"]'); return !!w && !w.hasAttribute('data-segment');})()", "expect": true, "desc": "Alt+点击直达整边窗口" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"relation\"] .insp-close", "desc": "关闭整边窗口" },
+
+    { "action": "waitFor", "selector": ".doc[data-doc=\"covenant/self#v.main\"] text.edge-label", "state": "attached", "desc": "边标签已渲染" },
+    { "action": "assertEval", "fn": "!!document.querySelector('.doc[data-doc=\"covenant/self#v.main\"] text.edge-label').getAttribute('data-id')", "expect": true, "desc": "运行时边标签已绑定 data-id" },
+    { "action": "mouseClickAtSelector", "selector": ".doc[data-doc=\"covenant/self#v.main\"] text.edge-label", "desc": "P0-2：真实点击边标签" },
+    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"relation\"]'); return !!w && !w.hasAttribute('data-segment');})()", "expect": true, "desc": "点边标签开整边窗口（不是点空白）" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"relation\"] .insp-close", "desc": "关闭窗口" },
+
+    { "action": "click", "selector": "#views button[data-doc=\"orders/dfd#v.main\"]", "desc": "P0-3：切到含 frame 的图" },
+    { "action": "waitFor", "selector": ".doc[data-doc=\"orders/dfd#v.main\"] .frame-hit", "state": "attached", "desc": "frame 命中带已注入" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('.doc[data-doc=\"orders/dfd#v.main\"] .frame-hit').length", "expect": 1, "desc": "frame 命中带数量 = frame 数" },
+    { "action": "assertEval", "fn": "(()=>{const r=document.querySelector('.doc[data-doc=\"orders/dfd#v.main\"] .frame-hit'); return r.getAttribute('fill')==='none' && r.getAttribute('pointer-events')==='stroke';})()", "expect": true, "desc": "命中带只吃边界、内部穿透" },
+    { "action": "mouseClickAtSelectorEdge", "selector": ".doc[data-doc=\"orders/dfd#v.main\"] .frame-hit", "edge": "left", "desc": "真实点击 frame 左边界" },
+    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"frame\"]'); return !!w && w.textContent.indexOf('框 · f.trusted') >= 0;})()", "expect": true, "desc": "frame 边界 → frame 窗口" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"frame\"] .ann-form-toggle", "desc": "展开 frame 批注表单" },
+    { "action": "fill", "selector": ".cvn-win[data-kind=\"frame\"] #f-title", "value": "剧本：frame 边界风险", "desc": "填写 frame 批注标题" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"frame\"] #f-submit", "desc": "提交 frame 批注" },
+    { "action": "assertEval", "fn": "(localStorage.getItem('covenant:viewer:v1')||'').indexOf('\\\"kind\\\":\\\"frame\\\"') >= 0", "expect": true, "desc": "批注 target.kind=frame 已写入" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('#cvn-badges circle[data-kind=\"frame\"]').length >= 1", "expect": true, "desc": "frame 角标已出现" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"frame\"] .insp-close", "desc": "关闭 frame 窗口" },
+    { "action": "mouseClickAtSelector", "selector": ".doc[data-doc=\"orders/dfd#v.main\"] g.frame > rect", "desc": "点 frame 内部（应穿透，不选 frame）" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('.cvn-win[data-kind=\"frame\"]').length", "expect": 0, "desc": "内部点击不产生 frame 窗口" },
+    { "action": "screenshot", "tag": "feature7-atoms", "desc": "P0-1~P0-3 修复后截图" }
+  ]
+}

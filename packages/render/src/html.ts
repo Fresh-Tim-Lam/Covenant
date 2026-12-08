@@ -13,8 +13,8 @@ import { SCRIPT_EDIT_ELEMENTS } from "./viewer/script-edit-elements";
 import { SCRIPT_EDIT_RELATIONS } from "./viewer/script-edit-relations";
 import { SCRIPT_STATE } from "./viewer/script-state";
 import { SCRIPT_ELEM_TOOLBAR } from "./viewer/script-elem-toolbar";
-import { SCRIPT_CDV } from "./viewer/script-cdv";
-import { projectCdvFields } from "./viewer/projection";
+import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms";
+import { projectCdvFields, projectFrames } from "./viewer/projection";
 
 /**
  * 运行时路由底层注入（ADR-0005 后编辑板块必须与正式边同源）：
@@ -267,7 +267,7 @@ function projectDoc(view: DocView) {
     cdv: projectCdvFields(d, viewDef),
     anchors: anchors(view.layout),
     centers: centers(view.layout, segments),
-    segments: segments,
+    segments: segments, frames: projectFrames(d, view.layout),
     positions: Object.fromEntries(
       Object.entries(view.layout.nodes).map(([id, r]) => [id, [r.x, r.y]]),
     ) as Record<string, [number, number]>,
@@ -410,27 +410,27 @@ ${SCRIPT_ROUTE_PRELUDE}
       }
     }
   }
-  function bindSegHit(path, id, k){
+  function bindSegHit(path, id, k){ var whole = segCount(currentDoc(), id) <= 1; // 2 点边默认整边窗口（P0-1）
     path.addEventListener("click", function(ev){
       ev.stopPropagation();
       if (moved) { moved = false; return; }
       if (pointerSuppressed()) return;
-      closeOtherHoverWins("relation", id, k);
-      openWindow("relation", id, "clicked", { x: ev.clientX, y: ev.clientY }, k);
+      closeOtherHoverWins("relation", id, (whole || ev.altKey) ? null : k);
+      openWindow("relation", id, "clicked", { x: ev.clientX, y: ev.clientY }, (whole || ev.altKey) ? null : k);
     });
     path.addEventListener("pointerenter", function(ev){
       // 画布平移/小窗拖拽期间指针扫过段热区不得弹悬浮窗（与节点 pointerenter 同一守卫）
       if (pointerSuppressed() || editing) return;
-      closeOtherHoverWins("relation", id, k);
-      var w = findWin("relation", id, k);
+      closeOtherHoverWins("relation", id, (whole || ev.altKey) ? null : k);
+      var w = findWin("relation", id, (whole || ev.altKey) ? null : k);
       if (w){ clearTimeout(w.closeTimer); return; }
-      openWindow("relation", id, "hover", { x: ev.clientX, y: ev.clientY }, k);
+      openWindow("relation", id, "hover", { x: ev.clientX, y: ev.clientY }, (whole || ev.altKey) ? null : k);
     });
     path.addEventListener("pointerleave", function(ev){
       // 指针移入窗口本体/另一个窗口时不算离开（防 hover 窗边界振荡闪烁）
       var rt = ev.relatedTarget;
       if (rt && rt.closest && rt.closest(".cvn-win")) return;
-      var w = findWin("relation", id, k);
+      var w = findWin("relation", id, whole ? null : k);
       if (w) scheduleHoverClose(w);
     });
   }
@@ -766,7 +766,7 @@ ${SCRIPT_ROUTE_PRELUDE}
   }
 
   function badgePos(doc, kind, id, seg){
-    if (kind === "element") return doc.anchors.elements[id];
+    if (kind === "element") return doc.anchors.elements[id]; if (kind === "frame"){ var f = doc.frames ? doc.frames[id] : null; return f ? [f.x + f.w, f.y + 8] : null; }
     if (seg === "" || seg == null) return doc.anchors.relations[id];
     return segMid(doc, id, Number(seg));
   }
@@ -985,21 +985,21 @@ ${SCRIPT_ROUTE_PRELUDE}
     var doc = currentDoc();
     if (!doc) return;
     var kind = w.kind, id = w.targetId;
-    var obj = kind === "element" ? byId(doc.elements, id) : byId(doc.relations, id);
+    var obj = kind === "element" ? byId(doc.elements, id) : kind === "frame" ? byId(doc.frames, id) : byId(doc.relations, id);
     if (!obj){ closeWin(w); return; }
     var html = "";
-    if (kind === "element"){
+    if (kind === "element" || kind === "frame"){
       html += '<h3>' + esc(obj.name) + '</h3><div class="meta">' + esc(obj.id) + ' · ' + esc(obj.kind) + '</div>';
-      html += '<div class="kv"><b>职责</b>' + esc(obj.summary) + '</div>';
+      html += kind === "frame" ? '<div class="kv"><b>成员</b>' + (obj.members && obj.members.length ? esc(obj.members.join("、")) : "无") + '</div>' : '<div class="kv"><b>职责</b>' + esc(obj.summary) + '</div>';
       if (obj.tech) html += '<div class="kv"><b>技术</b>' + esc(obj.tech) + '</div>';
     } else {
       html += '<h3>' + esc(obj.kind) + '</h3><div class="meta">' + esc(obj.id) + ' · ' + esc(obj.from) + ' → ' + esc(obj.to) + '</div>';
       html += '<div class="kv"><b>语义</b>' + esc(obj.summary) + '</div>';
     }
     // 实现状态（缺省 implemented；关系缺省为弱端继承）+ 证据列表（不画进 SVG）
-    html += implStatusRow(obj);
+    if (kind !== "frame") html += implStatusRow(obj);
     html += renderEvidence(obj.evidence);
-    if (editing) {
+    if (editing && kind !== "frame") {
       html += '<div class="edit-box"><h3>编辑（暂存）</h3>';
       if (kind === "element") {
         html += '<label>名称</label><input id="e-name" data-field="e-name" value="' + esc(obj.name) + '">';
@@ -1077,7 +1077,7 @@ ${SCRIPT_ROUTE_PRELUDE}
         '</div></div>';
         '</div></div>';
     }
-    var headHint = (kind === "element" ? "元素" : "关系") + ' · ' + esc(id) +
+    var headHint = (kind === "element" ? "元素" : kind === "frame" ? "框" : "关系") + ' · ' + esc(id) +
       (w.segment != null ? ' · 段 ' + (w.segment + 1) + '/' + segCount(doc, id) : '');
     var verified = !!localFor(doc.docId).checked[id];
     var connectBtnHtml = kind === "element" ? '<button class="connect-top-btn" data-id="' + esc(id) + '" title="连线：创建到目标元素的关系">⇒</button>' : '';
@@ -1567,7 +1567,7 @@ ${SCRIPT_ROUTE_PRELUDE}
     var doc = currentDoc();
     if (!doc) return null;
     var seg = segment == null ? null : segment;
-    var obj = kind === "element" ? byId(doc.elements, id) : byId(doc.relations, id);
+    var obj = kind === "element" ? byId(doc.elements, id) : kind === "frame" ? byId(doc.frames, id) : byId(doc.relations, id);
     var anns = annsForScope(doc, kind, id, seg).filter(function(a){ return !isAnnDeleted(doc, a.id); }).map(function(a){ return effAnn(doc, a); }).map(function(a){
       return {
         id: a.id, type: a.type, severity: a.severity, title: a.title,
@@ -1852,7 +1852,7 @@ ${SCRIPT_ROUTE_PRELUDE}
 ${SCRIPT_EDIT_ELEMENTS}
 ${SCRIPT_ELEM_TOOLBAR}
 ${SCRIPT_EDIT_RELATIONS}
-${SCRIPT_CDV}
+${SCRIPT_CDV}${SCRIPT_ATOMS}
   if (DATA.docs.length) switchDoc(DATA.docs[0].key);
   setTimeout(fitView, 0);
 })();

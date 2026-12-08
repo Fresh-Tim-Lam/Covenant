@@ -100,7 +100,43 @@ async function runStep(step) {
         // 真实鼠标输入：按元素中心坐标点击（区别于 el.click() 合成事件，可暴露遮挡/命中问题）
         const box = await page.locator(step.selector).first().boundingBox({ timeout: 8000 });
         if (!box) throw new Error("无法取得元素位置: " + step.selector);
-        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        if (step.alt) await page.keyboard.down("Alt");
+        try {
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        } finally {
+          if (step.alt) await page.keyboard.up("Alt");
+        }
+        break;
+      }
+      case "dispatchClick": {
+        // 合成点击（精确命中指定元素，不依赖屏幕坐标的 hit-testing；用于密集重叠图的行为断言）
+        await page.locator(step.selector).first().evaluate((el, alt) => {
+          el.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, altKey: !!alt }));
+        }, !!step.alt, { timeout: 8000 });
+        break;
+      }
+      case "mouseClickAtPathMid": {
+        // 真实鼠标点击 <path> 的路径中点（曲线 boundingBox 中心不在线上，会误点旁边元素）
+        const pt = await page.locator(step.selector).first().evaluate((el) => {
+          const len = el.getTotalLength ? el.getTotalLength() : 0;
+          const p = el.getPointAtLength ? el.getPointAtLength(len / 2) : { x: 0, y: 0 };
+          const m = el.getScreenCTM();
+          const sx = m.a * p.x + m.c * p.y + m.e;
+          const sy = m.b * p.x + m.d * p.y + m.f;
+          return { x: sx, y: sy };
+        }, null, { timeout: 8000 });
+        if (!pt) throw new Error("无法取得路径中点: " + step.selector);
+        await page.mouse.click(pt.x, pt.y);
+        break;
+      }
+      case "mouseClickAtSelectorEdge": {
+        // 真实鼠标点击元素边界（frame 命中带只有 stroke 可点，中心会穿透）
+        const box = await page.locator(step.selector).first().boundingBox({ timeout: 8000 });
+        if (!box) throw new Error("无法取得元素位置: " + step.selector);
+        const edge = step.edge ?? "left";
+        const x = edge === "right" ? box.x + box.width - 4 : edge === "left" ? box.x + 4 : box.x + box.width / 2;
+        const y = edge === "bottom" ? box.y + box.height - 4 : edge === "top" ? box.y + 4 : box.y + box.height / 2;
+        await page.mouse.click(x, y);
         break;
       }
       case "dblclickAtSelector": {

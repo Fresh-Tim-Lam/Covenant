@@ -45,3 +45,49 @@ export function projectCdvFields(d: CovenantDoc, viewDef?: ViewDef): CdvViewFiel
     relations: Object.fromEntries((d.relations ?? []).map((r) => [r.id, pick(r)])),
   };
 }
+
+/** frame 只读几何（构建期投影）：边界公式与 packages/render/src/index.ts 的 frameBox 同源。 */
+export interface ProjectedFrame {
+  id: string;
+  kind: string;
+  name: string;
+  members: string[];
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+interface LayoutRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export function projectFrames(
+  d: CovenantDoc,
+  layout: { nodes: Record<string, LayoutRect> },
+): Record<string, ProjectedFrame> {
+  const out: Record<string, ProjectedFrame> = {};
+  for (const frame of d.frames ?? []) {
+    const rects = (frame.members ?? []).map((m) => layout.nodes[m]).filter((r): r is LayoutRect => !!r);
+    if (!rects.length) continue;
+    const pad = 18;
+    const x = Math.min(...rects.map((r) => r.x)) - pad;
+    const y = Math.min(...rects.map((r) => r.y)) - pad - 14;
+    const x2 = Math.max(...rects.map((r) => r.x + r.w)) + pad;
+    const y2 = Math.max(...rects.map((r) => r.y + r.h)) + pad;
+    out[frame.id] = {
+      id: frame.id,
+      kind: frame.kind,
+      name: frame.name,
+      members: [...(frame.members ?? [])],
+      x,
+      y,
+      w: x2 - x,
+      h: y2 - y,
+    };
+  }
+  return out;
+}
