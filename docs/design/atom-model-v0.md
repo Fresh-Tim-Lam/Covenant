@@ -103,8 +103,16 @@
 
 ## 7. v0 边界与待确认
 
-**做**：原子模型作为工厂 Spec 的边界（shape/line/region/label 枚举）；交互矩阵作为 viewer 验收依据；关系 5 种作为校验规则来源。
+**做**：原子模型作为工厂 Spec 的边界（shape/line/region/label 枚举）；交互矩阵作为 viewer 验收依据；关系 5 种作为校验规则来源；**空间关系语义（adjacent/overlap/flush）在 v0 就必须有**（用户裁决 2026-12-08，纠正为 v0 而非 v1）。
 
-**v1 必做（用户裁决 2026-12-08）**：空间关系语义（adjacent/overlap/flush）的声明与使用——不是可选，v1 落地。**v1 其他不做项**：`cross/share` 显式建模、区域样式模板、标签独立类型（仍复用现有字段）、原子级投影（intent/impl 分字段）、**线端点直接挂线段（b 方案，需 schema 扩展）**、**空间关系（adjacent/overlap/flush）语义化声明**。
+**v0 空间关系语义方案（待用户授权 schema 变更后实施）**：
+1. **表达方式**：关系增加 `representation: line | contact`——`contact` 关系**不画线**，用几何贴合/重叠/对齐表达（复用 `relations` 结构，不新增结构关系）；
+2. **语义声明**：命名空间声明接触语义（如 `contact: { adjacent: 同层模块, overlap: 共享职责 }`），图里实例化（两个元素/区域之间声明 contact 关系）；
+3. **渲染**：contact 关系渲染为"贴合高亮/边界标记"，不画线；布局对 contact 对施加贴合约束（吸附）；
+4. **使用方**：alignment / 投影 / Chorus bridge 可读取 contact 语义（与线关系同等对待）；
+5. **schema 变更点（Ask First）**：`relation.representation`（或 `relation.contact` 对象）+ 命名空间 `contact` 声明段；在获得授权前，文档层记录方案、不落 schema。
+
+**v0 不做**（延后）：`cross/share` 显式建模、区域样式模板、标签独立类型、原子级投影（intent/impl 分字段）、线端点直接挂线段（b 方案，需 schema 扩展）。
+
 
 **待用户确认**：①四原子是否作为 v0 的 Spec 枚举边界（shape/line/region/label 各给固定枚举）；②区域"点边界选区域、点内部穿透"是否作为交互规则；③标签是否允许"独立注释"（不挂任何图元）。
