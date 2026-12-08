@@ -109,3 +109,40 @@ export function projectFactory(d: CovenantDoc): ProjectedFactory {
   const catalog = buildCatalog(d.profile);
   return { profileRef: d.profile, kinds: catalog.kinds, byKind: catalog.byKind };
 }
+
+/** namespace projection 段的 render 侧投影（task-43；由 CLI build 从 namespace 文件读取后传入）。 */
+export interface ProjectionSpec {
+  intent?: string[];
+  impl?: string[];
+  level?: Record<string, string>;
+}
+
+export type Projections = Record<string, ProjectionSpec>;
+
+/**
+ * 按文档实际出现的 element/relation kind 过滤后注入 DATA.docs[*].projection。
+ * 未传 projections（无 namespace 声明）→ undefined，JSON 序列化时省略，行为=现状。
+ */
+export function projectDocProjections(
+  d: CovenantDoc,
+  projections?: Projections,
+): Record<string, ProjectionSpec> | undefined {
+  if (!projections) return undefined;
+  const kinds = new Set<string>([
+    ...(d.elements ?? []).map((e) => e.kind),
+    ...(d.relations ?? []).map((r) => r.kind),
+  ]);
+  const out: Record<string, ProjectionSpec> = {};
+  for (const [kind, spec] of Object.entries(projections)) {
+    if (!kinds.has(kind)) continue;
+    const level = spec.level
+      ? Object.fromEntries(Object.entries(spec.level).filter(([k]) => kinds.has(k)))
+      : undefined;
+    out[kind] = {
+      ...(spec.intent ? { intent: [...spec.intent] } : {}),
+      ...(spec.impl ? { impl: [...spec.impl] } : {}),
+      ...(level && Object.keys(level).length ? { level } : {}),
+    };
+  }
+  return Object.keys(out).length ? out : undefined;
+}

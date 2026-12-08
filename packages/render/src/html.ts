@@ -13,8 +13,8 @@ import { SCRIPT_EDIT_ELEMENTS } from "./viewer/script-edit-elements";
 import { SCRIPT_EDIT_RELATIONS } from "./viewer/script-edit-relations";
 import { SCRIPT_STATE } from "./viewer/script-state";
 import { SCRIPT_ELEM_TOOLBAR } from "./viewer/script-elem-toolbar";
-import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms"; import { SCRIPT_CONTACT } from "./viewer/script-contact";
-import { projectCdvFields, projectFrames, projectFactory } from "./viewer/projection";
+import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms"; import { SCRIPT_CONTACT } from "./viewer/script-contact"; import { SCRIPT_PROJECTION } from "./viewer/script-projection";
+import { projectCdvFields, projectDocProjections, projectFrames, projectFactory, type ProjectionSpec } from "./viewer/projection";
 
 /**
  * 运行时路由底层注入（ADR-0005 后编辑板块必须与正式边同源）：
@@ -40,7 +40,7 @@ export interface DocView {
 }
 
 export interface SiteOptions {
-  title?: string;
+  title?: string; projections?: Record<string, ProjectionSpec>;
 }
 
 /** 侧栏分组的规范顺序（未声明的自定义组追加在最后，保持首次出现顺序） */
@@ -244,7 +244,7 @@ function projectEvidence(list: Evidence[] | undefined): ProjectedEvidence[] | un
   });
 }
 
-function projectDoc(view: DocView) {
+function projectDoc(view: DocView, projections?: Record<string, ProjectionSpec>) {
   const d = view.doc;
   const viewDef: ViewDef | undefined = view.viewId
     ? (d.views ?? []).find((v) => v.id === view.viewId)
@@ -264,7 +264,7 @@ function projectDoc(view: DocView) {
     rev: d.meta?.rev ?? 0,
     profile: d.profile,
     size: { width: view.layout.width, height: view.layout.height },
-    cdv: projectCdvFields(d, viewDef), factory: projectFactory(d),
+    cdv: projectCdvFields(d, viewDef), factory: projectFactory(d), projection: projectDocProjections(d, projections),
     anchors: anchors(view.layout),
     centers: centers(view.layout, segments),
     segments: segments, frames: projectFrames(d, view.layout),
@@ -1852,7 +1852,7 @@ ${SCRIPT_ROUTE_PRELUDE}
 ${SCRIPT_EDIT_ELEMENTS}
 ${SCRIPT_ELEM_TOOLBAR}
 ${SCRIPT_EDIT_RELATIONS}
-${SCRIPT_CDV}${SCRIPT_ATOMS}${SCRIPT_CONTACT}
+${SCRIPT_CDV}${SCRIPT_ATOMS}${SCRIPT_CONTACT}${SCRIPT_PROJECTION}
   if (DATA.docs.length) switchDoc(DATA.docs[0].key);
   setTimeout(fitView, 0);
 })();
@@ -1860,7 +1860,7 @@ ${SCRIPT_CDV}${SCRIPT_ATOMS}${SCRIPT_CONTACT}
 
 export function renderHtml(views: DocView[], options: SiteOptions = {}): string {
   const title = options.title ?? views[0]?.doc.meta?.title ?? "Covenant";
-  const docs = views.map(projectDoc);
+  const docs = views.map((v) => projectDoc(v, options.projections));
   const total = views.reduce((n, v) => n + (v.doc.annotations?.length ?? 0), 0);
   const keyOf = (v: DocView): string => (v.viewId ? `${v.doc.id}#${v.viewId}` : v.doc.id);
   const labelOf = (v: DocView): string =>
