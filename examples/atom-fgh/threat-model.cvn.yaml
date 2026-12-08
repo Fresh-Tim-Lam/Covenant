@@ -1,0 +1,190 @@
+# G 类：风险 —— 威胁模型（信任边界区域 + 组件节点 + 攻击/数据流线）
+# 验证四原子：节点=组件/攻击者；线=攻击线与数据流线；区域=信任边界；标签=威胁说明/批注
+covenant: "0.1"
+id: atom-fgh/threat-model
+profile: mixed@1
+
+meta:
+  title: 登录系统威胁模型（风险类）
+  purpose: |
+    用信任边界区域划分 DMZ 与核心区，区分攻击线与正常数据流线；
+    验证四原子对威胁模型类图的覆盖度。
+  non_goals: [完整 STRIDE 分类学, 渗透测试用例]
+  audience: [human, ai]
+  status: draft
+  rev: 1
+  owners: [human:lily]
+  updated: 2026-12-08T20:50:00+08:00
+  ai:
+    summary: |
+      攻击者从外部经 CDN/WAF 尝试进入 DMZ；正常用户经 HTTPS 进入；
+      核心区含 API/认证/用户库/审计库，信任边界=区域。
+
+elements:
+  - id: e.attacker
+    kind: person
+    name: 外部攻击者
+    summary: 互联网上的未授权行为者
+    props: { capability: low }
+
+  - id: e.cdn
+    kind: external-system
+    name: CDN
+    summary: 静态资源与边缘缓存
+    props: { trust: untrusted }
+
+  - id: e.waf
+    kind: container
+    name: WAF
+    summary: Web 应用防火墙，规则过滤
+    tech: ModSecurity
+
+  - id: e.web
+    kind: container
+    name: Web 前端
+    summary: 登录页面与浏览器端校验
+    tech: React
+
+  - id: e.api
+    kind: container
+    name: API 网关
+    summary: 路由、限流、鉴权入口
+    tech: Go
+
+  - id: e.auth
+    kind: container
+    name: 认证服务
+    summary: 凭据校验与会话签发
+    tech: Node.js
+
+  - id: e.db
+    kind: datastore
+    name: 用户库
+    summary: 用户与凭据哈希
+    tech: PostgreSQL
+    props: { storage_kind: rdbms }
+
+  - id: e.audit
+    kind: datastore
+    name: 审计库
+    summary: 登录与异常事件
+    tech: ClickHouse
+    props: { storage_kind: rdbms }
+
+  - id: e.user
+    kind: person
+    name: 合法用户
+    summary: 登录系统的最终用户
+
+relations:
+  - id: r.attack-ddos
+    kind: flow
+    from: e.attacker
+    to: e.cdn
+    summary: 攻击线：DDoS 流量
+    props: { threat: DoS, stride: D }
+
+  - id: r.attack-inject
+    kind: flow
+    from: e.attacker
+    to: e.waf
+    summary: 攻击线：注入/篡改尝试
+    props: { threat: Tampering, stride: T }
+
+  - id: r.user-web
+    kind: uses
+    from: e.user
+    to: e.web
+    summary: 数据流：HTTPS 登录
+    props: { protocol: HTTPS }
+
+  - id: r.web-api
+    kind: calls
+    from: e.web
+    to: e.api
+    summary: 数据流：REST 调用
+    props: { protocol: HTTPS }
+
+  - id: r.api-auth
+    kind: calls
+    from: e.api
+    to: e.auth
+    summary: 数据流：鉴权请求
+    props: { protocol: gRPC }
+
+  - id: r.auth-db
+    kind: reads
+    from: e.auth
+    to: e.db
+    summary: 数据流：读取凭据哈希
+    props: { data: credential_hash }
+
+  - id: r.api-audit
+    kind: writes
+    from: e.api
+    to: e.audit
+    summary: 数据流：写登录审计
+    props: { data: audit_event }
+
+frames:
+  - id: f.dmz
+    kind: trust-boundary
+    name: DMZ（不可信入口）
+    members: [e.cdn, e.waf, e.web]
+  - id: f.core
+    kind: trust-boundary
+    name: 核心可信区
+    members: [e.api, e.auth, e.db, e.audit]
+
+views:
+  - id: v.main
+    title: 威胁模型（信任边界）
+    include:
+      elements: [e.*]
+      relations: [r.*]
+      frames: [f.dmz, f.core]
+    layout:
+      engine: elk
+      direction: RIGHT
+      spacing: { rank: 130, node: 70 }
+    present:
+      theme: covenant-light
+      show_frame_labels: true
+
+annotations:
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HQA
+    target: { kind: frame, id: f.core }
+    type: risk
+    severity: blocker
+    title: 核心区缺少 MFA：仅凭据校验不足以支撑高风险登录
+    body: |
+      认证服务只做凭据校验，没有第二因子；
+      核心区边界内出现单点凭据即可进入。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:50:00+08:00
+    ai_hint: 先补 MFA 节点与第二因子数据流，再关闭本批注。
+
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HQB
+    target: { kind: relation, id: r.attack-inject }
+    type: risk
+    severity: high
+    title: 攻击线没有独立线型，无法与数据流线区分
+    body: |
+      r.attack-inject 用 flow + props.threat 表达攻击，仅靠摘要与属性区分；
+      渲染/校验没有"攻击线"语义，跨边界攻击无法被规则识别。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:51:00+08:00
+    ai_hint: 需要攻击线线型/关系子类型，或跨边界校验规则。
+
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HQC
+    target: { kind: element, id: e.audit }
+    type: question
+    severity: medium
+    title: 审计日志留存周期与防篡改要求未定
+    body: 审计库作为数据存储，缺少 retention/immutability 约束。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:52:00+08:00
+    ai_hint: 补 props.retention 与防篡改要求后再评审。

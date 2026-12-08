@@ -1,0 +1,193 @@
+# H 类：组织 —— 团队拓扑（团队节点/区域 + 协作线 + 汇报线）
+# 验证四原子：节点=团队/角色；线=协作/汇报；区域=业务域；标签=团队职责/批注
+covenant: "0.1"
+id: atom-fgh/team-topology
+profile: mixed@1
+
+meta:
+  title: 团队拓扑（组织类）
+  purpose: |
+    用业务域区域组织团队节点，用协作线/汇报线表达团队间关系；
+    验证四原子对组织类图的覆盖度。
+  non_goals: [职级与绩效, 人员编制]
+  audience: [human, ai]
+  status: draft
+  rev: 1
+  owners: [human:lily]
+  updated: 2026-12-08T20:55:00+08:00
+  ai:
+    summary: |
+      交易域含 Web/移动/API 三个 Stream-aligned 团队；
+      平台域含平台/数据/SRE/安全/架构五个团队；协作线连接两域。
+
+elements:
+  - id: e.cto
+    kind: person
+    name: CTO
+    summary: 技术负责人，月度评审各团队
+
+  - id: e.team-web
+    kind: container
+    name: 交易 Web 团队
+    summary: 登录/交易 Web 前端
+    tech: Feature Team
+
+  - id: e.team-mobile
+    kind: container
+    name: 移动端团队
+    summary: iOS/Android 客户端
+    tech: Feature Team
+
+  - id: e.team-api
+    kind: container
+    name: API 团队
+    summary: 交易 API 与领域服务
+    tech: Feature Team
+
+  - id: e.team-platform
+    kind: container
+    name: 平台团队
+    summary: 内部开发者平台与基础能力
+    tech: Platform Team
+
+  - id: e.team-data
+    kind: container
+    name: 数据团队
+    summary: 数仓、指标与数据治理
+    tech: Platform Team
+
+  - id: e.team-sre
+    kind: container
+    name: SRE 团队
+    summary: 容量、告警与稳定性
+    tech: Enabling Team
+
+  - id: e.team-security
+    kind: container
+    name: 安全团队
+    summary: 安全评审与合规
+    tech: Enabling Team
+
+  - id: e.team-arch
+    kind: container
+    name: 架构 Guild
+    summary: 跨团队技术决策与规范
+    tech: Guild
+
+relations:
+  - id: r.cto-web
+    kind: calls
+    from: e.cto
+    to: e.team-web
+    summary: 汇报线：月度评审
+    props: { line: reporting }
+
+  - id: r.web-api
+    kind: message
+    from: e.team-web
+    to: e.team-api
+    summary: 协作线：接口契约对齐
+    props: { line: collaboration }
+
+  - id: r.mobile-api
+    kind: message
+    from: e.team-mobile
+    to: e.team-api
+    summary: 协作线：移动端联调
+    props: { line: collaboration }
+
+  - id: r.api-platform
+    kind: message
+    from: e.team-api
+    to: e.team-platform
+    summary: 协作线：平台能力申请
+    props: { line: collaboration }
+
+  - id: r.api-data
+    kind: message
+    from: e.team-api
+    to: e.team-data
+    summary: 协作线：数据口径对齐
+    props: { line: collaboration }
+
+  - id: r.security-api
+    kind: message
+    from: e.team-security
+    to: e.team-api
+    summary: 协作线：安全评审
+    props: { line: collaboration }
+
+  - id: r.api-sre
+    kind: message
+    from: e.team-api
+    to: e.team-sre
+    summary: 协作线：容量与告警
+    props: { line: collaboration }
+
+  - id: r.guild-web
+    kind: calls
+    from: e.team-arch
+    to: e.team-web
+    summary: 汇报线：架构规范落地
+    props: { line: reporting }
+
+frames:
+  - id: f.trading
+    kind: system-boundary
+    name: 业务域：交易
+    members: [e.team-web, e.team-mobile, e.team-api]
+  - id: f.platform
+    kind: system-boundary
+    name: 业务域：平台
+    members: [e.team-platform, e.team-data, e.team-sre, e.team-security, e.team-arch]
+
+views:
+  - id: v.main
+    title: 团队拓扑
+    include:
+      elements: [e.*]
+      relations: [r.*]
+      frames: [f.trading, f.platform]
+    layout:
+      engine: elk
+      direction: RIGHT
+      spacing: { rank: 130, node: 70 }
+    present:
+      theme: covenant-light
+      show_frame_labels: true
+
+annotations:
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HQD
+    target: { kind: frame, id: f.trading }
+    type: smell
+    severity: medium
+    title: 交易域内三条协作线都指向 API 团队，存在协作瓶颈
+    body: Web/移动/平台/数据四条线汇聚到 API 团队，缺少明确的接口契约责任人。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:55:00+08:00
+    ai_hint: 建议先补接口契约与 owner，再评估是否拆分 API 团队。
+
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HQE
+    target: { kind: relation, id: r.web-api }
+    type: risk
+    severity: high
+    title: 协作线无契约，跨团队交付边界不清
+    body: |
+      r.web-api 只表达"接口对齐"，没有服务等级/变更通知/契约测试；
+      组织类图无法回答"谁对跨团队契约负责"。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:56:00+08:00
+    ai_hint: 需要给协作线声明契约属性（SLA/owner/变更流程）。
+
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HQF
+    target: { kind: element, id: e.team-platform }
+    type: todo
+    severity: low
+    title: 平台团队缺少内部 SLA 目标
+    body: 平台团队承担基础能力，但没有声明容量/可用性目标。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:57:00+08:00
+    ai_hint: 补 SLO/SLA 属性后再评审平台域划分。

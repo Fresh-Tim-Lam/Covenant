@@ -116,3 +116,23 @@
 
 
 **待用户确认**：①四原子是否作为 v0 的 Spec 枚举边界（shape/line/region/label 各给固定枚举）；②区域"点边界选区域、点内部穿透"是否作为交互规则；③标签是否允许"独立注释"（不挂任何图元）。
+
+## 8. U2 补验结论与待拍板修订（2026-12-08 task-28）
+
+> 三张 F/G/H 真实图（`examples/atom-fgh/`：故事地图/威胁模型/团队拓扑，mixed@1，27 节点/23 线/8 区域/9 批注，check 0/0）→ 报告 [atom-model-fgh.md](../audits/atom-model-fgh.md)。
+> **结论：结构覆盖 ✅、语义覆盖 ⚠️（部分）**——四原子能"画出"F/G/H，但语义强度不足以支撑 agent 生成/规则校验。
+
+**7 条缺口（可判定）**：
+
+| # | 缺口 | 最小扩展 |
+|---|---|---|
+| G1 | 线角色（攻击/优先级/协作/汇报）无字段，只能 summary+props 兜底 | 线原子加 `role` 维度（与线型正交），命名空间可声明 |
+| G2 | 区域只有扁平成员包围盒，无嵌套/重叠/轴序 | `frame.parent` / `frame.overlap` / `frame.axis+order` |
+| G3 | 节点领域属性（故事点数/团队类型/SLA）无类型无校验 | 元素工厂消费命名空间 `requiredProps/propEnums` |
+| G4 | 无独立标签/图例（P0/P1 只能塞区域名/线摘要） | 标签原子补 `present.legend` 或 `canvas.labels` |
+| G5 | 线穿区域（cross）只能人看，无规则输入 | 投影期派生 `crossings`（frame 成员 × 关系端点/线段），不新增字段 |
+| G6 | 多跳攻击路径无"路径"整体 | `relation.props.chain_id` 分组 + path 视图投影，不新增原子 |
+| G7 | 泳道无方向/顺序（故事地图两轴） | `frame.axis` + `frame.order`（布局扩展） |
+
+**待用户拍板**：G1–G7 中哪些纳入 v0？建议 P0 = G1（线 role）+ G2（区域结构）+ G3（节点属性校验）+ G5（cross 派生）；G4/G6/G7 可 v0 约定或 v1。**这些修订会带来 schema 变更点（`role`、`frame.parent/overlap/axis/order`、`present.legend`），须用户明确授权后实施。**
+

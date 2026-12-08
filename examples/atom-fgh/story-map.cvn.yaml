@@ -1,0 +1,199 @@
+# F 类：需求 —— 用户故事地图（阶段泳道 + 故事卡片 + 优先级线）
+# 验证四原子：节点=故事/角色；线=优先级流；区域=阶段泳道；标签=名称/摘要/批注
+covenant: "0.1"
+id: atom-fgh/story-map
+profile: mixed@1
+
+meta:
+  title: 用户故事地图（需求类）
+  purpose: |
+    用阶段泳道组织用户故事卡片，并用优先级线串出交付顺序；
+    验证四原子（节点/线/区域/标签）对需求类图的覆盖度。
+  non_goals: [迭代排期系统接口, 故事估时模型]
+  audience: [human, ai]
+  status: draft
+  rev: 1
+  owners: [human:lily]
+  updated: 2026-12-08T20:45:00+08:00
+  ai:
+    summary: |
+      登录能力按 Backlog→Ready→Doing→Done 四阶段排列；
+      优先级线从 P0 登录到监控收尾，故事卡片=节点，阶段=区域。
+
+elements:
+  - id: e.story-login
+    kind: process
+    name: 故事：账号登录
+    summary: 用户名/密码登录 + 失败锁定
+    props: { story_points: 3, priority: P0 }
+
+  - id: e.story-oauth
+    kind: process
+    name: 故事：OAuth 登录
+    summary: 支持第三方 OAuth2 登录
+    props: { story_points: 5, priority: P1 }
+
+  - id: e.story-review
+    kind: process
+    name: 故事：登录评审
+    summary: 安全评审通过后才可进入开发
+    props: { story_points: 2, priority: P1 }
+
+  - id: e.story-sso
+    kind: process
+    name: 故事：SSO 集成
+    summary: 对接企业 IdP（SAML/OIDC）
+    props: { story_points: 8, priority: P0 }
+
+  - id: e.story-mfa
+    kind: process
+    name: 故事：MFA
+    summary: TOTP 第二因子
+    props: { story_points: 5, priority: P0 }
+
+  - id: e.story-launch
+    kind: process
+    name: 故事：登录上线
+    summary: 灰度发布与回滚预案
+    props: { story_points: 3, priority: P0 }
+
+  - id: e.story-monitor
+    kind: process
+    name: 故事：登录监控
+    summary: 登录成功率/失败率告警
+    props: { story_points: 2, priority: P1 }
+
+  - id: e.pm
+    kind: person
+    name: 产品负责人
+    summary: 维护故事优先级与验收标准
+
+  - id: e.dev
+    kind: person
+    name: 开发负责人
+    summary: 负责技术拆分与实现
+
+relations:
+  - id: r.prio-login-oauth
+    kind: flow
+    from: e.story-login
+    to: e.story-oauth
+    summary: 优先级线：P0 → P1
+    props: { priority_rank: 1 }
+
+  - id: r.prio-oauth-review
+    kind: flow
+    from: e.story-oauth
+    to: e.story-review
+    summary: 优先级线：P1 → P1（先评审后开发）
+    props: { priority_rank: 2 }
+
+  - id: r.prio-review-sso
+    kind: flow
+    from: e.story-review
+    to: e.story-sso
+    summary: 优先级线：评审放行进入开发
+    props: { priority_rank: 3 }
+
+  - id: r.prio-sso-mfa
+    kind: flow
+    from: e.story-sso
+    to: e.story-mfa
+    summary: 优先级线：P0 → P0
+    props: { priority_rank: 4 }
+
+  - id: r.prio-mfa-launch
+    kind: flow
+    from: e.story-mfa
+    to: e.story-launch
+    summary: 优先级线：P0 上线前置
+    props: { priority_rank: 5 }
+
+  - id: r.prio-launch-monitor
+    kind: flow
+    from: e.story-launch
+    to: e.story-monitor
+    summary: 优先级线：上线后接监控
+    props: { priority_rank: 6 }
+
+  - id: r.pm-owns-backlog
+    kind: calls
+    from: e.pm
+    to: e.story-login
+    summary: 产品负责人认领故事
+  - id: r.dev-does-sso
+    kind: calls
+    from: e.dev
+    to: e.story-sso
+    summary: 开发负责人领取实现
+
+frames:
+  - id: f.backlog
+    kind: swimlane
+    name: 阶段：Backlog
+    members: [e.story-login, e.story-oauth]
+  - id: f.ready
+    kind: swimlane
+    name: 阶段：Ready
+    members: [e.story-review]
+  - id: f.doing
+    kind: swimlane
+    name: 阶段：Doing
+    members: [e.story-sso, e.story-mfa]
+  - id: f.done
+    kind: swimlane
+    name: 阶段：Done
+    members: [e.story-launch, e.story-monitor]
+
+views:
+  - id: v.main
+    title: 用户故事地图
+    include:
+      elements: [e.*]
+      relations: [r.*]
+      frames: [f.backlog, f.ready, f.doing, f.done]
+    layout:
+      engine: elk
+      direction: RIGHT
+      spacing: { rank: 130, node: 70 }
+    present:
+      theme: covenant-light
+      show_frame_labels: true
+
+annotations:
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HNP
+    target: { kind: frame, id: f.done }
+    type: question
+    severity: medium
+    title: Done 阶段缺验收标准，故事是否真正完成不可判
+    body: |
+      故事卡片只有名称/摘要/点数，没有"验收标准"字段；
+      Done 阶段需要能回答"满足哪些条件才算完成"。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:45:00+08:00
+    ai_hint: 不要删除本图；先补故事卡片的验收标准表达方式再改状态。
+
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HNQ
+    target: { kind: relation, id: r.prio-review-sso }
+    type: risk
+    severity: high
+    title: 优先级线跨阶段连通，但阶段与优先级的语义混在一条线上
+    body: |
+      同一张图里阶段=区域、优先级=线；线跨区域时无法区分
+      "阶段推进"与"优先级排序"两种含义。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:46:00+08:00
+    ai_hint: 需要能声明线的语义（阶段/优先级/依赖）并做图例。
+
+  - id: a.01K8QZ3M9V7B4X2C6D5F1G0HNR
+    target: { kind: element, id: e.story-mfa }
+    type: todo
+    severity: low
+    title: MFA 故事缺依赖说明
+    body: 依赖企业 IdP 的 MFA 能力，但图中只有优先级线，没有依赖线。
+    status: open
+    author: ai:arch-owner
+    created: 2026-12-08T20:47:00+08:00
+    ai_hint: 补一条依赖线（或 props.depends_on）并更新本批注。
