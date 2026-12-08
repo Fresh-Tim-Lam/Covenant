@@ -39,6 +39,7 @@
 - [gate-spec-v0.md](design/gate-spec-v0.md) —— 把规范 §9 变成可执行门禁：检查项、命令、退出码、豁免机制、**门禁自身的防假通过断言**。
 - [discoverability.md](design/discoverability.md) —— 陌生 Agent 如何读懂 `.cvn`：文件自描述 / 仓库入口 / CLI·MCP·Skill 三层可发现性。
 - [open-questions.md](design/open-questions.md) —— 决策记录 D1–D4 / Q5–Q10（全部已定）+ 反方论证。
+- [auto-run-runbook.md](design/auto-run-runbook.md) —— **自动运行手册**：状态检查/门禁命令/派发模板/待办队列/中断恢复；接手先读。
 - [namespace-model-v0.md](design/namespace-model-v0.md) —— **双层命名空间概念**（元素命名空间=图作用域 / 图命名空间=项目作用域）、词表冲突与别名、图间关系三类型、跨项目发布与 lock；预置 12 件套降为示例。
 - [atom-model-v0.md](design/atom-model-v0.md) —— **四原子模型**（节点/线/区域/标签）：结构模式、5 种原子关系、七操作交互矩阵、组合表达能力设计。
 - [element-factory-v0.md](design/element-factory-v0.md) —— **元素工厂**：元素命名空间=模具（ElementSpec）、工厂唯一生产入口（list/describe/create/validate）、消费者与迁移；图不分种类。

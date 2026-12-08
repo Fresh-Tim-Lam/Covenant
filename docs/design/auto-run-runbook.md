@@ -1,0 +1,85 @@
+# 自动运行手册 v0（Auto-Run Runbook）
+
+> **用途**：会话中断、上下文压缩、或新 Agent 接手时，按本手册**无需重新讨论即可恢复并继续推进**；同时定义"哪些环节自动做、哪些必须停下问用户"。
+> **目标读者**：Lead（主控）、接手的 Agent、人维护者。
+> **状态**：生效中（2026-12-08），随批次推进更新 §2 看板与 §6 队列。
+> **关联**：[AGENTS.md](../../AGENTS.md)（派发不变量）、[cdv-v0.5.0-plan.md](cdv-v0.5.0-plan.md)、[namespace-model-v0.md](namespace-model-v0.md)、[atom-model-v0.md](atom-model-v0.md)、[element-factory-v0.md](element-factory-v0.md)。
+
+---
+
+## 1. 一句话
+
+**先查状态（§3）→ 从 §6 队列取下一个未完成项 → 建任务派发（§5）→ Lead 亲跑门禁（§4）→ 提交 → 更新本文档 §2/§6。**
+
+## 2. 当前进度看板（2026-12-08 22:40）
+
+| 项 | 状态 | 提交/产物 |
+|---|---|---|
+| 命名空间/原子/工厂 设计 | ✅ 完成 | `docs/design/{namespace-element-factory}-*-v0.md`、`atom-model-v0.md` |
+| 三线评审（core/arch-guard/diagram） | ✅ 完成 | `docs/audits/{declaration,spec-review,interaction}/` |
+| U2 表达性补验（F/G/H 三图） | ✅ 完成 | `examples/atom-fgh/` + `docs/audits/atom-model-fgh.md` |
+| schema A 批 7 项（labels/representation/role/frame） | ✅ 已合并 | `c174dea` |
+| gate 支持 A 批字段 | ✅ 已合并 | `8aa7c9b` |
+| P0-1~P0-3（整边/段、边标签、frame 只读） | ✅ 已合并 | `4cf14ef` + F7 剧本 34/34 |
+| P0-4 profile 侧 catalog | 🔄 task-36（core-owner） | — |
+| P0-4 viewer 表单迁移 | ⏳ 等 task-36 | — |
+| task-1 profile/validate 拆分 | ⏳ 实现批次第一步（已保留） | — |
+| B 批（projection/contact 声明段 + loader） | ⏳ 依赖 task-1 | — |
+| B3（CDV profiles/示例） | 🧊 **冻结**（等用户「CDV B2 L6 OK，开 B3」） | — |
+| L6 用户点检 | ⏳ 用户 | — |
+
+## 3. 状态检查（每次接手先跑，禁止凭记忆）
+
+```powershell
+git log --oneline -10            # 最近提交（谁合并了什么）
+git status --short               # 工作区是否有未提交改动
+pnpm index                       # FRAS 是否 stale（FAIL=需 index --write）
+```
+```
+team_task_list(limit=100)        # 任务板：in_progress / pending / owner
+```
+阅读顺序：本文件 §2 → `docs/design/*-v0.md`（最新 3 份）→ `docs/audits/` 最新报告 → `todo/plan.md`。
+
+## 4. 门禁命令（Lead 亲跑，R1 级必须贴输出）
+
+```powershell
+pnpm index --write      # 先刷 FRAS（新文件/改文件后必跑，否则 doctor FAIL）
+pnpm typecheck          # L0
+pnpm test               # L1（当前基线 488）
+pnpm golden             # L2（15/15 零 diff）
+pnpm verify             # L3（index/adr/modules/granularity/doctor）
+pnpm build:html         # L4（仅在改 render/CLI 后，确认 docs 数）
+node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（真实 Edge）
+```
+**通过标准**：全 exit 0 + golden 15/15 + 剧本全过 + html.ts ≤1948 行（冻结）。任一失败 → 先修，不提交。
+
+## 5. 派发模板（L1/L9）
+
+1. `team_task_create`：subject/description（含依据文档、写域、验收、不 commit）、owner、work_kind、write_scopes、plan_ref（涉及版本时必须）。
+2. `send_message` 给 owner：任务 id + 一句话摘要 + 约束 + 完成动作（complete + send_message lead）。
+3. 追加 `team/dispatch-log.jsonl`（phase=message，含 task）。
+4. 等待 → 验收产物 → 若合格：`team_task_update complete`（evidence）→ Lead 跑门禁 → 提交（Decision/Why/Alternatives/Gate/Scope）→ push。
+5. 更新本文件 §2/§6。
+
+## 6. 待办队列（按顺序自动推进）
+
+| # | 事项 | owner | 依据 | 前置 |
+|---|---|---|---|---|
+| 1 | P0-4 profile catalog（task-36） | core-owner | element-factory-v0 §3.1 | 无 |
+| 2 | P0-4 viewer 表单迁移（`DATA.factory` 投影 + 表单/工具栏改读 + 回退开关） | diagram-owner | element-factory-v0 §4/§5 | #1 |
+| 3 | task-1 profile/validate 拆分（保持公开 API） | core-owner | AGENTS L12 | #2 后（避免撞写域） |
+| 4 | B 批：namespace loader + `projection`/`contact` 声明段 | core-owner | namespace-model-v0 §2.0、schema-change-draft §1 批次 B | #3 |
+| 5 | 每批次 L5.5 剧本（feature8-*）+ L6 用户点检清单 | diagram-owner/Lead | interaction 报告 | 随批次 |
+| 6 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |
+
+## 7. 上下文压缩/中断恢复
+
+1. 跑 §3 全部检查；2. 读本文件 §2/§6；3. 若有 `in_progress` 任务但 owner inactive → `send_message` 唤醒或重派；4. 继续 §6 当前项；5. **不重新讨论已落盘的设计**（以 `docs/design/*-v0.md` 为唯一事实源）。
+
+## 8. 何时必须停下问用户（不自动做）
+
+- schema/格式语义取舍（Ask First 级）；
+- 破坏性变更、发版/改 tag/强推；
+- L6 用户点检（Agent 不得替代）；
+- B3 启动门禁；
+- 设计冲突需要人裁决（如"图不分种类"是否推翻既有 D3）。
