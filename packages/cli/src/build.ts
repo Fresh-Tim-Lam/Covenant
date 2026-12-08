@@ -9,12 +9,11 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import type { CovenantDoc, Finding } from "@covenant/core";
 import { layout, selectView } from "@covenant/layout";
-import { renderHtml, renderSvg } from "@covenant/render";
+import { renderSvg } from "@covenant/render";
 import type { DocView } from "@covenant/render";
 import { collectFiles, loadDoc, renderFinding } from "./load";
 import { EXIT } from "./exit-codes";
-import { loadNamespaceProjections } from "./namespaces";
-import { findProjectRoot } from "./namespace-files";
+import { renderSiteHtml } from "./site-html";
 import { usage } from "./usage";
 
 export function cmdBuild(args: string[], out?: string): number {
@@ -77,17 +76,8 @@ export function cmdBuild(args: string[], out?: string): number {
     }
   }
 
-  // namespace projection（task-44）：项目根从构建目标向上找 covenant.yaml；仅启用 use.element
-  // 且声明了 projection 段时注入。冲突等 soft findings 只警示、不中断构建（loader 已按 union 语义合并）。
-  const projectRoot = findProjectRoot(resolve(args[0]!));
-  const namespaceProjections = projectRoot ? loadNamespaceProjections(projectRoot) : undefined;
-  for (const w of namespaceProjections?.warnings ?? []) {
-    console.error(renderFinding({ ...w, severity: "warning" }));
-  }
-  const html = renderHtml(views, {
-    title: views[0]?.doc.meta?.title,
-    ...(namespaceProjections?.projections ? { projections: namespaceProjections.projections } : {}),
-  });
+  // namespace projection（task-44）与 bundle 同源（renderSiteHtml）：无 use / 无 projection → 不传。
+  const html = renderSiteHtml(views, args[0]!);
   const outPath = resolve(out ?? "dist/covenant.html");
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, html, "utf8");

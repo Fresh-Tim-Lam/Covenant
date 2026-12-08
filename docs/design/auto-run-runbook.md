@@ -72,7 +72,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 5 | 每批次 L5.5 剧本（feature8-*）+ L6 用户点检清单 | diagram-owner/Lead | interaction 报告 | 随批次 |
 | 6 | ~~技术债：catalog 再导出 + projection 包名导入~~ | ✅ 已解 | task-1 补齐 + Lead 修 import | 完成 |
 | 7 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |
-| 8 | bundle 命令接线 projection（task-44 未接，范围外小任务） | iface-owner | build.ts 注 | 低 |
+| 8 | bundle 接线 projection | ✅ 已合并 | site-html.ts 共用 renderSiteHtml；590 tests |
 
 ## 7. 上下文压缩/中断恢复
 
