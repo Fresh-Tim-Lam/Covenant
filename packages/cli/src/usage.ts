@@ -21,6 +21,8 @@ export function usage(): string {
     "  covenant doctor [--json]",
     "  covenant align <file-or-dir>... [--json]        设计与实现对齐计算（covenant/alignment/v1，不写回）",
     "  covenant bridge chorus <file-or-dir>... --out <file>   open 批注 → chorus/annotation-task/v1 JSONL",
+    "  covenant ns list [--json]                            列出项目 use 的 namespace + 文件 + 合法性",
+    "  covenant ns describe <name@major> [--json]           打印 namespace 六段声明摘要",
     "",
     "退出码: 0 通过 / 1 有 error / 2 仅 warning 且 --strict / 3 工具失败 / 4 门禁自身异常",
   ].join("\n");

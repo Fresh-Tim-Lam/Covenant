@@ -9,7 +9,6 @@ import { applyPatch, gatePatch, parseActor, parsePatch } from "@covenant/patch";
 import type { Patch } from "@covenant/patch";
 import { diffDocs, formatDiff } from "@covenant/diff";
 import { checkIndex, writeIndex } from "@covenant/indexer";
-import { buildAnnotationPatch, buildBrief, formatBrief } from "@covenant/ai";
 import { checkAcceptedAdrReferenced, checkAdrDir, collectAdrRefs } from "@covenant/adr";
 import { performEdit } from "./edit-flow";
 import { layout, selectView } from "@covenant/layout";
@@ -23,6 +22,8 @@ import { cmdAlign } from "./align";
 import { cmdBridge } from "./bridge";
 import { cmdBuild } from "./build";
 import { cmdBundle } from "./bundle";
+import { cmdAi } from "./ai-command";
+import { cmdNs } from "./ns";
 import { usage } from "./usage";
 
 const VERSION = COVENANT_VERSION;
@@ -359,78 +360,6 @@ function cmdIndex(jsonOut?: boolean, write?: boolean): number {
   return findings.length === 0 ? EXIT.OK : EXIT.ERROR;
 }
 
-interface AiFlags {
-  target?: string;
-  title?: string;
-  body?: string;
-  aiType?: string;
-  aiSeverity?: string;
-  intent?: string;
-  actor?: string;
-  out?: string;
-  json?: boolean;
-}
-
-function cmdAi(args: string[], flags: AiFlags): number {
-  const [sub, docArg] = args;
-  if (!sub || !docArg) {
-    console.error("ai 需要子命令与文档（brief | annotate）\n");
-    console.error(usage());
-    return EXIT.TOOL_FAILURE;
-  }
-  let doc: CovenantDoc;
-  try {
-    const parsed = parseDocument(readFileSync(resolve(docArg), "utf8"), docArg);
-    if (!parsed.doc) {
-      for (const f of parsed.findings) console.error(renderFinding(f));
-      return EXIT.ERROR;
-    }
-    doc = parsed.doc;
-  } catch (e) {
-    console.error(`读取失败 ${docArg}: ${(e as Error).message}`);
-    return EXIT.TOOL_FAILURE;
-  }
-
-  if (sub === "brief") {
-    const brief = buildBrief(doc);
-    console.log(flags.json ? JSON.stringify(brief, null, 2) : formatBrief(brief));
-    return EXIT.OK;
-  }
-
-  if (sub === "annotate") {
-    if (!flags.target || !flags.title) {
-      console.error("annotate 需要 --target <id> 与 --title <文字>");
-      return EXIT.TOOL_FAILURE;
-    }
-    const actor = flags.actor ?? "ai:claude";
-    const r = buildAnnotationPatch({
-      doc,
-      actor,
-      targetId: flags.target,
-      title: flags.title,
-      body: flags.body,
-      type: flags.aiType,
-      severity: flags.aiSeverity,
-      intent: flags.intent,
-    });
-    if (!r.patch) {
-      for (const f of r.findings) console.error(renderFinding(f));
-      return EXIT.ERROR;
-    }
-    const out = resolve(flags.out ?? `dist/${doc.id.replace(/\//g, "-")}-ai.patch.json`);
-    mkdirSync(dirname(out), { recursive: true });
-    writeFileSync(out, `${JSON.stringify(r.patch, null, 2)}\n`, "utf8");
-    console.log(
-      `drafted patch → ${relative(process.cwd(), out)}  (target=${r.targetKind}/${flags.target}, base_rev=${r.patch.base_rev})`,
-    );
-    return EXIT.OK;
-  }
-
-  console.error(`未知 ai 子命令: ${sub}\n`);
-  console.error(usage());
-  return EXIT.TOOL_FAILURE;
-}
-
 function cmdAdr(args: string[], jsonOut?: boolean): number {
   const dir = args[0] ?? "docs/design/adr";
   const result = checkAdrDir(resolve(dir));
@@ -688,6 +617,8 @@ function main(): number {
       return cmdAlign(positional, json);
     case "bridge":
       return cmdBridge(positional, out, json);
+    case "ns":
+      return cmdNs(positional, json);
     case "serve":
       void cmdServe(positional, { host: serveHost, port: servePort, edit: serveEdit, open: serveOpen }).then((code) => {
         if (code !== EXIT.OK) process.exit(code);
