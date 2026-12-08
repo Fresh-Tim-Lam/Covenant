@@ -1,0 +1,109 @@
+{
+  "schema": "covenant-snapshot/v1",
+  "results": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开看板（需先 pnpm build:html）",
+      "pass": true,
+      "ms": 429,
+      "screenshot": "screenshots/01-goto.png",
+      "screenshotSha256": "b6e7ca4ca3c4e49423fd4ac0d18085cb82eac3c44541ab7f8669f5796f2e1f0f"
+    },
+    {
+      "step": 2,
+      "action": "waitFor",
+      "desc": "图例容器可见",
+      "pass": true,
+      "ms": 51,
+      "screenshot": "screenshots/02-waitFor.png",
+      "screenshotSha256": "b6e7ca4ca3c4e49423fd4ac0d18085cb82eac3c44541ab7f8669f5796f2e1f0f"
+    },
+    {
+      "step": 3,
+      "action": "assertEval",
+      "desc": "图例条目含形状图标与关系线型",
+      "pass": true,
+      "value": true,
+      "ms": 40,
+      "screenshot": "screenshots/03-assertEval.png",
+      "screenshotSha256": "b6e7ca4ca3c4e49423fd4ac0d18085cb82eac3c44541ab7f8669f5796f2e1f0f"
+    },
+    {
+      "step": 4,
+      "action": "assertEval",
+      "desc": "条目数与 DATA.docs[*].legend 一致",
+      "pass": true,
+      "value": true,
+      "ms": 34,
+      "screenshot": "screenshots/04-assertEval.png",
+      "screenshotSha256": "b6e7ca4ca3c4e49423fd4ac0d18085cb82eac3c44541ab7f8669f5796f2e1f0f"
+    },
+    {
+      "step": 5,
+      "action": "click",
+      "desc": "折叠图例",
+      "pass": true,
+      "ms": 82,
+      "screenshot": "screenshots/05-click.png",
+      "screenshotSha256": "3dbc24eedfd406d9bea47fe5a5bbd1eeb1e7b7aa2860a80f4a4a22a3b0f0e235"
+    },
+    {
+      "step": 6,
+      "action": "assertEval",
+      "desc": "折叠状态生效",
+      "pass": true,
+      "value": true,
+      "ms": 29,
+      "screenshot": "screenshots/06-assertEval.png",
+      "screenshotSha256": "3dbc24eedfd406d9bea47fe5a5bbd1eeb1e7b7aa2860a80f4a4a22a3b0f0e235"
+    },
+    {
+      "step": 7,
+      "action": "click",
+      "desc": "展开图例",
+      "pass": true,
+      "ms": 55,
+      "screenshot": "screenshots/07-click.png",
+      "screenshotSha256": "b6e7ca4ca3c4e49423fd4ac0d18085cb82eac3c44541ab7f8669f5796f2e1f0f"
+    },
+    {
+      "step": 8,
+      "action": "assertEval",
+      "desc": "展开状态生效",
+      "pass": true,
+      "value": true,
+      "ms": 42,
+      "screenshot": "screenshots/08-assertEval.png",
+      "screenshotSha256": "b6e7ca4ca3c4e49423fd4ac0d18085cb82eac3c44541ab7f8669f5796f2e1f0f"
+    },
+    {
+      "step": 9,
+      "action": "click",
+      "desc": "切文档后图例按新 kind 刷新",
+      "pass": true,
+      "ms": 131,
+      "screenshot": "screenshots/09-click.png",
+      "screenshotSha256": "8102a160fd20a4467bb71144c9750cee636fcbc4cb5290ddce86c7ed21570551"
+    },
+    {
+      "step": 10,
+      "action": "assertEval",
+      "desc": "新文档图例仍可见且非空",
+      "pass": true,
+      "value": true,
+      "ms": 33,
+      "screenshot": "screenshots/10-assertEval.png",
+      "screenshotSha256": "8102a160fd20a4467bb71144c9750cee636fcbc4cb5290ddce86c7ed21570551"
+    },
+    {
+      "step": 11,
+      "action": "screenshot",
+      "desc": "G4 图例截图",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "screenshots/11-legend.png",
+      "screenshotSha256": "8102a160fd20a4467bb71144c9750cee636fcbc4cb5290ddce86c7ed21570551"
+    }
+  ]
+}

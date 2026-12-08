@@ -1,6 +1,6 @@
 {
   "scenario": "feature11-legend",
-  "date": "2026-12-08T15:51:54.787Z",
+  "date": "2026-12-08T16:14:41.967Z",
   "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html",
   "total": 11,
   "passed": 11,
@@ -12,7 +12,7 @@
       "action": "goto",
       "desc": "打开看板（需先 pnpm build:html）",
       "pass": true,
-      "ms": 645,
+      "ms": 424,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\01-goto.png"
     },
     {
@@ -20,7 +20,7 @@
       "action": "waitFor",
       "desc": "图例容器可见",
       "pass": true,
-      "ms": 89,
+      "ms": 43,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\02-waitFor.png"
     },
     {
@@ -28,23 +28,25 @@
       "action": "assertEval",
       "desc": "图例条目含形状图标与关系线型",
       "pass": true,
-      "ms": 60,
-      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\03-assertEval.png"
+      "ms": 39,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\03-assertEval.png",
+      "value": true
     },
     {
       "step": 4,
       "action": "assertEval",
       "desc": "条目数与 DATA.docs[*].legend 一致",
       "pass": true,
-      "ms": 48,
-      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\04-assertEval.png"
+      "ms": 32,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\04-assertEval.png",
+      "value": true
     },
     {
       "step": 5,
       "action": "click",
       "desc": "折叠图例",
       "pass": true,
-      "ms": 131,
+      "ms": 85,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\05-click.png"
     },
     {
@@ -52,15 +54,16 @@
       "action": "assertEval",
       "desc": "折叠状态生效",
       "pass": true,
-      "ms": 60,
-      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\06-assertEval.png"
+      "ms": 31,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\06-assertEval.png",
+      "value": true
     },
     {
       "step": 7,
       "action": "click",
       "desc": "展开图例",
       "pass": true,
-      "ms": 66,
+      "ms": 47,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\07-click.png"
     },
     {
@@ -68,15 +71,16 @@
       "action": "assertEval",
       "desc": "展开状态生效",
       "pass": true,
-      "ms": 73,
-      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\08-assertEval.png"
+      "ms": 37,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\08-assertEval.png",
+      "value": true
     },
     {
       "step": 9,
       "action": "click",
       "desc": "切文档后图例按新 kind 刷新",
       "pass": true,
-      "ms": 200,
+      "ms": 122,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\09-click.png"
     },
     {
@@ -84,15 +88,16 @@
       "action": "assertEval",
       "desc": "新文档图例仍可见且非空",
       "pass": true,
-      "ms": 58,
-      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\10-assertEval.png"
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\10-assertEval.png",
+      "value": true
     },
     {
       "step": 11,
       "action": "screenshot",
       "desc": "G4 图例截图",
       "pass": true,
-      "ms": 43,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature11-legend\\11-legend.png"
     }
   ]

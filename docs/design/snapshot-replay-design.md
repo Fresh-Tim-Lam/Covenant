@@ -1,7 +1,7 @@
 # 快照沉淀与回放（P1-10）设计 v0
 
 > **状态**：设计稿（2026-12-09），待实现。**不改变现有行为**（只新增记录与回放工具）。
-> **关联**：[namespace-spec-review.md](../audits/spec-review/namespace-spec-review.md) P1-10、[contract.md](../interaction/contract.md)（L5.5 契约）、[atom-interaction-feasibility.md](../audits/interaction/atom-interaction-feasibility.md)。
+> **关联**：[namespace-spec-review.md](../audits/spec-review/namespace-spec-review.md) P1-10、[contract.md](../audits/interaction/contract.md)（L5.5 契约）、[atom-interaction-feasibility.md](../audits/interaction/atom-interaction-feasibility.md)。
 
 ## 1. 问题
 

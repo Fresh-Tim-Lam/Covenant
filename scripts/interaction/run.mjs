@@ -1,7 +1,10 @@
 /**
  * 交互剧本运行器（专门交互验证入口）。
  *
- * 用法：node scripts/interaction/run.mjs <scenario.json>
+ * 用法：node scripts/interaction/run.mjs <scenario.json> [--snapshot <name>] [--replay <dir|name>] [--accept]
+ *   --snapshot <name>：跑完沉淀快照到 docs/audits/snapshots/<name>/；
+ *   --replay <dir|name>：重跑并与快照比对（identical/changed/broken → 退出码 0/1/2）；
+ *   --accept：人工审差异后，把 changed 结果更新为快照（需与 --replay 同用）。
  * 剧本 = JSON 步骤数组，每步一个动作或断言；运行器驱动真实浏览器（本机 Edge，headless）
  * 逐步执行，每步截图留证，产出 docs/audits/interaction/<name>-report.json。
  *
@@ -9,11 +12,20 @@
  */
 import { chromium } from "playwright-core";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { finalizeRun } from "./snapshot.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const scenarioPath = resolve(process.cwd(), process.argv[2] ?? "scripts/interaction/feature1.json");
+const argv = process.argv.slice(2);
+const flagValue = (flag) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i + 1] : undefined; };
+const flagArgs = new Set();
+for (const flag of ["--snapshot", "--replay"]) { const i = argv.indexOf(flag); if (i >= 0) { flagArgs.add(i); flagArgs.add(i + 1); } }
+const positional = argv.filter((a, i) => !flagArgs.has(i) && !a.startsWith("--"));
+const scenarioPath = resolve(process.cwd(), positional[0] ?? "scripts/interaction/feature1.json");
+const snapshotName = flagValue("--snapshot") ?? null;
+const replayTarget = flagValue("--replay") ?? null;
+const acceptSnapshot = argv.includes("--accept");
 const scenario = JSON.parse(readFileSync(scenarioPath, "utf8"));
 const outDir = resolve(process.cwd(), "docs/audits/interaction", scenario.name ?? "scenario");
 mkdirSync(outDir, { recursive: true });
@@ -22,6 +34,7 @@ const EDGE = "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 if (!existsSync(EDGE)) { console.error("未找到 Edge: " + EDGE); process.exit(2); }
 
 const browser = await chromium.launch({ executablePath: EDGE, headless: true });
+const browserVersion = browser.version();
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 const consoleErrors = [];
 page.on("pageerror", (err) => consoleErrors.push(String(err)));
@@ -37,6 +50,7 @@ async function shot(tag) {
 
 async function runStep(step) {
   const t0 = Date.now();
+  let observed;
   try {
     switch (step.action) {
       case "goto":
@@ -58,27 +72,32 @@ async function runStep(step) {
       case "assertExists": {
         const n = await page.locator(step.selector).count();
         if (n === 0) throw new Error(`选择器无匹配: ${step.selector}`);
+        observed = n;
         break;
       }
       case "assertCount": {
         const n = await page.locator(step.selector).count();
         if (n !== step.count) throw new Error(`数量 ${n} ≠ ${step.count}: ${step.selector}`);
+        observed = n;
         break;
       }
       case "assertText": {
         const text = (await page.locator(step.selector).first().textContent({ timeout: 8000 })) ?? "";
         if (!text.includes(step.contains)) throw new Error(`文本不含「${step.contains}」，实际「${text.slice(0, 80)}」`);
+        observed = text;
         break;
       }
       case "assertClass": {
         const cls = (await page.locator(step.selector).first().getAttribute("class")) ?? "";
         if (step.expect ? !cls.split(/\s+/).includes(step.expect) : cls.split(/\s+/).includes(step.absent))
           throw new Error(`class 断言失败，实际「${cls}」`);
+        observed = cls;
         break;
       }
       case "assertEval": {
         const v = await page.evaluate(step.fn);
         if (v !== step.expect) throw new Error(`eval ${JSON.stringify(v)} ≠ ${JSON.stringify(step.expect)}`);
+        observed = v;
         break;
       }
       case "download": {
@@ -223,7 +242,7 @@ async function runStep(step) {
         throw new Error("未知动作: " + step.action);
     }
     const shotFile = await shot(step.tag ?? step.action);
-    results.push({ step: stepNo, action: step.action, desc: step.desc ?? "", pass: true, ms: Date.now() - t0, screenshot: shotFile });
+    results.push({ step: stepNo, action: step.action, desc: step.desc ?? "", pass: true, ms: Date.now() - t0, screenshot: shotFile, ...(observed !== undefined ? { value: observed } : {}) });
     console.log(`  ✓ ${String(stepNo).padStart(2, "0")} ${step.desc ?? step.action}`);
   } catch (err) {
     const shotFile = await shot(`fail-${stepNo}`);
@@ -257,4 +276,8 @@ const report = {
 writeFileSync(join(outDir, "report.json"), JSON.stringify(report, null, 2), "utf8");
 console.log(`\n剧本 ${scenario.name}: ${passed}/${results.length} 通过${consoleErrors.length ? `，页面错误 ${consoleErrors.length} 条` : ""}`);
 console.log("报告: " + join(outDir, "report.json"));
-process.exit(failed ? 1 : 0);
+const exitCode = finalizeRun({
+  scenario, scenarioFile: relative(process.cwd(), scenarioPath), results, consoleErrors, failed,
+  snapshotName, replay: replayTarget, accept: acceptSnapshot, browser: browserVersion,
+});
+process.exit(exitCode);

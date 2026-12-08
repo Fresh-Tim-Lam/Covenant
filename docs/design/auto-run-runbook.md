@@ -77,6 +77,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 10 | G5 crossings 派生 + viewer 显示 | ✅ 已合并 | projectCrossings + script-crossings.ts + 5 tests；F10 9/9；610 tests |
 | 11 | G4 图例 | ✅ 已合并 | projectLegend + script-legend.ts + 5 tests；F11 11/11；615 tests |
 | 12 | G7 泳道（layout axis/order） | ✅ 代码已合并（**dist 未重建**，等 L6 后 build） | swimlane.ts 106 行 + 6 tests；621 tests；无 axis 原路径 |
+| 13 | P1-10 快照沉淀 + 回放（scripts） | ✅ 已合并（dist 未动） | snapshot.mjs 249 行 + 12 tests；F11 replay identical；快照基线 docs/audits/snapshots/f11 |
 
 ## 7. 上下文压缩/中断恢复
 

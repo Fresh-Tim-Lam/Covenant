@@ -1,0 +1,24 @@
+{
+  "schema": "covenant-snapshot/v1",
+  "name": "f11",
+  "createdAt": "2026-12-08T16:13:22.072Z",
+  "scenario": {
+    "name": "feature11-legend",
+    "file": "scripts/interaction/feature11-legend.json",
+    "desc": "剧本 F11：G4 图例——当前文档出现 kind 生成条目（形状/线型），标题可折叠（先 pnpm build:html）"
+  },
+  "env": {
+    "commit": "f4146c8",
+    "distSha256": "791acdd23a07fbd84b1d135d104656c9d6c22990d37a9f8c6cc507fef36620b4",
+    "browser": "158.0.4370.61",
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "counts": {
+    "total": 11,
+    "passed": 11,
+    "failed": 0
+  },
+  "consoleErrors": 0,
+  "knownDifferences": []
+}
