@@ -13,8 +13,8 @@ import { SCRIPT_EDIT_ELEMENTS } from "./viewer/script-edit-elements";
 import { SCRIPT_EDIT_RELATIONS } from "./viewer/script-edit-relations";
 import { SCRIPT_STATE } from "./viewer/script-state";
 import { SCRIPT_ELEM_TOOLBAR } from "./viewer/script-elem-toolbar";
-import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms"; import { SCRIPT_CONTACT } from "./viewer/script-contact"; import { SCRIPT_PROJECTION } from "./viewer/script-projection"; import { SCRIPT_CROSSINGS } from "./viewer/script-crossings";
-import { projectCdvFields, projectCrossings, projectDocProjections, projectFrames, projectFactory, type ProjectionSpec } from "./viewer/projection";
+import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms"; import { SCRIPT_CONTACT } from "./viewer/script-contact"; import { SCRIPT_PROJECTION } from "./viewer/script-projection"; import { SCRIPT_CROSSINGS } from "./viewer/script-crossings"; import { SCRIPT_LEGEND } from "./viewer/script-legend";
+import { projectCdvFields, projectCrossings, projectDocProjections, projectFrames, projectFactory, projectLegend, type ProjectionSpec } from "./viewer/projection";
 
 /**
  * 运行时路由底层注入（ADR-0005 后编辑板块必须与正式边同源）：
@@ -267,7 +267,7 @@ function projectDoc(view: DocView, projections?: Record<string, ProjectionSpec>)
     cdv: projectCdvFields(d, viewDef), factory: projectFactory(d), projection: projectDocProjections(d, projections),
     anchors: anchors(view.layout),
     centers: centers(view.layout, segments),
-    segments: segments, frames: projectFrames(d, view.layout), crossings: projectCrossings(d, segments, view.layout),
+    segments: segments, frames: projectFrames(d, view.layout), crossings: projectCrossings(d, segments, view.layout), legend: projectLegend(d),
     positions: Object.fromEntries(
       Object.entries(view.layout.nodes).map(([id, r]) => [id, [r.x, r.y]]),
     ) as Record<string, [number, number]>,
@@ -1852,7 +1852,7 @@ ${SCRIPT_ROUTE_PRELUDE}
 ${SCRIPT_EDIT_ELEMENTS}
 ${SCRIPT_ELEM_TOOLBAR}
 ${SCRIPT_EDIT_RELATIONS}
-${SCRIPT_CDV}${SCRIPT_ATOMS}${SCRIPT_CONTACT}${SCRIPT_PROJECTION}${SCRIPT_CROSSINGS}
+${SCRIPT_CDV}${SCRIPT_ATOMS}${SCRIPT_CONTACT}${SCRIPT_PROJECTION}${SCRIPT_CROSSINGS}${SCRIPT_LEGEND}
   if (DATA.docs.length) switchDoc(DATA.docs[0].key);
   setTimeout(fitView, 0);
 })();

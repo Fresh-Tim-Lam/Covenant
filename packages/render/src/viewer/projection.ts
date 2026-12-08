@@ -6,7 +6,7 @@
  */
 import type { CovenantDoc, ViewDef } from "@covenant/core";
 // catalog 由 profile 包 barrel 再导出（task-1 已补 `export * from "./catalog"`）
-import { buildCatalog, type ElementSpecCatalog } from "@covenant/profile";
+import { buildCatalog, shapeForKind, type ElementSpecCatalog } from "@covenant/profile";
 
 export interface CdvNodeFields {
   props?: Record<string, unknown>;
@@ -230,4 +230,61 @@ export function projectCrossings(
   }
   out.sort((a, b) => (a.relation < b.relation ? -1 : a.relation > b.relation ? 1 : a.frame < b.frame ? -1 : a.frame > b.frame ? 1 : 0));
   return out.length ? out : undefined;
+}
+
+/** G4 图例条目（机制派生：按文档出现 kind；语义/文案由声明扩展）。 */
+export interface LegendEntry {
+  kind: string;
+  type: "element" | "relation";
+  shape?: string;
+  dash?: string;
+  label?: string;
+}
+
+const ELEMENT_DASH: Record<string, string> = {
+  datastore: "6 3",
+  "data-store": "6 3",
+  "external-system": "6 3",
+  "external-entity": "6 3",
+  "container-ref": "6 3",
+  external: "6 3",
+};
+
+const STATUS_DASH: Record<string, string> = {
+  partial: "7 4",
+  planned: "2 3",
+  not_connected: "5 5",
+  unknown: "2 3",
+};
+
+/** 构建期按当前文档实际出现的 kind 生成图例；无元素时省略该键。 */
+export function projectLegend(d: CovenantDoc): LegendEntry[] | undefined {
+  const elements = d.elements ?? [];
+  if (!elements.length) return undefined;
+  const known = buildCatalog(d.profile).kinds.length > 0;
+  const elementKinds = [...new Set(elements.map((e) => e.kind))].sort();
+  const rels = d.relations ?? [];
+  const relKinds = [...new Set(rels.map((r) => r.kind))].sort();
+  const entries: LegendEntry[] = [];
+  for (const kind of elementKinds) {
+    entries.push({
+      kind,
+      type: "element",
+      ...(known ? { shape: shapeForKind(kind, d.profile) } : {}),
+      ...(known && ELEMENT_DASH[kind] ? { dash: ELEMENT_DASH[kind] } : {}),
+      label: kind,
+    });
+  }
+  for (const kind of relKinds) {
+    const group = rels.filter((r) => r.kind === kind);
+    const allContact = group.every((r) => r.representation === "contact");
+    let dash = "";
+    if (known && allContact) dash = "contact";
+    else if (known) {
+      const st = group.find((r) => (r.impl_status ?? "implemented") !== "implemented")?.impl_status;
+      dash = (st && STATUS_DASH[st]) || "";
+    }
+    entries.push({ kind, type: "relation", dash, label: kind });
+  }
+  return entries.length ? entries : undefined;
 }

@@ -1,0 +1,17 @@
+{
+  "name": "feature11-legend",
+  "desc": "剧本 F11：G4 图例——当前文档出现 kind 生成条目（形状/线型），标题可折叠（先 pnpm build:html）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html", "desc": "打开看板（需先 pnpm build:html）" },
+    { "action": "waitFor", "selector": "#cvn-legend", "state": "visible", "desc": "图例容器可见" },
+    { "action": "assertEval", "fn": "(()=>{const el=document.getElementById('cvn-legend'); if(!el) return false; const items=el.querySelectorAll('.cvn-legend-item'); const shapes=el.querySelectorAll('.lg-shape'); const lines=el.querySelectorAll('.lg-line'); return items.length>0 && shapes.length>0 && lines.length>0;})()", "expect": true, "desc": "图例条目含形状图标与关系线型" },
+    { "action": "assertEval", "fn": "(()=>{const data=JSON.parse(document.getElementById('covenant-data').textContent); const key=Array.from(document.querySelectorAll('section.doc')).filter(s=>!s.hidden)[0].getAttribute('data-doc'); const d=data.docs.find(x=>x.key===key); return !!d && Array.isArray(d.legend) && d.legend.length===document.querySelectorAll('#cvn-legend .cvn-legend-item').length;})()", "expect": true, "desc": "条目数与 DATA.docs[*].legend 一致" },
+    { "action": "click", "selector": "#cvn-legend .cvn-legend-title", "desc": "折叠图例" },
+    { "action": "assertEval", "fn": "document.getElementById('cvn-legend').classList.contains('cvn-legend-collapsed')", "expect": true, "desc": "折叠状态生效" },
+    { "action": "click", "selector": "#cvn-legend .cvn-legend-title", "desc": "展开图例" },
+    { "action": "assertEval", "fn": "!document.getElementById('cvn-legend').classList.contains('cvn-legend-collapsed')", "expect": true, "desc": "展开状态生效" },
+    { "action": "click", "selector": "#views button[data-doc=\"orders/dfd#v.main\"]", "desc": "切文档后图例按新 kind 刷新" },
+    { "action": "assertEval", "fn": "(()=>{const el=document.getElementById('cvn-legend'); return !!el && el.querySelectorAll('.cvn-legend-item').length>0;})()", "expect": true, "desc": "新文档图例仍可见且非空" },
+    { "action": "screenshot", "tag": "legend", "desc": "G4 图例截图" }
+  ]
+}
