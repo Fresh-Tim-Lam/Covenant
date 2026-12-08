@@ -1,0 +1,187 @@
+{
+  "scenario": "feature8-factory",
+  "date": "2026-12-08T14:50:28.028Z",
+  "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html",
+  "total": 22,
+  "passed": 22,
+  "failed": 0,
+  "consoleErrors": [],
+  "steps": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开看板（需先 pnpm build:html）",
+      "pass": true,
+      "ms": 380,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\01-goto.png"
+    },
+    {
+      "step": 2,
+      "action": "assertExists",
+      "desc": "DATA 已内嵌",
+      "pass": true,
+      "ms": 50,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\02-assertExists.png"
+    },
+    {
+      "step": 3,
+      "action": "click",
+      "desc": "进入编辑模式",
+      "pass": true,
+      "ms": 57,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\03-click.png"
+    },
+    {
+      "step": 4,
+      "action": "click",
+      "desc": "切到 c4-container 文档",
+      "pass": true,
+      "ms": 95,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\04-click.png"
+    },
+    {
+      "step": 5,
+      "action": "assertEval",
+      "desc": "DATA.factory 按 doc.profile 注入且与 catalog 一致",
+      "pass": true,
+      "ms": 35,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\05-assertEval.png"
+    },
+    {
+      "step": 6,
+      "action": "assertEval",
+      "desc": "工具栏按钮来自 catalog",
+      "pass": true,
+      "ms": 37,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\06-assertEval.png"
+    },
+    {
+      "step": 7,
+      "action": "click",
+      "desc": "点工具栏 person → 放置模式",
+      "pass": true,
+      "ms": 56,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\07-click.png"
+    },
+    {
+      "step": 8,
+      "action": "clickAt",
+      "desc": "点画布空白开创建表单",
+      "pass": true,
+      "ms": 160,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\08-clickAt.png"
+    },
+    {
+      "step": 9,
+      "action": "assertExists",
+      "desc": "创建表单已打开",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\09-assertExists.png"
+    },
+    {
+      "step": 10,
+      "action": "assertEval",
+      "desc": "kind 下拉 == catalog.kinds（profile 顺序）",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\10-assertEval.png"
+    },
+    {
+      "step": 11,
+      "action": "assertEval",
+      "desc": "选择 datastore",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\11-assertEval.png"
+    },
+    {
+      "step": 12,
+      "action": "fill",
+      "desc": "填写名称",
+      "pass": true,
+      "ms": 41,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\12-fill.png"
+    },
+    {
+      "step": 13,
+      "action": "click",
+      "desc": "创建（只进暂存）",
+      "pass": true,
+      "ms": 50,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\13-click.png"
+    },
+    {
+      "step": 14,
+      "action": "download",
+      "desc": "导出补丁含 catalog defaults（storage_kind=rdbms）",
+      "pass": true,
+      "ms": 229,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\14-download.png"
+    },
+    {
+      "step": 15,
+      "action": "goto",
+      "desc": "回退开关：#factory=off 重新打开",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\15-goto.png"
+    },
+    {
+      "step": 16,
+      "action": "click",
+      "desc": "进入编辑模式（回退路径）",
+      "pass": true,
+      "ms": 56,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\16-click.png"
+    },
+    {
+      "step": 17,
+      "action": "click",
+      "desc": "切到同一 c4 文档",
+      "pass": true,
+      "ms": 59,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\17-click.png"
+    },
+    {
+      "step": 18,
+      "action": "assertEval",
+      "desc": "factory=off 工具栏回退固定 5 类",
+      "pass": true,
+      "ms": 39,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\18-assertEval.png"
+    },
+    {
+      "step": 19,
+      "action": "click",
+      "desc": "回退路径进入放置模式",
+      "pass": true,
+      "ms": 63,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\19-click.png"
+    },
+    {
+      "step": 20,
+      "action": "clickAt",
+      "desc": "点画布空白开创建表单",
+      "pass": true,
+      "ms": 44,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\20-clickAt.png"
+    },
+    {
+      "step": 21,
+      "action": "assertEval",
+      "desc": "factory=off 下拉回退当前 doc 已有 kind（去重排序）",
+      "pass": true,
+      "ms": 45,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\21-assertEval.png"
+    },
+    {
+      "step": 22,
+      "action": "screenshot",
+      "desc": "P0-4 catalog 驱动截图",
+      "pass": true,
+      "ms": 39,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature8-factory\\22-factory-catalog.png"
+    }
+  ]
+}

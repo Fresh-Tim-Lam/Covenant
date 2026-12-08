@@ -14,7 +14,7 @@ import { SCRIPT_EDIT_RELATIONS } from "./viewer/script-edit-relations";
 import { SCRIPT_STATE } from "./viewer/script-state";
 import { SCRIPT_ELEM_TOOLBAR } from "./viewer/script-elem-toolbar";
 import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms";
-import { projectCdvFields, projectFrames } from "./viewer/projection";
+import { projectCdvFields, projectFrames, projectFactory } from "./viewer/projection";
 
 /**
  * 运行时路由底层注入（ADR-0005 后编辑板块必须与正式边同源）：
@@ -264,7 +264,7 @@ function projectDoc(view: DocView) {
     rev: d.meta?.rev ?? 0,
     profile: d.profile,
     size: { width: view.layout.width, height: view.layout.height },
-    cdv: projectCdvFields(d, viewDef),
+    cdv: projectCdvFields(d, viewDef), factory: projectFactory(d),
     anchors: anchors(view.layout),
     centers: centers(view.layout, segments),
     segments: segments, frames: projectFrames(d, view.layout),

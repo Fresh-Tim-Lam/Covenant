@@ -22,8 +22,8 @@
 | gate 支持 A 批字段 | ✅ 已合并 | `8aa7c9b` |
 | P0-1~P0-3（整边/段、边标签、frame 只读） | ✅ 已合并 | `4cf14ef` + F7 剧本 34/34 |
 | P0-4 profile 侧 catalog | ✅ 已合并 | `6f3a7b8`（504 tests） |
-| P0-4 viewer 表单迁移 | 🔄 task-37（diagram-owner） | — |
-| task-1 profile/validate 拆分 | ⏳ 实现批次第一步（已保留） | — |
+| P0-4 viewer 表单迁移 | ✅ 已合并 | `task-37`（F8 22/22，512 tests） |
+| task-1 profile/validate 拆分 | 🔄 下一项（core-owner） | profile 921 / validate 515 超 L12 |
 | B 批（projection/contact 声明段 + loader） | ⏳ 依赖 task-1 | — |
 | B3（CDV profiles/示例） | 🧊 **冻结**（等用户「CDV B2 L6 OK，开 B3」） | — |
 | L6 用户点检 | ⏳ 用户 | — |
@@ -70,7 +70,8 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 3 | task-1 profile/validate 拆分（保持公开 API） | core-owner | AGENTS L12 | #2 后（避免撞写域） |
 | 4 | B 批：namespace loader + `projection`/`contact` 声明段 | core-owner | namespace-model-v0 §2.0、schema-change-draft §1 批次 B | #3 |
 | 5 | 每批次 L5.5 剧本（feature8-*）+ L6 用户点检清单 | diagram-owner/Lead | interaction 报告 | 随批次 |
-| 6 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |
+| 6 | 技术债：profile 补 `export * from "./catalog"` + projection.ts 改回 `@covenant/profile` 包名导入 | core-owner/diagram-owner | task-37 备注 | 低（当前相对路径可跑） |
+| 7 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |
 
 ## 7. 上下文压缩/中断恢复
 

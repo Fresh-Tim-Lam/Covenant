@@ -132,7 +132,7 @@ entries:
       - 内联 JSON 必须转义 <，否则 </script> 提前闭合
       - 无外部请求：禁止 CDN/字体/图片
       - CDV 新逻辑在分片 script-cdv.ts，html.ts 只接线（行数冻结 1948 只减不增）
-    source_sha256: acab0e475fa035dce70342bb77928e3d84d30d4690cb22dbfd77cedf3f7aad1f
+    source_sha256: ed508c8fc257e2b26771465a85c9cc744d58e979cd7b0886d1f2c6c6e0a65a89
   - file: packages/render/src/viewer.css.ts
     f: 看板样式表：布局/小窗/徽章/侧栏/回收桶/CDV 双区与层级的纯静态 CSS
     r: []
@@ -151,7 +151,7 @@ entries:
     s:
       - 只投影原始字段，alignment 由 viewer 运行时按同源规则计算
       - 视图层级/历史开关走 x-* 扩展位（schema 允许）
-    source_sha256: a240057f92c170a71f802d764cd0f6b66b271340e34311e315a08de811fe55b9
+    source_sha256: 90b8872d79c55659923f9e5d0ab02e85dcc0deba04bcbdfba8572a67b1658f56
   - file: packages/render/src/viewer/script-cdv.ts
     f: CDV 查看器分片：alignment 计算、徽章、双区 inspector、层级切换、duration 线型
     r:
@@ -207,7 +207,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - pending 线路由管线在 script-state 的 planPendingRoute；占位落点是运行时视觉，patch 不含坐标
-    source_sha256: 2ab18e8281adf640130827d8d790ff4e717a2083d2c818415628ad9351ebd869
+    source_sha256: 33a2e8ef49b014facf00862006318c0fc0ec3ce7e38e08d49c4729cc834f2244
   - file: packages/render/src/viewer/script-edit-relations.ts
     f: 图上增删关系分片：连线模式、关系表单、暂存删除拦截与 patch ops 生成
     r:

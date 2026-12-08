@@ -1,0 +1,21 @@
+{
+  "covenant": "0.1",
+  "doc": "covenant/self",
+  "base_rev": 8,
+  "intent": "人工审查（HTML 导出：批注 / 状态流转 / 元素核验 / 元素增删）",
+  "ops": [
+    {
+      "op": "add",
+      "path": "/elements/-",
+      "value": {
+        "id": "e.e6qxk9cnp6f824dmb185zfr6e6g",
+        "kind": "datastore",
+        "name": "剧本工厂存储",
+        "summary": "剧本工厂存储",
+        "props": {
+          "storage_kind": "rdbms"
+        }
+      }
+    }
+  ]
+}

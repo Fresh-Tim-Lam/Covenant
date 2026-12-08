@@ -4,24 +4,51 @@
  *
  * 职责：工具栏按钮渲染、放置模式状态机（placingKind）、占位落点（elemPlacePts）。
  * 路由几何在 script-state.ts（route/clearPath），patch ops 在 script-edit-relations.ts。
+ *
+ * P0-4：kind 词表/默认值改读构建期注入的 DATA.factory（元素工厂 catalog）；
+ * 未知 profile / catalog 为空时回退旧逻辑（当前 doc 已有元素 + 固定 5 类工具栏）。
  */
 export const SCRIPT_ELEM_TOOLBAR = `
-  // —— 编辑模式元素工具栏：c4 标准五类按钮，点击进入放置模式（点画布落元素）——
+  // —— 编辑模式元素工具栏：kind 词表来自 DATA.factory（回退旧 5 类）——
   var placingKind = null;
   var elemPlacePts = {}; // { [docId]: { [elemId]: [x,y] } } 占位落点（SVG 用户坐标，运行时视觉用）
-  var ELEM_PALETTE = [
+  var ELEM_LABELS = {
+    person: "人员", container: "容器", datastore: "存储", queue: "队列", "external-system": "外部系统",
+    "software-system": "软件系统", component: "组件", interface: "接口", "container-ref": "容器引用",
+    "external-entity": "外部实体", process: "处理", "data-store": "数据存储",
+    entity: "实体", attribute: "属性", start: "开始", end: "结束", decision: "判定", io: "输入输出",
+    predefined: "预定义", subprocess: "子流程", node: "节点", artifact: "制品",
+    module: "模块", package: "包", file: "文件", function: "函数", external: "外部",
+    actor: "参与者", participant: "参与者", initial: "初始", final: "终止", state: "状态",
+    choice: "选择", composite: "复合",
+  };
+  var LEGACY_PALETTE = [
     { kind: "container", label: "容器" },
     { kind: "person", label: "人员" },
     { kind: "datastore", label: "存储" },
     { kind: "queue", label: "队列" },
     { kind: "external-system", label: "外部系统" },
   ];
+  function factoryEnabled(){ try { return String(location.search || "").indexOf("factory=off") < 0 && String(location.hash || "").indexOf("factory=off") < 0; } catch (e) { return true; } }
+  function factoryOf(doc){ return factoryEnabled() && doc && doc.factory && doc.factory.kinds && doc.factory.kinds.length ? doc.factory : null; }
+  function elemsOfDoc(doc){ return (doc && doc.elements) || []; }
+  function elemPalette(){
+    var f = factoryOf(currentDoc());
+    if (!f) return LEGACY_PALETTE;
+    var out = [];
+    for (var i = 0; i < f.kinds.length; i++){
+      var k = f.kinds[i];
+      out.push({ kind: k, label: ELEM_LABELS[k] || k });
+    }
+    return out.length ? out : LEGACY_PALETTE;
+  }
   function ensureElemToolbar(){
     var el = document.getElementById("elem-toolbar");
     if (el) return el;
     el = document.createElement("div");
     el.id = "elem-toolbar";
-    for (var i = 0; i < ELEM_PALETTE.length; i++){
+    var palette = elemPalette();
+    for (var i = 0; i < palette.length; i++){
       (function(item){
         var btn = document.createElement("button");
         btn.className = "elem-tb-btn";
@@ -33,11 +60,17 @@ export const SCRIPT_ELEM_TOOLBAR = `
           beginPlace(item.kind, item.label);
         });
         el.appendChild(btn);
-      })(ELEM_PALETTE[i]);
+      })(palette[i]);
     }
     var wrap = document.getElementById("stage-wrap");
     (wrap || document.body).appendChild(el);
     return el;
+  }
+  /** 切图后按新 doc 的 profile 重建工具栏（旧 DOM 移除；放置态由 switchDoc 包装清理） */
+  function rebuildElemToolbar(){
+    var old = document.getElementById("elem-toolbar");
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    ensureElemToolbar();
   }
   function beginPlace(kind, label){
     cancelConnecting();
@@ -72,9 +105,9 @@ export const SCRIPT_ELEM_TOOLBAR = `
       return [p.x, p.y];
     } catch (e4) { return [cx, cy]; }
   }
-  function elementKindOptions(){
-    var doc = currentDoc();
-    var els = (doc && doc.elements) || [];
+  /** 旧回退：当前 doc 已出现过的 kind（去重排序），无则 container */
+  function legacyKindOptions(doc){
+    var els = elemsOfDoc(doc);
     var seen = {}, out = [];
     for (var i = 0; i < els.length; i++){
       var k = String(els[i].kind || "");
@@ -84,22 +117,34 @@ export const SCRIPT_ELEM_TOOLBAR = `
     out.sort();
     return out.length ? out : ["container"];
   }
-  function templateForKind(doc, kind){
-    var els = (doc && doc.elements) || [];
+  function elementKindOptions(){
+    var doc = currentDoc();
+    var f = factoryOf(doc);
+    return f ? f.kinds.slice() : legacyKindOptions(doc);
+  }
+  function legacyTemplateForKind(doc, kind){
+    var els = elemsOfDoc(doc);
     for (var i = 0; i < els.length; i++) if (els[i].kind === kind) return els[i];
     return null;
+  }
+  function templateForKind(doc, kind){
+    var f = factoryOf(doc);
+    var spec = f && f.byKind ? f.byKind[kind] : null;
+    if (spec) return { kind: kind, props: spec.defaults || {}, required: spec.required || [], shape: spec.shape, factory: true };
+    return legacyTemplateForKind(doc, kind);
   }
   /** 暂存元素的占位落点（运行时视觉；id 在 submitCreateElement 生成后回填） */
   var pendingPlacePt = null;
   function placePtPending(doc, pt){
     pendingPlacePt = { docId: doc.docId, pt: pt };
   }
-  // —— 切换文档/视图时清理放置态与连线态（否则切层级后仍"点哪都取消"）——
+  // —— 切换文档/视图时清理放置态/连线态，并按新 profile 重建工具栏 ——
   var toolbarOrigSwitchDoc = switchDoc;
   switchDoc = function(key){
     if (typeof cancelPlacing === "function") cancelPlacing();
     if (typeof cancelConnecting === "function") cancelConnecting();
     toolbarOrigSwitchDoc(key);
+    if (typeof rebuildElemToolbar === "function") rebuildElemToolbar();
   };
   ensureElemToolbar();
 `;

@@ -1,0 +1,32 @@
+{
+  "name": "feature8-factory",
+  "desc": "剧本 F8：P0-4 创建表单/工具栏改读 DATA.factory catalog + ?factory=off 回退旧逻辑（先 pnpm build:html）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html", "desc": "打开看板（需先 pnpm build:html）" },
+    { "action": "assertExists", "selector": "#covenant-data", "desc": "DATA 已内嵌" },
+
+    { "action": "click", "selector": "#btn-edit", "desc": "进入编辑模式" },
+    { "action": "click", "selector": "#views button[data-doc=\"covenant/self#v.main\"]", "desc": "切到 c4-container 文档" },
+    { "action": "assertEval", "fn": "(()=>{const data=JSON.parse(document.getElementById('covenant-data').textContent); const key=Array.from(document.querySelectorAll('section.doc')).filter(s=>!s.hidden)[0].getAttribute('data-doc'); const d=data.docs.find(x=>x.key===key); return !!d.factory && d.factory.profileRef==='c4-container@1' && d.factory.kinds.join(',')==='person,container,datastore,queue,external-system';})()", "expect": true, "desc": "DATA.factory 按 doc.profile 注入且与 catalog 一致" },
+    { "action": "assertEval", "fn": "Array.from(document.querySelectorAll('.elem-tb-btn')).map(b=>b.getAttribute('data-kind')).join(',')==='person,container,datastore,queue,external-system'", "expect": true, "desc": "工具栏按钮来自 catalog" },
+
+    { "action": "click", "selector": ".elem-tb-btn[data-kind=\"person\"]", "desc": "点工具栏 person → 放置模式" },
+    { "action": "clickAt", "x": 760, "y": 650, "desc": "点画布空白开创建表单" },
+    { "action": "assertExists", "selector": "#create-win", "desc": "创建表单已打开" },
+    { "action": "assertEval", "fn": "Array.from(document.getElementById('ce-kind').options).map(o=>o.value).join(',')", "expect": "person,container,datastore,queue,external-system", "desc": "kind 下拉 == catalog.kinds（profile 顺序）" },
+
+    { "action": "assertEval", "fn": "(()=>{const s=document.getElementById('ce-kind'); s.value='datastore'; s.dispatchEvent(new Event('change',{bubbles:true})); return s.value;})()", "expect": "datastore", "desc": "选择 datastore" },
+    { "action": "fill", "selector": "#ce-name", "value": "剧本工厂存储", "desc": "填写名称" },
+    { "action": "click", "selector": "#ce-create", "desc": "创建（只进暂存）" },
+    { "action": "download", "selector": "#btn-export", "saveAs": "factory-patch.json", "parseJson": true, "jsonContains": ["\"storage_kind\":\"rdbms\"", "剧本工厂存储"], "desc": "导出补丁含 catalog defaults（storage_kind=rdbms）" },
+
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html#factory=off", "desc": "回退开关：#factory=off 重新打开" },
+    { "action": "click", "selector": "#btn-edit", "desc": "进入编辑模式（回退路径）" },
+    { "action": "click", "selector": "#views button[data-doc=\"covenant/self#v.main\"]", "desc": "切到同一 c4 文档" },
+    { "action": "assertEval", "fn": "Array.from(document.querySelectorAll('.elem-tb-btn')).map(b=>b.getAttribute('data-kind')).join(',')==='container,person,datastore,queue,external-system'", "expect": true, "desc": "factory=off 工具栏回退固定 5 类" },
+    { "action": "click", "selector": ".elem-tb-btn[data-kind=\"container\"]", "desc": "回退路径进入放置模式" },
+    { "action": "clickAt", "x": 760, "y": 650, "desc": "点画布空白开创建表单" },
+    { "action": "assertEval", "fn": "(()=>{const opts=Array.from(document.getElementById('ce-kind').options).map(o=>o.value); const data=JSON.parse(document.getElementById('covenant-data').textContent); const key=Array.from(document.querySelectorAll('section.doc')).filter(s=>!s.hidden)[0].getAttribute('data-doc'); const d=data.docs.find(x=>x.key===key); const legacy=Array.from(new Set(d.elements.map(e=>e.kind))).sort(); return opts.join(',')===legacy.join(',');})()", "expect": true, "desc": "factory=off 下拉回退当前 doc 已有 kind（去重排序）" },
+    { "action": "screenshot", "tag": "factory-catalog", "desc": "P0-4 catalog 驱动截图" }
+  ]
+}

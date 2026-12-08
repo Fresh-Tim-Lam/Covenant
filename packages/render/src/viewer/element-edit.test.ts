@@ -144,7 +144,7 @@ function createElementViaForm(w: JSDOM["window"], d: Document, name: string): vo
 }
 
 describe("图上增删元素：创建表单", () => {
-  it("双击空白打开表单，字段齐全；kind 选项来自当前 doc 已有元素（去重排序）", () => {
+  it("双击空白打开表单，字段齐全；kind 选项来自 DATA.factory catalog（profile 顺序）", () => {
     const { window: w, document: d } = boot();
 
     dblclickBlank(w, d);
@@ -155,8 +155,8 @@ describe("图上增删元素：创建表单", () => {
     const opts = Array.from((d.getElementById("ce-kind") as HTMLSelectElement).options).map(
       (o) => o.value,
     );
-    // 本 doc 出现过的 kind：container / datastore（去重 + 排序）
-    expect(opts).toEqual(["container", "datastore"]);
+    // P0-4：c4-container@1 的 catalog 词表（不再取当前 doc 已有 kind）
+    expect(opts).toEqual(["person", "container", "datastore", "queue", "external-system"]);
 
     click(w, d.getElementById("ce-cancel")!);
     expect(d.querySelector(".cvn-create-win")).toBeNull();

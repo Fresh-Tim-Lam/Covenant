@@ -5,6 +5,9 @@
  * 视图级 x-layer / x-include-closed 走 schema 的 x-* 扩展位。
  */
 import type { CovenantDoc, ViewDef } from "@covenant/core";
+// 说明：task-36 的 catalog 尚未从 packages/profile/src/index.ts 再导出，且 task-37 写域不含 profile；
+// 这里直接引用源文件，待 profile 包补 `export * from "./catalog"` 后改回包名导入。
+import { buildCatalog, type ElementSpecCatalog } from "../../../profile/src/catalog";
 
 export interface CdvNodeFields {
   props?: Record<string, unknown>;
@@ -90,4 +93,16 @@ export function projectFrames(
     };
   }
   return out;
+}
+
+/** 元素工厂 catalog 的构建期投影（P0-4）：viewer 创建表单/工具栏的唯一 kind/defaults 来源。 */
+export interface ProjectedFactory {
+  profileRef: string;
+  kinds: string[];
+  byKind: ElementSpecCatalog["byKind"];
+}
+
+export function projectFactory(d: CovenantDoc): ProjectedFactory {
+  const catalog = buildCatalog(d.profile);
+  return { profileRef: d.profile, kinds: catalog.kinds, byKind: catalog.byKind };
 }
