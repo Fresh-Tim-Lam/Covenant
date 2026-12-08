@@ -105,6 +105,6 @@
 
 **做**：原子模型作为工厂 Spec 的边界（shape/line/region/label 枚举）；交互矩阵作为 viewer 验收依据；关系 5 种作为校验规则来源。
 
-**不做**（v1）：`cross/share` 显式建模、区域样式模板、标签独立类型（仍复用现有字段）、原子级投影（intent/impl 分字段）、**线端点直接挂线段（b 方案，需 schema 扩展）**、**空间关系（adjacent/overlap/flush）语义化声明**。
+**v1 必做（用户裁决 2026-12-08）**：空间关系语义（adjacent/overlap/flush）的声明与使用——不是可选，v1 落地。**v1 其他不做项**：`cross/share` 显式建模、区域样式模板、标签独立类型（仍复用现有字段）、原子级投影（intent/impl 分字段）、**线端点直接挂线段（b 方案，需 schema 扩展）**、**空间关系（adjacent/overlap/flush）语义化声明**。
 
 **待用户确认**：①四原子是否作为 v0 的 Spec 枚举边界（shape/line/region/label 各给固定枚举）；②区域"点边界选区域、点内部穿透"是否作为交互规则；③标签是否允许"独立注释"（不挂任何图元）。
