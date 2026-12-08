@@ -3,6 +3,7 @@
 > **用途**：把 [format-spec-v0.md](format-spec-v0.md) 的抽象三层结构落成**可实现的表**——每个剖面的词表、关系矩阵、必填属性、内置规则、布局与样式。M1 直接按本表实现，不再做设计讨论。
 > **目标读者**：实现者（profile 包）、校验器作者、写图的 Agent。
 > **状态**：提案 v0，核验于 2026-11-03。规则类型词表为**闭集**，新增需走扩展流程。
+> **⚠️ 2026-12-08 演进**：按 [namespace-model-v0.md](namespace-model-v0.md) 裁决，本表 10 个剖面**从"预置必学"降为"示例命名空间"**——用户可自定义命名空间，内置示例取语义重叠最小的 3 个（`c4-context@1` 结构 / `sequence@1` 时序 / `er@1` 数据）。本文件仍作为示例命名空间的词表参考。
 > **关联文档**：[format-spec-v0.md](format-spec-v0.md)（字段定义）、[diagram-taxonomy.md](diagram-taxonomy.md)（为何是这些图）、[glossary.md](../reference/glossary.md)。
 
 ---

@@ -39,6 +39,8 @@
 - [gate-spec-v0.md](design/gate-spec-v0.md) —— 把规范 §9 变成可执行门禁：检查项、命令、退出码、豁免机制、**门禁自身的防假通过断言**。
 - [discoverability.md](design/discoverability.md) —— 陌生 Agent 如何读懂 `.cvn`：文件自描述 / 仓库入口 / CLI·MCP·Skill 三层可发现性。
 - [open-questions.md](design/open-questions.md) —— 决策记录 D1–D4 / Q5–Q10（全部已定）+ 反方论证。
+- [namespace-model-v0.md](design/namespace-model-v0.md) —— **双层命名空间概念**（元素命名空间=图作用域 / 图命名空间=项目作用域）、词表冲突与别名、图间关系三类型、跨项目发布与 lock；预置 12 件套降为示例。
+- [cdv-v0.5.0-plan.md](design/cdv-v0.5.0-plan.md) —— CDV 人-agent 交流底座 0.5.0 分批计划（B1 契约/计算、B2 viewer 投影、B3 profiles/示例）。
 
 ### conventions/
 
