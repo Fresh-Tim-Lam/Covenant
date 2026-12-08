@@ -1,0 +1,83 @@
+{
+  "scenario": "feature10-crossings",
+  "date": "2026-12-08T15:47:01.706Z",
+  "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html",
+  "total": 9,
+  "passed": 9,
+  "failed": 0,
+  "consoleErrors": [],
+  "steps": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开看板（需先 pnpm build:html）",
+      "pass": true,
+      "ms": 616,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\01-goto.png"
+    },
+    {
+      "step": 2,
+      "action": "click",
+      "desc": "切到 orders/dfd",
+      "pass": true,
+      "ms": 272,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\02-click.png"
+    },
+    {
+      "step": 3,
+      "action": "assertEval",
+      "desc": "DATA.crossings 派生：r.merchant-gw 穿越 f.trusted",
+      "pass": true,
+      "ms": 67,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\03-assertEval.png"
+    },
+    {
+      "step": 4,
+      "action": "mouseClickAtSelector",
+      "desc": "点击跨边界关系段",
+      "pass": true,
+      "ms": 415,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\04-mouseClickAtSelector.png"
+    },
+    {
+      "step": 5,
+      "action": "assertEval",
+      "desc": "关系窗口显示「穿边界：可信区」",
+      "pass": true,
+      "ms": 56,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\05-assertEval.png"
+    },
+    {
+      "step": 6,
+      "action": "click",
+      "desc": "关闭关系窗口",
+      "pass": true,
+      "ms": 95,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\06-click.png"
+    },
+    {
+      "step": 7,
+      "action": "dispatchClick",
+      "desc": "点击可信区 frame 命中带（合成点击精确命中，边界上可能有边穿过）",
+      "pass": true,
+      "ms": 100,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\07-dispatchClick.png"
+    },
+    {
+      "step": 8,
+      "action": "assertEval",
+      "desc": "frame 窗口显示被穿越 2 条关系",
+      "pass": true,
+      "ms": 55,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\08-assertEval.png"
+    },
+    {
+      "step": 9,
+      "action": "screenshot",
+      "desc": "G5 crossings 截图",
+      "pass": true,
+      "ms": 52,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature10-crossings\\09-crossings.png"
+    }
+  ]
+}

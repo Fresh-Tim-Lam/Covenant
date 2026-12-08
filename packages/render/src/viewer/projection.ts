@@ -146,3 +146,88 @@ export function projectDocProjections(
   }
   return Object.keys(out).length ? out : undefined;
 }
+
+/** G5：line 关系段与 frame 边界相交的派生记录（投影层；语义规则留声明）。 */
+export interface CrossingFrame {
+  relation: string;
+  frame: string;
+}
+
+export interface CrossingFrameGeo {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+function cross(ax: number, ay: number, bx: number, by: number): number {
+  return ax * by - ay * bx;
+}
+
+/** 线段相交（含端点/共线叠合），用于线穿 frame 边界。 */
+function segmentsCross(
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+  cx: number,
+  cy: number,
+  dx: number,
+  dy: number,
+): boolean {
+  const d1 = cross(bx - ax, by - ay, cx - ax, cy - ay);
+  const d2 = cross(bx - ax, by - ay, dx - ax, dy - ay);
+  const d3 = cross(dx - cx, dy - cy, ax - cx, ay - cy);
+  const d4 = cross(dx - cx, dy - cy, bx - cx, by - cy);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+  const on = (px: number, py: number, qx: number, qy: number, rx: number, ry: number): boolean =>
+    Math.abs(cross(qx - px, qy - py, rx - px, ry - py)) < 1e-9 &&
+    rx >= Math.min(px, qx) - 1e-9 && rx <= Math.max(px, qx) + 1e-9 &&
+    ry >= Math.min(py, qy) - 1e-9 && ry <= Math.max(py, qy) + 1e-9;
+  return on(ax, ay, bx, by, cx, cy) || on(ax, ay, bx, by, dx, dy) || on(cx, cy, dx, dy, ax, ay) || on(cx, cy, dx, dy, bx, by);
+}
+
+function segmentHitsFrame(a: [number, number], b: [number, number], f: CrossingFrameGeo): boolean {
+  const x2 = f.x + f.w, y2 = f.y + f.h;
+  const edges: [number, number, number, number][] = [
+    [f.x, f.y, x2, f.y],
+    [x2, f.y, x2, y2],
+    [x2, y2, f.x, y2],
+    [f.x, y2, f.x, f.y],
+  ];
+  for (const [cx, cy, dx, dy] of edges) {
+    if (segmentsCross(a[0], a[1], b[0], b[1], cx, cy, dx, dy)) return true;
+  }
+  return false;
+}
+
+/**
+ * 构建期派生：每条 line 关系（contact 跳过）逐段检查是否与 frame 边界相交；
+ * 同一 relation→frame 只记一次，按 relation/frame 稳定排序。
+ */
+export function projectCrossings(
+  d: CovenantDoc,
+  segments: Record<string, { points: [number, number][] }>,
+  layout: { nodes: Record<string, CrossingFrameGeo> },
+): CrossingFrame[] | undefined {
+  const frames = projectFrames(d, layout);
+  const frameIds = Object.keys(frames).sort();
+  if (!frameIds.length) return undefined;
+  const contact = new Set((d.relations ?? []).filter((r) => r.representation === "contact").map((r) => r.id));
+  const out: CrossingFrame[] = [];
+  for (const rel of d.relations ?? []) {
+    if (contact.has(rel.id)) continue;
+    const geo = segments[rel.id];
+    if (!geo || geo.points.length < 2) continue;
+    for (const fid of frameIds) {
+      const f = frames[fid]!;
+      let hit = false;
+      for (let k = 0; k + 1 < geo.points.length && !hit; k++) {
+        hit = segmentHitsFrame(geo.points[k]!, geo.points[k + 1]!, f);
+      }
+      if (hit) out.push({ relation: rel.id, frame: fid });
+    }
+  }
+  out.sort((a, b) => (a.relation < b.relation ? -1 : a.relation > b.relation ? 1 : a.frame < b.frame ? -1 : a.frame > b.frame ? 1 : 0));
+  return out.length ? out : undefined;
+}

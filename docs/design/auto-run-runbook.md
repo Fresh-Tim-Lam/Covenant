@@ -73,7 +73,8 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 6 | ~~技术债：catalog 再导出 + projection 包名导入~~ | ✅ 已解 | task-1 补齐 + Lead 修 import | 完成 |
 | 7 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |
 | 8 | bundle 接线 projection | ✅ 已合并 | site-html.ts 共用 renderSiteHtml；590 tests |
-| 9 | `covenant ns list/describe`（E3 命名空间可 inspect） | ✅ 已合并 | ns.ts 293 行 + 15 tests；605 tests；index.ts 647 行 |
+| 9 | `covenant ns list/describe`（E3） | ✅ 已合并 | ns.ts 293 行 + 15 tests；605 tests；index.ts 647 行 |
+| 10 | G5 线穿区域 crossings 派生（投影）+ viewer 显示 | ✅ 已合并 | projectCrossings + script-crossings.ts + 5 tests；F10 9/9；610 tests |
 
 ## 7. 上下文压缩/中断恢复
 
