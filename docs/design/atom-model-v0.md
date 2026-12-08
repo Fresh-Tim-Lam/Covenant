@@ -172,3 +172,32 @@
 | C3 | **节点内 compartment/正交 region**：region 只能做外部容器 | UML 类隔间、SysML Block compartments、组合状态 region | 补节点内 region 机制，或"v0 用 element.parent 近似（语义弱）" |
 
 **已修正**：G6 改为路径派生（不存 props.chain_id）；关系计数澄清（5 种结构关系 + junction 样式 + 3 种空间关系）；机制表述改为"内核固定语义（最小可校验）"。
+## 11. 标签附着协议（目标设计，2026-12-08 用户认可）
+
+> 标签是一等实体，靠 ttach 指向目标；ttach: null 即独立标签。不新增第 5 原子。
+
+`yaml
+labels:
+  - { id: l.order-title, text: "订单服务", attach: { kind: element, id: e.order }, anchor: inside-top }
+  - { id: l.call-async,  text: "异步",     attach: { kind: relation, id: r.call }, anchor: mid }
+  - { id: l.dmz-note,    text: "DMZ 边界", attach: { kind: frame, id: f.dmz },   anchor: title-bar }
+  - { id: l.p0,          text: "P0",       attach: null, x: 320, y: 80 }        # 独立标签
+`
+
+| 目标 | 允许 anchor | 位置来源 |
+|---|---|---|
+| 元素 | inside-top / inside-bottom / above / below / left / right | 节点几何 |
+| 关系 | start / mid / end / segment[k].mid | 线段几何 |
+| 区域 | title-bar / top-left / border-top / inside-top | 区域边界 |
+| 独立 | —（x/y） | 视图坐标 |
+
+**生命周期**：删目标→附着标签随删（可撤销）；复制目标→复制并 remap attach；移动目标→按 anchor 重算位置；删标签→只删标签不删目标。
+**渲染**：附着标签渲染进目标 SVG group（事件天然归属）；独立标签进 view 层；置顶绘制。
+**交互**：单击附着标签→选中目标；双击→编辑文本；拖拽→改 offset/anchor；独立标签可自由拖拽。
+**校验**：attach 指向必须存在；anchor 必须属于目标类型枚举；attach=null 必须有 x/y。
+
+**与批注的区别**：标签=图元内容（人写）；批注=意图层（AI 可写）。二者共用同一 attach 协议（kind+id）。
+
+**v0 范围**：labels[] + 附着元素/关系/区域 + 独立标签（attach=null）+ 最小 anchor 集（inside-top/mid/title-bar）；元素 name/summary 保持兼容不迁移（v1 统一）。
+
+**代码落点**：core types（LabelDef）· schema（labels[] + attach/anchor 枚举）· layout（anchor 坐标）· render（标签渲染层）· viewer（事件委托）· gate（label ops + attach 引用校验）。
