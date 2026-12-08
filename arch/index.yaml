@@ -38,7 +38,7 @@ entries:
       - 其它包禁止再写版本字面量（历史事故：三处硬编码停在 0.1.0 而 package.json 已 0.3.0）
     source_sha256: 99998c4f2d7cb888999578c6828271837ca4e18e101090cc80f4bd2e93e1b5aa
   - file: packages/profile/src/index.ts
-    f: profile barrel：仅 re-export（类型/12 剖面文件/注册表/catalog）
+    f: profile barrel：类型/剖面/注册表/catalog/namespace
     r:
       - packages/core/src/index.ts
     a:
@@ -46,7 +46,7 @@ entries:
       - packages/render/src/viewer/projection.ts
     s:
       - 仅 re-export 不写业务逻辑；公开 API 与拆分前一致
-    source_sha256: 536090ad57f982fedfe7e5085aa6a3b59595f2c2806062cf9e1f3390f26a7ab9
+    source_sha256: fd5606e8a43ed4e65c0b5e119a9f0d8920ae3919e4ec0e8bea02129949329555
   - file: packages/profile/src/types.ts
     f: 剖面模型类型：ProfileDef/RelationRule/ProfileRule
     r:
@@ -167,6 +167,49 @@ entries:
     s:
       - 注册顺序即公开 listProfiles 顺序，勿重排
     source_sha256: 768280859b0027753041d3cfe490432d022d0525ce614bce32aae8b082b9b2d2
+  - file: packages/profile/src/namespace.ts
+    f: namespace loader barrel：parse/merge/lookup/alias 再导出
+    r:
+      - packages/profile/src/namespace-types.ts
+      - packages/profile/src/namespace-parse.ts
+      - packages/profile/src/namespace-merge.ts
+    a:
+      - packages/profile/src/index.ts
+    s:
+      - 入口保持 4 函数、实现分文件守 300 行
+    source_sha256: f3627fc0be12f5066312a8be53088cdffffd3b410f94242c85b6fe420be6d871
+  - file: packages/profile/src/namespace-types.ts
+    f: namespace 声明模型：NamespaceDef 六段 + MergedNamespace
+    r:
+      - packages/profile/src/catalog.ts
+      - packages/core/src/index.ts
+    a:
+      - packages/profile/src/namespace-parse.ts
+      - packages/profile/src/namespace-merge.ts
+    s:
+      - kind 以 namespace::kind 全限定为键
+    source_sha256: 262f0920fa8453bccbffbad98d7e58e2b771a07379644b699c4a723d4a4af531
+  - file: packages/profile/src/namespace-parse.ts
+    f: namespace.yaml 六段解析 + ns/* 校验（复用 CORE_SCHEMA/禁锚点）
+    r:
+      - packages/core/src/parse.ts
+      - packages/profile/src/catalog.ts
+      - packages/profile/src/namespace-types.ts
+    a:
+      - packages/profile/src/namespace.ts
+      - packages/profile/src/namespace.test.ts
+    s:
+      - L0 错误码沿用 parse/*；交叉规则放 loader 而非 schema if/then
+    source_sha256: 36e47883d78a4fc87823a92e7fe14320003ebb0198b1756639cd052e683c4cb2
+  - file: packages/profile/src/namespace-merge.ts
+    f: namespace 合并/裸名歧义/别名解析 + lookupKind
+    r:
+      - packages/profile/src/namespace-types.ts
+    a:
+      - packages/profile/src/namespace.ts
+    s:
+      - 同名 kind 不自动合并（N5）；alias 命中返回全限定名
+    source_sha256: ab286ba186846ead4ae23767de1cca4173a90bb4892ea0244553790e1a732e41
   - file: packages/profile/src/catalog.ts
     f: 元素工厂 catalog 投影（ProfileDef 到 ElementSpec 数据源）
     r:
@@ -177,7 +220,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - shape 暂映射现有样式枚举；未知 kind 回退 box；不改变 ProfileDef 导出
-    source_sha256: d6a7268d28a8bc5d1f44bbc61b3a23be72cec3ae9b515fd7f51098ebcdb9d006
+    source_sha256: f8a87b56fcb3ee8419d07d6a25f6a8827b3f3f76d0e1be5435527ef37b0e0bc0
   - file: packages/validate/src/index.ts
     f: L1 schema / L2 完整性 / L3 剖面一致性校验
     r:

@@ -14,8 +14,8 @@
  * - `layer`/`projection` v0 为 null：层级属视图（view.x-layer）、projection 段属命名空间（batch B）。
  * - 本文件是纯函数：同输入同输出，便于构建期缓存与单测。
  */
-import { getProfile } from "./index";
-import type { ProfileDef } from "./index";
+import { getProfile } from "./kernel";
+import type { ProfileDef } from "./types";
 
 /** v0 元素形状枚举（工厂目标值；约 10 种，见 atom-model-v0.md §1） */
 export const ELEMENT_SHAPES = [

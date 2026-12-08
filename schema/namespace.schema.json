@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://covenant.dev/schema/namespace-0.1.json",
+  "title": "Covenant namespace declaration (v0.1)",
+  "description": "B 批 namespace.yaml 六段声明：元素命名空间（elements / relations+roles / requiredProps+propEnums / contact / projection）与图命名空间（diagramRelations）。解析口径沿用内核：YAML 1.2 CORE_SCHEMA + 禁锚点/别名（packages/core/src/parse.ts）。loader 手写等价规则并输出 ns/* 错误码（packages/profile/src/namespace.ts）；本 schema 为格式权威，CLI 接线批次再接入 validate。",
+  "type": "object",
+  "required": ["namespace", "elements"],
+  "additionalProperties": false,
+  "patternProperties": { "^x-": true },
+  "properties": {
+    "namespace": { "$ref": "#/$defs/ref", "description": "元素/图命名空间引用 name@major" },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?$",
+      "description": "包 SemVer；仅记录，不参与 name@major 解析"
+    },
+    "extends": { "$ref": "#/$defs/ref", "description": "父 namespace（v0 只校验格式，解析留 v1）" },
+    "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+    "elements": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/elementDecl" }
+    },
+    "relations": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/relationDecl" }
+    },
+    "requiredProps": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9-]{0,62}$": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/field" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "propEnums": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^[a-z][a-z0-9-]{0,62}$": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9_-]*$": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "string", "minLength": 1 },
+              "uniqueItems": true
+            }
+          }
+        }
+      }
+    },
+    "contact": {
+      "type": "object",
+      "description": "空间语义：键=机制闭集（adjacent/overlap/flush），值=语义文本",
+      "propertyNames": { "enum": ["adjacent", "overlap", "flush"] },
+      "additionalProperties": { "type": "string", "minLength": 1 }
+    },
+    "projection": { "$ref": "#/$defs/projection" },
+    "diagramRelations": {
+      "type": "array",
+      "description": "图命名空间：图间关系类型（expand/complement/references + DIY）",
+      "items": { "$ref": "#/$defs/diagramRelation" }
+    }
+  },
+  "$defs": {
+    "ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*@[0-9]+$",
+      "description": "name@major，与 schema/kernel.schema.json 的 profileRef 同 pattern"
+    },
+    "slug": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,62}$" },
+    "field": {
+      "type": "string",
+      "pattern": "^(summary|tech|tags|impl_status|evidence|links|props\\.[a-z][a-z0-9_-]*)$",
+      "description": "字段路径：内核字段（summary/tech/tags/impl_status/evidence/links）或 props.<name>"
+    },
+    "shape": {
+      "enum": [
+        "box",
+        "rounded-box",
+        "cylinder",
+        "circle",
+        "diamond",
+        "person",
+        "hexagon",
+        "stadium",
+        "parallelogram"
+      ],
+      "description": "元素工厂形状枚举（与 packages/profile/src/catalog.ts ELEMENT_SHAPES 一致）"
+    },
+    "elementDecl": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "kind": { "$ref": "#/$defs/slug" },
+        "shape": { "$ref": "#/$defs/shape" }
+      }
+    },
+    "relationDecl": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "kind": { "$ref": "#/$defs/slug" },
+        "line": { "enum": ["solid", "dashed", "dotted"], "description": "线型（机制闭集）" },
+        "arrow": { "enum": ["none", "target", "both"], "description": "箭头（机制闭集）" },
+        "roles": {
+          "type": "array",
+          "description": "开放角色词表（示例声明，可自定义）",
+          "items": { "$ref": "#/$defs/slug" },
+          "uniqueItems": true
+        },
+        "from": {
+          "type": "array",
+          "description": "允许的源元素 kind；省略=不限",
+          "items": { "$ref": "#/$defs/slug" },
+          "uniqueItems": true
+        },
+        "to": {
+          "type": "array",
+          "description": "允许的目标元素 kind；省略=不限",
+          "items": { "$ref": "#/$defs/slug" },
+          "uniqueItems": true
+        }
+      }
+    },
+    "projection": {
+      "type": "object",
+      "required": ["intent", "impl"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "intent": { "type": "array", "items": { "$ref": "#/$defs/field" }, "uniqueItems": true },
+        "impl": { "type": "array", "items": { "$ref": "#/$defs/field" }, "uniqueItems": true },
+        "level": {
+          "type": "object",
+          "additionalProperties": false,
+          "patternProperties": {
+            "^[a-z][a-z0-9-]{0,62}$": { "enum": ["L0", "L1", "L2", "L3", "L4"] }
+          }
+        }
+      }
+    },
+    "diagramRelation": {
+      "type": "object",
+      "required": ["kind"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "kind": { "$ref": "#/$defs/slug" },
+        "symmetric": { "type": "boolean", "description": "对称图间关系（v0 仅记录，不推导传递性）" },
+        "description": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}
