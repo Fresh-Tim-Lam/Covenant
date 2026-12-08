@@ -21,8 +21,8 @@
 | schema A 批 7 项（labels/representation/role/frame） | ✅ 已合并 | `c174dea` |
 | gate 支持 A 批字段 | ✅ 已合并 | `8aa7c9b` |
 | P0-1~P0-3（整边/段、边标签、frame 只读） | ✅ 已合并 | `4cf14ef` + F7 剧本 34/34 |
-| P0-4 profile 侧 catalog | 🔄 task-36（core-owner） | — |
-| P0-4 viewer 表单迁移 | ⏳ 等 task-36 | — |
+| P0-4 profile 侧 catalog | ✅ 已合并 | `6f3a7b8`（504 tests） |
+| P0-4 viewer 表单迁移 | 🔄 task-37（diagram-owner） | — |
 | task-1 profile/validate 拆分 | ⏳ 实现批次第一步（已保留） | — |
 | B 批（projection/contact 声明段 + loader） | ⏳ 依赖 task-1 | — |
 | B3（CDV profiles/示例） | 🧊 **冻结**（等用户「CDV B2 L6 OK，开 B3」） | — |

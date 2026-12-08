@@ -189,6 +189,9 @@ importers:
       '@covenant/layout':
         specifier: workspace:*
         version: link:../layout
+      '@covenant/profile':
+        specifier: workspace:*
+        version: link:../profile
     devDependencies:
       '@covenant/validate':
         specifier: workspace:*

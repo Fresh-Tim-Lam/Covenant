@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@covenant/core": "workspace:*",
-    "@covenant/layout": "workspace:*"
+    "@covenant/layout": "workspace:*",
+    "@covenant/profile": "workspace:*"
   },
   "devDependencies": {
     "@covenant/validate": "workspace:*"
