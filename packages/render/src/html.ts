@@ -13,7 +13,7 @@ import { SCRIPT_EDIT_ELEMENTS } from "./viewer/script-edit-elements";
 import { SCRIPT_EDIT_RELATIONS } from "./viewer/script-edit-relations";
 import { SCRIPT_STATE } from "./viewer/script-state";
 import { SCRIPT_ELEM_TOOLBAR } from "./viewer/script-elem-toolbar";
-import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms";
+import { SCRIPT_CDV } from "./viewer/script-cdv"; import { SCRIPT_ATOMS } from "./viewer/script-atoms"; import { SCRIPT_CONTACT } from "./viewer/script-contact";
 import { projectCdvFields, projectFrames, projectFactory } from "./viewer/projection";
 
 /**
@@ -152,7 +152,7 @@ function relationSegments(
 ): Record<string, RelationSegments> {
   const junction = viewDef?.present?.node_style === "junction";
   const out: Record<string, RelationSegments> = {};
-  for (const e of layout.edges) {
+  for (const e of layout.edges.filter((e) => (doc.relations ?? []).find((r) => r.id === e.id)?.representation !== "contact")) {
     let points: [number, number][] = e.points.map((p) => [p.x, p.y] as [number, number]);
     if (junction) {
       const rel = (doc.relations ?? []).find((r) => r.id === e.id);
@@ -1852,7 +1852,7 @@ ${SCRIPT_ROUTE_PRELUDE}
 ${SCRIPT_EDIT_ELEMENTS}
 ${SCRIPT_ELEM_TOOLBAR}
 ${SCRIPT_EDIT_RELATIONS}
-${SCRIPT_CDV}${SCRIPT_ATOMS}
+${SCRIPT_CDV}${SCRIPT_ATOMS}${SCRIPT_CONTACT}
   if (DATA.docs.length) switchDoc(DATA.docs[0].key);
   setTimeout(fitView, 0);
 })();

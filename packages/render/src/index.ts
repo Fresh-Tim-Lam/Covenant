@@ -2,10 +2,8 @@
  * SVG 渲染器（M1）。纯函数：doc + layout → SVG 字符串，无 DOM、无随机、无时间。
  * 输出确定性：同输入逐字节一致（黄金测试的前提）。
  */
-import type { CovenantDoc, ImplStatus, ViewDef } from "@covenant/core";
-import { layoutSequence, relationLabelText, segmentMidpoint } from "@covenant/layout";
-import type { LayoutResult, Point, Rect } from "@covenant/layout";
-
+import type { CovenantDoc, ImplStatus, ViewDef } from "@covenant/core"; import type { LayoutResult, Point, Rect } from "@covenant/layout";
+import { layoutSequence, relationLabelText, segmentMidpoint } from "@covenant/layout"; import { contactMarker } from "./contact";
 export * from "./html";
 
 export interface RenderOptions {
@@ -718,13 +716,15 @@ export function renderSvg(
   // 所有边的线段（供标签避让"别的线"用）
   const allSegments: { owner: number; seg: [Point, Point] }[] = [];
   edgeGeoms.forEach((g, owner) => {
+    if (g.rel.representation === "contact") return;
     for (let k = 0; k + 1 < g.points.length; k++) {
       allSegments.push({ owner, seg: [g.points[k]!, g.points[k + 1]!] });
     }
   });
   for (let i = 0; i < edgeGeoms.length; i++) {
     const { edge, rel, points, lane } = edgeGeoms[i]!;
-    const earlier = edgeGeoms.slice(0, i).map((g) => g.points);
+    if (rel.representation === "contact") { edgeParts.push(contactMarker(points, edge.id)); continue; }
+    const earlier = edgeGeoms.slice(0, i).filter((g) => g.rel.representation !== "contact").map((g) => g.points);
     for (const hit of edgeCrossings(points, earlier, nodeRects)) {
       hollowCrossings.push({ x: hit.x, y: hit.y });
     }
@@ -790,7 +790,7 @@ export function renderSvg(
   out.push(...edgeParts);
   // 交点圆点：空心=仅几何穿越（不相交）；实心=真实连接（T 型汇入/共享折点）。
   // 画在所有边之后，避免被后续边覆盖；同点去重（实心优先）。
-  for (const m of crossingMarkers(edgeGeoms, hollowCrossings, nodeRects)) {
+  for (const m of crossingMarkers(edgeGeoms.filter((g) => g.rel.representation !== "contact"), hollowCrossings, nodeRects)) {
     out.push(
       m.kind === "solid"
         ? `<circle class="crossing crossing-solid" cx="${round(m.x)}" cy="${round(m.y)}" r="3" fill="${THEME.edge}" stroke="none" pointer-events="none"/>`

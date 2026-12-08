@@ -1,0 +1,16 @@
+{
+  "name": "feature9-contact",
+  "desc": "剧本 F9：contact 关系不画线、接触标记可见、点击开窗显示 contact 语义/alignment（先 pnpm build:html）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html", "desc": "打开看板（需先 pnpm build:html，使 atom/contact 示例与 contact 渲染生效）" },
+    { "action": "click", "selector": "#views button[data-doc=\"atom/contact#v.main\"]", "desc": "切到 contact 示例图" },
+    { "action": "waitFor", "selector": ".doc[data-doc=\"atom/contact#v.main\"] .edge.contact", "state": "attached", "desc": "contact 关系标记已渲染" },
+    { "action": "assertEval", "fn": "(()=>{const g=document.querySelector('.doc[data-doc=\"atom/contact#v.main\"] .edge.contact'); return !!g && !!g.querySelector('.contact-mark') && g.querySelectorAll('.seg-hit').length===0 && !g.querySelector('[marker-end]');})()", "expect": true, "desc": "contact 不画线/无段热区，只有接触标记" },
+    { "action": "mouseMoveToSelector", "selector": ".doc[data-doc=\"atom/contact#v.main\"] .edge.contact .contact-hit", "desc": "悬停 contact 接触标记" },
+    { "action": "assertEval", "fn": "!!document.querySelector('.cvn-win[data-kind=\"relation\"]')", "expect": true, "desc": "contact 可悬停开窗" },
+    { "action": "mouseClickAtSelector", "selector": ".doc[data-doc=\"atom/contact#v.main\"] .edge.contact .contact-hit", "desc": "点击 contact 标记" },
+    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"relation\"]'); if(!w||w.hasAttribute('data-segment')) return false; const t=w.textContent||''; return t.indexOf('relates')>=0 && t.indexOf('contact')>=0 && t.indexOf('同层模块贴边')>=0 && t.indexOf('alignment')>=0 && t.indexOf('planned')>=0;})()", "expect": true, "desc": "窗口显示 kind/summary/contact 语义/alignment=planned" },
+    { "action": "click", "selector": ".cvn-win[data-kind=\"relation\"] .insp-close", "desc": "关闭 contact 窗口" },
+    { "action": "screenshot", "tag": "contact-marker", "desc": "contact 渲染/交互截图" }
+  ]
+}

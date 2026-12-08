@@ -1,0 +1,91 @@
+{
+  "scenario": "feature9-contact",
+  "date": "2026-12-08T15:20:25.362Z",
+  "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html",
+  "total": 10,
+  "passed": 10,
+  "failed": 0,
+  "consoleErrors": [],
+  "steps": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开看板（需先 pnpm build:html，使 atom/contact 示例与 contact 渲染生效）",
+      "pass": true,
+      "ms": 420,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\01-goto.png"
+    },
+    {
+      "step": 2,
+      "action": "click",
+      "desc": "切到 contact 示例图",
+      "pass": true,
+      "ms": 67,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\02-click.png"
+    },
+    {
+      "step": 3,
+      "action": "waitFor",
+      "desc": "contact 关系标记已渲染",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\03-waitFor.png"
+    },
+    {
+      "step": 4,
+      "action": "assertEval",
+      "desc": "contact 不画线/无段热区，只有接触标记",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\04-assertEval.png"
+    },
+    {
+      "step": 5,
+      "action": "mouseMoveToSelector",
+      "desc": "悬停 contact 接触标记",
+      "pass": true,
+      "ms": 234,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\05-mouseMoveToSelector.png"
+    },
+    {
+      "step": 6,
+      "action": "assertEval",
+      "desc": "contact 可悬停开窗",
+      "pass": true,
+      "ms": 47,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\06-assertEval.png"
+    },
+    {
+      "step": 7,
+      "action": "mouseClickAtSelector",
+      "desc": "点击 contact 标记",
+      "pass": true,
+      "ms": 47,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\07-mouseClickAtSelector.png"
+    },
+    {
+      "step": 8,
+      "action": "assertEval",
+      "desc": "窗口显示 kind/summary/contact 语义/alignment=planned",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\08-assertEval.png"
+    },
+    {
+      "step": 9,
+      "action": "click",
+      "desc": "关闭 contact 窗口",
+      "pass": true,
+      "ms": 55,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\09-click.png"
+    },
+    {
+      "step": 10,
+      "action": "screenshot",
+      "desc": "contact 渲染/交互截图",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature9-contact\\10-contact-marker.png"
+    }
+  ]
+}

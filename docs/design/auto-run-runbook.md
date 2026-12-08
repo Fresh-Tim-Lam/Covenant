@@ -68,7 +68,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 1 | P0-4 profile catalog（task-36） | core-owner | element-factory-v0 §3.1 | 无 |
 | 2 | P0-4 viewer 表单迁移（`DATA.factory` 投影 + 表单/工具栏改读 + 回退开关） | diagram-owner | element-factory-v0 §4/§5 | #1 |
 | 3 | task-1 profile/validate 拆分（保持公开 API） | core-owner | AGENTS L12 | #2 后（避免撞写域） |
-| 4 | B 批后续：CLI namespace 校验 + contact 语义消费 | ✅ 已合并 | check.ts/manifest.ts/namespaces.ts + 18 tests；alignment contact + 11 tests；560 tests |
+| 4 | B 批后续：CLI namespace 校验 + contact 语义消费 + contact 渲染 + bridge 身份 | ✅ 已合并 | 572 tests；F9 剧本 10/10；dist 26 docs |
 | 5 | 每批次 L5.5 剧本（feature8-*）+ L6 用户点检清单 | diagram-owner/Lead | interaction 报告 | 随批次 |
 | 6 | ~~技术债：catalog 再导出 + projection 包名导入~~ | ✅ 已解 | task-1 补齐 + Lead 修 import | 完成 |
 | 7 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |

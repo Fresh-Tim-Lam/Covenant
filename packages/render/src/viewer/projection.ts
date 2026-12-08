@@ -12,6 +12,8 @@ export interface CdvNodeFields {
   props?: Record<string, unknown>;
   constraints?: unknown[];
   links?: { kind: string; ref: string }[];
+  /** relation.representation（contact = 不画线，viewer 窗口展示接触语义） */
+  representation?: "line" | "contact";
 }
 
 export interface CdvViewFields {
@@ -29,11 +31,13 @@ function pick(node: {
   props?: Record<string, unknown>;
   constraints?: unknown[];
   links?: { kind: string; ref: string }[];
+  representation?: "line" | "contact";
 }): CdvNodeFields {
   const out: CdvNodeFields = {};
   if (node.props && Object.keys(node.props).length) out.props = node.props;
   if (node.constraints && node.constraints.length) out.constraints = node.constraints;
   if (node.links && node.links.length) out.links = node.links;
+  if (node.representation) out.representation = node.representation;
   return out;
 }
 

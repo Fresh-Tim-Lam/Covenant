@@ -1,0 +1,36 @@
+covenant: "0.1"
+id: atom/contact
+profile: mixed@1
+
+meta:
+  title: 接触关系示例（contact）
+  purpose: P1-1 contact 渲染/交互示例：两个相邻元素用 representation=contact 表达空间贴合，不画线
+  non_goals: [不自动吸附/不推断语义]
+  rev: 1
+
+# contact 语义由命名空间 contact 段声明（v0 本示例未接 namespace 文件，仅展示表示层）。
+# 关系类型沿用 profile 词表（mixed@1）中已有的 relates；空间关系类型
+# adjacent/overlap/flush 是语义声明候选，不新增结构关系。
+elements:
+  - id: e.order
+    kind: container
+    name: 订单服务
+    summary: 处理订单的容器
+    tech: ts
+  - id: e.pay
+    kind: component
+    name: 支付组件
+    summary: 与订单服务同层贴边
+    tech: ts
+
+relations:
+  - id: r.contact
+    kind: relates
+    from: e.order
+    to: e.pay
+    summary: 同层模块贴边（contact：不画线，画接触标记）
+    representation: contact
+
+views:
+  - id: v.main
+    title: contact 示例

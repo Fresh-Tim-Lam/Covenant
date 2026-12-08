@@ -42,12 +42,12 @@ export const SCRIPT_CDV = `
     for (var j = 0; j < links.length; j++) if (links[j].kind === "code") out.push({ kind: "code", ref: links[j].ref });
     return out;
   }
-  function cdvClassify(status, implRefs, driftIds){
+  function cdvClassify(status, implRefs, driftIds, contact){
     if (driftIds.length) return "drifted";
     if (status === "planned") return "planned";
     if (status === "not_connected") return "not_connected";
     if (status === "unknown") return "unknown";
-    if (!implRefs.length) return "unknown";
+    if (!implRefs.length) return contact ? "planned" : "unknown";
     return "aligned";
   }
   function cdvCompute(doc){
@@ -69,7 +69,7 @@ export const SCRIPT_CDV = `
       var st2 = r.implStatus || "implemented"; // projectDoc 已按弱端继承计算
       var refs2 = cdvImplRefs(r, g);
       var drift2 = cdvDriftIds(doc, "relation", r.id);
-      var state2 = cdvClassify(st2, refs2, drift2);
+      var state2 = cdvClassify(st2, refs2, drift2, g.representation === "contact");
       items[r.id] = { alignment: state2, status: st2, refs: refs2, drift: drift2, kind: "relation" };
       counts[state2] += 1;
     }
