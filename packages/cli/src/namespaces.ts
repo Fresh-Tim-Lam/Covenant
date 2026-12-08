@@ -11,51 +11,18 @@
  * - 声明文件不合法（loader 返回 error）→ 该文件不生效，不参与合并；
  * - 错误码统一 ns/*（level L3），由 `check` 负责输出与退出码。
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
-import type { Dirent } from "node:fs";
-import { join, relative } from "node:path";
-import { parseNamespace, mergeNamespaces, lookupKind } from "@covenant/profile";
+import { mergeNamespaces, lookupKind } from "@covenant/profile";
+import type { MergedNamespace } from "@covenant/profile";
 import type { CovenantDoc, Finding } from "@covenant/core";
-import type { MergedNamespace, NamespaceDef } from "@covenant/profile";
 import { MANIFEST_FILE, readManifest } from "./manifest";
+import { discoverDeclarations, finding, refName, resolveUseRefs } from "./namespace-files";
 
 const REF_RE = /^[a-z][a-z0-9-]*@[0-9]+$/;
-const ELEMENT_FILE_RE = /^(.+)\.namespace\.yaml$/;
-const GRAPH_FILE_RE = /^(.+)\.graph\.yaml$/;
-
-/** 声明文件目录（相对项目根） */
-export const CONVENTIONS_DIR = "conventions";
 
 /** `check` 消费的结果：声明文件清单 + 项目级 findings（path 均为相对项目根） */
 export interface NamespaceCheckResult {
   files: string[];
   findings: Finding[];
-}
-
-interface DeclaredFile {
-  file: string;
-  def: NamespaceDef;
-}
-
-const refName = (ref: string): string => ref.split("@")[0] ?? ref;
-
-/** 目录不存在/不可读时视为空（conventions/ 是可选目录）。 */
-function readdirSafe(dir: string): Dirent[] {
-  try {
-    return readdirSync(dir, { withFileTypes: true });
-  } catch {
-    return [];
-  }
-}
-
-function finding(
-  code: string,
-  message: string,
-  path: string,
-  severity: "error" | "warning" = "error",
-  fixHint?: string,
-): Finding {
-  return { code, level: "L3", severity, message, path, ...(fixHint ? { fixHint } : {}) };
 }
 
 /**
@@ -72,43 +39,9 @@ export function checkProjectNamespaces(
   if (!config) return { files, findings };
 
   // 1) 发现并校验 conventions/ 下的声明文件（路径仅约定，文件内 namespace 为权威）
-  const elementDecls = new Map<string, DeclaredFile>();
-  const graphDecls = new Map<string, DeclaredFile>();
-  const convDir = join(root, CONVENTIONS_DIR);
-  const entries = existsSync(convDir) ? readdirSafe(convDir) : [];
-  for (const entry of entries) {
-    if (!entry.isFile()) continue;
-    const elementMatch = ELEMENT_FILE_RE.exec(entry.name);
-    const graphMatch = elementMatch ? null : GRAPH_FILE_RE.exec(entry.name);
-    if (!elementMatch && !graphMatch) continue;
-    const abs = join(convDir, entry.name);
-    const display = relative(root, abs);
-    files.push(display);
-    const parsed = parseNamespace(readFileSync(abs, "utf8"), display);
-    findings.push(...parsed.findings);
-    if (!parsed.namespace) continue; // 声明不合法 → 该文件不生效
-    const declared = parsed.namespace.namespace;
-    const expected = (elementMatch ?? graphMatch)![1]!;
-    if (refName(declared) !== expected) {
-      findings.push(
-        finding(
-          "ns/path-mismatch",
-          `文件 ${display} 声明 ${declared}，但约定文件名应为 ${refName(declared)}.${elementMatch ? "namespace" : "graph"}.yaml`,
-          display,
-          "warning",
-        ),
-      );
-    }
-    const target = elementMatch ? elementDecls : graphDecls;
-    const prev = target.get(declared);
-    if (prev) {
-      findings.push(
-        finding("ns/duplicate-namespace", `namespace ${declared} 重复声明（${prev.file} 与 ${display}）`, display),
-      );
-    } else {
-      target.set(declared, { file: display, def: parsed.namespace });
-    }
-  }
+  const discovered = discoverDeclarations(root, findings);
+  files.push(...discovered.files);
+  const { elementDecls, graphDecls } = discovered;
 
   // 2) use 引用必须存在且 major 相等（element/graph 各自域）
   const usedElements = resolveUseRefs(config.useElement, "element", elementDecls, findings);
@@ -160,46 +93,6 @@ export function checkProjectNamespaces(
   }
 
   return { files, findings };
-}
-
-/** 按 use 引用解析声明文件；缺失/版本不符给 ns/use-missing、ns/use-version。 */
-function resolveUseRefs(
-  refs: string[],
-  field: "element" | "graph",
-  decls: Map<string, DeclaredFile>,
-  findings: Finding[],
-): NamespaceDef[] {
-  const used: NamespaceDef[] = [];
-  for (const ref of refs) {
-    const hit = decls.get(ref);
-    if (hit) {
-      used.push(hit.def);
-      continue;
-    }
-    const sameName = [...decls.values()].filter((d) => refName(d.def.namespace) === refName(ref));
-    if (sameName.length > 0) {
-      findings.push(
-        finding(
-          "ns/use-version",
-          `use.${field} 引用 ${ref}，但 ${CONVENTIONS_DIR}/ 只声明了 ${sameName.map((d) => d.def.namespace).join(", ")}（major 必须相等）`,
-          MANIFEST_FILE,
-          "error",
-          `改用已声明的 major，或提供 ${ref} 的声明文件`,
-        ),
-      );
-    } else {
-      findings.push(
-        finding(
-          "ns/use-missing",
-          `use.${field} 引用 ${ref}，但 ${CONVENTIONS_DIR}/ 下没有对应声明文件`,
-          MANIFEST_FILE,
-          "error",
-          `新增 ${CONVENTIONS_DIR}/<name>.${field === "element" ? "namespace" : "graph"}.yaml（namespace: ${ref}）`,
-        ),
-      );
-    }
-  }
-  return used;
 }
 
 /** alias 校验：目标必须可解析；遮蔽同名裸 kind 时给 warning（alias 优先，N4）。 */

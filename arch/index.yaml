@@ -273,6 +273,15 @@ entries:
     s:
       - 显式 undefined 参数会覆盖默认值导致 NaN，必须逐字段兜底
     source_sha256: 6a2f2b858c51648be3740e2293ffeb8d2b3f41ba435f87bd293f521cd784d734
+  - file: packages/render/src/contact.ts
+    f: contact 关系渲染：不画线，改画接触标记（双短刻线+点击热区）
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/render/src/index.ts
+    s:
+      - contact 不参与标签/段热区/交叉点计算；与 junction 圆点区分
+    source_sha256: faf0b389a7f9da71a685b28a3a381f815fb68fdbf4c7898af9bc24cda4f7b00c
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:
@@ -282,7 +291,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 渲染必须确定性：同输入逐字节一致
-    source_sha256: a2a0af6125c168f5f75365798a113ba6f7c135ade3f329b489859e830afd0b63
+    source_sha256: 00d56ee33830f8a16d2248b12e2cfe80f27c0fe23fb08353e3641cdb1c0f6f0d
   - file: packages/render/src/html.ts
     f: 可标注自包含 HTML：内联 SVG/JSON + 多小窗查看器 + CDV 投影（层级/双区/徽章）
     r:
@@ -296,7 +305,7 @@ entries:
       - 内联 JSON 必须转义 <，否则 </script> 提前闭合
       - 无外部请求：禁止 CDN/字体/图片
       - CDV 新逻辑在分片 script-cdv.ts，html.ts 只接线（行数冻结 1948 只减不增）
-    source_sha256: ed508c8fc257e2b26771465a85c9cc744d58e979cd7b0886d1f2c6c6e0a65a89
+    source_sha256: 5c232988f0b7c453138fceb1e6ea664d0c5fdd3db73d25566da3582fcf9cc18f
   - file: packages/render/src/viewer.css.ts
     f: 看板样式表：布局/小窗/徽章/侧栏/回收桶/CDV 双区与层级的纯静态 CSS
     r: []
@@ -315,7 +324,7 @@ entries:
     s:
       - 只投影原始字段，alignment 由 viewer 运行时按同源规则计算
       - 视图层级/历史开关走 x-* 扩展位（schema 允许）
-    source_sha256: b8360cd90c055cf2cb1907fea4e70f131feb7ac516daacc057ab003edff607c6
+    source_sha256: 7341e55830401e7db1ef9adcdb8994626c2393cec0ea1e0252f2e9c7b1e19d8d
   - file: packages/render/src/viewer/script-cdv.ts
     f: CDV 查看器分片：alignment 计算、徽章、双区 inspector、层级切换、duration 线型
     r:
@@ -327,7 +336,7 @@ entries:
       - 运行时注入，不改静态 SVG（黄金图零 diff）
       - drifted=open conflict/defect/decision 批注；unknown 含无实现证据
       - closeReason 关系当前视图隐藏、历史视图（x-include-closed）显示
-    source_sha256: 500b9063f8f3066bc72b603bc14cd7440ad9dfd9578b93fe1f331ad1099c396d
+    source_sha256: f5200fd9df4b3ee21412d546d9cb09ef3a9661fd9222d81e9bdd6a444e5f2a69
   - file: packages/render/src/viewer/script-atoms.ts
     f: 原子交互分片：整边/段选择、边标签可点选、frame 命中带与批注
     r:
@@ -339,6 +348,16 @@ entries:
       - 运行时注入，不改静态 SVG（黄金图零 diff）；html.ts 只做行内接线
       - frame 命中带只吃边界 10px，内部点击穿透；边/节点命中优先
     source_sha256: 679b55d9877c6de3566d6f92685a80d8cb8c74cc92b1301dc6533a22c56a4ca7
+  - file: packages/render/src/viewer/script-contact.ts
+    f: viewer contact 窗口语义行（接触 kind/alignment 显示）
+    r:
+      - packages/render/src/html.ts
+      - packages/render/src/viewer/projection.ts
+    a:
+      - packages/render/src/html.ts
+    s:
+      - 运行时注入，不改静态 SVG
+    source_sha256: ee7011f01749a189e9cdf71807f256abaea2a00f64ecf8225a1d4524c0b56bfe
   - file: packages/render/src/viewer/script-state.ts
     f: 看板运行时状态与纯工具分片：指针封印、localStorage 存取、转义/取景/几何
     r:
@@ -461,7 +480,17 @@ entries:
       - packages/cli/src/check.ts
     s:
       - ns/* 错误码（use-missing/use-version/major-conflict/kind-conflict/alias-*/profile-migrate）
-    source_sha256: 3de791b25f68ef3d346c4510a4131125f458bc0cd54b43e437f12826cdab6ce3
+    source_sha256: 2589d7799ff55404a444f54ef8784484889b08645549679d3e0ac5c3fb771151
+  - file: packages/cli/src/namespace-files.ts
+    f: namespace 文件发现与读取（conventions/*.namespace.yaml|*.graph.yaml）
+    r:
+      - packages/core/src/index.ts
+      - packages/profile/src/index.ts
+    a:
+      - packages/cli/src/namespaces.ts
+    s:
+      - 只发现与读取，不校验引用/别名（由 namespaces.ts 负责）
+    source_sha256: f04532b195d8f2d16988a0d348da231189a4e2cc89c01055ff12916e8f85a70d
   - file: packages/cli/src/check.ts
     f: check 命令：扫描/汇总/退出码 + 项目 namespace 校验接线
     r:
@@ -628,7 +657,7 @@ entries:
       - 字段按 Chorus chorus/task-record/v1 适配：ownerId、acceptance 字符串 + acceptance_items、无任务 id
       - 无 owner 时 routing=UNROUTED_ATTENTION（ownerId 省略）
       - 只桥接 status=open 的批注
-    source_sha256: 5fa286ab59d406341b36792b60b2026c769bf6da6e1e379778c4e5061598c7ad
+    source_sha256: 96b9cbf9e93eedd0c86808117ec91d1a34826361b6faf5b8ef89e62789851d2e
   - file: packages/editor/src/index.ts
     f: 受控语义编辑：set 属性/pins + YAML 序列化 + 统一 diff
     r:
