@@ -135,7 +135,7 @@
 | N6 | 图间关系 | 归**图命名空间**声明；v0 内置三类型：**展开（expand）/ 互补（complement）/ 引用（references）**（"互补"为默认，待复核）；语义重叠最小 |
 | N7 | 存储与发布 | v0 只支持**本地目录 / git URL**；lockfile（来源+revision+sha256）+ vendored 缓存；**不做官方命名空间列表/中央 registry**（v1 再议） |
 | N8 | 交互载体 | **保留** CLI + 自包含 HTML + 本地短时服务三件套（ADR-0001/0004 不变）；命名空间在 build 期解析内嵌，联网仅在 `ns add/publish/update` |
-| N9 | 内置示例 | `c4-context@1`（结构）+ `sequence@1`（时序）+ `er@1`（数据），待复核 |
+| N9 | 内置示例 | **已确认（2026-12-08）**：`c4-context@1`（结构）+ `sequence@1`（时序）+ `er@1`（数据） |
 | N10 | schema | **未拍板**；待细化到"歧义可判定"后再走 Ask First（版本号届时定） |
 
 ## 下一步（M1 开工清单）
