@@ -2,8 +2,8 @@
 
 > **用途**：记录已拍板的取舍（含理由与后果）与反方论证，避免"决定被忘记/被反复讨论"；后续新增的待定问题也记于此，不留散落在对话里。
 > **目标读者**：项目负责人、实现者、AI Agent（开工前必读，按已定决策执行，不得自行改变）。
-> **状态**：D1–D4 已定（2026-11-03）；Q5–Q9 待定。
-> **关联文档**：[format-spec-v0.md](format-spec-v0.md)、[engine-architecture-v0.md](engine-architecture-v0.md)、[interaction-and-ai-loop.md](interaction-and-ai-loop.md)。
+> **状态**：D1–D4 已定（2026-11-03）；Q5–Q10 已定；**N1–N10 命名空间范式裁决（2026-12-08）**。D3 已由 N1 修订。
+> **关联文档**：[format-spec-v0.md](format-spec-v0.md)、[engine-architecture-v0.md](engine-architecture-v0.md)、[interaction-and-ai-loop.md](interaction-and-ai-loop.md)、[namespace-model-v0.md](namespace-model-v0.md)。
 
 ---
 
@@ -31,6 +31,8 @@
 - **不可逆性**：中（若之后改桌面优先，打包思路要重做；但 Web 产物仍可复用）。
 
 ### D3 MVP 图集 = 12 件套 ✅
+
+> **⚠️ 2026-12-08 由 N1 修订（superseded）**：12 件套从"MVP 必做"降为**示例命名空间**；路线改为「元模型 + 可自定义命名空间 + 12 件套作为示例」（见 [namespace-model-v0.md](namespace-model-v0.md)）。下文保留原决策作历史依据。
 
 - **内容**：C4 三层（context/container/component）+ DFD + ER + 序列 + 状态 + 流程 + 部署 + 依赖图 + ADR（非图）+ 约束（非图）。
 - **理由**：覆盖日常架构沟通 90%；其余 43 种通过"新增剖面"扩展，不进 MVP。
@@ -132,7 +134,7 @@
 | N3 | 项目级配置继承 | 项目配置命名空间（或命名空间集），项目下**全部图默认继承**；图只声明图种模板 |
 | N4 | 图级多归属 | **v0 不做**（图只属于本项目；跨项目共享靠命名空间被多项目引用） |
 | N5 | 词表冲突 | 效仿 C++ 命名空间：全限定 `水果::苹果` + 项目级别名；裸名歧义**报错**；命名空间合并在**编辑层面**，v0 不做（v1） |
-| N6 | 图间关系 | 归**图命名空间**声明；v0 内置三类型：**展开（expand）/ 互补（complement）/ 引用（references）**（"互补"为默认，待复核）；语义重叠最小 |
+| N6 | 图间关系 | 归**图命名空间**声明；v0 内置三类型：**展开（expand）/ 互补（complement）/ 引用（references）**（"互补"**已确认 2026-12-08**）；语义重叠最小 |
 | N7 | 存储与发布 | v0 只支持**本地目录 / git URL**；lockfile（来源+revision+sha256）+ vendored 缓存；**不做官方命名空间列表/中央 registry**（v1 再议） |
 | N8 | 交互载体 | **保留** CLI + 自包含 HTML + 本地短时服务三件套（ADR-0001/0004 不变）；命名空间在 build 期解析内嵌，联网仅在 `ns add/publish/update` |
 | N9 | 内置示例 | **已确认（2026-12-08）**：`c4-context@1`（结构）+ `sequence@1`（时序）+ `er@1`（数据） |

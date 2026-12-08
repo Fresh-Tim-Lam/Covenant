@@ -62,6 +62,11 @@
 - [new-project-kickoff-v2.md](prompts/new-project-kickoff-v2.md) —— **新项目初始化 Prompt v2（可直接复制）**：9 步严格初始化（目录/文档/AGENT/团队/索引/图示/自检）。
 - [agent-team-contract-template.md](prompts/agent-team-contract-template.md) —— **Agent 团队契约模板（AGENTS.md 可复制）**：L1–L12 不变量、验收阶梯、漂移审计、记忆机制、实战教训 E1–E8。
 
+### audits/
+
+- [spec-review/namespace-spec-review.md](audits/spec-review/namespace-spec-review.md) —— 软件工程规范评审：命名空间范式 vs C4/UML/ISO 42010/SysML/DDD（2026-12-08，评审锚点 commit `a9bb1fd`；12 风险 / 11 遗漏 / P0×5）。
+- [interaction/](audits/interaction/) —— 真实浏览器交互剧本报告（F1–F6：逐步断言与截图留证）。
+
 ### 本目录根文件
 
 - `README.md`（本文件）—— 总索引。

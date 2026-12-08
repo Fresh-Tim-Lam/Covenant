@@ -411,6 +411,8 @@ related: [a.01JAX9K3Q7P2, e.payments]
 
 ## 14. 实现顺序与验收
 
+> **⚠️ 2026-12-08 由 N1 修订**：本表为**示例命名空间的实现顺序**，不再是"MVP 必做清单"；用户可自定义命名空间，本表 10 个剖面作为示例（内置取 3 个：c4-context@1/sequence@1/er@1）。见 [namespace-model-v0.md](namespace-model-v0.md)。
+
 | 步 | 剖面 | 验收 |
 |----|------|------|
 | 1 | `kernel@1` + 规则引擎 | 正反例全过；finding 顺序稳定 |

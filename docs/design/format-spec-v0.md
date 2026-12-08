@@ -496,6 +496,8 @@ diff:
 
 格式层相关决策**均已拍板**：Q5 轻量 L5、Q6 项目目录、Q7 语言、Q10 扩展名 `.cvn.yaml`；技术栈 D1、交付形态 D2。见 [open-questions.md](open-questions.md)。
 
+> **⚠️ 2026-12-08 命名空间范式修订（N1–N10）**：D3（12 件套）由 N1 修订——预置剖面降为示例命名空间，用户可自定义命名空间；**格式契约本身未变**（`profile:` 字段概念上映射为"元素命名空间引用"），schema 变更待细化后另走 Ask First。见 [namespace-model-v0.md](namespace-model-v0.md) 与 [评审报告](audits/spec-review/namespace-spec-review.md)。
+
 ---
 
 ## links（同源引用，v0.1）
