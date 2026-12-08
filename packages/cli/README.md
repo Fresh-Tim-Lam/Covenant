@@ -2,6 +2,7 @@
 
 ## 职责
 `covenant` 命令入口：check/render/build/apply/patch-check/diff/index/ai/adr/edit/serve/doctor。
+`check` 同时做项目级 namespace 校验：读根 `covenant.yaml` 的 `use`/`alias`，发现并校验 `conventions/*.namespace.yaml`、`conventions/*.graph.yaml`（错误码 `ns/*`）；无 `use` 时不加载（行为=历史）。
 
 ## 依赖
 - 内部：core/profile/validate/layout/render/patch/diff/indexer/ai/adr/editor

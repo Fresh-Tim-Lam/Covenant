@@ -5,8 +5,6 @@ import { appendFileSync, copyFileSync, existsSync, mkdirSync, readdirSync, readF
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { COVENANT_VERSION, parseDocument } from "@covenant/core";
 import type { CovenantDoc, Finding } from "@covenant/core";
-import { checkDocument } from "@covenant/validate";
-import { computeAlignment } from "@covenant/validate/alignment";
 import { applyPatch, gatePatch, parseActor, parsePatch } from "@covenant/patch";
 import type { Patch } from "@covenant/patch";
 import { diffDocs, formatDiff } from "@covenant/diff";
@@ -21,6 +19,7 @@ import { startServer } from "./serve";
 import { runDoctor } from "./doctor";
 import { collectFiles, loadDoc, renderFinding } from "./load";
 import { EXIT, EXIT_SERVE } from "./exit-codes";
+import { cmdCheck } from "./check";
 import { cmdAlign } from "./align";
 import { cmdBridge } from "./bridge";
 
@@ -51,102 +50,6 @@ function usage(): string {
     "",
     "退出码: 0 通过 / 1 有 error / 2 仅 warning 且 --strict / 3 工具失败 / 4 门禁自身异常",
   ].join("\n");
-}
-
-function cmdCheck(args: string[], flags: { strict: boolean; json: boolean }): number {
-  let files: string[];
-  try {
-    files = [...new Set(args.flatMap(collectFiles))].sort();
-  } catch (e) {
-    console.error(`无法读取目标: ${(e as Error).message}`);
-    return EXIT.TOOL_FAILURE;
-  }
-
-  // A1 防假通过：扫描 0 个文件视为门禁配置异常
-  if (files.length === 0) {
-    console.error("gate/config: 扫描到 0 个 .cvn.yaml 文件（路径错误或门禁配置异常）");
-    return EXIT.GATE_FAILURE;
-  }
-
-  let errors = 0;
-  let warnings = 0;
-  const report: { file: string; findings: Finding[] }[] = [];
-  const docsForAlign: CovenantDoc[] = [];
-  // evidence 覆盖统计（impl_status/evidence 是可选字段，不校验路径存在性）
-  const evidence = { elements: 0, elementTotal: 0, relations: 0, relationTotal: 0, docs: 0 };
-
-  for (const file of files) {
-    const display = relative(process.cwd(), file) || file;
-    let loaded: { doc?: CovenantDoc; findings: Finding[] };
-    try {
-      loaded = loadDoc(file);
-    } catch (e) {
-      console.error(`读取失败 ${display}: ${(e as Error).message}`);
-      return EXIT.TOOL_FAILURE;
-    }
-    const findings = loaded.findings;
-    report.push({ file: display, findings });
-    if (loaded.doc) {
-      docsForAlign.push(loaded.doc);
-      const els = loaded.doc.elements ?? [];
-      const rels = loaded.doc.relations ?? [];
-      const elWithEvidence = els.filter((el) => (el.evidence ?? []).length > 0).length;
-      const relWithEvidence = rels.filter((rel) => (rel.evidence ?? []).length > 0).length;
-      evidence.elements += elWithEvidence;
-      evidence.elementTotal += els.length;
-      evidence.relations += relWithEvidence;
-      evidence.relationTotal += rels.length;
-      if (elWithEvidence + relWithEvidence > 0) evidence.docs += 1;
-    }
-    for (const f of findings) {
-      if (f.severity === "error") errors++;
-      else if (f.severity === "warning") warnings++;
-    }
-  }
-
-  if (flags.json) {
-    console.log(
-      JSON.stringify(
-        {
-          version: VERSION,
-          scanned: files.length,
-          errors,
-          warnings,
-          evidence,
-          report,
-          ...(flags.strict ? { alignment: computeAlignment(docsForAlign) } : {}),
-        },
-        null,
-        2,
-      ),
-    );
-  } else {
-    console.log(`covenant check v${VERSION}`);
-    console.log(`scanned: ${files.length} file${files.length === 1 ? "" : "s"}`);
-    for (const { file, findings } of report) {
-      if (findings.length === 0) {
-        console.log(`  OK    ${file}`);
-        continue;
-      }
-      console.log(`  ${file}`);
-      for (const f of findings) console.log(renderFinding(f));
-    }
-    console.log(`result: ${errors} error${errors === 1 ? "" : "s"}, ${warnings} warning${warnings === 1 ? "" : "s"}`);
-    console.log(
-      `evidence: ${evidence.elements}/${evidence.elementTotal} elements, ${evidence.relations}/${evidence.relationTotal} relations (docs: ${evidence.docs})`,
-    );
-    if (flags.strict) {
-      const al = computeAlignment(docsForAlign);
-      const n = (s: string) => String(al.counts[s as keyof typeof al.counts] ?? 0);
-      console.log(
-        `alignment: aligned ${n("aligned")} / drifted ${n("drifted")} / planned ${n("planned")} / not_connected ${n("not_connected")} / unknown ${n("unknown")}`,
-      );
-    }
-  }
-
-  if (errors > 0) return EXIT.ERROR;
-  if (warnings > 0 && flags.strict) return EXIT.WARNING_STRICT;
-  return EXIT.OK;
 }
 
 function cmdRender(args: string[], out?: string, viewId?: string): number {
