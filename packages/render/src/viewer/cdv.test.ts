@@ -199,3 +199,19 @@ describe("CDV：duration 线型与 closeReason", () => {
     expect(edge.classList.contains("cvn-closed")).toBe(true);
   });
 });
+
+describe("CDV：编辑态与层级切换共存", () => {
+  it("放置态在切层级后清理（曾残留导致点哪都取消）", async () => {
+    const { window, document } = boot();
+    await tick();
+    click(window, document.getElementById("btn-edit") as HTMLElement);
+    await tick();
+    const tb = document.querySelector('.elem-tb-btn[data-kind="person"]');
+    expect(tb, "编辑模式应有元素工具栏").not.toBeNull();
+    click(window, tb!);
+    expect(document.body.classList.contains("placing")).toBe(true);
+    click(window, document.querySelector('.cdv-layer-btn[data-layer="L1"]')!);
+    await tick();
+    expect(document.body.classList.contains("placing")).toBe(false);
+  });
+});

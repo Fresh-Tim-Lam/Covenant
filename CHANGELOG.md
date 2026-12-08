@@ -31,6 +31,14 @@
 - **closeReason**：已关闭关系在当前视图隐藏（`x-include-closed: true` 的历史视图显示，置灰）。
 - 新分片 `packages/render/src/viewer/script-cdv.ts`（300 行）+ 投影数据 `projection.ts`；`html.ts` 保持冻结 1948 行。
 
+### Fixed — 交互缺陷（2026-12-08 用户点检）
+
+- **放置模式点画布空白无反应**：原判定仅接受 #stage-wrap/#stage 为点击目标，点中 section.doc/svg 空白即静默失效；统一为 canvasBlankTarget()（排除对象/窗口/工具栏/侧栏/头部/层级条）。
+- **双击工具栏/侧栏/头部误开创建表单**：双击创建判定改为「目标必须是画布空白」，双击按钮/侧栏/头部不再误触发。
+- **创建元素后导出按钮与暂存计数不出现**：编辑暂存计数纳入元素/关系增删（efreshElemPendingUi 追加 updateEditPending），创建/撤销/删除后导出按钮即时可见。
+- **切换层级/视图后放置态残留**：switchDoc 包装在切换时清理放置态与连线态（不再「点哪都取消」）。
+- **双击创建落点**：双击创建的元素占位改落在双击位置（此前固定网格）。
+
 ### Changed
 - 版本 **0.5.0**（根 package.json + 全部 packages/* + `COVENANT_VERSION`）。
 

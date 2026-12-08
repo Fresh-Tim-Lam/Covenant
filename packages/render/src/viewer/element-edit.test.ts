@@ -355,3 +355,33 @@ describe("编辑模式元素工具栏", () => {
     expect(add.value.name).toBe("外部审计");
   });
 });
+
+describe("创建元素：交互边界回归（2026-12-08 用户点检缺陷）", () => {
+  it("双击工具栏按钮不创建表单（曾误开创建窗）", () => {
+    const { window: w, document: d } = boot();
+    const btn = d.querySelector(".elem-tb-btn") as HTMLElement;
+    btn.dispatchEvent(new w.MouseEvent("dblclick", { bubbles: true, cancelable: true, clientX: 300, clientY: 100 }));
+    expect(d.getElementById("create-win")).toBeNull();
+  });
+
+  it("放置模式点击 svg 内空白 → 创建表单（曾判定过窄无反应）", () => {
+    const { window: w, document: d } = boot();
+    click(w, d.querySelector('.elem-tb-btn[data-kind="datastore"]') as HTMLElement);
+    expect(d.body.classList.contains("placing")).toBe(true);
+    const svg = d.querySelector(".doc:not([hidden]) svg") as unknown as HTMLElement;
+    svg.dispatchEvent(new w.MouseEvent("click", { bubbles: true, cancelable: true, clientX: 400, clientY: 300 }));
+    const form = d.getElementById("create-win");
+    expect(form, "点 svg 空白应弹创建表单").not.toBeNull();
+    expect((d.getElementById("ce-kind") as HTMLSelectElement).value).toBe("datastore");
+  });
+
+  it("创建元素后导出按钮出现（曾创建成功但无法导出）", () => {
+    const { window: w, document: d } = boot();
+    dblclickBlank(w, d);
+    expect(d.getElementById("create-win")).not.toBeNull();
+    (d.getElementById("ce-name") as HTMLInputElement).value = "新增元素";
+    click(w, d.getElementById("ce-create") as HTMLElement);
+    expect((d.getElementById("btn-edit-export") as HTMLElement).hidden).toBe(false);
+    expect((d.getElementById("edit-pending") as HTMLElement).hidden).toBe(false);
+  });
+});

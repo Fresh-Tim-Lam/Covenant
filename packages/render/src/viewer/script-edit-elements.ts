@@ -92,7 +92,7 @@ export const SCRIPT_EDIT_ELEMENTS = `
       if (el) el.classList.add("pending-remove");
     }
   }
-  function refreshElemPendingUi(){ updateElemPending(); refreshPendingAddVisuals(); refreshPendingRemoveVisuals(); }
+  function refreshElemPendingUi(){ updateElemPending(); refreshPendingAddVisuals(); refreshPendingRemoveVisuals(); updateEditPending(); }
 
   // —— patch 通道：buildPatchFor 通过 pushPendingElementOps 追加，其它导出/写回自动带上 ——
   function pendingElementOps(doc){
@@ -275,10 +275,15 @@ export const SCRIPT_EDIT_ELEMENTS = `
   }
 
   // —— 事件入口（html.ts 只做一行接线：dblclick / keydown）——
-  function onCanvasDblclick(ev){
+  function onCanvasDblclick(ev, placePt){
     var t = ev.target;
-    if (!editing || (t && t.closest && t.closest(".node, .edge, .cvn-win"))) { zoomAt(ev.clientX, ev.clientY, 1.35); return; }
-    openCreateForm(ev);
+    if (!editing) { zoomAt(ev.clientX, ev.clientY, 1.35); return; }
+    if (!canvasBlankTarget(t)) {
+      // 编辑模式：双击对象仍是缩放；双击工具栏/侧栏/头部/窗口不做任何事（不再误开创建表单）
+      if (t && t.closest && t.closest(".node, .edge")) zoomAt(ev.clientX, ev.clientY, 1.35);
+      return;
+    }
+    openCreateForm(ev, null, placePt || null);
   }
   function onElementKeydown(ev){
     var t = ev.target;

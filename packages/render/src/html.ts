@@ -1760,17 +1760,17 @@ ${SCRIPT_ROUTE_PRELUDE}
     wrap.addEventListener("pointercancel", endDrag);
     wrap.addEventListener("dragstart", function(ev){ ev.preventDefault(); });
     wrap.addEventListener("selectstart", function(ev){ ev.preventDefault(); });
-    wrap.addEventListener("dblclick", function(ev){ onCanvasDblclick(ev); });
+    wrap.addEventListener("dblclick", function(ev){ onCanvasDblclick(ev, clientToSvg(currentSvg(), ev.clientX, ev.clientY)); });
     wrap.addEventListener("click", function(ev){
       if (moved) { moved = false; return; }
       // 工具栏放置模式：点画布空白 → 在点击处弹创建表单（kind 已预选）
-      if (placingKind && (ev.target === wrap || ev.target === stage)) {
+      if (placingKind && canvasBlankTarget(ev.target)) {
         var spt = clientToSvg(currentSvg(), ev.clientX, ev.clientY);
         openCreateForm(ev, placingKind, spt);
         cancelPlacing();
         return;
       }
-      if (ev.target === wrap || ev.target === stage) clearSelection();
+      if (canvasBlankTarget(ev.target)) clearSelection();
     });
     window.addEventListener("resize", function(){ if (!userZoomed) fitView(); });
     var zi = document.getElementById("zoom-in");

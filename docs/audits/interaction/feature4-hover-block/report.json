@@ -1,6 +1,6 @@
 {
   "scenario": "feature4-hover-block",
-  "date": "2026-11-07T03:37:18.485Z",
+  "date": "2026-12-08T05:53:53.741Z",
   "url": "file:///D:/AAA_Project/Covenant/dist/covenant.html",
   "total": 10,
   "passed": 10,
@@ -12,7 +12,7 @@
       "action": "goto",
       "desc": "打开看板（批注模式=默认）",
       "pass": true,
-      "ms": 303,
+      "ms": 435,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature4-hover-block\\01-goto.png"
     },
     {
@@ -20,7 +20,7 @@
       "action": "assertExists",
       "desc": "看板渲染",
       "pass": true,
-      "ms": 47,
+      "ms": 49,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature4-hover-block\\02-assertExists.png"
     },
     {
@@ -28,7 +28,7 @@
       "action": "mouseMoveToSelector",
       "desc": "鼠标移到节点上（触发悬停预览）",
       "pass": true,
-      "ms": 166,
+      "ms": 262,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature4-hover-block\\03-mouseMoveToSelector.png"
     },
     {
@@ -44,7 +44,7 @@
       "action": "screenshot",
       "desc": "悬停预览截图",
       "pass": true,
-      "ms": 33,
+      "ms": 35,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature4-hover-block\\05-hover-shown.png"
     },
     {
@@ -82,8 +82,8 @@
             "rect": [
               265,
               367,
-              80,
-              31
+              81,
+              32
             ]
           },
           {
@@ -176,7 +176,7 @@
       "action": "mouseClickAtSelector",
       "desc": "悬停状态下真实点击节点中心",
       "pass": true,
-      "ms": 49,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature4-hover-block\\08-mouseClickAtSelector.png"
     },
     {

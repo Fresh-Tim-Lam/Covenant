@@ -1,0 +1,179 @@
+{
+  "scenario": "feature6-create-element",
+  "date": "2026-12-08T05:52:50.713Z",
+  "url": "file:///D:/AAA_Project/Covenant/.tmp/e2e-cdv/out/covenant.html",
+  "total": 21,
+  "passed": 21,
+  "failed": 0,
+  "consoleErrors": [],
+  "steps": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开 CDV 夹具",
+      "pass": true,
+      "ms": 357,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\01-goto.png"
+    },
+    {
+      "step": 2,
+      "action": "click",
+      "desc": "进入编辑模式",
+      "pass": true,
+      "ms": 61,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\02-click.png"
+    },
+    {
+      "step": 3,
+      "action": "dblclickAtSelector",
+      "desc": "双击工具栏按钮（曾误开创建表单）",
+      "pass": true,
+      "ms": 47,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\03-dblclickAtSelector.png"
+    },
+    {
+      "step": 4,
+      "action": "assertEval",
+      "desc": "双击工具栏不创建表单",
+      "pass": true,
+      "ms": 27,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\04-assertEval.png"
+    },
+    {
+      "step": 5,
+      "action": "click",
+      "desc": "点工具栏类型 → 放置模式",
+      "pass": true,
+      "ms": 66,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\05-click.png"
+    },
+    {
+      "step": 6,
+      "action": "assertClass",
+      "desc": "body 进入放置态",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\06-assertClass.png"
+    },
+    {
+      "step": 7,
+      "action": "clickAt",
+      "desc": "点画布空白（svg/section 区域，曾无反应）",
+      "pass": true,
+      "ms": 170,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\07-clickAt.png"
+    },
+    {
+      "step": 8,
+      "action": "assertEval",
+      "desc": "svg 空白点 → 创建表单且 kind=person",
+      "pass": true,
+      "ms": 29,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\08-assertEval.png"
+    },
+    {
+      "step": 9,
+      "action": "fill",
+      "desc": "填写名称",
+      "pass": true,
+      "ms": 33,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\09-fill.png"
+    },
+    {
+      "step": 10,
+      "action": "click",
+      "desc": "创建（只进暂存）",
+      "pass": true,
+      "ms": 46,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\10-click.png"
+    },
+    {
+      "step": 11,
+      "action": "assertEval",
+      "desc": "占位出现",
+      "pass": true,
+      "ms": 31,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\11-assertEval.png"
+    },
+    {
+      "step": 12,
+      "action": "assertEval",
+      "desc": "创建后导出按钮可见（曾不可见）",
+      "pass": true,
+      "ms": 29,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\12-assertEval.png"
+    },
+    {
+      "step": 13,
+      "action": "assertEval",
+      "desc": "创建后暂存计数可见",
+      "pass": true,
+      "ms": 27,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\13-assertEval.png"
+    },
+    {
+      "step": 14,
+      "action": "dblclickAtSelector",
+      "desc": "编辑模式双击节点（应缩放，不创建）",
+      "pass": true,
+      "ms": 86,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\14-dblclickAtSelector.png"
+    },
+    {
+      "step": 15,
+      "action": "assertEval",
+      "desc": "双击节点不创建表单",
+      "pass": true,
+      "ms": 32,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\15-assertEval.png"
+    },
+    {
+      "step": 16,
+      "action": "click",
+      "desc": "再次进入放置态",
+      "pass": true,
+      "ms": 54,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\16-click.png"
+    },
+    {
+      "step": 17,
+      "action": "assertClass",
+      "desc": "放置态已进入",
+      "pass": true,
+      "ms": 36,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\17-assertClass.png"
+    },
+    {
+      "step": 18,
+      "action": "click",
+      "desc": "切层级（曾残留放置态）",
+      "pass": true,
+      "ms": 42,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\18-click.png"
+    },
+    {
+      "step": 19,
+      "action": "assertEval",
+      "desc": "切层级后放置态清理",
+      "pass": true,
+      "ms": 26,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\19-assertEval.png"
+    },
+    {
+      "step": 20,
+      "action": "assertEval",
+      "desc": "已切到 L1 视图",
+      "pass": true,
+      "ms": 32,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\20-assertEval.png"
+    },
+    {
+      "step": 21,
+      "action": "screenshot",
+      "desc": "修复后截图",
+      "pass": true,
+      "ms": 23,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature6-create-element\\21-create-element-fixed.png"
+    }
+  ]
+}

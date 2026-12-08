@@ -45,3 +45,4 @@ team/trajectory/
 docs/audits/interaction/**/*.png
 .serve-log.txt
 .claude/
+.tmp/

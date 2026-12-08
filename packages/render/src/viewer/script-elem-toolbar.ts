@@ -94,5 +94,12 @@ export const SCRIPT_ELEM_TOOLBAR = `
   function placePtPending(doc, pt){
     pendingPlacePt = { docId: doc.docId, pt: pt };
   }
+  // —— 切换文档/视图时清理放置态与连线态（否则切层级后仍"点哪都取消"）——
+  var toolbarOrigSwitchDoc = switchDoc;
+  switchDoc = function(key){
+    if (typeof cancelPlacing === "function") cancelPlacing();
+    if (typeof cancelConnecting === "function") cancelConnecting();
+    toolbarOrigSwitchDoc(key);
+  };
   ensureElemToolbar();
 `;

@@ -1,0 +1,27 @@
+{
+  "name": "feature6-create-element",
+  "desc": "剧本 F6：创建元素交互边界修复回归（双击工具栏误创建 / svg 空白无反应 / 创建后无法导出 / 切层级放置残留）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/.tmp/e2e-cdv/out/covenant.html", "desc": "打开 CDV 夹具" },
+    { "action": "click", "selector": "#btn-edit", "desc": "进入编辑模式" },
+    { "action": "dblclickAtSelector", "selector": ".elem-tb-btn[data-kind=\"person\"]", "desc": "双击工具栏按钮（曾误开创建表单）" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('#create-win').length", "expect": 0, "desc": "双击工具栏不创建表单" },
+    { "action": "click", "selector": ".elem-tb-btn[data-kind=\"person\"]", "desc": "点工具栏类型 → 放置模式" },
+    { "action": "assertClass", "selector": "body", "expect": "placing", "desc": "body 进入放置态" },
+    { "action": "clickAt", "x": 760, "y": 650, "desc": "点画布空白（svg/section 区域，曾无反应）" },
+    { "action": "assertEval", "fn": "!!document.querySelector('#create-win') && document.querySelector('#ce-kind').value", "expect": "person", "desc": "svg 空白点 → 创建表单且 kind=person" },
+    { "action": "fill", "selector": "#ce-name", "value": "剧本创建元素", "desc": "填写名称" },
+    { "action": "click", "selector": "#ce-create", "desc": "创建（只进暂存）" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('.pending-add').length", "expect": 1, "desc": "占位出现" },
+    { "action": "assertEval", "fn": "document.getElementById('btn-edit-export').hidden", "expect": false, "desc": "创建后导出按钮可见（曾不可见）" },
+    { "action": "assertEval", "fn": "document.getElementById('edit-pending').hidden", "expect": false, "desc": "创建后暂存计数可见" },
+    { "action": "dblclickAtSelector", "selector": ".node[data-id=\"e.only\"]", "desc": "编辑模式双击节点（应缩放，不创建）" },
+    { "action": "assertEval", "fn": "document.querySelectorAll('#create-win').length", "expect": 0, "desc": "双击节点不创建表单" },
+    { "action": "click", "selector": ".elem-tb-btn[data-kind=\"queue\"]", "desc": "再次进入放置态" },
+    { "action": "assertClass", "selector": "body", "expect": "placing", "desc": "放置态已进入" },
+    { "action": "click", "selector": ".cdv-layer-btn[data-layer=\"L1\"]", "desc": "切层级（曾残留放置态）" },
+    { "action": "assertEval", "fn": "document.body.classList.contains('placing')", "expect": false, "desc": "切层级后放置态清理" },
+    { "action": "assertEval", "fn": "Array.from(document.querySelectorAll('section.doc')).filter(function(s){return !s.hidden;})[0].getAttribute('data-doc').indexOf('e2e/cdv-l1') >= 0", "expect": true, "desc": "已切到 L1 视图" },
+    { "action": "screenshot", "tag": "create-element-fixed", "desc": "修复后截图" }
+  ]
+}

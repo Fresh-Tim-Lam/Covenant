@@ -1,6 +1,6 @@
 {
   "scenario": "feature5-cdv-viewer",
-  "date": "2026-12-07T08:05:25.812Z",
+  "date": "2026-12-08T05:53:33.558Z",
   "url": "file:///D:/AAA_Project/Covenant/.tmp/e2e-cdv/out/covenant.html",
   "total": 19,
   "passed": 19,
@@ -12,7 +12,7 @@
       "action": "goto",
       "desc": "打开 CDV 夹具",
       "pass": true,
-      "ms": 325,
+      "ms": 312,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\01-goto.png"
     },
     {
@@ -20,7 +20,7 @@
       "action": "assertExists",
       "desc": "顶部层级选择器存在",
       "pass": true,
-      "ms": 40,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\02-assertExists.png"
     },
     {
@@ -28,7 +28,7 @@
       "action": "assertCount",
       "desc": "L0 与 L1 两个层级按钮",
       "pass": true,
-      "ms": 23,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\03-assertCount.png"
     },
     {
@@ -36,7 +36,7 @@
       "action": "screenshot",
       "desc": "L0 初始截图",
       "pass": true,
-      "ms": 28,
+      "ms": 29,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\04-L0-open.png"
     },
     {
@@ -44,7 +44,7 @@
       "action": "click",
       "desc": "点击 L1 层级",
       "pass": true,
-      "ms": 58,
+      "ms": 57,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\05-click.png"
     },
     {
@@ -52,7 +52,7 @@
       "action": "assertEval",
       "desc": "切换到 L1 视图（e2e/cdv-l1）",
       "pass": true,
-      "ms": 32,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\06-assertEval.png"
     },
     {
@@ -60,7 +60,7 @@
       "action": "screenshot",
       "desc": "L1 历史视图截图",
       "pass": true,
-      "ms": 22,
+      "ms": 19,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\07-L1-switched.png"
     },
     {
@@ -68,7 +68,7 @@
       "action": "assertEval",
       "desc": "历史视图显示已关闭关系",
       "pass": true,
-      "ms": 27,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\08-assertEval.png"
     },
     {
@@ -76,7 +76,7 @@
       "action": "click",
       "desc": "切回 L0",
       "pass": true,
-      "ms": 42,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\09-click.png"
     },
     {
@@ -84,7 +84,7 @@
       "action": "waitFor",
       "desc": "alignment 徽章存在",
       "pass": true,
-      "ms": 24,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\10-waitFor.png"
     },
     {
@@ -92,7 +92,7 @@
       "action": "assertEval",
       "desc": "至少 3 个徽章（节点）",
       "pass": true,
-      "ms": 26,
+      "ms": 28,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\11-assertEval.png"
     },
     {
@@ -100,7 +100,7 @@
       "action": "assertEval",
       "desc": "e.only 有 open conflict → drifted 徽章",
       "pass": true,
-      "ms": 26,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\12-assertEval.png"
     },
     {
@@ -108,7 +108,7 @@
       "action": "assertEval",
       "desc": "ephemeral 关系为虚线（7 4）",
       "pass": true,
-      "ms": 25,
+      "ms": 32,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\13-assertEval.png"
     },
     {
@@ -116,7 +116,7 @@
       "action": "assertEval",
       "desc": "closeReason 关系在当前视图隐藏",
       "pass": true,
-      "ms": 25,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\14-assertEval.png"
     },
     {
@@ -124,7 +124,7 @@
       "action": "mouseClickAtSelector",
       "desc": "真实点击节点打开 inspector",
       "pass": true,
-      "ms": 269,
+      "ms": 215,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\15-mouseClickAtSelector.png"
     },
     {
@@ -132,7 +132,7 @@
       "action": "waitFor",
       "desc": "Design Intent 区可见",
       "pass": true,
-      "ms": 32,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\16-waitFor.png"
     },
     {
@@ -140,7 +140,7 @@
       "action": "waitFor",
       "desc": "Implementation Projection 区可见",
       "pass": true,
-      "ms": 32,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\17-waitFor.png"
     },
     {
@@ -148,7 +148,7 @@
       "action": "assertText",
       "desc": "投影区显示 alignment",
       "pass": true,
-      "ms": 28,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\18-assertText.png"
     },
     {
@@ -156,7 +156,7 @@
       "action": "screenshot",
       "desc": "双区 inspector 截图",
       "pass": true,
-      "ms": 31,
+      "ms": 26,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature5-cdv-viewer\\19-inspector-dual.png"
     }
   ]

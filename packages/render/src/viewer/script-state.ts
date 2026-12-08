@@ -239,4 +239,21 @@ export const SCRIPT_STATE = `  var draggingWin = false;
       t++;
     }
     return clearPath(dedupe(pts), nodesRouteRects(svg, doc), fromId, toId);
-  }`;
+  }
+  // —— 画布空白判定（放置/双击创建/清空选择共用同一口径）——
+  // 目标不在对象/窗口/工具栏/侧栏/头部/层级条/提示条内 = 画布空白。
+  function canvasBlankTarget(t){
+    if (!t || !t.closest) return false;
+    return !t.closest(".node, .edge, .cvn-win, header, #views, #elem-toolbar, #cdv-layers, #toast, #inspector, #create-win");
+  }
+  // —— 编辑暂存计数：元素/关系增删也计入（创建元素后导出按钮必须出现）——
+  var canvasOrigUpdateEditPending = updateEditPending;
+  updateEditPending = function(){
+    canvasOrigUpdateEditPending();
+    var d = currentDoc(); if (!d) return;
+    var n = Object.keys(currentEditOps()).length + pendingElementOps(d).length + (typeof pendingRelationOps === "function" ? pendingRelationOps(d).length : 0);
+    var ex = document.getElementById("btn-edit-export");
+    if (ex) ex.hidden = !editing || n === 0;
+    var pen = document.getElementById("edit-pending");
+    if (pen) { pen.textContent = "暂存修改 " + n; pen.hidden = !editing || n === 0; }
+  };`;

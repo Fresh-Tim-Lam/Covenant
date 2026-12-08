@@ -103,7 +103,7 @@ entries:
       - 内联 JSON 必须转义 <，否则 </script> 提前闭合
       - 无外部请求：禁止 CDN/字体/图片
       - CDV 新逻辑在分片 script-cdv.ts，html.ts 只接线（行数冻结 1948 只减不增）
-    source_sha256: 85a3d0ec9186db2a222a5755f383e66b22e4d4caa9f2d31c77db0132868be880
+    source_sha256: cb4a31fe90cacc90e25dcacbafd008c94c0ec89e69d6e06135d67bf57547296f
   - file: packages/render/src/viewer.css.ts
     f: 看板样式表：布局/小窗/徽章/侧栏/回收桶/CDV 双区与层级的纯静态 CSS
     r: []
@@ -144,7 +144,7 @@ entries:
     s:
       - 与其他运行时分片共享同一个 IIFE 作用域，只能整段搬移，禁止改动任何标识符
       - 分片内容不得含反引号或 ${，否则会截断 html.ts 的模板字符串
-    source_sha256: 2c86b9df4e9a4d778cf28334a95059b96a2da670877cc66900e84441dc0c1e48
+    source_sha256: 4048e7ffc24b573780ece9ee75565a1c038d3f3fb4c2289f123b9d8c6e005407
   - file: packages/render/src/viewer/script-edit-elements.ts
     f: 图上增删元素分片：双击开创建表单、Delete 暂存删除、撤销与 patch ops 生成
     r:
@@ -157,7 +157,7 @@ entries:
       - 被批注/relation/frame 引用的元素禁止暂存删除，否则 kernel/dangling-ref 拒收
       - 新增 id 必须匹配 ^e\.[a-z][a-z0-9-]{0,62}$；add 走 /elements/-，remove 走 /elements/<id>，两者不得并发 replace
       - 与 editOps 的 set 编辑通道严格分离，不得混用
-    source_sha256: b95755b392e6d3406b4281f60940cbfd5e9d2ae0b2e59698bea166b3953726b9
+    source_sha256: 45b9e26c1c6e0f23b13f3242624563ccf22f61ae7043299d2257c9860b302c34
   - file: packages/render/src/viewer/script-elem-toolbar.ts
     f: 编辑模式元素工具栏与放置模式：c4 五类按钮、placingKind 状态机、占位落点（elemPlacePts）
     r:
@@ -167,7 +167,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - pending 线路由管线在 script-state 的 planPendingRoute；占位落点是运行时视觉，patch 不含坐标
-    source_sha256: 67b5d0a4460b5330f15844cac49abec772a30ff1b0617f33d3094cd966fe08e5
+    source_sha256: 2ab18e8281adf640130827d8d790ff4e717a2083d2c818415628ad9351ebd869
   - file: packages/render/src/viewer/script-edit-relations.ts
     f: 图上增删关系分片：连线模式、关系表单、暂存删除拦截与 patch ops 生成
     r:
