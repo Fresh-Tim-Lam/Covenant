@@ -66,6 +66,8 @@
 
 ### audits/
 
+- [spec-review/atom-design-review.md](audits/spec-review/atom-design-review.md) —— 原子模型 + 机制/语义分离规范评审（arch-guard；评级中；C1–C3 三类结构性缺口）。
+- [declaration/declaration-schema-draft.md](audits/declaration/declaration-schema-draft.md) —— 命名空间声明段格式草案（六段 + 11 profile 映射 + 迁移路径 + 待裁决 P0/P1）。
 - [spec-review/namespace-spec-review.md](audits/spec-review/namespace-spec-review.md) —— 软件工程规范评审：命名空间范式 vs C4/UML/ISO 42010/SysML/DDD（2026-12-08，评审锚点 commit `a9bb1fd`；12 风险 / 11 遗漏 / P0×5）。
 - [atom-model-expressiveness.md](audits/atom-model-expressiveness.md) —— 原子模型表达性测试（15 张真实图 / 27 种元素 / 0 未知字段；发现 canvas/F-G-H/空间关系未验证）。
 - [interaction/](audits/interaction/) —— 真实浏览器交互剧本报告（F1–F6：逐步断言与截图留证）。

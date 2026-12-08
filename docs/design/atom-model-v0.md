@@ -41,7 +41,7 @@
 | `overlap`（空间） | 区域/实体重叠（共享/交叉） | 几何重叠 | v0 布局计算；v1 语义化 |
 | `flush`（空间） | 区域边界与实体框对齐贴合 | 几何对齐 | v0 布局吸附；v1 语义化 |
 
-**不变量**：不允许出现第 6 种**结构**关系；新语义（如"依赖""包含"）通过**线的 kind** 表达。**空间关系（adjacent/overlap/flush）默认只是视觉/布局，不推断语义**；是否承载语义由命名空间/视图声明（v1）。
+**不变量**：不允许出现第 6 种**结构**关系（结构关系 = connect/contain/attach/cross/share 五种）；`junction` 是节点样式而非结构关系；`adjacent/overlap/flush` 是空间关系，默认只是视觉/布局、不推断语义，v0 起由命名空间 `contact` 段声明语义（用户裁决 2026-12-08）。新语义（如"依赖""包含"）通过**线的 kind** 表达，不新增结构关系。
 
 ### 3.1 关系表达光谱
 
@@ -131,7 +131,7 @@
 | G3 | 节点领域属性无类型/校验 | 工厂消费 `requiredProps/propEnums`（机制） | 属性名/枚举由声明写（story_points/team_type 是示例） |
 | G4 | 无独立图例 | 提供图例容器与渲染（机制） | 图例条目/文案由声明 |
 | G5 | 线穿区域只能人看 | 投影期派生 `crossings`（机制） | "跨边界=必须脱敏"由声明/约束 |
-| G6 | 多跳路径无整体 | `relation.props.chain_id` 分组 + path 投影（机制） | 分组的语义名由声明 |
+| G6 | 多跳路径无整体 | ~~`relation.props.chain_id`~~ **评审修正（不成立）**：路径由图遍历**派生**（不存储）；如需命名路径，用声明层 path 模板，不再往 `props` 塞机制 | 路径语义名/模板由声明 |
 | G7 | 泳道无方向/顺序 | `frame.axis` + `frame.order`（布局机制） | 轴的含义/顺序值由视图/声明 |
 
 **待用户拍板**：G1–G7 中哪些纳入 v0？建议 P0 = G1（role 引用机制 + 开放词表）+ G2（区域结构机制）+ G3（工厂消费属性声明）+ G5（cross 派生）；G4/G6/G7 可 v0 约定或 v1。**schema 变更点（`role` 引用、`frame.parent/overlap/axis/order`、`present.legend`）须用户明确授权后实施；语义词表一律由命名空间声明，程序不硬编码。**
@@ -143,6 +143,7 @@
 | | **机制**（程序预设） | **语义**（声明提供，程序只读） |
 |---|---|---|
 | 谁决定 | 程序固定，保证通用 | 命名空间声明（用户/agent 可写、可扩展、可演进） |
+| 语义强度 | **内核固定语义（最小、可校验）**——connect/contain/attach 本身带二元/部分整体/附着语义，不是"无语义" | 领域可扩展语义 |
 | 内容 | 四原子、5 种结构关系、交互原语、几何/布局、引用完整性、投影/派生计算 | kind 名称、role 词表、属性名/枚举、接触语义、图例内容、约束参数 |
 | 例子 | "线可以有 role 引用" | role 的取值 `attack/priority/…`（**示例声明**，可自定义） |
 | 类比 | 编程语言的语法 | 用户定义的类型/变量名 |
@@ -151,3 +152,23 @@
 
 **v0 落实**：`namespace.yaml` 声明段 = `elements`（kind+shape）、`relations`（kind+line+roles）、`requiredProps/propEnums`、`contact`（空间语义）、`projection`（intent/impl）。元素工厂只消费声明，不内置领域词。
 
+
+## 10. 覆盖边界与结构性缺口（评审修正，2026-12-08 task-30）
+
+> 依据 [atom-design-review.md](../audits/spec-review/atom-design-review.md)（arch-guard，评级中）。**四原子是"记法/画布原语"层，不宣称覆盖模型层核心抽象。**
+
+| 层 | 承载 | 状态 |
+|---|---|---|
+| 记法/画布原语 | 四原子（节点/线/区域/标签）+ 声明段 | ✅ 结构可画（15 文档 + F/G/H 实证） |
+| 模型层抽象 | namespace 声明 + document 层 | ⚠️ 部分：ISO 42010 viewpoint/concern/**correspondence** 无承载；v0 显式标"不做"，补 carrier 映射表（P0-1） |
+| 结构性缺口 | — | ❌ 见下 C1–C3（v0 待决） |
+
+**3 类结构性缺口（不能只靠"多写声明"解决，需 schema 前补机制或显式不做）**：
+
+| # | 缺口 | 现实例 | v0 待决 |
+|---|---|---|---|
+| C1 | **port（连接点/接口）**：格式层仅 rom/to: e.x:port.y 字符串兜底，无 port 类型/方向声明 | SysML IBD 的 Parts/Ports/Connectors | schema 前补 port 原语，或显式写"v0 不支持 port，用节点近似" |
+| C2 | **区域包含线**：contain 基数只有"区域→节点/区域" | UML 时序图组合片段（alt/loop 内含消息线） | 扩展 contain 允许线，或"v0 用区域+标签近似" |
+| C3 | **节点内 compartment/正交 region**：region 只能做外部容器 | UML 类隔间、SysML Block compartments、组合状态 region | 补节点内 region 机制，或"v0 用 element.parent 近似（语义弱）" |
+
+**已修正**：G6 改为路径派生（不存 props.chain_id）；关系计数澄清（5 种结构关系 + junction 样式 + 3 种空间关系）；机制表述改为"内核固定语义（最小可校验）"。
