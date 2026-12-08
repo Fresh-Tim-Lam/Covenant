@@ -38,6 +38,12 @@ export const REMOVE_PATH = /^\/annotations\/([^/]+)$/;
 export const ELEMENT_PATH = /^\/elements\/([^/]+)$/;
 export const RELATION_PATH = /^\/relations\/([^/]+)$/;
 
+/* 原子模型 A 批字段的 patch 路径（task-34；语义见 gate-atoms.ts） */
+export const LABELS_ADD_PATH = "/labels/-";
+export const LABEL_PATH = /^\/labels\/([^/]+)$/;
+export const RELATION_FIELD_PATH = /^\/relations\/([^/]+)\/(representation|role)$/;
+export const FRAME_FIELD_PATH = /^\/frames\/([^/]+)\/(parent|overlap|axis|order)$/;
+
 /** 把补丁操作分成：新增批注 / 状态流转 / 未知 */
 export interface AnnotationEdit {
   id: string;
