@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { AnnotationDef, CovenantDoc } from "@covenant/core";
-import { computeAlignment } from "./alignment";
+import type { AnnotationDef, CovenantDoc, ElementDef, RelationDef } from "@covenant/core";
+import { checkContactSemantics, computeAlignment } from "./alignment";
 
 function doc(partial: Partial<CovenantDoc>): CovenantDoc {
   return {
@@ -132,5 +132,145 @@ describe("alignment：输出结构", () => {
     ]);
     expect(r.items.map((i) => i.id)).toEqual(["e.a", "e.z", "r.m"]);
     expect(r.counts.aligned + r.counts.drifted + r.counts.planned + r.counts.not_connected + r.counts.unknown).toBe(3);
+  });
+});
+
+const CONTACT_ELEMENTS: ElementDef[] = [
+  { id: "e.a", kind: "container", name: "A", summary: "s", tech: "t" },
+  { id: "e.b", kind: "container", name: "B", summary: "s", tech: "t" },
+];
+
+function contactRel(over: Partial<RelationDef> = {}): RelationDef {
+  return {
+    id: "r.c",
+    kind: "adjacent",
+    from: "e.a",
+    to: "e.b",
+    summary: "贴边",
+    representation: "contact",
+    ...over,
+  };
+}
+
+const CONTACT_SEM = { adjacent: "同层模块，可直连" };
+
+describe("alignment：contact 关系语义消费（v0）", () => {
+  it("contact + namespace 语义 + evidence → aligned（reason 含 contact-declared）", () => {
+    const r = computeAlignment(
+      [doc({ elements: CONTACT_ELEMENTS, relations: [contactRel({ evidence: EVIDENCE })] })],
+      { contactSemantics: CONTACT_SEM },
+    );
+    const item = r.items.find((i) => i.id === "r.c")!;
+    expect(item.alignment).toBe("aligned");
+    expect(item.reasons.some((x) => x.startsWith("contact-declared:"))).toBe(true);
+    expect(item.implementation_refs).toContain("src/a.ts");
+    expect(r.counts.aligned).toBe(1);
+  });
+
+  it("contact 无语义声明 → unknown（不误判为 aligned，即使有 evidence）", () => {
+    const r = computeAlignment([
+      doc({ elements: CONTACT_ELEMENTS, relations: [contactRel({ evidence: EVIDENCE })] }),
+    ]);
+    const item = r.items.find((i) => i.id === "r.c")!;
+    expect(item.alignment).toBe("unknown");
+    expect(item.reasons).toContain("contact semantics missing: adjacent");
+  });
+
+  it("contact + 语义 + 无 evidence → planned（与 line 关系 unknown 区分）", () => {
+    const r = computeAlignment(
+      [doc({ elements: CONTACT_ELEMENTS, relations: [contactRel()] })],
+      { contactSemantics: CONTACT_SEM },
+    );
+    const item = r.items.find((i) => i.id === "r.c")!;
+    expect(item.alignment).toBe("planned");
+    expect(item.reasons.some((x) => x.includes("without evidence"))).toBe(true);
+    expect(r.counts.planned).toBe(1);
+  });
+
+  it("contact 上 open conflict 批注优先 → drifted", () => {
+    const r = computeAlignment(
+      [
+        doc({
+          elements: CONTACT_ELEMENTS,
+          relations: [contactRel({ evidence: EVIDENCE })],
+          annotations: [
+            ann({
+              type: "conflict",
+              target: { kind: "relation", id: "r.c" },
+              title: "空间语义冲突",
+            }),
+          ],
+        }),
+      ],
+      { contactSemantics: CONTACT_SEM },
+    );
+    expect(r.items.find((i) => i.id === "r.c")!.alignment).toBe("drifted");
+  });
+
+  it("contact 显式 impl_status=unknown 覆盖 evidence → unknown", () => {
+    const r = computeAlignment(
+      [
+        doc({
+          elements: CONTACT_ELEMENTS,
+          relations: [contactRel({ evidence: EVIDENCE, impl_status: "unknown" })],
+        }),
+      ],
+      { contactSemantics: CONTACT_SEM },
+    );
+    const item = r.items.find((i) => i.id === "r.c")!;
+    expect(item.alignment).toBe("unknown");
+    expect(item.reasons).toContain("impl_status=unknown");
+  });
+
+  it("line 关系不回归：无 evidence→unknown，有 evidence→aligned", () => {
+    const line = (evidence?: typeof EVIDENCE): RelationDef => ({
+      id: "r.line",
+      kind: "calls",
+      from: "e.a",
+      to: "e.b",
+      summary: "调用",
+      ...(evidence ? { evidence } : {}),
+    });
+    const noEvidence = computeAlignment([
+      doc({ elements: CONTACT_ELEMENTS, relations: [line()] }),
+    ]);
+    const item = noEvidence.items.find((i) => i.id === "r.line")!;
+    expect(item.alignment).toBe("unknown");
+    expect(item.reasons).toContain("missing implementation evidence");
+
+    const withEvidence = computeAlignment([
+      doc({ elements: CONTACT_ELEMENTS, relations: [line(EVIDENCE)] }),
+    ]);
+    expect(withEvidence.items.find((i) => i.id === "r.line")!.alignment).toBe("aligned");
+  });
+});
+
+describe("checkContactSemantics（新规则 contact/semantic-missing）", () => {
+  it("缺语义的 contact 关系 → warning（有语义的 kind 不报）", () => {
+    const d = doc({
+      elements: CONTACT_ELEMENTS,
+      relations: [
+        contactRel({ id: "r.adj", kind: "adjacent" }),
+        contactRel({ id: "r.ovl", kind: "overlap" }),
+      ],
+    });
+    const findings = checkContactSemantics(d, "t.cvn.yaml", { adjacent: "同层模块" });
+    expect(findings).toHaveLength(1);
+    expect(findings[0]!.code).toBe("contact/semantic-missing");
+    expect(findings[0]!.severity).toBe("warning");
+    expect(findings[0]!.elementId).toBe("r.ovl");
+    expect(findings[0]!.message).toContain("overlap");
+  });
+
+  it("非 contact 关系忽略；全部有语义 → 无 finding", () => {
+    const d = doc({
+      elements: CONTACT_ELEMENTS,
+      relations: [
+        { id: "r.line", kind: "calls", from: "e.a", to: "e.b", summary: "s" },
+        contactRel({ id: "r.adj", kind: "adjacent" }),
+      ],
+    });
+    expect(checkContactSemantics(d, "t", {})).toHaveLength(1); // 只有 r.adj（line 关系忽略）
+    expect(checkContactSemantics(d, "t", { adjacent: "同层" })).toHaveLength(0);
   });
 });

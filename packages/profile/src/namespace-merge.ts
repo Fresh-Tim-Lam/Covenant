@@ -164,3 +164,15 @@ export function lookupKind(
     ? { namespace: entry.namespace, element: entry.element, relation: entry.relation }
     : null;
 }
+
+/**
+ * contact 语义只读辅助（供 validate/alignment、bridge 消费）。
+ * 接受单个 namespace 声明或 `mergeNamespaces` 结果；无声明返回空对象。
+ * 语义键 = 空间关系机制闭集 adjacent/overlap/flush，值 = 声明文本。
+ */
+export function contactSemantics(
+  namespace?: NamespaceDef | MergedNamespace | null,
+): Record<string, string> {
+  if (!namespace) return {};
+  return { ...(namespace.contact ?? {}) };
+}

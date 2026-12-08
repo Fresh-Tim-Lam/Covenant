@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import { findRepoRoot, readTextFile } from "@covenant/core";
 import {
+  contactSemantics,
   lookupKind,
   mergeNamespaces,
   parseNamespace,
@@ -314,5 +315,29 @@ describe("mergeNamespaces / lookupKind / resolveAlias", () => {
     const { namespace, findings } = mergeNamespaces([]);
     expect(namespace).toBeUndefined();
     expect(codes(findings)).toContain("ns/no-namespaces");
+  });
+});
+
+describe("contactSemantics（contact 段只读辅助）", () => {
+  it("单 namespace 声明 → contact 段副本", () => {
+    const { namespace } = parseNamespace(ORDER_TEAM);
+    expect(contactSemantics(namespace)).toEqual({
+      adjacent: "同层模块",
+      overlap: "共享职责",
+    });
+  });
+
+  it("merged namespace → 合并后的 contact", () => {
+    const { namespace } = mergeNamespaces([
+      decl("a@1", { contact: { adjacent: "同层" } }),
+      decl("b@1", { contact: { overlap: "共享" } }),
+    ]);
+    expect(contactSemantics(namespace)).toEqual({ adjacent: "同层", overlap: "共享" });
+  });
+
+  it("缺失输入 → 空对象（调用方无需判空分支）", () => {
+    expect(contactSemantics(null)).toEqual({});
+    expect(contactSemantics(undefined)).toEqual({});
+    expect(contactSemantics(parseNamespace(MINIMAL).namespace)).toEqual({});
   });
 });
