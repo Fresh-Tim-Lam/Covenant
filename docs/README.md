@@ -40,6 +40,7 @@
 - [discoverability.md](design/discoverability.md) —— 陌生 Agent 如何读懂 `.cvn`：文件自描述 / 仓库入口 / CLI·MCP·Skill 三层可发现性。
 - [open-questions.md](design/open-questions.md) —— 决策记录 D1–D4 / Q5–Q10（全部已定）+ 反方论证。
 - [namespace-model-v0.md](design/namespace-model-v0.md) —— **双层命名空间概念**（元素命名空间=图作用域 / 图命名空间=项目作用域）、词表冲突与别名、图间关系三类型、跨项目发布与 lock；预置 12 件套降为示例。
+- [atom-model-v0.md](design/atom-model-v0.md) —— **四原子模型**（节点/线/区域/标签）：结构模式、5 种原子关系、七操作交互矩阵、组合表达能力设计。
 - [element-factory-v0.md](design/element-factory-v0.md) —— **元素工厂**：元素命名空间=模具（ElementSpec）、工厂唯一生产入口（list/describe/create/validate）、消费者与迁移；图不分种类。
 - [cdv-v0.5.0-plan.md](design/cdv-v0.5.0-plan.md) —— CDV 人-agent 交流底座 0.5.0 分批计划（B1 契约/计算、B2 viewer 投影、B3 profiles/示例）。
 
