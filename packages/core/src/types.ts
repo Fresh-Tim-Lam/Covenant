@@ -71,6 +71,10 @@ export interface RelationDef {
   constraints?: ElementConstraint[];
   routing?: "orthogonal" | "bezier" | "straight";
   waypoints?: number[][];
+  /** line=画线（缺省）；contact=空间接触，不画线（契约+校验，无自动吸附） */
+  representation?: "line" | "contact";
+  /** 开放角色引用；取值词表由命名空间 `relations[].roles` 声明 */
+  role?: string;
   impl_status?: ImplStatus;
   evidence?: Evidence[];
 }
@@ -80,6 +84,36 @@ export interface FrameDef {
   kind: string;
   name: string;
   members: string[];
+  /** 父区域（frame→frame 嵌套；与 element.parent 语义不同） */
+  parent?: string;
+  /** 允许与本区域重叠的 frame id 列表（v0 仅声明，不做几何校验） */
+  overlap?: string[];
+  /** 泳道轴（仅 swimlane 有意义） */
+  axis?: "horizontal" | "vertical";
+  /** 泳道内成员排列顺序（必须 ⊆ members，且需同时声明 axis） */
+  order?: string[];
+}
+
+/** 标签附着目标（原子 attach 协议；v0 仅 element/relation/frame） */
+export type LabelAttachKind = "element" | "relation" | "frame";
+
+export interface LabelAttach {
+  kind: LabelAttachKind;
+  id: string;
+}
+
+/** v0 最小 anchor 集；按 attach.kind 限定（见 docs/design/atom-model-v0.md §11） */
+export type LabelAnchor = "inside-top" | "mid" | "title-bar";
+
+/** 文档级标签（原子模型 Label）：attach=null 为独立标签（需 x/y） */
+export interface LabelDef {
+  id: string;
+  text: string;
+  attach: LabelAttach | null;
+  anchor?: LabelAnchor;
+  offset?: { dx: number; dy: number };
+  x?: number;
+  y?: number;
 }
 
 export interface Selector {
@@ -173,6 +207,7 @@ export interface CovenantDoc {
   elements?: ElementDef[];
   relations?: RelationDef[];
   frames?: FrameDef[];
+  labels?: LabelDef[];
   views?: ViewDef[];
   annotations?: AnnotationDef[];
   links?: Link[];

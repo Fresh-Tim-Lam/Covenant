@@ -17,6 +17,7 @@
     "elements": { "type": "array", "items": { "$ref": "#/$defs/element" } },
     "relations": { "type": "array", "items": { "$ref": "#/$defs/relation" } },
     "frames": { "type": "array", "items": { "$ref": "#/$defs/frame" } },
+    "labels": { "type": "array", "items": { "$ref": "#/$defs/label" } },
     "views": { "type": "array", "items": { "$ref": "#/$defs/view" } },
     "annotations": { "type": "array", "items": { "$ref": "#/$defs/annotation" } },
     "links": { "type": "array", "items": { "$ref": "#/$defs/link" } },
@@ -165,6 +166,15 @@
             "minItems": 2,
             "maxItems": 2
           }
+        },
+        "representation": {
+          "enum": ["line", "contact"],
+          "description": "line=画线（缺省）；contact=空间接触，不画线（v0 契约+校验，无自动吸附）"
+        },
+        "role": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,62}$",
+          "description": "开放角色引用；取值词表由命名空间 relations[].roles 声明"
         }
       }
     },
@@ -179,7 +189,59 @@
           "enum": ["trust-boundary", "system-boundary", "swimlane", "deployment-zone", "region"]
         },
         "name": { "type": "string", "minLength": 1 },
-        "members": { "type": "array", "items": { "type": "string" } }
+        "members": { "type": "array", "items": { "type": "string" } },
+        "parent": { "type": "string", "minLength": 1, "description": "父 frame id（frame→frame 嵌套）" },
+        "overlap": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true,
+          "description": "允许重叠的 frame id 列表（v0 仅声明，不做几何校验）"
+        },
+        "axis": { "enum": ["horizontal", "vertical"], "description": "泳道轴（仅 swimlane 有意义）" },
+        "order": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "泳道内成员排列顺序（必须 ⊆ members，且需同时声明 axis）"
+        }
+      }
+    },
+    "labelAttach": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "kind": { "enum": ["element", "relation", "frame"] },
+        "id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "labelAnchor": {
+      "enum": ["inside-top", "mid", "title-bar"],
+      "description": "v0 最小 anchor 集；anchor 必须与 attach.kind 相容（L2 校验）"
+    },
+    "label": {
+      "type": "object",
+      "required": ["id", "text", "attach"],
+      "additionalProperties": false,
+      "patternProperties": { "^x-": true },
+      "properties": {
+        "id": { "type": "string", "pattern": "^l\\.[a-z][a-z0-9-]{0,62}$" },
+        "text": { "type": "string", "minLength": 1 },
+        "attach": {
+          "oneOf": [{ "$ref": "#/$defs/labelAttach" }, { "type": "null" }],
+          "description": "附着目标；null=独立标签（需 x/y，L2 校验）"
+        },
+        "anchor": { "$ref": "#/$defs/labelAnchor" },
+        "offset": {
+          "type": "object",
+          "required": ["dx", "dy"],
+          "additionalProperties": false,
+          "properties": {
+            "dx": { "type": "number" },
+            "dy": { "type": "number" }
+          }
+        },
+        "x": { "type": "number" },
+        "y": { "type": "number" }
       }
     },
     "selector": {

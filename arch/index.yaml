@@ -8,7 +8,7 @@ entries:
     s:
       - 批注 ai_hint 是人给 AI 的指令，AI 不得写
       - CDV：annotation.type 可表达 conflict（设计意图与实现投影冲突）
-    source_sha256: d244c54f4c69100634ee4270f43bd35a5f50a277606378bec8257dd4735d6309
+    source_sha256: 912f1e4e942ea8315577e61b8d1f0699efc08ce40d86270ec84d84d63be17844
   - file: packages/core/src/parse.ts
     f: YAML 解析（CORE_SCHEMA）与锚点禁令
     r:
@@ -56,7 +56,25 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 'L2 通配与 tag: 选择器不做精确 id 校验'
-    source_sha256: b6b8e89903f8e49606226cbccb843ddaae4d1b6ecd4034d14d2ec95046596a3f
+    source_sha256: e77ed956c41a9f3808dfe3e65d37e62163965726886dcbcc29792ea970c0fbdd
+  - file: packages/validate/src/schema.ts
+    f: L1 JSON Schema 校验器（ajv 编译 + JSON Pointer 定位）
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/validate/src/index.ts
+    s:
+      - L1 只做结构校验；跨对象/交叉规则放 L2 以保错误码稳定
+    source_sha256: 0efc22db29f8d110872fe284d590cd1fd4e74707e0cee706e661766d76520615
+  - file: packages/validate/src/atoms.ts
+    f: 原子模型扩展校验：labels 附着 / frame 结构 / contact 契约
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/validate/src/index.ts
+    s:
+      - attach=null ⇔ x/y 等交叉规则放 L2 以保 label/* 错误码稳定
+    source_sha256: 6290fbfbfaf516b2148e6fdb6a34ece886b2ff3c3b973827b354a97ca82536dc
   - file: packages/validate/src/alignment.ts
     f: CDV 对齐计算：充分类 + covenant/alignment/v1 输出模型
     r:
