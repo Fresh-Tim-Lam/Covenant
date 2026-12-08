@@ -8,7 +8,7 @@
  *      → 层内顺序 = 文档顺序 → 坐标 = 层号 × 间距；pins 覆盖 → 平移到 padding。
  */
 import type { CovenantDoc, ElementDef, RelationDef, ViewDef } from "@covenant/core";
-
+import { hasSwimlaneFrames, layoutSwimlanes } from "./swimlane";
 export * from "./sequence";
 
 export interface Rect {
@@ -16,8 +16,7 @@ export interface Rect {
   y: number;
   w: number;
   h: number;
-}
-export interface Point {
+} export interface Point {
   x: number;
   y: number;
 }
@@ -537,6 +536,7 @@ export function layout(
   for (const [id, [px, py]] of Object.entries(opts.pins ?? {})) {
     if (raw[id]) raw[id] = { ...raw[id]!, x: px, y: py };
   }
+  if (hasSwimlaneFrames(doc)) Object.assign(raw, layoutSwimlanes(doc, raw, { nodeWidth: opts.nodeWidth, nodeHeight: opts.nodeHeight, nodeGap: opts.nodeGap, gap: opts.rankGap }));
 
   // 平移归一化（保证非负 + padding；长边通道带留在顶部/左侧空白区）
   const minX = Math.min(...Object.values(raw).map((r) => r.x), 0);
@@ -636,7 +636,7 @@ export function layout(
     list.push(id);
     physCols.set(p, list);
   }
-  for (const list of physCols.values()) {
+  for (const list of hasSwimlaneFrames(doc) ? [] : physCols.values()) {
     if (horizontal) list.sort((a, b) => nodes[a]!.y - nodes[b]!.y || nodes[a]!.x - nodes[b]!.x);
     else list.sort((a, b) => nodes[a]!.x - nodes[b]!.x || nodes[a]!.y - nodes[b]!.y);
     let cursor = -Infinity;

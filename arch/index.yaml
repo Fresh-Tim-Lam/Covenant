@@ -263,6 +263,15 @@ entries:
       - unknown 另含「无实现证据」（无 evidence 且无 links.kind=code）
       - 关系缺省状态取两端较弱者（implemented<partial<planned<not_connected<unknown）
     source_sha256: 33935f6a64121ab875fa8bca63f0cc5e2b42606d190bc4122fe73a75f064ec46
+  - file: packages/layout/src/swimlane.ts
+    f: 泳道布局：frame.axis/order 驱动的列/行排列（无 axis 不走）
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/layout/src/index.ts
+    s:
+      - 仅 hasSwimlaneFrames 时启用；无 axis 文档原路径（golden 零 diff）
+    source_sha256: 2e49a0554d1660421ec71216212be701a575dea276b93562eba2449665a27fce
   - file: packages/layout/src/index.ts
     f: 分层布局、barycenter 交叉最小化、长边通道、视图选择器
     r:
@@ -272,7 +281,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 显式 undefined 参数会覆盖默认值导致 NaN，必须逐字段兜底
-    source_sha256: 6a2f2b858c51648be3740e2293ffeb8d2b3f41ba435f87bd293f521cd784d734
+    source_sha256: 1e0ec5621cef0d43eecbec6363c1d56641aed9b50a18bdfa78a0abb7f7ad0998
   - file: packages/render/src/contact.ts
     f: contact 关系渲染：不画线，改画接触标记（双短刻线+点击热区）
     r:

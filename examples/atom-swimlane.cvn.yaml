@@ -1,0 +1,45 @@
+covenant: "0.1"
+id: atom/swimlane
+profile: mixed@1
+
+meta:
+  title: 泳道示例（G7）
+  purpose: 三个横向泳道（列），frame.order 驱动列内成员顺序；布局由 axis/order 声明驱动
+  non_goals: [不嵌套/不做矩阵网格]
+  rev: 1
+
+elements:
+  - { id: e.plan, kind: component, name: 规划, summary: 规划阶段, tech: ts }
+  - { id: e.design, kind: component, name: 设计, summary: 设计阶段, tech: ts }
+  - { id: e.build, kind: component, name: 实现, summary: 实现阶段, tech: ts }
+  - { id: e.test, kind: component, name: 测试, summary: 测试阶段, tech: ts }
+  - { id: e.dev, kind: component, name: 开发, summary: 开发活动, tech: ts }
+  - { id: e.review, kind: component, name: 评审, summary: 评审活动, tech: ts }
+
+relations:
+  - { id: r.plan-design, kind: flow, from: e.plan, to: e.design, summary: 进入设计 }
+  - { id: r.build-test, kind: flow, from: e.build, to: e.test, summary: 进入测试 }
+
+frames:
+  - id: f.phase-plan
+    kind: swimlane
+    name: 规划列
+    axis: horizontal
+    members: [e.plan, e.dev]
+    order: [e.plan, e.dev]
+  - id: f.phase-build
+    kind: swimlane
+    name: 实现列
+    axis: horizontal
+    members: [e.build, e.review]
+    order: [e.build, e.review]
+  - id: f.phase-test
+    kind: swimlane
+    name: 测试列
+    axis: horizontal
+    members: [e.test, e.design]
+    order: [e.test, e.design]
+
+views:
+  - id: v.main
+    title: 三列泳道

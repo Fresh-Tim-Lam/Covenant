@@ -75,7 +75,8 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 8 | bundle 接线 projection | ✅ 已合并 | site-html.ts 共用 renderSiteHtml；590 tests |
 | 9 | `covenant ns list/describe`（E3） | ✅ 已合并 | ns.ts 293 行 + 15 tests；605 tests；index.ts 647 行 |
 | 10 | G5 crossings 派生 + viewer 显示 | ✅ 已合并 | projectCrossings + script-crossings.ts + 5 tests；F10 9/9；610 tests |
-| 11 | G4 图例（形状/线型条目 + 折叠） | ✅ 已合并 | projectLegend + script-legend.ts + 5 tests；F11 11/11；615 tests |
+| 11 | G4 图例 | ✅ 已合并 | projectLegend + script-legend.ts + 5 tests；F11 11/11；615 tests |
+| 12 | G7 泳道（layout axis/order） | ✅ 代码已合并（**dist 未重建**，等 L6 后 build） | swimlane.ts 106 行 + 6 tests；621 tests；无 axis 原路径 |
 
 ## 7. 上下文压缩/中断恢复
 
