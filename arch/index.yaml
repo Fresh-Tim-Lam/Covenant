@@ -446,7 +446,7 @@ entries:
       - 机器只更新哈希，不编造 F/R/A/S 语义
     source_sha256: b38ada0fb03f59488f84ad6b1debb75f374a975086b1593dea2917a4c30c7714
   - file: packages/cli/src/index.ts
-    f: 命令入口：路由与子命令（check 等已拆至 check.ts）
+    f: 命令入口：路由（build/check/usage 已拆分）
     r:
       - packages/core/src/index.ts
       - packages/validate/src/index.ts
@@ -469,7 +469,32 @@ entries:
     a: []
     s:
       - 退出码 0/1/2/3/4 是门禁契约，改动需同步 gate-spec
-    source_sha256: c4aa59f76d1fb4aea82d09285dd87ac3956975b5b9ffc31c6d6d3bb677a3245c
+    source_sha256: e2548afa1a8f9b913f7d4a822c20fe147942bd3529c438e87a45fdc45d570a01
+  - file: packages/cli/src/build.ts
+    f: build 命令：校验+布局+renderHtml 并注入 namespace projection
+    r:
+      - packages/core/src/index.ts
+      - packages/layout/src/index.ts
+      - packages/render/src/index.ts
+      - packages/cli/src/load.ts
+      - packages/cli/src/exit-codes.ts
+      - packages/cli/src/namespaces.ts
+      - packages/cli/src/namespace-files.ts
+      - packages/cli/src/usage.ts
+    a:
+      - packages/cli/src/index.ts
+    s:
+      - 无 use/projection 不传=字节级现状；projection 冲突仅 warning
+    source_sha256: c658d5f73df4f82a6539a5148ab3666f392b0b2e7cc0389e78f8cd1415f36e9a
+  - file: packages/cli/src/usage.ts
+    f: covenant --help 唯一帮助文本
+    r: []
+    a:
+      - packages/cli/src/index.ts
+      - packages/cli/src/build.ts
+    s:
+      - 新命令必须同步此处
+    source_sha256: c3524f84998086c29b9a53af10a00639dded3559656108e89479697097228694
   - file: packages/cli/src/manifest.ts
     f: covenant.yaml 的 use/alias/旧 profiles 读取与形状校验
     r:
@@ -482,16 +507,17 @@ entries:
       - 无 use 直接短路，旧 profiles/无清单行为=现状
     source_sha256: 00648dec674db69aa01920422f1694e299978a5f20a079f313ca442668ac5ab7
   - file: packages/cli/src/namespaces.ts
-    f: use 引用/版本 + alias/裸名 + merge 校验
+    f: use 引用/版本 + alias/裸名 + merge 校验 + projection 汇总
     r:
       - packages/profile/src/index.ts
       - packages/cli/src/manifest.ts
       - packages/cli/src/namespace-files.ts
     a:
       - packages/cli/src/check.ts
+      - packages/cli/src/build.ts
     s:
       - ns/* 错误码（use-missing/use-version/major-conflict/kind-conflict/alias-*/profile-migrate）
-    source_sha256: 2589d7799ff55404a444f54ef8784484889b08645549679d3e0ac5c3fb771151
+    source_sha256: 923db5eff84770813e4292bef80fe1395be467f229d508b638ab584a5192fbf6
   - file: packages/cli/src/namespace-files.ts
     f: namespace 文件发现与读取（conventions/*.namespace.yaml|*.graph.yaml）
     r:
@@ -500,9 +526,10 @@ entries:
     a:
       - packages/cli/src/namespaces.ts
       - packages/cli/src/bridge.ts
+      - packages/cli/src/build.ts
     s:
       - 只发现与读取，不校验引用/别名（由 namespaces.ts 负责）
-    source_sha256: f04532b195d8f2d16988a0d348da231189a4e2cc89c01055ff12916e8f85a70d
+    source_sha256: aa02f08a6e3ed6a2282fdcbdd0070a7d5c3d8c000643042f4aca58d587d3ac30
   - file: packages/cli/src/check.ts
     f: check 命令：扫描/汇总/退出码 + 项目 namespace 校验接线
     r:
@@ -672,7 +699,7 @@ entries:
       - 无 owner 时 routing=UNROUTED_ATTENTION（ownerId 省略）
       - 只桥接 status=open 的批注
       - E2：启用 namespace 时记录 x-namespace + 全限定 acceptance；无 namespace=现状
-    source_sha256: 96b9cbf9e93eedd0c86808117ec91d1a34826361b6faf5b8ef89e62789851d2e
+    source_sha256: 8c4b8cb8cdb2a3df6ad9a3644be905ec1063d23de980b6d48cc49d7c5d9966c2
   - file: packages/editor/src/index.ts
     f: 受控语义编辑：set 属性/pins + YAML 序列化 + 统一 diff
     r:

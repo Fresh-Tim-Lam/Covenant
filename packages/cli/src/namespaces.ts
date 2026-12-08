@@ -169,3 +169,54 @@ function canonicalAliasTarget(
   }
   return hit.namespace ? `${hit.namespace}::${target}` : undefined;
 }
+
+/** render 侧 projection 规格（与 @covenant/render `SiteOptions.projections` 结构兼容；该类型未从 render barrel 导出）。 */
+export interface ProjectionSpec {
+  intent?: string[];
+  impl?: string[];
+  level?: Record<string, string>;
+}
+
+export interface NamespaceProjectionResult {
+  /** 按元素/关系 kind 汇总的 projection；无 use / 无声明 / 无 projection 段时为 undefined */
+  projections?: Record<string, ProjectionSpec>;
+  /** 不阻塞 build 的 namespace findings（projection 冲突等） */
+  warnings: Finding[];
+}
+
+/**
+ * 汇总项目 namespace 的 `projection` 段，供 `build` 传给 renderHtml（task-44）。
+ * 无 `use`、无合法声明、或声明未含 projection → `projections` 为 undefined（调用方不传 → 产物字节级不变）。
+ */
+export function loadNamespaceProjections(root: string): NamespaceProjectionResult {
+  const { config, findings } = readManifest(root);
+  if (!config) return { warnings: [] };
+  const { elementDecls } = discoverDeclarations(root, findings);
+  const used = resolveUseRefs(config.useElement, "element", elementDecls, findings);
+  if (used.length === 0) return { warnings: [] };
+  const merged = mergeNamespaces(used);
+  // projection 冲突（intent/impl 重叠等）由 loader 报 finding；build 只提示、不失败
+  const warnings = merged.findings.filter((f) => f.code.startsWith("ns/projection"));
+  const namespace = merged.namespace;
+  const projection = namespace?.projection;
+  if (!namespace || !projection) return { warnings };
+
+  const kinds = new Set<string>();
+  for (const key of [...Object.keys(namespace.elements), ...Object.keys(namespace.relations)]) {
+    const sep = key.indexOf("::");
+    if (sep >= 0) kinds.add(key.slice(sep + 2));
+  }
+  if (kinds.size === 0) return { warnings };
+
+  const spec: ProjectionSpec = {};
+  if (projection.intent.length > 0) spec.intent = [...projection.intent];
+  if (projection.impl.length > 0) spec.impl = [...projection.impl];
+  if (projection.level && Object.keys(projection.level).length > 0) spec.level = { ...projection.level };
+  if (!spec.intent && !spec.impl && !spec.level) return { warnings };
+
+  const projections: Record<string, ProjectionSpec> = {};
+  for (const kind of kinds) {
+    projections[kind] = { ...spec, ...(spec.level ? { level: { ...spec.level } } : {}) };
+  }
+  return { projections, warnings };
+}

@@ -22,35 +22,10 @@ import { EXIT, EXIT_SERVE } from "./exit-codes";
 import { cmdCheck } from "./check";
 import { cmdAlign } from "./align";
 import { cmdBridge } from "./bridge";
+import { cmdBuild } from "./build";
+import { usage } from "./usage";
 
 const VERSION = COVENANT_VERSION;
-
-function usage(): string {
-  return [
-    "covenant — 契约式架构图示语言 CLI",
-    "",
-    "用法:",
-    "  covenant check <file-or-dir>... [--strict] [--json]",
-    "  covenant render <file.cvn.yaml> [-o out.svg]",
-    "  covenant build <file-or-dir>... [-o out.html]",
-  "  covenant bundle <file-or-dir>... [-o outdir]   打成一整套图（index.html + manifest.json + views/*.svg）",
-    "  covenant apply <doc.cvn.yaml> <patch.json> [--by actor] [--dry-run]",
-    "  covenant apply-bundle <all.patches.json> [--root <dir>] [--by actor] [--dry-run]",
-    "  covenant patch-check <doc.cvn.yaml> <patch.json> [--actor human:|ai:] [--json]",
-    "  covenant diff <a.cvn.yaml> <b.cvn.yaml> [--json]",
-    "  covenant index [--write] [--json]",
-    "  covenant ai brief <doc> [--json]",
-    "  covenant ai annotate <doc> --target <id> --title <t> [--body ...] [--actor ai:name] [-o patch.json]",
-    "  covenant adr [dir] [--json]",
-    "  covenant serve [dir] [--port 4173] [--host 127.0.0.1]",
-    "  covenant edit <doc> <edits.json> [--out <file>] [--diff] [--accept] [--actor human:you]",
-      "  covenant doctor [--json]",
-    "  covenant align <file-or-dir>... [--json]        设计与实现对齐计算（covenant/alignment/v1，不写回）",
-    "  covenant bridge chorus <file-or-dir>... --out <file>   open 批注 → chorus/annotation-task/v1 JSONL",
-    "",
-    "退出码: 0 通过 / 1 有 error / 2 仅 warning 且 --strict / 3 工具失败 / 4 门禁自身异常",
-  ].join("\n");
-}
 
 function cmdRender(args: string[], out?: string, viewId?: string): number {
   const input = args[0];
@@ -105,76 +80,6 @@ function cmdRender(args: string[], out?: string, viewId?: string): number {
   writeFileSync(outPath, svg, "utf8");
   console.log(
     `rendered ${relative(process.cwd(), outPath)}  (${svg.length} bytes, ${result.width}×${result.height}, ${Object.keys(result.nodes).length} nodes, ${result.edges.length} edges)`,
-  );
-  return EXIT.OK;
-}
-
-function cmdBuild(args: string[], out?: string): number {
-  if (args.length === 0) {
-    console.error("build 需要目标目录或文件\n");
-    console.error(usage());
-    return EXIT.TOOL_FAILURE;
-  }
-  let files: string[];
-  try {
-    files = [...new Set(args.flatMap(collectFiles))].sort();
-  } catch (e) {
-    console.error(`无法读取目标: ${(e as Error).message}`);
-    return EXIT.TOOL_FAILURE;
-  }
-  if (files.length === 0) {
-    console.error("build: 没有找到 .cvn.yaml 文件");
-    return EXIT.GATE_FAILURE;
-  }
-
-  const views: DocView[] = [];
-  for (const file of files) {
-    const display = relative(process.cwd(), file) || file;
-    let loaded: { doc?: CovenantDoc; findings: Finding[] };
-    try {
-      loaded = loadDoc(file);
-    } catch (e) {
-      console.error(`读取失败 ${display}: ${(e as Error).message}`);
-      return EXIT.TOOL_FAILURE;
-    }
-    const errors = loaded.findings.filter((f) => f.severity === "error");
-    if (!loaded.doc || errors.length > 0) {
-      console.error(`拒绝构建 ${display}：先修正校验错误`);
-      for (const f of errors) console.error(renderFinding(f));
-      return EXIT.ERROR;
-    }
-    const docViews = loaded.doc.views ?? [];
-    const effectiveViews = docViews.length > 0 ? docViews : [undefined];
-    for (const v of effectiveViews) {
-      const selection = selectView(loaded.doc, v);
-      const result = layout(loaded.doc, {
-        direction: v?.layout?.direction,
-        rankGap: v?.layout?.spacing?.rank,
-        nodeGap: v?.layout?.spacing?.node,
-        pins: v?.layout?.pins,
-        includeIds: selection.elementIds,
-        includeRelationIds: selection.relationIds,
-      });
-      views.push({
-        doc: loaded.doc,
-        viewId: v?.id,
-        viewTitle: v?.title,
-        svg: renderSvg(loaded.doc, result, {
-          title: v?.title ?? loaded.doc.meta?.title,
-          view: v, // 与 cmdRender/cmdBundle 一致：preset（如 junction）必须随视图传入
-          showBadges: false, // 角标由浏览器端统一绘制（含新加的批注）
-        }),
-        layout: result,
-      });
-    }
-  }
-
-  const html = renderHtml(views, { title: views[0]?.doc.meta?.title });
-  const outPath = resolve(out ?? "dist/covenant.html");
-  mkdirSync(dirname(outPath), { recursive: true });
-  writeFileSync(outPath, html, "utf8");
-  console.log(
-    `built ${relative(process.cwd(), outPath)}  (${views.length} docs, ${(html.length / 1024).toFixed(1)} KB)`,
   );
   return EXIT.OK;
 }

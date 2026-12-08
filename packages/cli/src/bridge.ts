@@ -15,13 +15,12 @@
  *   - 项目未启用 namespace 时，记录与历史完全一致（无 x-namespace、acceptance 不变）——
  *     旧消费方与 `chorus/task-record/v1` 不受影响（新增字段为可选 x- 扩展）。
  */
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { dirname, relative, resolve } from "node:path";
 import type { AnnotationDef, CovenantDoc } from "@covenant/core";
 import { collectFiles, loadDoc } from "./load";
 import { EXIT } from "./exit-codes";
-import { MANIFEST_FILE } from "./manifest";
-import { declaredElementNamespaces } from "./namespace-files";
+import { declaredElementNamespaces, findProjectRoot } from "./namespace-files";
 
 const SCHEMA = "chorus/annotation-task/v1";
 
@@ -47,22 +46,6 @@ interface RecordContext {
   namespace?: string;
   /** acceptance 类型名：全限定 `ns::kind` 或裸 kind；项目未启用 namespace 时不加（保持现状） */
   typeLabel?: string;
-}
-
-/** 从 bridge 目标向上找项目根（以 covenant.yaml 为锚点）；找不到返回 undefined。 */
-function findProjectRoot(target: string): string | undefined {
-  let dir = resolve(target);
-  try {
-    if (statSync(dir).isFile()) dir = dirname(dir);
-  } catch {
-    return undefined;
-  }
-  for (;;) {
-    if (existsSync(join(dir, MANIFEST_FILE))) return dir;
-    const parent = dirname(dir);
-    if (parent === dir) return undefined;
-    dir = parent;
-  }
 }
 
 /** 文档 `profile:` 命中项目已声明 element namespace 时的命名空间身份（v0: name@major）。 */

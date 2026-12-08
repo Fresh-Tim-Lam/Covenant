@@ -6,9 +6,9 @@
  * 解析口径：@covenant/profile `parseNamespace`（六段 schema；错误码 ns/*）。
  * 消费方：namespaces.ts（`check` 校验）与 bridge.ts（E2 记录命名空间身份）。
  */
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import type { Dirent } from "node:fs";
-import { join, relative } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { parseNamespace } from "@covenant/profile";
 import type { Finding } from "@covenant/core";
 import type { NamespaceDef } from "@covenant/profile";
@@ -50,6 +50,22 @@ function readdirSafe(dir: string): Dirent[] {
     return readdirSync(dir, { withFileTypes: true });
   } catch {
     return [];
+  }
+}
+
+/** 从目标（文件/目录）向上找项目根（以 covenant.yaml 为锚点）；找不到返回 undefined。 */
+export function findProjectRoot(target: string): string | undefined {
+  let dir = resolve(target);
+  try {
+    if (statSync(dir).isFile()) dir = dirname(dir);
+  } catch {
+    return undefined;
+  }
+  for (;;) {
+    if (existsSync(join(dir, MANIFEST_FILE))) return dir;
+    const parent = dirname(dir);
+    if (parent === dir) return undefined;
+    dir = parent;
   }
 }
 

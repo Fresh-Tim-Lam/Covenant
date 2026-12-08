@@ -68,10 +68,11 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 1 | P0-4 profile catalog（task-36） | core-owner | element-factory-v0 §3.1 | 无 |
 | 2 | P0-4 viewer 表单迁移（`DATA.factory` 投影 + 表单/工具栏改读 + 回退开关） | diagram-owner | element-factory-v0 §4/§5 | #1 |
 | 3 | task-1 profile/validate 拆分（保持公开 API） | core-owner | AGENTS L12 | #2 后（避免撞写域） |
-| 4 | B 批后续：CLI namespace 校验 + contact 语义消费 + contact 渲染 + bridge 身份 | ✅ 已合并 | 572 tests；F9 剧本 10/10；dist 26 docs |
+| 4 | B 批（完整）：身份表 + namespace 格式 + loader + CLI 校验 + contact（schema→alignment→渲染）+ bridge 身份 + projection 消费 | ✅ 已完成 | 586 tests；dist 26 docs；F9 10/10 |
 | 5 | 每批次 L5.5 剧本（feature8-*）+ L6 用户点检清单 | diagram-owner/Lead | interaction 报告 | 随批次 |
 | 6 | ~~技术债：catalog 再导出 + projection 包名导入~~ | ✅ 已解 | task-1 补齐 + Lead 修 import | 完成 |
 | 7 | B3（冻结中） | — | cdv-v0.5.0-plan §3.1 | 用户 L6 指令 |
+| 8 | bundle 命令接线 projection（task-44 未接，范围外小任务） | iface-owner | build.ts 注 | 低 |
 
 ## 7. 上下文压缩/中断恢复
 
