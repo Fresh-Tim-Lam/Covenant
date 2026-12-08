@@ -88,3 +88,10 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 - L6 用户点检（Agent 不得替代）；
 - B3 启动门禁；
 - 设计冲突需要人裁决（如"图不分种类"是否推翻既有 D3）。
+
+## 9. AOCI 认知维护状态（2026-12-09 记录）
+
+- oci_maintain 返回 **blocked**：code_drift.missing = 305（.agents/skills/modern-web-guidance/** 不在项目内，属用户级技能库）、stale = 48、unbaselined = 305；managed_scope.aligned=true 但 cognition_state=uncertain。
+- **这是既有 scope 债务，非本批次引入**（本批次新增的 19 个测试文件属 observed_new，待 scope 策略处理）。
+- 处理方式：不改 scope 策略（属治理裁决），不强行 acknowledge；**让失败可见**（L6）。下次维护前需先解决 .agents/skills 的 scope 归属（移出 scope 或补齐文件）。
+- 本批次业务产物的 FRAS 索引（rch/index.yaml）已由 pnpm index --write 维护并通过 erify。
