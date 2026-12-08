@@ -1,7 +1,7 @@
 # 任务计划（plan）
 
 > **规则**：状态仅取 `待办 / 进行中 / 已完成 / 阻塞` 四值。完成项必须写**证据**（文件路径、命令、输出摘要）；只做过静态检查必须标"仅静态、未运行"，不得写成"已通过"。
-> **更新时刻**：2026-11-03 21:08 +08:00（最近：T48 侧栏分组完成（dist 已重建））；**维护**：todo-scribe；**负责人**：lead（T5 由 todo-scribe）。
+> **更新时刻**：2026-12-08 23:58 +08:00（最近：v0.5.0 B 批收尾——命名空间/原子/工厂/图例/crossings；L6 用户点检与 B3 冻结等待）；**维护**：todo-scribe；**负责人**：lead（T5 由 todo-scribe）。
 > **依据**：本文件的"证据"列只引用**只读检查**所见，实现与验证由 lead 负责。
 
 ## 状态图例
@@ -186,6 +186,36 @@
 - **kit 必须自带 `schema/` 作为仓库根锚点（已修，需防回归）**：干净目录实测时发现无 schema 会找不到根；kit 已打包 `schema/kernel.schema.json` + `schema/README.md`；后续改 kit 内容/路径时须保持该锚点（T40 修复点）。
 - **两套分发范式安全边界不同（本地可信 vs GitHub 公开）**：本地可直写 inbox/`edit:serve`；GitHub 外部**不可信**——Issue 只收需求、代码走 PR+CI+评审、不假设本地服务；发布需 Release 资产 sha256/SBOM/SECURITY 等（详见 `docs/guides/distribution-paradigm.md`），**不要把本地特权流程套到公开渠道**。
 
+## 2026-12 批次进度（v0.5.0：CDV / 命名空间 / 原子模型 / 图例）
+
+> **说明**：本批次项**未沿用 T0–T49 编号**（按 [auto-run-runbook.md](../docs/design/auto-run-runbook.md) §6 队列推进）；状态口径：`已完成`=有 commit/产物可指、`等待`=依赖用户、`未做`=明确不做或未启动。
+> **当前基线**（AGENTS.md §4）：`pnpm test` **615 tests**、`dist/covenant.html` **26 docs**、`pnpm verify` 全绿、`pnpm agent:audit` 无 FAIL。
+> **批次范围**：CDV 交流底座 v0.5.0 = A 批（原子 schema）+ P0（原子交互）+ P0-4（元素工厂）+ B 批（命名空间/身份/contact/bridge/projection）+ P1 小项（E3/G5/G4）。
+
+| 项 | 状态 | 证据（commit / 产物） |
+|---|---|---|
+| A 批：原子 schema 7 项（`labels` 附着协议 / `representation` / `role` / `frame` 结构） | 已完成 | schema/contract commit `c174dea`；gate 支持 `8aa7c9b`；`schema/kernel.schema.json` 18,601 B |
+| P0-1~P0-3：整边/段选择、边标签可点选、frame 只读选择/批注 | 已完成 | commit `4cf14ef`；F7 剧本 34/34 |
+| P0-4 元素工厂 catalog（profile 侧唯一入口） | 已完成 | `packages/profile/src/catalog.ts` + `catalog.test.ts`；commit `6f3a7b8`（FRAS 补条目）；504 tests |
+| P0-4 viewer 表单迁移（三处硬编码 → catalog + 回退开关） | 已完成 | commit `f5adaa7`；`DATA.factory` 投影；F8 22/22；512 tests |
+| task-1 profile 拆分（921→20 行 barrel，12 文件 ≤160） | 已完成 | commit `a09facc`；512 tests；满足 AGENTS L12 文件粒度 |
+| B 批：四类身份 + `namespace.schema.json` 六段 + loader | 已完成 | commit `0c6c98d`；`schema/namespace.schema.json` 6,017 B；`packages/profile/src/{namespace,namespace-parse,namespace-merge,namespace-types}.ts`；`docs/audits/declaration/namespace-identity.md`；531 tests |
+| B 批：CLI `check` 接 namespace 文件校验（`use`/`alias`/`conventions` 声明） | 已完成 | commit `b05b8c1`；`packages/cli/src/namespace-files.ts` |
+| B 批：contact 语义（schema→validate→alignment→渲染） | 已完成 | commits `2dd0b29`（validate/alignment）+ `be34166`（render 接触标记）；`docs/audits/declaration/contact-consumption.md`；F9 10/10 |
+| B 批：bridge 身份（namespace 身份 + namespace 文件发现拆分） | 已完成 | commits `2493e6d` + `f844964`（FRAS 语义补正） |
+| B 批：projection 消费（声明驱动，render/build/bundle 共用） | 已完成 | commits `9cd1166`（renderHtml 注入 + CDV 双区按 intent/impl 分区）+ `ffa6e1f`（build 接线）+ `ef6b6ba`（bundle 接线，共用 `renderSiteHtml`）；590 tests |
+| P1 E3：`covenant ns list / ns describe`（六段摘要 + merge 规范化） | 已完成 | commit `0ce7627`；`packages/cli/src/ns.ts`（六段：elements/relations/requiredProps/contact/projection/diagramRelations）+ 15 tests；605 tests |
+| P1 G5：线穿区域 crossings 派生（投影）+ viewer 显示 | 已完成 | commit `1588f7f`；`projectCrossings` + `script-crossings.ts` + 5 tests；F10 9/9；610 tests |
+| P1 G4：图例（形状/线型条目 + 折叠）+ F11 剧本 | 已完成 | commit `f069b3a`；`projectLegend` + `script-legend.ts` + 5 tests；F11 11/11；615 tests |
+| **等待**：L6 用户点检 | **等待（用户）** | 点检清单：图例 / contact / crossings / P0 交互 / `ns` 命令；L5.5 剧本 F7–F11 已绿，但 **L6 用户点检 Agent 不得替代**（AGENTS §4 铁律 3） |
+| **等待**：B3（CDV profiles/示例） | **冻结（等用户指令）** | runbook §2/§6 #7；启动门禁=「CDV B2 L6 OK，开 B3」 |
+| **未做**（v0 不做 / 后续批次）：G7 泳道轴向/顺序、snapshot 回放、C1–C3（port / 区域包含线 / 节点 compartment） | **未做** | `atom-model-v0.md` §7/§10（C1–C3）、§8（G1–G7）；U2 缺口清单（`docs/audits/atom-model-fgh.md`）——v0 只做契约+校验+边界标记，不做自动吸附/几何求解 |
+
+**本批次风险**：
+- **命名空间/投影仍是 v0 契约**：四类身份与六段声明已经有 schema+loader+CLI，但**跨项目存储/官方列表/自动发现未做**（namespace-model-v0 §5/§7 边界）；对外发布前需补迁移说明。
+- **L6 未点检 = 交互未最终验收**：F7–F11 剧本全绿只是必要条件，真实浏览器手感/图例/contact 视觉需用户点检。
+- **B3 冻结**：CDV profiles/示例未启动；解冻前不得改 `dist/**` 口径与示例。
+
 ## 计划维护记录
 
 | 日期 | 变更 | 记录人 |
@@ -229,3 +259,4 @@
 | 2026-11-03 20:59 +08:00（lead 实测同步 #36） | R-038（多段连线=多数据元素可加段级批注；小窗连边中点）、R-039（hover 闪色需状态设计）→ 新增 **T45 已完成**（`annotation.target.segment` 契约 + layout segmentCount/Midpoint + render 段 badge + gate/segment·segment-kind + viewer 多段窗/热区/导出；commit `3abbb20`+`64fa645`）、**T46 已完成**（引导线弧长 t=0.5，commit `00e96e2`）、**T47 已完成**（hover 色忆 400ms + relatedTarget 区域感知 + 目标键收敛，commit `64fa645`）；新增 **D-053**（段语义=下标、gate 不验上界、P1 warning）、**D-054**（hover 状态机）；批注 12/12 resolved（`53297bc`）；多小窗设计入自身架构（system rev4 `v.viewer`、rev8 self，`586bbfe`）；open-questions 清理已解决项（Q3/Q9 git init 关闭）；风险新增"段索引布局漂移（P1）""真实浏览器段热区手感待验"；基线 317 tests / CI success | todo-scribe |
 | 2026-11-03 21:02 +08:00（lead 同步 #37） | R-040（看板=架构图查看器命名；侧栏分组；一人一模块）→ 新增 **T48 进行中**（viewer-owner；`html.ts` 已实现 GROUP_ORDER/docGroup/groupFromId/.views-group，**dist 待重建；本行已被 #38 更正**）、**T49 已完成**（`docs/team/architecture-team.md` §6 20 行责任人表 + 职责四条，commit `ea738b6`）；新增 **D-055**（看板命名约定 + 一人一模块责任制）；Q16 保持（v.libs 待定） | todo-scribe |
 | 2026-11-03 21:08 +08:00（lead 更正 #38） | **T48 → 已完成**：dist 已重建（commit **ba5157a**），`dist/covenant.html` **296,708 B** @21:04:54，`views-group` **12** / `views-group-title` **4** / `data-group` 3（静态复核一致）；移除风险"T48 分组仅源码、dist 未重建"；口径更正：covenant-self **rev 8**（非 7）、covenant.html **296,708 B**（打印 274.4 KB 为字符数口径）、arch.html 静态实测 **235,671 B**（lead 报 234,767——**口径待确认**，以磁盘为准记录） | todo-scribe |
+| 2026-12-08 23:58 +08:00（task-49 收尾 #39） | 补记 **2026-12 批次进度（v0.5.0）**：A 批 schema/gate、P0-1~P0-3、P0-4 catalog + viewer 迁移、task-1 拆分、B 批（四类身份+namespace 六段+loader、CLI check、contact 语义+渲染、bridge 身份、projection 消费）、P1 E3/G5/G4 均已完成（证据到 commit/产物）；**等待** L6 用户点检与 B3 冻结；**未做** G7 泳道/snapshot 回放/C1–C3；基线 615 tests / dist 26 docs。同步修 `pnpm agent:audit` **A5 WARN**（plan.md 落后于最后派发）| todo-scribe |
