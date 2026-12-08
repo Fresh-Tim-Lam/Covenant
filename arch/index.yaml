@@ -472,10 +472,11 @@ entries:
       - 无 use 直接短路，旧 profiles/无清单行为=现状
     source_sha256: 00648dec674db69aa01920422f1694e299978a5f20a079f313ca442668ac5ab7
   - file: packages/cli/src/namespaces.ts
-    f: conventions 声明发现 + use 引用/版本 + alias/裸名 + merge 校验
+    f: use 引用/版本 + alias/裸名 + merge 校验
     r:
       - packages/profile/src/index.ts
       - packages/cli/src/manifest.ts
+      - packages/cli/src/namespace-files.ts
     a:
       - packages/cli/src/check.ts
     s:
@@ -488,6 +489,7 @@ entries:
       - packages/profile/src/index.ts
     a:
       - packages/cli/src/namespaces.ts
+      - packages/cli/src/bridge.ts
     s:
       - 只发现与读取，不校验引用/别名（由 namespaces.ts 负责）
     source_sha256: f04532b195d8f2d16988a0d348da231189a4e2cc89c01055ff12916e8f85a70d
@@ -651,12 +653,15 @@ entries:
     r:
       - packages/cli/src/load.ts
       - packages/cli/src/exit-codes.ts
+      - packages/cli/src/manifest.ts
+      - packages/cli/src/namespace-files.ts
     a:
       - packages/cli/src/index.ts
     s:
       - 字段按 Chorus chorus/task-record/v1 适配：ownerId、acceptance 字符串 + acceptance_items、无任务 id
       - 无 owner 时 routing=UNROUTED_ATTENTION（ownerId 省略）
       - 只桥接 status=open 的批注
+      - E2：启用 namespace 时记录 x-namespace + 全限定 acceptance；无 namespace=现状
     source_sha256: 96b9cbf9e93eedd0c86808117ec91d1a34826361b6faf5b8ef89e62789851d2e
   - file: packages/editor/src/index.ts
     f: 受控语义编辑：set 属性/pins + YAML 序列化 + 统一 diff
