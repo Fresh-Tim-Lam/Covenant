@@ -209,3 +209,4 @@
 - [docs/reference/hard-constraints.md](docs/reference/hard-constraints.md) — 12 条硬约束
 - [docs/reference/glossary.md](docs/reference/glossary.md) — 术语表
 - [docs/prompts/paradigm-spec-v2.md](docs/prompts/paradigm-spec-v2.md) — 范式规范（本仓库应遵守）
+- **`.agents/skills/modern-web-guidance/`** — **前端/查看器开发必读**：Google Chrome 官方现代 Web 最佳实践资料包（216 文件，含 CSS/可访问性/表单/性能等 guide，来源 `GoogleChrome/modern-web-guidance`，锁定 `skills-lock.json`）；更新：`npx modern-web-guidance@latest install`（`-y --telemetry=false`）。

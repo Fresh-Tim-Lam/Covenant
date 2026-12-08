@@ -44,3 +44,4 @@ team/trajectory/
 .gh-token
 docs/audits/interaction/**/*.png
 .serve-log.txt
+.claude/
