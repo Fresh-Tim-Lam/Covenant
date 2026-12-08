@@ -67,6 +67,15 @@ StoredTask: id / title / acceptance?: string / writeScopes: string[] / evidence:
 
 **B2 验收**：D3/D4/D5/D8 + DOM 测试 + golden。
 
+## 3.1 B3 启动门禁（用户指令，2026-12-08）
+
+**B3 不得自动启动**。前置条件：
+
+1. B2 技术交付已收下（html.ts 持平 1948、门禁与 L5.5 通过）——**已满足**（commit `436600e`）；
+2. **用户本人 L6 点检通过**，并明确回复「**CDV B2 L6 OK，开 B3**」——**未满足**，B3 保持未启动。
+
+> L6 人验不可由 Agent 代替（AGENTS.md §4 铁律）。用户确认前，不派 B3 任务、不建 profile pack、不动六层视图示例。
+
 ### B3 profiles 与示例
 
 | 内容 | 对应交付 |
