@@ -167,8 +167,29 @@ v0 只落地**使用层面**：全限定引用 + 项目别名 + 歧义报错。
 | `covenant.yaml documents` | 图命名空间组织的雏形，v0 复用 + 扩展图间关系 |
 | `bridge chorus`（CDV B1） | 批注→任务通道不变；命名空间可作为任务上下文（v1） |
 
-## 10. 下一步（未启动）
+## 10. 评审收敛记录（2026-12-08，两份交叉评审）
 
-1. 用户复核 §8 三个默认值；
+> 评审报告：[arch-guard 规范评审](audits/spec-review/namespace-spec-review.md)（12 风险 / 11 遗漏 / P0×5）· [arch-owner 对抗评审](audits/spec-review/adversarial-review.md)（逐条判定 + E1–E5）。Lead 验收结论如下，**不改变 §10.1 的待拍板状态**。
+
+**交叉一致成立（可信）**：R1 图级 `profile:` 与项目级继承冲突 · R2 元素命名空间粒度与 C4 多缩放需限定 · R3 图命名空间 instance/package 未区分 · R4 图间关系端点无 ID 契约 · R6 属性/包名冲突规则不全 · R7 版本语义未定 · R8 内容哈希规范化未定 · R10 项目清单无 schema/消费者 · R11 术语"命名空间"三义。
+
+**经对抗修正**：R12（裁决矛盾）**过时**——主证据已由 `4f2343d` 修复，残留三处已随 `401dda4` 同步；R9"必须执行第三方代码"**依据过强**（闭集规则可纯数据化）；R5 的 expand 传递性/references 非传递**缺标准直接依据**（v0 只做方向、complement 对称、同对图唯一键）。
+
+**重排后的优先级（待用户拍板）**：
+1. **P0-A（最高）**：身份/作用域统一（project / graph NS / document / element NS 四类身份）+ 命名空间粒度 A/B 选择；
+2. **P0-B**：版本与锁协议（`name@major` + 包 SemVer + lock 字段）；
+3. **P1**：图间关系形式语义（方向/对称/唯一键）、命名空间加载与安全模型、跨命名空间解析、项目清单 schema、哈希规范化；
+4. **P2**：术语表、审计内嵌、迁移矩阵。
+
+**跨层新增问题（对抗评审提出，真实风险）**：
+- **E1** 命名空间专有属性与 CDV alignment 脱节：B2 用 `relation.props.duration/closeReason` 做投影，但命名空间二层无"哪些属性属于 intent/impl"的声明，alignment 只读内核字段 → pack 上线后可能"形式绿、语义空"。**待决**：v0 只投影内核字段 + props 约定，或 namespace.yaml 增 `projection` 段。
+- **E2** Chorus bridge 记录缺命名空间身份（跨命名空间同名 kind 验收歧义）→ 建议 `x-namespace` 承载。
+- **E3** 无 `ns describe`/词表投影 → agent 自定义命名空间后只能猜 kind。
+- **E4** 项目级 alias 不在交付物内（单文件 HTML 不自解释）→ build 时内嵌 resolved namespaces + aliases。
+- **E5** CDV B3 计划与命名空间修订不同步 → 已在 `cdv-v0.5.0-plan.md` §3 B3 标注 superseded。
+
+## 10.1 下一步（未启动）
+
+1. **待用户拍板**：P0-A 身份/作用域口径 + 命名空间粒度 A/B（决定 R1/R2 能否解）、P0-B 版本与锁方向、E1 投影契约（v0 只投影内核字段 vs 加 `projection` 段）；
 2. 细化到"歧义可判定"后，再讨论 schema（`namespace.yaml` 格式、`covenant.yaml` 扩展、`.cvn.yaml` 图间关系段）→ Ask First；
-3. B3 范围随之修订：原"5 个预置 profile pack"→"约定/命名空间引擎 + 3 个示例 + 六层视图示例"。B3 仍待用户「CDV B2 L6 OK，开 B3」。
+3. B3 范围随之修订：原"5 个预置 profile pack"→"命名空间引擎 + 3 个示例 + 六层视图示例"。B3 仍待用户「CDV B2 L6 OK，开 B3」。
