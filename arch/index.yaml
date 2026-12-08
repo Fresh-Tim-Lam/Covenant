@@ -46,6 +46,17 @@ entries:
     s:
       - 关系矩阵只允许词表内的源/目标 kind
     source_sha256: a7ff8addecf361b2562a44e4956d313275eb0bdac11a864b99d52b902cd9ba57
+  - file: packages/profile/src/catalog.ts
+    f: 元素工厂 catalog 投影（ProfileDef 到 ElementSpec 数据源）
+    r:
+      - packages/profile/src/index.ts
+      - packages/core/src/index.ts
+    a:
+      - packages/render/src/html.ts
+      - packages/cli/src/index.ts
+    s:
+      - shape 暂映射现有样式枚举；未知 kind 回退 box；不改变 ProfileDef 导出
+    source_sha256: d6a7268d28a8bc5d1f44bbc61b3a23be72cec3ae9b515fd7f51098ebcdb9d006
   - file: packages/validate/src/index.ts
     f: L1 schema / L2 完整性 / L3 剖面一致性校验
     r:
