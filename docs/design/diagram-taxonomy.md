@@ -204,5 +204,5 @@ RACI、甘特/里程碑、看板、价值流图。**结论：这些属于项目�
 
 ## 8. 范围结论
 
-- MVP **已定 D3 = 12 件套**（见 [open-questions.md](open-questions.md)）；其余 43 种按"新增剖面"增量扩展，不预铺。
+- MVP **已定 D3 = 12 件套**（见 [open-questions.md](open-questions.md)）；**2026-12-08 由 N1 修订：降为示例命名空间（见 [namespace-model-v0.md](namespace-model-v0.md)）**；其余 43 种按"新增剖面"增量扩展，不预铺。
 - 是否第一期就引入 ArchiMate / BPMN / IDEF（标准重、需求低频）？

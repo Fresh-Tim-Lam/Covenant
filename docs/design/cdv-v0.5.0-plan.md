@@ -78,6 +78,8 @@ StoredTask: id / title / acceptance?: string / writeScopes: string[] / evidence:
 
 ### B3 profiles 与示例
 
+> **⚠️ 2026-12-08 范围修订（superseded by [namespace-model-v0.md](namespace-model-v0.md) §10）**：原"5 个预置 profile pack"改为 **命名空间引擎 + 3 个示例命名空间（c4-context@1/sequence@1/er@1）+ 六层视图示例**。B3 仍受 §3.1 用户 L6 门禁约束，未启动。
+
 | 内容 | 对应交付 |
 |---|---|
 | 5 个 profile pack：`life-shell@1` / `agent-framework@1` / `protocol-channel@1` / `team-org@1` / `attention@1` | D8 |
