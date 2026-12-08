@@ -48,6 +48,47 @@ alias:
 - **v0 不做图级多归属**（图只属于本项目；跨项目共享走"同一命名空间被多个项目引用"）；
 - 图只声明自己用的**图种模板**（如 `context` / `sequence`），词表来自项目配置。
 
+### 2.2 元素定义（两层，当前实现）
+
+**层 1：内核通用字段**（所有命名空间共享，`packages/core/src/types.ts` 的 `ElementDef`）：
+
+| 字段 | 必填 | 含义 |
+|---|---|---|
+| `id` | ✅ | 稳定标识（`e.xxx`），跨图/补丁/批注引用 |
+| `kind` | ✅ | 元素类型（命名空间私有词表，见层 2） |
+| `name` / `summary` | ✅ | 显示名 / 职责（人-agent 读懂的关键） |
+| `tech` / `tags` / `props` | | 技术栈 / 标签 / 命名空间专有属性 |
+| `constraints` / `links` / `parent` / `ports` | | 约束 / 锚点 / 层级归属 / 连接点 |
+| `impl_status` / `evidence` | | 实现状态（CDV alignment）/ 实现证据 |
+
+**层 2：命名空间声明**（`packages/profile/src/index.ts` 的 `ProfileDef`，v0 即元素命名空间）：
+
+```yaml
+elements: [person, container, datastore, queue, external-system]   # 允许的 kind
+requiredProps: { container: [tech], datastore: [tech, storage_kind] }
+propEnums: { datastore: { storage_kind: [rdbms, kv, object, search, file] } }
+relations: { calls: { from: [person, container], to: [container, external-system] } }
+rules: []   # 剖面专有可判定规则
+```
+
+**现有 11 个已实现命名空间**（内置示例三件套加粗）：
+
+| 命名空间 | 元素类型（kind） |
+|---|---|
+| **c4-context@1** | person, software-system, external-system |
+| c4-container@1 | person, container, datastore, queue, external-system |
+| c4-component@1 | component, interface, container-ref |
+| dfd@1 | external-entity, process, data-store |
+| **er@1** | entity, attribute |
+| flowchart@1 | start, end, process, decision, io, predefined, subprocess |
+| **sequence@1** | actor, participant |
+| state@1 | initial, final, state, choice, composite |
+| deployment@1 | node, artifact, datastore, external-system |
+| graph@1 | module, package, file, function, external |
+| mixed@1 | 全部（ALL_KINDS，混合图） |
+
+**关键**：`kind` 是命名空间私有词，通用字段保证跨命名空间可统一处理（CDV/bridge/校验对任何命名空间的元素都成立）；人不必背类型清单——agent 建议 + 默认值。
+
 ## 3. 词表冲突与别名（C++ 命名空间方案）
 
 冲突场景：两个命名空间都声明 `苹果`。
