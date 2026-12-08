@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { JSDOM } from "jsdom";
 import type { CovenantDoc } from "@covenant/core";
 import { layout } from "@covenant/layout";
-import { buildCatalog } from "../../../profile/src/catalog";
+import { buildCatalog } from "@covenant/profile";
 import { renderSvg } from "../index";
 import { renderHtml } from "../html";
 

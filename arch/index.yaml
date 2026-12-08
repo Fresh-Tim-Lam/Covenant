@@ -38,14 +38,135 @@ entries:
       - 其它包禁止再写版本字面量（历史事故：三处硬编码停在 0.1.0 而 package.json 已 0.3.0）
     source_sha256: 99998c4f2d7cb888999578c6828271837ca4e18e101090cc80f4bd2e93e1b5aa
   - file: packages/profile/src/index.ts
-    f: 剖面注册表：10 个内置剖面的词表、关系矩阵与专有规则
+    f: profile barrel：仅 re-export（类型/12 剖面文件/注册表/catalog）
     r:
       - packages/core/src/index.ts
     a:
       - packages/validate/src/index.ts
+      - packages/render/src/viewer/projection.ts
     s:
-      - 关系矩阵只允许词表内的源/目标 kind
-    source_sha256: a7ff8addecf361b2562a44e4956d313275eb0bdac11a864b99d52b902cd9ba57
+      - 仅 re-export 不写业务逻辑；公开 API 与拆分前一致
+    source_sha256: 536090ad57f982fedfe7e5085aa6a3b59595f2c2806062cf9e1f3390f26a7ab9
+  - file: packages/profile/src/types.ts
+    f: 剖面模型类型：ProfileDef/RelationRule/ProfileRule
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/profile/src/index.ts
+    s:
+      - ProfileDef 是 catalog/工厂投影的唯一契约
+    source_sha256: 2a3daab5339b4d86f270e722cebb45877f9bb5303f5a7c989f8a3df273c1fd91
+  - file: packages/profile/src/cycle.ts
+    f: 有向环检测（c4-component depends-on / graph imports 共用）
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/profile/src/c4.ts
+      - packages/profile/src/graph.ts
+    s:
+      - 独立文件避免注册表循环依赖
+    source_sha256: 40e8291701486614f180d5742ea21c8463cee51cc7917304277f1ea07ecba206
+  - file: packages/profile/src/c4.ts
+    f: C4 家族剖面：context/container/component 词表与规则
+    r:
+      - packages/profile/src/types.ts
+      - packages/profile/src/cycle.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - c4-context 要求 software-system 唯一且无 tech
+    source_sha256: 01d66de823ebf2eb316bd32b7c2572e24f210de7da1c79653e6cc5ce071fe1c2
+  - file: packages/profile/src/dfd.ts
+    f: DFD 剖面 dfd@1：词表/关系矩阵/必填属性
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - process 到 process 直连 v0 放行，警告规则留 M2
+    source_sha256: 05b0fe465b261882354a7ba4b2b29cfa13c2e8ad94f94c0733fa4e97d6b735b6
+  - file: packages/profile/src/er.ts
+    f: ER 剖面 er@1：实体/属性词表 + 3 条内置规则
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - attribute.parent 必须指向 entity；N:N 建议 associative
+    source_sha256: 1eea6c9c28a01ece2e7a33b567242523aa787c0445936bd5f3c2cd6124bec47b
+  - file: packages/profile/src/flowchart.ts
+    f: 流程图剖面 flowchart@1：词表/矩阵 + 4 条规则
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - start 唯一、end 无出边、decision 需 2 条带 label 分支
+    source_sha256: f91cc9021ec207c25df8a40a7dea829749c181add24b3537ab87e65e0ee323b0
+  - file: packages/profile/src/sequence.ts
+    f: 序列图剖面 sequence@1：消息/返回顺序与配对规则
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - 顺序取自 relations 数组序；sync message 需配对 return
+    source_sha256: 5b13192f89396fb21a8bbf62cbde842a13e74ae81b40b184cc77b541c61adca9
+  - file: packages/profile/src/state.ts
+    f: 状态机剖面 state@1：迁移/可达性/组合状态规则
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - (from,trigger,guard) 唯一目标；final 无出边
+    source_sha256: fe964780e393d1dd4d8c4532821c49ce17ec6568497636000b5b70a90bb0dd71
+  - file: packages/profile/src/deployment.ts
+    f: 部署图剖面 deployment@1：落位与环境规则
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - artifact/datastore 必须落在 node；跨环境直连 warning
+    source_sha256: 81657f0771ffbb5100f1477f37f68dc35634e424bf085143cc4227b45a7eb549
+  - file: packages/profile/src/graph.ts
+    f: 依赖图剖面 graph@1：词表与 imports 环检测
+    r:
+      - packages/profile/src/types.ts
+      - packages/profile/src/cycle.ts
+    a:
+      - packages/profile/src/kernel.ts
+      - packages/profile/src/mixed.ts
+    s:
+      - x-allow-cycles:true 可豁免环 warning
+    source_sha256: e06f9bdfc9bb595a5c27f65a5ac986df17edc9b018f1d8285797e240f0799aa1
+  - file: packages/profile/src/mixed.ts
+    f: 混合剖面 mixed@1：全元素 kind 并集 + 全放行矩阵
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/kernel.ts
+    s:
+      - kind 并集排序稳定，注册顺序无关
+    source_sha256: 7d57dcc4cfcc64f7f00fc995a9d46294d787ae0dfa7dbb7eabbf51b1d7dddd2d
+  - file: packages/profile/src/kernel.ts
+    f: 剖面注册表：ref 到 ProfileDef 查询/列举/主版本
+    r:
+      - packages/profile/src/types.ts
+    a:
+      - packages/profile/src/index.ts
+      - packages/validate/src/index.ts
+    s:
+      - 注册顺序即公开 listProfiles 顺序，勿重排
+    source_sha256: 768280859b0027753041d3cfe490432d022d0525ce614bce32aae8b082b9b2d2
   - file: packages/profile/src/catalog.ts
     f: 元素工厂 catalog 投影（ProfileDef 到 ElementSpec 数据源）
     r:
@@ -151,7 +272,7 @@ entries:
     s:
       - 只投影原始字段，alignment 由 viewer 运行时按同源规则计算
       - 视图层级/历史开关走 x-* 扩展位（schema 允许）
-    source_sha256: 90b8872d79c55659923f9e5d0ab02e85dcc0deba04bcbdfba8572a67b1658f56
+    source_sha256: b8360cd90c055cf2cb1907fea4e70f131feb7ac516daacc057ab003edff607c6
   - file: packages/render/src/viewer/script-cdv.ts
     f: CDV 查看器分片：alignment 计算、徽章、双区 inspector、层级切换、duration 线型
     r:
