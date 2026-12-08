@@ -24,7 +24,7 @@
 | P0-4 profile 侧 catalog | ✅ 已合并 | `6f3a7b8`（504 tests） |
 | P0-4 viewer 表单迁移 | ✅ 已合并 | `task-37`（F8 22/22，512 tests） |
 | task-1 profile 拆分 | ✅ 已合并 | 921→20 行 barrel + 12 文件（≤160）；512 tests |
-| B 批（projection/contact 声明段 + loader） | ⏳ 依赖 task-1 | — |
+| B 批（身份表/namespace schema/loader） | 🔄 task-38（core-owner） | — |
 | B3（CDV profiles/示例） | 🧊 **冻结**（等用户「CDV B2 L6 OK，开 B3」） | — |
 | L6 用户点检 | ⏳ 用户 | — |
 
