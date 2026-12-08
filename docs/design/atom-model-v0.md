@@ -122,17 +122,32 @@
 > 三张 F/G/H 真实图（`examples/atom-fgh/`：故事地图/威胁模型/团队拓扑，mixed@1，27 节点/23 线/8 区域/9 批注，check 0/0）→ 报告 [atom-model-fgh.md](../audits/atom-model-fgh.md)。
 > **结论：结构覆盖 ✅、语义覆盖 ⚠️（部分）**——四原子能"画出"F/G/H，但语义强度不足以支撑 agent 生成/规则校验。
 
-**7 条缺口（可判定）**：
+**7 条缺口（可判定）**——**修正版：区分"机制"（程序预设、通用）与"语义"（命名空间声明、开放）**。语义绝不由框架预设枚举（`attack/priority` 等只是**示例声明**，不是框架常量）。
 
-| # | 缺口 | 最小扩展 |
+| # | 缺口 | 机制（程序提供） | 语义（声明提供） |
+|---|---|---|---|
+| G1 | 线角色无字段，只能 summary+props 兜底 | 关系支持 `role` 引用（**开放字符串**，程序不预设词表） | 命名空间声明 `roles: [attack, priority, …]`（示例） |
+| G2 | 区域只有扁平包围盒，无嵌套/重叠/轴序 | `frame.parent` / `frame.overlap` / `frame.axis+order`（结构机制） | "接触/贴合=什么"由声明（如 `contact` 段） |
+| G3 | 节点领域属性无类型/校验 | 工厂消费 `requiredProps/propEnums`（机制） | 属性名/枚举由声明写（story_points/team_type 是示例） |
+| G4 | 无独立图例 | 提供图例容器与渲染（机制） | 图例条目/文案由声明 |
+| G5 | 线穿区域只能人看 | 投影期派生 `crossings`（机制） | "跨边界=必须脱敏"由声明/约束 |
+| G6 | 多跳路径无整体 | `relation.props.chain_id` 分组 + path 投影（机制） | 分组的语义名由声明 |
+| G7 | 泳道无方向/顺序 | `frame.axis` + `frame.order`（布局机制） | 轴的含义/顺序值由视图/声明 |
+
+**待用户拍板**：G1–G7 中哪些纳入 v0？建议 P0 = G1（role 引用机制 + 开放词表）+ G2（区域结构机制）+ G3（工厂消费属性声明）+ G5（cross 派生）；G4/G6/G7 可 v0 约定或 v1。**schema 变更点（`role` 引用、`frame.parent/overlap/axis/order`、`present.legend`）须用户明确授权后实施；语义词表一律由命名空间声明，程序不硬编码。**
+
+## 9. 机制 vs 语义（设计总则，2026-12-08 用户裁决）
+
+> 用户纠正：不得由 Lead/框架预设语义（如 attack/priority 枚举）；Covenant 的语义由**程序自己完善元素声明**产生。
+
+| | **机制**（程序预设） | **语义**（声明提供，程序只读） |
 |---|---|---|
-| G1 | 线角色（攻击/优先级/协作/汇报）无字段，只能 summary+props 兜底 | 线原子加 `role` 维度（与线型正交），命名空间可声明 |
-| G2 | 区域只有扁平成员包围盒，无嵌套/重叠/轴序 | `frame.parent` / `frame.overlap` / `frame.axis+order` |
-| G3 | 节点领域属性（故事点数/团队类型/SLA）无类型无校验 | 元素工厂消费命名空间 `requiredProps/propEnums` |
-| G4 | 无独立标签/图例（P0/P1 只能塞区域名/线摘要） | 标签原子补 `present.legend` 或 `canvas.labels` |
-| G5 | 线穿区域（cross）只能人看，无规则输入 | 投影期派生 `crossings`（frame 成员 × 关系端点/线段），不新增字段 |
-| G6 | 多跳攻击路径无"路径"整体 | `relation.props.chain_id` 分组 + path 视图投影，不新增原子 |
-| G7 | 泳道无方向/顺序（故事地图两轴） | `frame.axis` + `frame.order`（布局扩展） |
+| 谁决定 | 程序固定，保证通用 | 命名空间声明（用户/agent 可写、可扩展、可演进） |
+| 内容 | 四原子、5 种结构关系、交互原语、几何/布局、引用完整性、投影/派生计算 | kind 名称、role 词表、属性名/枚举、接触语义、图例内容、约束参数 |
+| 例子 | "线可以有 role 引用" | role 的取值 `attack/priority/…`（**示例声明**，可自定义） |
+| 类比 | 编程语言的语法 | 用户定义的类型/变量名 |
 
-**待用户拍板**：G1–G7 中哪些纳入 v0？建议 P0 = G1（线 role）+ G2（区域结构）+ G3（节点属性校验）+ G5（cross 派生）；G4/G6/G7 可 v0 约定或 v1。**这些修订会带来 schema 变更点（`role`、`frame.parent/overlap/axis/order`、`present.legend`），须用户明确授权后实施。**
+**闭环**：agent/程序写声明 → 程序读声明做校验/渲染/投影/alignment → 人确认（门禁/patch）。程序不预设语义词表；`attack` 不是框架常量，是某个命名空间声明里的一个词。
+
+**v0 落实**：`namespace.yaml` 声明段 = `elements`（kind+shape）、`relations`（kind+line+roles）、`requiredProps/propEnums`、`contact`（空间语义）、`projection`（intent/impl）。元素工厂只消费声明，不内置领域词。
 
