@@ -141,6 +141,28 @@ function updateFlowMap(current: string, key: string, value: unknown): string | n
 
 /** `replace /elements/<id>/props/<key>`：只在段内改 props，不动其他字段/注释 */
 /** 元素顶层字段（name/summary/tech/kind）的局部文本编辑；块状写法明确拒绝。 */
+/** 视图 pins 的局部文本编辑：view 块内 layout.pins flow-map 改/插；块状明确拒绝。 */
+export function setViewPin(text: string, viewId: string, id: string, value: unknown): string | null {
+  const lines = text.split(/\r?\n/);
+  const block = findItemBlock(lines, "views", viewId);
+  if (!block) return null;
+  const layoutIdx = findFieldLine(lines, block, /^    layout:/);
+  if (layoutIdx < 0) {
+    lines.splice(block.insertAt, 0, `    layout: { pins: { ${id}: ${JSON.stringify(value)} } }`);
+    return lines.join("\n");
+  }
+  if (isBlockStyle(lines, layoutIdx)) return null;
+  const current = (lines[layoutIdx]!.match(/^    layout:\s*(.*)$/) ?? [])[1] ?? "";
+  const pinsMatch = current.match(/pins:\s*\{[^}]*\}/);
+  const pinsFlow = pinsMatch?.[0].replace(/^pins:\s*/, "") ?? "{ }";
+  const updated = updateFlowMap(pinsFlow, id, value);
+  if (updated === null) return null;
+  const next = pinsMatch
+    ? current.replace(/pins:\s*\{[^}]*\}/, `pins: ${updated}`)
+    : `${current}, pins: { ${id}: ${JSON.stringify(value)} }`.replace(/^,\s*/, "");
+  lines[layoutIdx] = `    layout: ${next}`;
+  return lines.join("\n");
+}
 export function setElementField(text: string, id: string, field: string, value: unknown): string | null {
   const lines = text.split(/\r?\n/);
   const block = findItemBlock(lines, "elements", id);

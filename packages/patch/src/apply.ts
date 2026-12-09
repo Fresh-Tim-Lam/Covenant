@@ -18,7 +18,7 @@ import { classifyOps, finding } from "./parse";
 import { replaceAnnotationBlocks } from "./text";
 import type { Patch } from "./parse";
 import { appendAnnotations, appendElements, appendRelations, applyStatusChanges, bumpRev, removeAnnotationBlocks, removeNamedBlocks } from "./text";
-import { appendFrames, appendLabels, replaceLabelBlock, setElementField, setElementProp, setFrameMembers, setLabelField } from "./text-edit";
+import { appendFrames, appendLabels, replaceLabelBlock, setElementField, setElementProp, setViewPin, setFrameMembers, setLabelField } from "./text-edit";
 
 export interface ApplyOptions {
   /** 操作者标识，写入审计 */
@@ -123,6 +123,7 @@ export function applyPatch(
     classified.elementProps.length +
     classified.elementFields.length +
     classified.frameRemoves.length +
+    classified.viewPins.length +
     classified.frameAdds.length +
     classified.frameMemberSets.length +
     classified.labelAdds.length +
@@ -177,6 +178,11 @@ export function applyPatch(
   }
   if (classified.frameRemoves.length > 0) {
     next = removeNamedBlocks(next, "frames", classified.frameRemoves);
+  }
+  for (const pin of classified.viewPins) {
+    const edited = setViewPin(next, pin.view, pin.id, pin.value);
+    if (edited === null) return editTextFailure(`/views/${pin.view}/layout/pins/${pin.id}`);
+    next = edited;
   }
   if (classified.frameAdds.length > 0) {
     next = appendFrames(next, classified.frameAdds.map((op) => (op.value ?? {}) as Record<string, unknown>));

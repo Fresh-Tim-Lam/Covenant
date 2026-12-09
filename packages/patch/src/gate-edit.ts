@@ -19,7 +19,7 @@ import {
   withFrameField,
 } from "./gate-shape";
 import { atomFinding } from "./gate-mirror";
-import { ELEMENT_FIELD_PATH, ELEMENT_PROPS_PATH, FRAME_MEMBERS_PATH, FRAME_PATH, FRAMES_ADD_PATH, LABEL_FIELD_PATH } from "./parse";
+import { decodePointerToken, ELEMENT_FIELD_PATH, ELEMENT_PROPS_PATH, FRAME_MEMBERS_PATH, FRAME_PATH, FRAMES_ADD_PATH, LABEL_FIELD_PATH, VIEW_PIN_PATH } from "./parse";
 import type { PatchOp } from "./parse";
 
 /** 该 op 是否属于本模块负责的编辑 op（gate-pipeline 据此分派） */
@@ -28,7 +28,7 @@ export function isEditOp(op: PatchOp): boolean {
   if (op.op === "add" && path === FRAMES_ADD_PATH) return true;
   if (op.op === "remove" && FRAME_PATH.test(path)) return true;
   if (op.op !== "replace") return false;
-  return ELEMENT_PROPS_PATH.test(path) || ELEMENT_FIELD_PATH.test(path) || FRAME_MEMBERS_PATH.test(path) || LABEL_FIELD_PATH.test(path);
+  return ELEMENT_PROPS_PATH.test(path) || ELEMENT_FIELD_PATH.test(path) || FRAME_MEMBERS_PATH.test(path) || LABEL_FIELD_PATH.test(path) || VIEW_PIN_PATH.test(path);
 }
 
 function applyElementPropOp(
@@ -180,6 +180,30 @@ function applyFrameRemoveOp(working: CovenantDoc, id: string, touched: Set<strin
   working.frames = frames.filter((f) => f.id !== id);
   touched.add(id);
 }
+function applyViewPinOp(
+  working: CovenantDoc,
+  op: PatchOp,
+  viewId: string,
+  id: string,
+  touched: Set<string>,
+  out: Finding[],
+): void {
+  const views = (working as unknown as { views?: { id: string; layout?: { pins?: Record<string, number[]> } }[] }).views ?? [];
+  if (!views.some((v) => v.id === viewId)) {
+    out.push(atomFinding("gate/view-exists", `视图 ${viewId} 不存在`));
+    return;
+  }
+  if (!(working.elements ?? []).some((e) => e.id === id)) {
+    out.push(atomFinding("gate/element-exists", `元素 ${id} 不存在`));
+    return;
+  }
+  const val = op.value;
+  if (!Array.isArray(val) || val.length !== 2 || !val.every((n) => typeof n === "number" && Number.isFinite(n))) {
+    out.push(atomFinding("gate/view-pin", "pins 坐标必须是 [number, number]"));
+    return;
+  }
+  touched.add(id);
+}
 /** 把一个编辑 op 应用到 working doc（结构错误写入 out；未通过形状校验的改动不写入） */
 export function applyEditOp(working: CovenantDoc, op: PatchOp, touched: Set<string>, out: Finding[]): void {
   const path = op.path ?? "";
@@ -210,5 +234,10 @@ export function applyEditOp(working: CovenantDoc, op: PatchOp, touched: Set<stri
   const frameMatch = FRAME_PATH.exec(path);
   if (op.op === "remove" && frameMatch) {
     applyFrameRemoveOp(working, frameMatch[1]!, touched, out);
+    return;
+  }
+  const pinMatch = VIEW_PIN_PATH.exec(path);
+  if (pinMatch) {
+    applyViewPinOp(working, op, pinMatch[1]!, decodePointerToken(pinMatch[2] ?? ""), touched, out);
   }
 }

@@ -50,6 +50,7 @@ export const ELEMENT_PROPS_PATH = /^\/elements\/([^/]+)\/props\/([^/]*)$/;
 export const FRAME_MEMBERS_PATH = /^\/frames\/([^/]+)\/members$/;
 export const ELEMENT_FIELD_PATH = /^\/elements\/([^/]+)\/(name|summary|tech|kind)$/;
 export const FRAME_PATH = /^\/frames\/([^/]+)$/;
+export const VIEW_PIN_PATH = /^\/views\/([^/]+)\/layout\/pins\/([^/]+)$/;
 export const LABEL_FIELD_PATH = /^\/labels\/([^/]+)\/(text|attach|anchor|offset|x|y)$/;
 
 /** JSON Pointer token 解码（~1 → /，~0 → ~） */
@@ -72,6 +73,12 @@ export interface ElementPropSet {
 export interface FrameMemberSet {
   id: string;
   members: unknown;
+}
+
+export interface ViewPinSet {
+  view: string;
+  id: string;
+  value: unknown;
 }
 
 export interface ElementFieldSet {
@@ -103,6 +110,7 @@ export function classifyOps(ops: PatchOp[]): {
   frameAdds: PatchOp[];
   frameMemberSets: FrameMemberSet[];
   frameRemoves: string[];
+  viewPins: ViewPinSet[];
   labelFieldSets: LabelFieldSet[];
   unknown: PatchOp[];
 } {
@@ -122,6 +130,7 @@ export function classifyOps(ops: PatchOp[]): {
   const frameAdds: PatchOp[] = [];
   const frameMemberSets: FrameMemberSet[] = [];
   const frameRemoves: string[] = [];
+  const viewPins: ViewPinSet[] = [];
   const labelFieldSets: LabelFieldSet[] = [];
   const unknown: PatchOp[] = [];
   for (const op of ops ?? []) {
@@ -160,6 +169,12 @@ export function classifyOps(ops: PatchOp[]): {
       frameRemoves.push(fr[1]!);
       continue;
     }
+    const vp = VIEW_PIN_PATH.exec(op.path ?? "");
+    if (op.op === "replace" && vp) {
+      viewPins.push({ view: vp[1]!, id: decodePointerToken(vp[2] ?? ""), value: op.value });
+      continue;
+    }
+
     const fm = FRAME_MEMBERS_PATH.exec(op.path ?? "");
     if (op.op === "replace" && fm) {
       frameMemberSets.push({ id: fm[1]!, members: op.value });
@@ -220,6 +235,7 @@ export function classifyOps(ops: PatchOp[]): {
     elementProps,
     elementFields,
     frameRemoves,
+    viewPins,
     frameAdds,
     frameMemberSets,
     labelFieldSets,
