@@ -1,9 +1,9 @@
 /**
- * `covenant build` 命令（从 index.ts 移出，task-44 接入 namespace projection）。
+ * `covenant build` 命令（从 index.ts 移出，task-44 接入 namespace projection，task-58 接入 --web）。
  *
  * 职责：扫描 .cvn.yaml → 校验 → 逐视图布局/渲染 SVG → 汇总为自包含 HTML。
- * namespace projection（可选）：项目 `covenant.yaml` 有 `use.element` 且 namespace 声明了
- * `projection` 段时，按 kind 汇总后传给 renderHtml；否则不传（产物与历史字节级一致）。
+ * 默认输出走旧 `renderHtml`（含 namespace projection，字节级不变）；
+ * `--web` 走新前端 `@covenant/web`（viewer-data/v2 + shell，见 web-build.ts）。
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
@@ -15,8 +15,9 @@ import { collectFiles, loadDoc, renderFinding } from "./load";
 import { EXIT } from "./exit-codes";
 import { renderSiteHtml } from "./site-html";
 import { usage } from "./usage";
+import { buildWebHtml } from "./web-build";
 
-export function cmdBuild(args: string[], out?: string): number {
+export function cmdBuild(args: string[], out?: string, web = false): number {
   if (args.length === 0) {
     console.error("build 需要目标目录或文件\n");
     console.error(usage());
@@ -76,13 +77,23 @@ export function cmdBuild(args: string[], out?: string): number {
     }
   }
 
-  // namespace projection（task-44）与 bundle 同源（renderSiteHtml）：无 use / 无 projection → 不传。
-  const html = renderSiteHtml(views, args[0]!);
+  // 输出分支：默认 build = 旧 renderHtml（字节级不变）；--web = 新前端 @covenant/web shell。
+  let html: string;
+  let webNote = "";
+  if (web) {
+    const built = buildWebHtml(views);
+    if (built.warning) console.error(`build --web: ${built.warning}`);
+    html = built.html;
+    webNote = built.appInlined ? ", web-shell+app" : ", web-shell";
+  } else {
+    // namespace projection（task-44）与 bundle 同源（renderSiteHtml）：无 use / 无 projection → 不传。
+    html = renderSiteHtml(views, args[0]!);
+  }
   const outPath = resolve(out ?? "dist/covenant.html");
   mkdirSync(dirname(outPath), { recursive: true });
   writeFileSync(outPath, html, "utf8");
   console.log(
-    `built ${relative(process.cwd(), outPath)}  (${views.length} docs, ${(html.length / 1024).toFixed(1)} KB)`,
+    `built ${relative(process.cwd(), outPath)}  (${views.length} docs, ${(html.length / 1024).toFixed(1)} KB${webNote})`,
   );
   return EXIT.OK;
 }

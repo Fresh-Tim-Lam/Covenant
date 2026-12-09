@@ -6,7 +6,7 @@ export function usage(): string {
     "用法:",
     "  covenant check <file-or-dir>... [--strict] [--json]",
     "  covenant render <file.cvn.yaml> [-o out.svg]",
-    "  covenant build <file-or-dir>... [-o out.html]",
+    "  covenant build <file-or-dir>... [-o out.html] [--web]   默认旧 renderHtml；--web 用新前端 shell",
     "  covenant bundle <file-or-dir>... [-o outdir]   打成一整套图（index.html + manifest.json + views/*.svg）",
     "  covenant apply <doc.cvn.yaml> <patch.json> [--by actor] [--dry-run]",
     "  covenant apply-bundle <all.patches.json> [--root <dir>] [--by actor] [--dry-run]",

@@ -18,6 +18,7 @@
     "@covenant/patch": "workspace:*",
     "@covenant/profile": "workspace:*",
     "@covenant/render": "workspace:*",
-    "@covenant/validate": "workspace:*"
+    "@covenant/validate": "workspace:*",
+    "@covenant/web": "workspace:*"
   }
 }

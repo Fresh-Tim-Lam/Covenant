@@ -300,7 +300,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: 58da6cdd70497aa5d61207074e6e85ea437e4f02cb12b7e7f51f4b8bfa7d9bb7
+    source_sha256: 6d5fefd49d85a5b05eef494134b319ed990e00115570a637a148dc2bdc598d36
   - file: packages/web/src/shell/project.ts
     f: shell 投影：复用 layout/render 生成 viewer-data v2
     r:
@@ -311,7 +311,16 @@ entries:
       - packages/web/src/shell/renderShell.ts
     s:
       - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
-    source_sha256: dacb19212ee6074147e16a9622dfb52ffbdf0f0263b713d557cc453360a27e69
+    source_sha256: 84b7c9693a44346857cd41cc21e14af6cf1f4adbf1114e415491e7cfbfa2efa8
+  - file: packages/web/src/shell/group.ts
+    f: 侧栏分组规则（meta.group/来源路径/doc id）
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/web/src/shell/renderShell.ts
+    s:
+      - 顺序 自身架构/系统契约/示例演示/模板/其他；与旧版 docGroup 一致
+    source_sha256: a2f038681159a48f90ff50a8691a1f2f5249c0ed7024d3c9d13b397087c8b498
   - file: packages/web/src/shell/load-docs.ts
     f: 读 examples/arch 解析为 DocView 输入
     r:
@@ -320,7 +329,7 @@ entries:
       - packages/web/scripts/build-single.mjs
     s:
       - 构建单文件/测试用；M1b-2 删除 atom/swimlane 排除
-    source_sha256: f42bcdfbb1bd595840d57337d44a80a55cef026725a608fde0c10500140f1efc
+    source_sha256: 727184583712d8d36fc62a67d4f708a2289fae8702a02fd49a4be6e9b044ad11
   - file: packages/web/src/shell/renderShell.ts
     f: Node 侧 shell 模板：生成最小单文件 HTML（CSS/侧栏/#app/内联 DATA/app 插槽）
     r:
@@ -329,7 +338,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 不读文件系统；无外部请求
-    source_sha256: f3c16c77d68ad16c3deb1208537be8983efc546bbad2648d7f44f094f64d18bc
+    source_sha256: 860bdc4384cfb68c79e088cbdcd3b2532e8b25561070a93507e44d423e2dea99
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -546,7 +555,7 @@ entries:
     a: []
     s:
       - 退出码 0/1/2/3/4 是门禁契约，改动需同步 gate-spec
-    source_sha256: 2c560ef4be1f0784c946b3c7191cc48712edca6bf266e6ebad9a4f5329c6e64b
+    source_sha256: 3d463cbb816263e2613e4376df312b1621fc0599066adc39f1a294d2e330f865
   - file: packages/cli/src/site-html.ts
     f: build/bundle 共用站点 HTML 渲染 + namespace projection 注入
     r:
@@ -603,6 +612,26 @@ entries:
     s:
       - 只能新增批注补丁、不写 ai_hint
     source_sha256: 4f81879ebe49bdf4f61639c9962d0b9866dbb4d7f5796d3e3c2936336a4712df
+  - file: packages/cli/src/web-build.ts
+    f: build --web 走新前端（viewer-data v2 shell 产物）
+    r:
+      - packages/web/src/shell/renderShell.ts
+      - packages/core/src/index.ts
+    a:
+      - packages/cli/src/build.ts
+    s:
+      - 默认 build 不经过这里；产物自包含无外部请求
+    source_sha256: 1dc8c270796067c6bd4818e344b3b3710e4c75018835c6b8b9c28b355e9cd41b
+  - file: packages/cli/src/apply-bundle.ts
+    f: apply-bundle 命令（bundle 应用）
+    r:
+      - packages/core/src/index.ts
+      - packages/cli/src/load.ts
+    a:
+      - packages/cli/src/index.ts
+    s:
+      - 从 index 拆出；与 apply 同语义
+    source_sha256: 1e4aa5674a06fefc2d15c9ee7723ebe648a34cd7828fbcd5d2d3d9fc01707e53
   - file: packages/cli/src/build.ts
     f: build 命令：校验+布局，经 renderSiteHtml 注入 projection
     r:
@@ -618,7 +647,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 无 use/projection 不传=字节级现状；projection 冲突仅 warning
-    source_sha256: 18e4582bc71b9b103375d95541ade74726a84841192d5ac2c9dcfb1ab0096d79
+    source_sha256: 81777a6e22471b604d813bef5ba6e0677aabd64147fae944b2a3b741bf2179cd
   - file: packages/cli/src/usage.ts
     f: covenant --help 唯一帮助文本
     r: []
@@ -627,7 +656,7 @@ entries:
       - packages/cli/src/build.ts
     s:
       - 新命令必须同步此处
-    source_sha256: a0aa0a9fe74e2b196d2bf1159d5dcc1bd42ca44afb980ac4ecc34a1fe9291695
+    source_sha256: 1b851ae59b4522740777479f5f756955c43606ef1b9d38ad008d33a1178cf261
   - file: packages/cli/src/manifest.ts
     f: covenant.yaml 的 use/alias/旧 profiles 读取与形状校验
     r:

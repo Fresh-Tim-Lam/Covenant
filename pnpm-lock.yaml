@@ -90,6 +90,9 @@ importers:
       '@covenant/validate':
         specifier: workspace:*
         version: link:../validate
+      '@covenant/web':
+        specifier: workspace:*
+        version: link:../web
 
   packages/core:
     dependencies:

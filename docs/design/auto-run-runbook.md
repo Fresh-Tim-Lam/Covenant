@@ -81,7 +81,9 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 14 | 前端重做前置：调研 + 架构设计 | ✅ 已合并 | 悬浮窗/布线 24 条保留行为；10 模块架构 v1；用户拍板（新包/无框架/悬浮窗增强/完整编辑器） |
 | 15 | 补丁扩展（完整编辑器前置） | ✅ 已合并 | c960583：props/区域新建/成员/标签字段四类 op；patch 123/123（+33） |
 | 16 | M1a packages/web 骨架 | ✅ 已合并 | 13afdba：shell/app 双入口 + viewer-data/v2 契约 + esbuild 单文件；12 tests |
-| 17 | M1b-1 新前端接入 26 图 | ✅ 已合并 | project.ts 复用 layout/render；.tmp/web-single.html 938KB（26 section/按钮/SVG）；web 17 tests；671 全仓 |
+| 17 | M1b-1 新前端接入 26 图 | ✅ 已合并 | project.ts 复用 layout/render；单文件 26 图；web 17 tests |
+| 18 | M1b-2 侧栏分组/视图切换/27 图 | ✅ 已合并 | group.ts 复刻旧 docGroup；27 section/按钮/SVG；web 18 tests |
+| 19 | M1b-3 CLI build --web | ✅ 已合并 | 命令 build <目标> --web --out；新前端 27 图 887KB；默认 build 字节不变；676 全仓 |
 
 ## 7. 上下文压缩/中断恢复
 
