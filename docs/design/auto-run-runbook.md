@@ -98,6 +98,8 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 31 | IC-1 大图坐标统一 + F13 浏览器验收 | ✅ 完成 | a7b2ea2 修复；F13 82/82；快照 canvas-ic1 replay identical；761 全仓 |
 | 32 | 飞书画板核心交互 + 视觉系统（task-75） | ✅ 已合并 | 30 令牌/顶部工作条/元素列表/放置双 op/悬浮工具栏/入口收敛；765 全仓；dist/covenant-web.html 已重建 |
 | 33 | 新界面 5 缺陷修复 + 浏览器回归 | ✅ 完成 | 7c2b8fd 修复；F12 134/134 · F13 99/99；快照 replay identical；767 全仓 |
+| 34 | 飞书画板隔离参照（第一批） | ✅ 已归档 | board-reference/ 独立目录；8/8 场景 94 步；测试员初评 FAIL 打回→真修→独立复验 PASS；待用户 L6 点检 |
+| 35 | 工具栏清单 + 场景测试规范 + 提问机制 | ✅ 已归档 | 19 核实/15 待核；scenario-tester 新角色 |
 
 ## 7. 上下文压缩/中断恢复
 

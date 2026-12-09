@@ -1,0 +1,300 @@
+/* 飞书画板参照实现 · UI：左侧类型/元素列表、悬浮工具栏、文本/导入导出/缩放。 */
+(function () {
+  "use strict";
+  const BR = (window.BR = window.BR || {});
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const TYPE_LABEL = { composite_shape: "形状", text_shape: "文字", sticky_note: "便签", connector: "连线", paint: "画笔", section: "分区" };
+  const SHAPE_LABEL = { rect: "矩形", round_rect: "圆角矩形", ellipse: "椭圆", diamond: "菱形", triangle: "三角形", hexagon: "六边形", star: "五角星" };
+  let listSig = "", toolbarTarget = null, hoverTimer = 0, hideTimer = 0, pinned = false, els = {};
+  function mount() {
+    els = {
+      stage: $("#stage"), wrap: $("#canvas-wrap"), marquee: $("#marquee"), toolbar: $("#node-toolbar"),
+      typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
+      status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
+      dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
+    };
+    buildTypes();
+    bindCanvasUI();
+    bindControls();
+    BR.data.subscribe(() => { refreshList(); refreshProperties(); });
+    refreshList(); refreshZoom(); refreshProperties();  }
+  function buildTypes() {
+    const groups = [
+      ["基础图形", BR.data.SHAPES.map((s) => ({ type: "composite_shape", shape: s.type, label: s.label, icon: s.icon }))],
+      ["文字 / 便签", [
+        { type: "text_shape", label: "文字", icon: "T" },
+        { type: "sticky_note", label: "便签", icon: "▤" },
+      ]],
+      ["连线 / 分区", [
+        { type: "connector", label: "连线", icon: "↗" },
+        { type: "section", label: "分区", icon: "▣" },
+      ]],
+      ["画笔", BR.data.brushes.map((b) => ({ type: "paint", paintType: b.type, label: b.label, icon: b.icon }))],
+    ];
+    els.typeGroups.innerHTML = groups.map(([title, items]) =>
+      `<div class="type-group"><div class="type-group-title">${esc(title)}</div>` +
+      items.map((it) => `<button type="button" class="type-row" draggable="true" data-type="${esc(it.type)}" data-shape="${esc(it.shape || "")}" data-paint="${esc(it.paintType || "")}" data-label="${esc(it.label)}"><span class="type-icon">${esc(it.icon)}</span><span>${esc(it.label)}</span></button>`).join("") +
+      `</div>`
+    ).join("");
+    els.typeGroups.querySelectorAll(".type-row").forEach((btn) => {
+      btn.addEventListener("click", () => chooseTool(btn));
+      btn.addEventListener("dragstart", (ev) => {
+        const spec = specOf(btn);
+        ev.dataTransfer.setData("application/x-board-node", JSON.stringify(spec));
+        ev.dataTransfer.effectAllowed = "copy";
+      });
+    });
+  }
+  function specOf(btn) {
+    const type = btn.dataset.type, shape = btn.dataset.shape || undefined, paintType = btn.dataset.paint || undefined;
+    return { type, shape, paintType, label: btn.dataset.label };
+  }
+  function chooseTool(btn) { const spec = specOf(btn);
+    els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b === btn));
+    if (spec.type === "paint") BR.canvas.setMode("paint", spec.paintType);
+    else if (spec.type === "connector") { BR.canvas.setMode("connector"); status("连线模式：从起点拖到终点（可吸附元素）"); }
+    else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：点击画布落点，Esc 退出`); }
+    BR.canvas.redraw();
+  }
+  function bindCanvasUI() {
+    els.wrap.addEventListener("dragover", (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = "copy"; });
+    els.wrap.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      const raw = ev.dataTransfer.getData("application/x-board-node");
+      if (!raw) return;
+      let spec; try { spec = JSON.parse(raw); } catch (e) { return; }
+      const r = els.wrap.getBoundingClientRect();
+      const p = BR.canvas.view.unproject(ev.clientX - r.left, ev.clientY - r.top);
+      BR.canvas.setMode("select");
+      BR.canvas.placeNode(spec, p);
+      status(`已放置 ${spec.label}`);
+    });
+    els.stage.addEventListener("pointerover", (ev) => {
+      const el = ev.target.closest && ev.target.closest("[data-node-id]");
+      if (!el) return;
+      if (pinned) return;
+      clearTimeout(hideTimer);
+      clearTimeout(hoverTimer);
+      const id = el.getAttribute("data-node-id");
+      hoverTimer = window.setTimeout(() => showToolbar(id, false), 120);
+    });
+    els.stage.addEventListener("pointerout", (ev) => {
+      const to = ev.relatedTarget;
+      if (to && (to.closest && (to.closest("#node-toolbar") || to.closest("[data-node-id]")))) return;
+      if (pinned) return;
+      clearTimeout(hoverTimer);
+      hideTimer = window.setTimeout(() => { if (!pinned) hideToolbar(); }, 180);
+    });
+    els.stage.addEventListener("click", (ev) => {
+      const el = ev.target.closest && ev.target.closest("[data-node-id]");
+      if (el) {
+        const id = el.getAttribute("data-node-id");
+        clearTimeout(hoverTimer);
+        showToolbar(id, true);
+      } else if (!ev.shiftKey) hideToolbar();
+    });
+    els.toolbar.addEventListener("pointerenter", () => { clearTimeout(hideTimer); clearTimeout(hoverTimer); });
+    els.toolbar.addEventListener("pointerleave", () => { if (!pinned) hideTimer = window.setTimeout(hideToolbar, 180); });
+    els.toolbar.addEventListener("click", onToolbarClick);
+    els.wrap.addEventListener("pointerdown", (ev) => { if (!pinned && !(ev.target.closest && ev.target.closest("#node-toolbar"))) hideToolbar(); }, true);
+    els.dialog.addEventListener("close", () => {
+      if (els.dialog.returnValue === "ok") {
+        const id = els.dialog.dataset.nodeId;
+        const n = id ? BR.data.get(id) : null;
+        if (n) {
+          const text = els.textInput.value;
+          const fs = Number(n.text && n.text.font_size) || 14;
+          const maxLine = Math.max(0, ...text.split(/\n/).map((line) => BR.render.textW(line, fs)));
+          const width = Math.max(n.width, Math.min(620, Math.ceil(maxLine) + 24));
+          BR.data.update(id, { text, width });
+          BR.data.save();
+          BR.render.draw();
+        }
+      }
+    });
+  }
+  function showToolbar(id, pin) {
+    const n = BR.data.get(id);
+    if (!n) return;
+    toolbarTarget = id;
+    pinned = !!pin;
+    els.toolbar.hidden = false;
+    els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint" || n.type === "connector";
+    els.toolbar.querySelector('[data-action="lock"]').textContent = n.locked ? "🔓" : "🔒";
+    els.toolbar.querySelector('[data-action="lock"]').setAttribute("aria-label", n.locked ? "解锁" : "锁定");
+    positionToolbar(n);
+    if (pin) els.toolbar.querySelector("button").focus({ preventScroll: true });
+  }
+  function positionToolbar(n) {
+    if (!n) return;
+    let b = { x: n.x, y: n.y, w: n.width, h: n.height };
+    if (n.type === "connector") {
+      const g = BR.render.connectorGeometry(n, BR.data.board);
+      b = { x: Math.min(g.s.x, g.e.x), y: Math.min(g.s.y, g.e.y), w: Math.abs(g.e.x - g.s.x) || 1, h: Math.abs(g.e.y - g.s.y) || 1 };
+    }
+    const bs = BR.canvas.view.project(b.x, b.y);
+    const be = BR.canvas.view.project(b.x + b.w, b.y + b.h);
+    const w = els.toolbar.offsetWidth || 176;
+    const h = els.toolbar.offsetHeight || 32;
+    const left = Math.max(8, Math.min(els.wrap.clientWidth - w - 8, (bs.x + be.x) / 2 - w / 2));
+    let top = bs.y - h - 10;
+    if (top < 8) top = be.y + 10;
+    els.toolbar.style.left = `${left}px`;
+    els.toolbar.style.top = `${top}px`;
+    els.toolbar.style.transformOrigin = `${Math.max(0, Math.min(w, (bs.x + be.x) / 2 - left))}px bottom`;
+  }
+  function hideToolbar() {
+    els.toolbar.hidden = true; toolbarTarget = null; pinned = false;
+  }
+  function showToolbarForSelection() {
+    const ids = [...BR.state.selection];
+    if (ids.length === 1) showToolbar(ids[0], true);
+    else if (ids.length > 1) {
+      const b = BR.render.bounds(BR.data.board, BR.state.selection);
+      showToolbar(ids[0], false);
+      const bs = BR.canvas.view.project(b.x, b.y), be = BR.canvas.view.project(b.x + b.w, b.y + b.h);
+      els.toolbar.style.left = `${Math.max(8, (bs.x + be.x) / 2 - 88)}px`;
+      els.toolbar.style.top = `${Math.max(8, bs.y - 42)}px`;
+      pinned = false; toolbarTarget = null;
+    }
+  }
+  function onToolbarClick(ev) {
+    const b = ev.target.closest && ev.target.closest("button[data-action]");
+    if (!b) return;
+    const action = b.dataset.action;
+    const ids = BR.state.selection.size ? [...BR.state.selection] : toolbarTarget ? [toolbarTarget] : [];
+    if (!ids.length) return;
+    if (action === "edit") { editText(ids[0]); return; }
+    if (action === "delete") {
+      const locked = ids.map(BR.data.get).filter((n) => n && n.locked);
+      if (locked.length) { status(`已锁定 ${locked.length} 个节点，无法删除`); toast("锁定节点不能删除"); return; }
+      ids.forEach((id) => BR.data.remove(id));
+      BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); hideToolbar(); return;
+    }
+    if (action === "lock") {
+      ids.forEach((id) => { const n = BR.data.get(id); if (n) BR.data.update(id, { locked: !n.locked }); });
+      BR.data.save(); BR.render.draw(); status(ids.length > 1 ? "已切换锁定状态" : (BR.data.get(ids[0]).locked ? "已锁定" : "已解锁")); return;
+    }
+    if (action === "front" || action === "back") {
+      const zs = ids.map((id) => BR.data.get(id).z_index || 0);
+      const base = action === "front" ? Math.max(...zs) + 1 : Math.min(...zs) - 1;
+      ids.forEach((id, i) => BR.data.update(id, { z_index: base + i }));
+      BR.data.save(); BR.render.draw(); status(action === "front" ? "已置顶" : "已置底"); return;
+    }
+    if (action === "duplicate") { BR.canvas.duplicateSelection(); hideToolbar(); status("已复制"); }
+  }
+  function editText(id) {
+    const n = BR.data.get(id);
+    if (!n) return;
+    if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+    els.dialog.dataset.nodeId = id;
+    els.textInput.value = (n.text && n.text.text) || "";
+    els.dialog.showModal();
+    els.textInput.focus();
+  }
+  function bindControls() {
+    $("#zoom-in").addEventListener("click", () => zoomBy(1.2));
+    $("#zoom-out").addEventListener("click", () => zoomBy(1 / 1.2));
+    $("#zoom-fit").addEventListener("click", () => BR.canvas.fit());
+    els.zoomValue.addEventListener("click", () => { BR.canvas.view.state.scale = 1; BR.canvas.fit(); });
+    $("#btn-import").addEventListener("click", () => $("#file-input").click());
+    $("#file-input").addEventListener("change", async (ev) => {
+      const f = ev.target.files && ev.target.files[0]; if (!f) return;
+      try {
+        const text = await f.text();
+        BR.data.importJSON(text);
+        BR.data.save(); BR.canvas.clearSelection(); BR.canvas.fit(); status("已导入 JSON");
+      } catch (e) { toast(`导入失败：${e.message}`); }
+      ev.target.value = "";
+    });
+    $("#btn-export").addEventListener("click", exportFile);
+    $("#btn-help").addEventListener("click", () => els.help.showModal());
+    els.search.addEventListener("input", () => refreshList());
+    $("#btn-undo").addEventListener("click", () => BR.history && BR.history.undo());
+    $("#btn-redo").addEventListener("click", () => BR.history && BR.history.redo());
+  }
+  function zoomBy(f) {
+    const r = els.wrap.getBoundingClientRect();
+    const before = BR.canvas.view.unproject(r.width / 2, r.height / 2);
+    const scale = Math.max(0.2, Math.min(4, BR.canvas.view.state.scale * f));
+    BR.canvas.view.state.scale = scale;
+    BR.canvas.view.state.tx = r.width / 2 - before.x * scale;
+    BR.canvas.view.state.ty = r.height / 2 - before.y * scale;
+    BR.render.draw(); refreshZoom();
+  }
+  function exportFile() {
+    const blob = new Blob([BR.data.exportJSON()], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "board-reference.json";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    status("已导出 JSON");
+  }
+  function refreshList() {
+    if (!els.list || !BR.data.board) return;
+    const q = (els.search.value || "").trim().toLowerCase();
+    const nodes = BR.data.board.nodes.filter((n) => !q || nodeLabel(n).toLowerCase().includes(q) || n.id.toLowerCase().includes(q));
+    const sig = nodes.map((n) => `${n.id}:${n.type}:${n.text && n.text.text}:${n.composite_shape ? n.composite_shape.type : ""}:${n.locked}`).join("|");
+    if (sig === listSig) { els.count.textContent = String(BR.data.board.nodes.length); updateSelectedRows(); return; }
+    listSig = sig;
+    els.count.textContent = String(BR.data.board.nodes.length);
+    if (!nodes.length) { els.list.innerHTML = `<div class="element-empty">暂无元素</div>`; return; }
+    const groups = new Map();
+    nodes.forEach((n) => { const k = groupOf(n); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(n); });
+    els.list.innerHTML = [...groups.entries()].map(([title, arr]) =>
+      `<div class="type-group"><div class="type-group-title">${esc(title)}</div>` +
+      arr.map((n) => `<button type="button" class="element-item" data-id="${esc(n.id)}"><span>${esc(nodeLabel(n))}</span><span class="etype">${esc(nodeTypeLabel(n))}</span></button>`).join("") +
+      `</div>`
+    ).join("");
+    els.list.querySelectorAll(".element-item").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        const id = btn.dataset.id;
+        if (ev.shiftKey) BR.canvas.toggleSelect(id); else BR.canvas.selectOnly(id);
+        showToolbar(id, true);
+        const n = BR.data.get(id); if (n) { const p = BR.canvas.view.project(n.x + n.width / 2, n.y + n.height / 2); els.wrap.scrollTo && 0; }
+      });
+    });
+    updateSelectedRows();
+  }
+  function updateSelectedRows() { els.list.querySelectorAll(".element-item").forEach((b) => b.classList.toggle("selected", BR.state.selection.has(b.dataset.id))); }
+  function nodeLabel(n) {
+    if (n.type === "connector") return "连线";
+    if (n.type === "paint") return n.paint && n.paint.type === "marker" ? "马克笔" : "高亮笔";
+    const t = n.text && n.text.text ? n.text.text : "";
+    return t ? t.slice(0, 22) : (n.type === "section" ? (n.section && n.section.title) || "分区" : nodeTypeLabel(n));
+  }
+  function nodeTypeLabel(n) {
+    if (n.type === "composite_shape") return SHAPE_LABEL[n.composite_shape && n.composite_shape.type] || "形状";
+    return TYPE_LABEL[n.type] || n.type;
+  }
+  function groupOf(n) { return n.type === "composite_shape" ? "基础图形" : n.type === "sticky_note" || n.type === "text_shape" ? "文字 / 便签" : n.type === "connector" || n.type === "section" ? "连线 / 分区" : "画笔"; }
+  function refreshProperties() {
+    const count = BR.state.selection.size;
+    els.selInfo.textContent = count ? `已选 ${count} 个元素` : "";
+    updateSelectedRows();
+  }
+  function refreshToolbar() {
+    if (toolbarTarget) { const n = BR.data.get(toolbarTarget); if (n) positionToolbar(n); else hideToolbar(); }
+    else if (pinned && BR.state.selection.size === 1) { const n = BR.data.get([...BR.state.selection][0]); if (n) positionToolbar(n); }
+  }
+  function refreshZoom() {
+    const p = Math.round((BR.canvas.view.state.scale || 1) * 100);
+    els.zoomInfo.textContent = `${p}%`;
+    els.zoomValue.textContent = `${p}%`;
+  }
+  function setModeHint(state) {
+    if (state.mode === "select") {
+      els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.remove("active"));
+      els.stage.style.cursor = "default";
+    }
+  }
+  function onHover() {}
+  function onCreated(n) { refreshList(); refreshProperties(); status(`已创建 ${nodeTypeLabel(n)}`); }
+  function status(text) { els.status.textContent = text; }
+  let toastTimer = 0;
+  function toast(text) { els.toast.textContent = text; els.toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800); }
+  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast };
+  window.addEventListener("resize", () => { if (toolbarTarget) { const n = BR.data.get(toolbarTarget); if (n) positionToolbar(n); } });
+})();

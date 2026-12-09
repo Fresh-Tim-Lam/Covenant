@@ -1,0 +1,29 @@
+{
+  "id": "S7",
+  "name": "锁定节点阻止删除与拖动（异常流）",
+  "actor": "防止误改的发布负责人",
+  "goal": "锁定节点后拖拽和删除都被阻止并给出反馈；解锁后可以删除",
+  "preconditions": "示例画板已加载，shape_star 存在",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".node[data-node-id=shape_star]" },
+    { "action": "assertVisible", "selector": "#node-toolbar" },
+    { "action": "click", "selector": "#node-toolbar [data-action=lock]" },
+    { "action": "assertEval", "name": "节点已锁定", "script": "BR.data.get('shape_star').locked===true", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=shape_star]", "dx": 40, "dy": 20 },
+    { "action": "assertEval", "name": "锁定后位置不变", "script": "BR.data.get('shape_star').x===650&&BR.data.get('shape_star').y===540", "equals": true },
+    { "action": "click", "selector": ".node[data-node-id=shape_star]" },
+    { "action": "assertVisible", "selector": "#node-toolbar" },
+    { "action": "click", "selector": "#node-toolbar [data-action=delete]" },
+    { "action": "assertEval", "name": "锁定后删除被拒绝", "script": "BR.data.get('shape_star')!==undefined", "equals": true },
+    { "action": "assertText", "selector": "#toast", "contains": "锁定" },
+    { "action": "click", "selector": "#node-toolbar [data-action=lock]" },
+    { "action": "click", "selector": "#node-toolbar [data-action=delete]" },
+    { "action": "assertEval", "name": "解锁后删除成功", "script": "BR.data.get('shape_star')===undefined", "equals": true },
+    { "action": "screenshot", "name": "lock-delete-exception" }
+  ],
+  "expected": ["工具栏出现且锁定按钮生效", "锁定后拖拽不移动、删除按钮提示锁定并保留节点", "解锁后删除成功"],
+  "passCriteria": "锁定/解锁/删除断言与 toast 文案均通过",
+  "evidence": ["evidence/S7/"]
+}

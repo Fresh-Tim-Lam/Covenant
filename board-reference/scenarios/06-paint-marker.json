@@ -1,0 +1,18 @@
+{
+  "id": "S6",
+  "name": "马克笔手绘批注",
+  "actor": "在方案上圈重点的设计师",
+  "goal": "选择马克笔后在画布上拖出一笔，生成 paint 节点",
+  "preconditions": "示例画板已加载，已有 1 条高亮笔",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".type-row[data-paint=marker]" },
+    { "action": "mouseDrag", "from": [700, 500], "to": [900, 580] },
+    { "action": "assertEval", "name": "新增马克笔节点", "script": "(()=>{const ps=BR.data.board.nodes.filter(n=>n.type==='paint');const p=ps[ps.length-1];return ps.length===2&&p.paint.type==='marker'&&p.paint.lines.length>=2;})()", "equals": true },
+    { "action": "screenshot", "name": "marker-paint" }
+  ],
+  "expected": ["点击马克笔类型后光标变成十字", "拖拽过程中显示预览笔迹", "松开后生成一条马克笔 paint 节点"],
+  "passCriteria": "paint 节点数=2 且最新为 marker，截图可见笔迹",
+  "evidence": ["evidence/S6/"]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "S3",
+  "name": "拖动与四角缩放节点",
+  "actor": "调整流程布局的设计师",
+  "goal": "选中节点后拖到新位置，再用东南角手柄放大",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertEval", "name": "选中 shape_a", "script": "BR.state.selection.has('shape_a')", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=shape_a]", "dx": 60, "dy": 40 },
+    { "action": "assertEval", "name": "位置移动", "script": "BR.data.get('shape_a').x>100 && BR.data.get('shape_a').y>160", "equals": true },
+    { "action": "dragSelector", "selector": ".handle[data-handle=se]", "dx": 40, "dy": 30 },
+    { "action": "assertEval", "name": "宽高变大", "script": "BR.data.get('shape_a').width>190 && BR.data.get('shape_a').height>92", "equals": true },
+    { "action": "screenshot", "name": "drag-resize" }
+  ],
+  "expected": ["点击节点出现独立选中框和四角手柄", "拖动节点后选中框跟随、无残影", "拖动东南角后节点宽高增加且手柄跟随"],
+  "passCriteria": "x/y 与 width/height 断言通过，截图可见放大后的节点",
+  "evidence": ["evidence/S3/"]
+}

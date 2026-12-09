@@ -1,0 +1,19 @@
+{
+  "id": "S4",
+  "name": "从连接点拖拽吸附连线",
+  "actor": "画流程连线的业务分析师",
+  "goal": "从 shape_a 右侧连接点拖到 shape_c，生成带箭头且两端吸附的连线",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertCount", "selector": ".port", "equals": 4 },
+    { "action": "dragSelector", "selector": ".port[data-port=right]", "toSelector": ".node[data-node-id=shape_c]" },
+    { "action": "assertEval", "name": "新增吸附连线", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const c=cs[cs.length-1];return cs.length===3&&c.connector.start.attached_object.id==='shape_a'&&c.connector.end.attached_object.id==='shape_c'&&c.connector.arrow_style==='triangle_arrow';})()", "equals": true },
+    { "action": "screenshot", "name": "connector-snap" }
+  ],
+  "expected": ["选中节点显示四个连接点", "拖动连接点时显示预览线", "落到目标节点后生成两端吸附的直角折线，带三角箭头"],
+  "passCriteria": "连线数=3 且两端 attached_object 正确，截图可见连线",
+  "evidence": ["evidence/S4/"]
+}

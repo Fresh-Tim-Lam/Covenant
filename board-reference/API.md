@@ -1,0 +1,200 @@
+# board-reference API / 节点 JSON 参考
+
+> 本参照实现的数据模型对齐飞书开放平台 **board-v1**；人类和 agent 都可以直接读写。
+> 存储：`localStorage["covenant.board-reference.v1"]`；导出：顶部「导出」下载 `board-reference.json`；导入：顶部「导入」选择同一个 JSON。
+
+## 1. 顶层结构
+
+```json
+{
+  "version": "covenant/board-reference/v1",
+  "whiteboard": {
+    "id": "wb_reference_001",
+    "title": "飞书画板参照",
+    "theme": 1
+  },
+  "nodes": []
+}
+```
+
+`nodes` 是节点数组。渲染会按 `z_index` 从小到大叠放（越小越靠底）；`section` 永远在普通节点之后绘制（作为容器/背景）。
+
+## 2. 通用节点字段（对齐 board-v1）
+
+| 字段 | 类型 | 必填 | 说明 |
+|---|---|---|---|
+| `id` | string | 是 | 节点唯一 id（本实现示例 `shape_*` / `conn_*` / 自动 `rect_xxx`） |
+| `type` | string | 是 | `composite_shape` / `text_shape` / `sticky_note` / `connector` / `paint` / `section`（第一批） |
+| `parent_id` | string \| null | 否 | 容器父节点（第一批仅保留字段，未实现 group/table 容器） |
+| `x` / `y` | number | 是 | 画布世界坐标（px，可负）；`connector` 仍保留，但几何由 start/end 决定 |
+| `width` / `height` | number | 是 | 节点尺寸（px） |
+| `angle` | number | 否 | 旋转角度（0/90/180/270；本实现支持任意数值旋转） |
+| `locked` | boolean | 否 | 锁定后禁止拖动/缩放/删除/编辑文字 |
+| `z_index` | number | 否 | 层级；工具栏「置顶/置底」会修改 |
+| `text` | object | 否 | `{text, font_size, font_weight, horizontal_align, vertical_align, text_color}` |
+| `style` | object | 否 | `{fill_color, fill_opacity, border_color, border_width, border_style, border_opacity}`；`border_width` 支持 `extra_narrow/narrow/medium/bold`，`border_style` 支持 `solid/dash/dot/none` |
+
+`text` 缺省：居中/垂直居中、14px、regular。`style` 缺省：白底、蓝色细实线边框。
+
+## 3. 各类型专属字段与示例
+
+### 3.1 基础图形 `composite_shape`
+
+`composite_shape.type` 取 7 种：`rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`。
+
+```json
+{
+  "id": "shape_a",
+  "type": "composite_shape",
+  "x": 100, "y": 160, "width": 190, "height": 92,
+  "z_index": 1,
+  "text": { "text": "需求澄清", "font_size": 14 },
+  "style": { "fill_color": "#e8f1ff", "border_color": "#2563eb", "border_width": "narrow", "border_style": "solid" },
+  "composite_shape": { "type": "round_rect" }
+}
+```
+
+### 3.2 文字 `text_shape`
+
+```json
+{
+  "id": "text_title",
+  "type": "text_shape",
+  "x": 96, "y": 72, "width": 300, "height": 42,
+  "text": { "text": "飞书画板 · 核心能力参照", "font_size": 16, "horizontal_align": "left" },
+  "style": { "fill_color": "transparent", "border_style": "none" }
+}
+```
+
+### 3.3 便签 `sticky_note`
+
+```json
+{
+  "id": "note_1", "type": "sticky_note",
+  "x": 100, "y": 340, "width": 170, "height": 120,
+  "text": { "text": "便签：先框选，再拖拽" },
+  "style": { "fill_color": "#fff3b0" },
+  "sticky_note": { "show_author_info": true }
+}
+```
+
+### 3.4 分区 `section`
+
+`section` 是容器类型；本实现把节点画成带标题的半透明圆角区域，不改变子节点坐标（子节点仍是绝对世界坐标）。
+
+```json
+{
+  "id": "section_1", "type": "section",
+  "parent_id": null,
+  "x": 60, "y": 40, "width": 860, "height": 470,
+  "z_index": 1,
+  "style": { "fill_color": "#eef4ff", "border_color": "#8ab4f8", "border_style": "dash" },
+  "section": { "title": "流程设计" }
+}
+```
+
+### 3.5 连接线 `connector`
+
+端点二选一：`attached_object`（吸附节点，需 `snap_to`）或 `position`（自由坐标）。
+
+```json
+{
+  "id": "conn_1", "type": "connector",
+  "x": 0, "y": 0, "width": 1, "height": 1,
+  "z_index": 20,
+  "style": { "border_color": "#64748b" },
+  "connector": {
+    "start": { "attached_object": { "id": "shape_a", "snap_to": "right" } },
+    "end":   { "attached_object": { "id": "shape_b", "snap_to": "left" } },
+    "shape": "right_angled_polyline",
+    "arrow_style": "triangle_arrow",
+    "turning_point": []
+  }
+}
+```
+
+- `shape`：`straight`（默认）/ `right_angled_polyline` / `polyline` / `curve`。
+- `arrow_style`：board-v1 的 14 种之一：`none/line_arrow/triangle_arrow/empty_triangle_arrow/circle_arrow/empty_circle_arrow/diamond_arrow/empty_diamond_arrow/single_arrow/multi_arrow/exact_single_arrow/zero_or_multi_arrow/zero_or_single_arrow/single_or_multi_arrow/x_arrow`（部分为近似 SVG marker）。
+- `turning_point`：`[{x,y}]`，文档定义为相对起点偏移；本实现用于 `polyline`，`right_angled_polyline` 可留空自动走中点直角。
+- `snap_to`：`top/right/bottom/left`。
+
+### 3.6 画笔 `paint`
+
+```json
+{
+  "id": "paint_1", "type": "paint",
+  "x": 90, "y": 630, "width": 315, "height": 8,
+  "z_index": 30,
+  "paint": {
+    "type": "highlight",
+    "lines": [{ "x": 90, "y": 630 }, { "x": 250, "y": 630 }, { "x": 405, "y": 635 }],
+    "width": 18,
+    "color": "#fbbf24"
+  }
+}
+```
+
+`paint.type`：`highlight` / `marker`；`lines` 是世界坐标点序列；`width` 1–43。
+
+## 4. Agent / 人写入接口（`window.BoardReference`）
+
+打开页面后，在 DevTools Console 或通过 Chrome DevTools Protocol 执行：
+
+```js
+// 读取完整画板
+const board = BoardReference.getBoard();
+
+// 追加节点（返回新节点 id）
+BoardReference.addNode({
+  id: "shape_api_1",
+  type: "composite_shape",
+  shape: "round_rect",           // 或 composite_shape: {type:"round_rect"}
+  x: 500, y: 300, width: 180, height: 90,
+  text: "Agent 写入的节点",
+  style: { fill_color: "#e7f7ef" }
+});
+
+// 修改
+BoardReference.updateNode("shape_api_1", { x: 560, y: 340, text: "已移动" });
+
+// 删除
+BoardReference.removeNode("shape_api_1");
+
+// 连线（端点可用 attached_object 或 position）
+BoardReference.addConnector(
+  { attached_object: { id: "shape_a", snap_to: "right" } },
+  { attached_object: { id: "shape_c", snap_to: "left" } },
+  { flow: "right_angled_polyline", arrow: "triangle_arrow" }
+);
+
+// 整体替换（导入）
+BoardReference.setBoard(JSON.parse(jsonText));
+
+// 导出 / 选中 / 适合内容
+BoardReference.exportJSON();
+BoardReference.selectNode("shape_a");
+BoardReference.fit();
+```
+
+- 所有写操作立即写 localStorage；刷新页面仍在。
+- `text` 既可传字符串，也可传 board-v1 `Text` 对象。
+- `style` 与节点已有样式合并；`composite_shape` 可传入 `composite_shape:{type}` 或便捷 `shape`。
+- 节点 id 建议 agent 自己保证唯一；重复 id 会导致渲染重复，不自动去重。
+- 接口不提供实时协作/远程同步；只操作当前浏览器本地画板。
+
+## 5. 导入 / 导出 JSON
+
+1. 顶部「导出」→ 下载 `board-reference.json`。
+2. 编辑 JSON（必须含 `nodes` 数组；`version` 可省略）。
+3. 顶部「导入」→ 选择文件；导入后会按 `normalize()` 补齐基础字段并写入 localStorage。
+
+## 6. 手动验证 API
+
+在 Console：
+
+```js
+BoardReference.addNode({ type: "sticky_note", x: 100, y: 500, width: 180, height: 120, text: "API 便签" });
+BR.render.draw();
+```
+
+节点应立即出现在画布，并在左侧「画布元素」列表出现。

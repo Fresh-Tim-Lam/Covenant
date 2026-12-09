@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>飞书画板参照实现 · Board Reference</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand"><span class="brand-mark">▦</span><span>Board Reference</span><span class="badge">board-v1</span></div>
+    <div class="doc-title" id="doc-title">飞书画板参照</div>
+    <div class="spacer"></div>
+    <div class="zoom-controls" role="group" aria-label="画布缩放">
+      <button id="zoom-out" title="缩小" aria-label="缩小">−</button>
+      <button id="zoom-value" class="zoom-value" title="重置 100%" aria-label="重置缩放">100%</button>
+      <button id="zoom-in" title="放大" aria-label="放大">＋</button>
+      <button id="zoom-fit" title="适合内容" aria-label="适合内容">适合</button>
+    </div>
+    <div class="top-actions">
+      <button id="btn-undo" title="撤销 (Ctrl+Z)" disabled>撤销</button>
+      <button id="btn-redo" title="重做 (Ctrl+Shift+Z)" disabled>重做</button>
+      <button id="btn-import" title="导入 JSON">导入</button>
+      <button id="btn-export" title="导出 JSON">导出</button>
+      <button id="btn-help" title="快捷键与 API">帮助</button>
+    </div>
+  </header>
+
+  <aside id="sidebar" aria-label="画板工具与元素">
+    <div class="side-head">
+      <div class="side-title">添加节点</div>
+      <div class="side-hint">点击后在画布落点 · 或拖拽到画布</div>
+    </div>
+    <div id="type-groups" class="type-groups"></div>
+    <div class="side-head element-head">
+      <div class="side-title">画布元素 <span id="element-count" class="count">0</span></div>
+      <input id="element-search" type="search" placeholder="搜索元素…" aria-label="搜索元素">
+    </div>
+    <div id="element-list" class="element-list"></div>
+  </aside>
+
+  <main id="canvas-wrap" aria-label="画布">
+    <svg id="stage" xmlns="http://www.w3.org/2000/svg" role="application" aria-label="无限画布"></svg>
+    <div id="marquee" class="marquee" aria-hidden="true"></div>
+    <div id="ghost-hint" class="ghost-hint" hidden></div>
+    <div id="node-toolbar" class="node-toolbar" role="toolbar" aria-label="元素工具栏" hidden>
+      <button data-action="edit" title="编辑文字" aria-label="编辑文字">✎</button>
+      <button data-action="lock" title="锁定/解锁" aria-label="锁定">🔒</button>
+      <button data-action="front" title="置顶" aria-label="置顶">⬆</button>
+      <button data-action="back" title="置底" aria-label="置底">⬇</button>
+      <button data-action="duplicate" title="复制" aria-label="复制">⧉</button>
+      <button data-action="delete" title="删除" aria-label="删除" class="danger">🗑</button>
+    </div>
+  </main>
+
+  <div id="statusbar" role="status" aria-live="polite">
+    <span id="status-text">就绪 · 左键框选，空格拖动画布，滚轮缩放</span>
+    <span id="selection-info"></span>
+    <span id="zoom-info">100%</span>
+  </div>
+
+  <dialog id="text-dialog" class="dialog">
+    <form method="dialog">
+      <h2>编辑文字</h2>
+      <textarea id="text-input" rows="5" placeholder="输入节点文字"></textarea>
+      <div class="dialog-actions"><button value="cancel">取消</button><button id="text-save" value="ok" class="primary">保存</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="help-dialog" class="dialog help">
+    <form method="dialog">
+      <h2>快捷键 & 数据接口</h2>
+      <ul>
+        <li><b>滚轮</b> 指针中心缩放（0.2–4）</li>
+        <li><b>空格 + 拖拽 / 中键</b> 平移画布</li>
+        <li><b>左键空白拖拽</b> 框选；<b>Shift</b> 加选</li>
+        <li><b>Esc</b> 取消选中 / 退出放置</li>
+        <li><b>Delete</b> 删除；方向键移动；Shift+方向键 10px</li>
+        <li><b>选中节点拖四角</b> 缩放；选中节点侧边圆点拖出连线</li>
+        <li><b>Ctrl+Z / Ctrl+Shift+Z</b> 撤销 / 重做；<b>Ctrl+D</b> 复制</li>
+      </ul>
+      <p class="hint">Agent/人可写：<code>window.BoardReference.addNode({...})</code>，详见 <code>API.md</code>；数据自动存 localStorage。</p>
+      <div class="dialog-actions"><button value="ok" class="primary">知道了</button></div>
+    </form>
+  </dialog>
+
+  <input id="file-input" type="file" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./data.js"></script>
+  <script src="./render.js"></script>
+  <script src="./canvas.js"></script>
+  <script src="./ui.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

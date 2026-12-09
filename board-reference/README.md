@@ -1,0 +1,95 @@
+# board-reference — 飞书画板隔离参照实现（第一批）
+
+> 独立参照实现，**与 Covenant 的 packages / scripts / docs / dist 完全隔离**。目的：按飞书开放平台 board-v1 数据模型复刻画板核心交互，先给用户看“理解是否正确”，不接入 Covenant 现有前端。
+> 依据：飞书开放平台 board-v1 `overview` / `data-structure`（16 类节点、基础图形 50+、连线 14 种箭头、4 种走线、通用属性 x/y/width/height/angle/locked/z_index/text/style）。
+
+## 打开方式
+
+直接双击 `board-reference/index.html`（Chrome/Edge，`file://` 可用，零外部请求）。
+
+也可构建单文件：
+
+```bash
+node board-reference/build-single.mjs
+# 产物：board-reference/dist/board.html（77 KB，CSS/JS 全内联，可直接发给别人打开）
+```
+
+无需安装任何 npm 依赖；应用是 5 个经典脚本 + 1 个 CSS，无框架、无网络请求。
+
+> 技术选择：页面运行时是零依赖纯 JavaScript（ES2020 classic scripts，双击即用），未引入 TS 构建链；若后续并入 Covenant 再迁 TS。`run-scenarios.mjs` 复用仓库已有的 `playwright-core`，只用于本地验收，不进入页面运行时。
+
+## 已实现（第一批核心）
+
+| 能力 | 说明 |
+|---|---|
+| 全屏画布 | 右侧工作区就是画布：点阵背景、无白卡片边界；顶部 52px 工作条 + 左侧 248px 工具/元素栏 |
+| 视口 | 滚轮以指针为中心缩放 0.2–4；空格+拖拽 / 中键平移；100%/适合按钮 |
+| 选择 | 左键空白拖拽蓝色框选；Shift 加选；Esc 取消选中/退出放置；点空白取消 |
+| 基础图形 7 种 | `rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`（`composite_shape.type`） |
+| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（title/fill/边框） |
+| 连线 | 选中元素后从四边连接点拖到目标元素吸附；`straight` / `right_angled_polyline` / `polyline` / `curve`；14 种 `arrow_style`（`connector.arrow_style`） |
+| 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点 |
+| 节点编辑 | 拖动、四角缩放、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
+| 元素列表 | 按基础图形 / 文字便签 / 连线分区 / 画笔分组；搜索；点击选中；从类型列表点击后落点放置，或拖拽到画布 |
+| 悬浮工具栏 | hover 显示、点击固定、点空白/Esc 消失；编辑/锁定/置顶/置底/复制/删除（锁定删除会拒绝） |
+| 数据 | localStorage 自动保存（`covenant.board-reference.v1`）；JSON 导入/导出；`window.BoardReference` 给 agent/人写入，见 [API.md](API.md) |
+| 撤销/重做 | 粗粒度快照（拖动完成后 260ms 入栈）；Ctrl+Z / Ctrl+Shift+Z；最多 40 步 |
+
+## 数据模型
+
+顶层：
+
+```json
+{
+  "version": "covenant/board-reference/v1",
+  "whiteboard": { "id": "wb_reference_001", "title": "飞书画板参照", "theme": 1 },
+  "nodes": []
+}
+```
+
+节点基础属性与 board-v1 对齐：`id/type/parent_id/x/y/width/height/angle/locked/z_index/text/style`；专属属性 `composite_shape/connector/section/paint/sticky_note`。完整字段、各类型示例与写入 API 见 [API.md](API.md)。
+
+## 场景剧本（真实 Edge）
+
+`scenarios/*.json` 是 8 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
+
+```bash
+node board-reference/run-scenarios.mjs            # 8/8 pass
+node board-reference/run-scenarios.mjs --only S4  # 单场景
+```
+
+结果：**8/8 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+
+| ID | 场景 | 流类型 |
+|---|---|---|
+| S1 | 铺满视口的画板外壳 | 正常 |
+| S2 | 从类型列表放置 7 图形+文字+便签+分区 | 正常 |
+| S3 | 拖动与四角缩放节点 | 正常 |
+| S4 | 从连接点拖拽吸附连线 | 正常 |
+| S5 | 编辑文字与便签内容 | 正常 |
+| S6 | 马克笔手绘批注 | 正常 |
+| S7 | 锁定节点阻止删除/拖动 | 异常 |
+| S8 | 缩放、框选、刷新持久化 | 边界 |
+
+> 真实浏览器剧本已绿，但**手感/视觉审美仍需用户 L6 人验**；jsdom 不参与本参照实现。
+
+## 与飞书的差异 / 待确认
+
+- 只实现第一批核心节点；16 类中的 table/group/mind_map/life_line 等尚未实现。
+- 14 种箭头按 board-v1 名称渲染为 SVG marker，部分稀有箭头（exact/zero or multi 等）是近似绘制。
+- 方向键/空格/框选、连接点吸附等具体手感按 Feishu 画板常识实现；官方 API 文档未定义的交互见 [OPEN-QUESTIONS.md](OPEN-QUESTIONS.md)。
+- 无实时协作/多人光标；数据仅本地 localStorage + JSON。
+- 无网格吸附、组合、表格、图片、SVG、思维导图（留待第二批）。
+
+## 文件
+
+- `index.html` / `style.css`：壳 + 全屏画布视觉
+- `data.js`：board-v1 节点模型、示例、localStorage、导入导出
+- `render.js`：SVG 渲染（形状/文字/便签/分区/连线/画笔/选中框/连接点）
+- `canvas.js`：视口、缩放平移、框选、拖拽、缩放、连接点拖线、画笔、快捷键
+- `ui.js`：类型/元素列表、悬浮工具栏、文字编辑、导入导出
+- `app.js`：启动、全局 API、撤销/重做
+- `API.md`：节点 JSON + `window.BoardReference` 写入接口
+- `scenarios/` + `run-scenarios.mjs`：8 条真实浏览器场景
+- `evidence/`：截图与 `report.json`
+- `build-single.mjs`：一键内联单文件

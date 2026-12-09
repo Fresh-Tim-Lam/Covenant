@@ -1,0 +1,299 @@
+/* 飞书画板参照实现 · 画布交互：铺满视口、缩放/平移/框选/放置/拖拽/缩放/连线/画笔。 */
+(function () {
+  "use strict";
+  const BR = (window.BR = window.BR || {});
+  const MIN = 0.2, MAX = 4;
+  const view = { state: { tx: 40, ty: 40, scale: 1 }, project(x, y) { return { x: x * this.state.scale + this.state.tx, y: y * this.state.scale + this.state.ty }; }, unproject(x, y) { return { x: (x - this.state.tx) / this.state.scale, y: (y - this.state.ty) / this.state.scale }; } };
+  BR.view = view;
+  const state = { selection: new Set(), mode: "select", placement: null, connectorTool: false, paintTool: null, hoverId: null, drag: null, resize: null, pan: null, marquee: null, portDrag: null, paint: null, space: false, temp: null };
+  BR.state = state;
+  let stage, wrap, marqueeEl;
+  const cx = (n) => n.x + n.width / 2, cy = (n) => n.y + n.height / 2;
+  const save = () => BR.data.save();
+  const redraw = () => BR.render.draw();
+  function mount(stageEl, wrapEl, marquee) {
+    stage = stageEl; wrap = wrapEl; marqueeEl = marquee;
+    stage.addEventListener("wheel", onWheel, { passive: false });
+    stage.addEventListener("pointerdown", onDown);
+    stage.addEventListener("pointermove", onMove);
+    stage.addEventListener("pointerup", onUp);
+    stage.addEventListener("pointercancel", onUp);
+    stage.addEventListener("dblclick", onDbl);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("resize", () => resizeTemp());
+    fit();
+    redraw();
+  }
+  function resizeTemp() { updateGhost(); }
+  function clearSelection() { state.selection.clear(); redraw(); if (BR.ui) BR.ui.hideToolbar(); }
+  function selectOnly(id) { state.selection.clear(); state.selection.add(id); state.mode = "select"; redraw(); }
+  function toggleSelect(id) { if (state.selection.has(id)) state.selection.delete(id); else state.selection.add(id); redraw(); }
+  function selectedNodes() { return BR.data.board.nodes.filter((n) => state.selection.has(n.id)); }
+  function setMode(mode, extra) {
+    state.mode = mode; state.placement = null; state.paintTool = null; state.connectorTool = false;
+    if (mode === "place") state.placement = extra || null;
+    if (mode === "paint") state.paintTool = extra || "highlight";
+    if (mode === "connector") state.connectorTool = true;
+    if (BR.ui) BR.ui.setModeHint(state);
+    stage.style.cursor = mode === "select" ? "default" : mode === "connector" ? "crosshair" : "crosshair";
+    if (mode === "select") clearTemp();
+  }
+  function toWorld(ev) { const r = wrap.getBoundingClientRect(); return view.unproject(ev.clientX - r.left, ev.clientY - r.top); }
+  function toScreen(p) { return view.project(p.x, p.y); }
+  function onWheel(ev) {
+    ev.preventDefault();
+    const r = wrap.getBoundingClientRect();
+    const sx = ev.clientX - r.left, sy = ev.clientY - r.top;
+    const before = view.unproject(sx, sy);
+    const factor = Math.exp(-ev.deltaY * 0.0015);
+    const scale = Math.max(MIN, Math.min(MAX, view.state.scale * factor));
+    view.state.scale = scale;
+    view.state.tx = sx - before.x * scale;
+    view.state.ty = sy - before.y * scale;
+    redraw();
+    if (BR.ui) BR.ui.refreshZoom();
+  }
+  function onDown(ev) {
+    if (ev.button !== 0 && ev.button !== 1) return;
+    const target = ev.target;
+    const port = target.closest && target.closest(".port");
+    const handle = target.closest && target.closest(".handle");
+    const nodeEl = target.closest && target.closest("[data-node-id]");
+    const node = nodeEl ? BR.data.get(nodeEl.getAttribute("data-node-id")) : null;
+    const p = toWorld(ev);
+    if (ev.button === 1 || state.space) { state.pan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    if (state.mode === "paint") { state.paint = { type: state.paintTool, points: [p] }; renderTempPaint(); ev.preventDefault(); return; }
+    if (state.mode === "place" && state.placement) {
+      placeNode(state.placement, p);
+      ev.preventDefault(); return;
+    }
+    if (port) { startPortDrag(port, BR.data.get(port.getAttribute("data-owner")), ev); return; }
+    if (state.connectorTool) { state.connectorDrag = { start: p, sx: ev.clientX, sy: ev.clientY, startNode: node }; renderTempConnector(p, p); return; }
+    if (handle && state.selection.size === 1) { startResize(handle, BR.data.get(handle.getAttribute("data-owner")), p, ev); return; }
+    if (node) {
+      if (!ev.shiftKey && !state.selection.has(node.id)) selectOnly(node.id);
+      else if (ev.shiftKey) toggleSelect(node.id);
+      if (!node.locked && !state.connectorTool) {
+        state.drag = { sx: ev.clientX, sy: ev.clientY, nodes: selectedNodes().filter((n) => !n.locked).map((n) => ({ id: n.id, x: n.x, y: n.y })), moved: false };
+        stage.setPointerCapture(ev.pointerId);
+      }
+      ev.preventDefault(); return;
+    }
+    if (!ev.shiftKey) { state.selection.clear(); redraw(); }
+    state.marquee = { sx: ev.clientX, sy: ev.clientY, x: ev.clientX, y: ev.clientY, add: ev.shiftKey };
+    updateMarquee(ev);
+    ev.preventDefault();
+  }
+  function startPortDrag(port, source, ev) {
+    if (!source) return;
+    state.portDrag = { owner: source.id, side: port.getAttribute("data-port"), start: BR.render.portPoint(source, port.getAttribute("data-port")), cur: toWorld(ev) };
+    renderTempConnector(state.portDrag.start, state.portDrag.cur);
+    stage.setPointerCapture(ev.pointerId);
+    ev.preventDefault(); ev.stopPropagation();
+  }
+  function startResize(handle, node, p, ev) {
+    if (!node || node.locked) return;
+    state.resize = { id: node.id, handle: handle.getAttribute("data-handle"), sx: p.x, sy: p.y, x: node.x, y: node.y, w: node.width, h: node.height };
+    stage.setPointerCapture(ev.pointerId);
+    ev.preventDefault(); ev.stopPropagation();
+  }
+  function onMove(ev) {
+    const p = toWorld(ev);
+    if (state.pan) { view.state.tx = state.pan.tx + ev.clientX - state.pan.sx; view.state.ty = state.pan.ty + ev.clientY - state.pan.sy; redraw(); return; }
+    if (state.drag) {
+      const dx = (ev.clientX - state.drag.sx) / view.state.scale, dy = (ev.clientY - state.drag.sy) / view.state.scale;
+      if (Math.abs(dx) + Math.abs(dy) > 1) state.drag.moved = true;
+      state.drag.nodes.forEach((s) => BR.data.update(s.id, { x: Math.round(s.x + dx), y: Math.round(s.y + dy) }));
+      redraw(); return;
+    }
+    if (state.resize) {
+      const r = state.resize; const dx = p.x - r.sx, dy = p.y - r.sy; let x = r.x, y = r.y, w = r.w, h = r.h;
+      if (r.handle.includes("e")) w = Math.max(24, r.w + dx);
+      if (r.handle.includes("s")) h = Math.max(24, r.h + dy);
+      if (r.handle.includes("w")) { w = Math.max(24, r.w - dx); x = r.x + r.w - w; }
+      if (r.handle.includes("n")) { h = Math.max(24, r.h - dy); y = r.y + r.h - h; }
+      BR.data.update(r.id, { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h) });
+      redraw(); return;
+    }
+    if (state.marquee) { state.marquee.x = ev.clientX; state.marquee.y = ev.clientY; updateMarquee(ev); return; }
+    if (state.portDrag) { state.portDrag.cur = p; renderTempConnector(state.portDrag.start, p); return; }
+    if (state.connectorDrag) { renderTempConnector(state.connectorDrag.start, p); return; }
+    if (state.paint) { const last = state.paint.points[state.paint.points.length - 1]; if (Math.hypot(p.x - last.x, p.y - last.y) > 2 / view.state.scale) { state.paint.points.push(p); renderTempPaint(); } return; }
+    if (state.mode === "place") { updateGhost(p); return; }
+    const hover = ev.target.closest && ev.target.closest("[data-node-id]");
+    const hid = hover ? hover.getAttribute("data-node-id") : null;
+    if (hid !== state.hoverId) { state.hoverId = hid; if (BR.ui) BR.ui.onHover(hid); }
+  }
+  function onUp(ev) {
+    if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
+    if (state.drag) { const moved = state.drag.moved; state.drag = null; if (moved) { save(); if (BR.ui) BR.ui.refreshProperties(); } }
+    if (state.resize) { state.resize = null; save(); if (BR.ui) BR.ui.refreshProperties(); }
+    if (state.marquee) { finishMarquee(); }
+    if (state.paint) { finishPaint(); }
+    if (state.portDrag) { finishPortDrag(toWorld(ev)); }
+    if (state.connectorDrag) { finishConnectorDrag(toWorld(ev), ev); }
+  }
+  function finishMarquee() {
+    const m = state.marquee; state.marquee = null; marqueeEl.style.display = "none";
+    const r = wrap.getBoundingClientRect();
+    const x1 = Math.min(m.sx, m.x) - r.left, x2 = Math.max(m.sx, m.x) - r.left, y1 = Math.min(m.sy, m.y) - r.top, y2 = Math.max(m.sy, m.y) - r.top;
+    if (x2 - x1 < 4 && y2 - y1 < 4) { if (!m.add) { state.selection.clear(); redraw(); } return; }
+    if (!m.add) state.selection.clear();
+    BR.data.board.nodes.forEach((n) => {
+      if (n.type === "section") return;
+      const a = toScreen({ x: n.x, y: n.y });
+      const b = toScreen({ x: n.x + n.width, y: n.y + n.height });
+      if (a.x < x2 && b.x > x1 && a.y < y2 && b.y > y1) state.selection.add(n.id);
+    });
+    redraw(); if (BR.ui) BR.ui.showToolbarForSelection();
+  }
+  function updateMarquee(ev) {
+    const r = wrap.getBoundingClientRect();
+    const x1 = Math.min(state.marquee.sx, ev.clientX), y1 = Math.min(state.marquee.sy, ev.clientY);
+    const x2 = Math.max(state.marquee.sx, ev.clientX), y2 = Math.max(state.marquee.sy, ev.clientY);
+    Object.assign(marqueeEl.style, { display: "block", left: `${x1 - r.left}px`, top: `${y1 - r.top}px`, width: `${x2 - x1}px`, height: `${y2 - y1}px` });
+  }
+  function placeNode(kind, p) {
+    const spec = kind;
+    let node;
+    const shape = spec.type === "composite_shape" ? spec.shape : undefined;
+    const [w, h] = defaultBox(shape, spec.type);
+    node = BR.data.createNode(spec.type, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h / 2), width: w, height: h, shape, text: spec.type === "text_shape" ? "文字" : spec.type === "sticky_note" ? "便签" : "", paintType: spec.paintType });
+    clearTemp();
+    BR.data.add(node); save(); selectOnly(node.id); ensureVisible(node); redraw();
+    if (BR.ui) BR.ui.onCreated(node);
+  }
+  function ensureVisible(n) {
+    const a = view.project(n.x, n.y), b = view.project(n.x + n.width, n.y + n.height);
+    const r = wrap.getBoundingClientRect();
+    let dx = 0, dy = 0;
+    if (a.x < 8) dx = 8 - a.x; else if (b.x > r.width - 8) dx = r.width - 8 - b.x;
+    if (a.y < 8) dy = 8 - a.y; else if (b.y > r.height - 8) dy = r.height - 8 - b.y;
+    view.state.tx += dx; view.state.ty += dy;
+  }
+  function defaultBox(shape, type) {
+    if (type === "section") return [360, 240];
+    if (type === "sticky_note") return [180, 140];
+    if (type === "text_shape") return [180, 44];
+    if (shape === "ellipse" || shape === "star") return [120, 120];
+    if (shape === "diamond" || shape === "hexagon") return [160, 100];
+    return [170, 88];
+  }
+  function finishPaint() {
+    const p = state.paint; state.paint = null; clearTemp();
+    if (!p || p.points.length < 2) { redraw(); return; }
+    const xs = p.points.map((q) => q.x), ys = p.points.map((q) => q.y);
+    const node = BR.data.createNode("paint", { paintType: p.type, lines: p.points, x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), color: p.type === "marker" ? "#2563eb" : "#fbbf24" });
+    BR.data.add(node); save(); selectOnly(node.id); redraw();
+  }
+  function finishPortDrag(p) {
+    const d = state.portDrag; state.portDrag = null; clearTemp();
+    if (!d) return;
+    const targetEl = document.elementFromPoint(lastClientX, lastClientY);
+    const targetNodeEl = targetEl && targetEl.closest && targetEl.closest("[data-node-id]");
+    const target = targetNodeEl ? BR.data.get(targetNodeEl.getAttribute("data-node-id")) : null;
+    if (target && target.id === d.owner) { redraw(); return; }
+    const end = target ? { attached_object: { id: target.id, snap_to: nearestSide(target, p) } } : { position: { x: Math.round(p.x), y: Math.round(p.y) } };
+    createConnector({ attached_object: { id: d.owner, snap_to: d.side } }, end);
+  }
+  function finishConnectorDrag(p, ev) {
+    const d = state.connectorDrag; state.connectorDrag = null; clearTemp();
+    if (!d) return;
+    const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
+    const targetNodeEl = targetEl && targetEl.closest && targetEl.closest("[data-node-id]");
+    const target = targetNodeEl ? BR.data.get(targetNodeEl.getAttribute("data-node-id")) : null;
+    const start = d.startNode ? { attached_object: { id: d.startNode.id, snap_to: nearestSide(d.startNode, d.start) } } : { position: { x: Math.round(d.start.x), y: Math.round(d.start.y) } };
+    const end = target ? { attached_object: { id: target.id, snap_to: nearestSide(target, p) } } : { position: { x: Math.round(p.x), y: Math.round(p.y) } };
+    if (d.startNode && target && d.startNode.id === target.id) return;
+    createConnector(start, end);
+  }
+  let lastClientX = 0, lastClientY = 0;
+  document.addEventListener("pointermove", (e) => { lastClientX = e.clientX; lastClientY = e.clientY; }, true);
+  function nearestSide(n, p) {
+    const ds = [["left", Math.abs(p.x - n.x)], ["right", Math.abs(p.x - (n.x + n.width))], ["top", Math.abs(p.y - n.y)], ["bottom", Math.abs(p.y - (n.y + n.height))]];
+    ds.sort((a, b) => a[1] - b[1]); return ds[0][0];
+  }
+  function createConnector(start, end) {
+    const n = BR.data.createNode("connector", { start, end, flow: "right_angled_polyline", arrow: "triangle_arrow" });
+    BR.data.add(n); save(); selectOnly(n.id); redraw(); if (BR.ui) BR.ui.onCreated(n);
+  }
+  function onDbl(ev) {
+    const el = ev.target.closest && ev.target.closest("[data-node-id]");
+    let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
+    if (!n) {
+      const p = toWorld(ev);
+      n = [...BR.data.board.nodes].filter((x) => x.type !== "connector" && x.type !== "paint" && x.type !== "section" && p.x >= x.x && p.x <= x.x + x.width && p.y >= x.y && p.y <= x.y + x.height).sort((a, b) => (b.z_index || 0) - (a.z_index || 0))[0] || null;
+    }
+    if (!n || n.type === "connector" || n.type === "paint" || n.type === "section") return;
+    if (BR.ui) BR.ui.editText(n.id);
+  }
+  function onKeyDown(ev) {
+    if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (ev.key === "Escape") {
+      if (state.mode !== "select") setMode("select");
+      else clearSelection();
+      clearTemp(); if (BR.ui) BR.ui.hideToolbar(); return;
+    }
+    if (ev.key === " ") { state.space = true; stage.style.cursor = "grab"; ev.preventDefault(); }
+    if (state.selection.size && !state.mode.match(/paint|place|connector/)) {
+      if (ev.key === "Delete" || ev.key === "Backspace") {
+        const locked = selectedNodes().filter((n) => n.locked);
+        if (locked.length) { if (BR.ui) BR.ui.status(`已锁定 ${locked.length} 个节点，无法删除`); return; }
+        [...state.selection].forEach((id) => BR.data.remove(id));
+        state.selection.clear(); save(); redraw(); if (BR.ui) BR.ui.hideToolbar(); ev.preventDefault(); return;
+      }
+      if (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === "ArrowUp" || ev.key === "ArrowDown") {
+        const d = ev.shiftKey ? 10 : 1; const dx = ev.key === "ArrowLeft" ? -d : ev.key === "ArrowRight" ? d : 0; const dy = ev.key === "ArrowUp" ? -d : ev.key === "ArrowDown" ? d : 0;
+        selectedNodes().filter((n) => !n.locked).forEach((n) => BR.data.update(n.id, { x: n.x + dx, y: n.y + dy }));
+        save(); redraw(); ev.preventDefault();
+      }
+      if (ev.key === "]" || ev.key === "[") { const delta = ev.key === "]" ? 1 : -1; selectedNodes().forEach((n) => BR.data.update(n.id, { z_index: (n.z_index || 0) + delta })); save(); redraw(); }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "d") { duplicateSelection(); ev.preventDefault(); }
+    }
+  }
+  function onKeyUp(ev) { if (ev.key === " ") { state.space = false; stage.style.cursor = state.mode === "select" ? "default" : "crosshair"; } }
+  function duplicateSelection() {
+    const newIds = [];
+    selectedNodes().forEach((n) => { const c = JSON.parse(JSON.stringify(n)); c.id = BR.data.uid(n.type); c.x += 24; c.y += 24; c.z_index = BR.data.maxZ() + 1; if (c.connector) { c.connector.start = { position: { x: c.x, y: c.y } }; c.connector.end = { position: { x: c.x + 160, y: c.y + 80 } }; } BR.data.add(c); newIds.push(c.id); });
+    state.selection = new Set(newIds); save(); redraw();
+  }
+  function tempGroup() { return document.getElementById("cvn-temp"); }
+  function ensureTemp() {
+    const g = tempGroup();
+    if (g) return g;
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    el.id = "cvn-temp"; stage.querySelector("#world").appendChild(el); return el;
+  }
+  function clearTemp() { const g = tempGroup(); if (g) g.innerHTML = ""; }
+  function renderTempConnector(a, b) {
+    const g = ensureTemp();
+    g.innerHTML = `<path d="M${a.x},${a.y} L${b.x},${b.y}" fill="none" stroke="#2563eb" stroke-width="${2 / view.state.scale}" stroke-dasharray="${6 / view.state.scale} ${4 / view.state.scale}" marker-end="url(#arrow-triangle_arrow)"/>`;
+  }
+  function renderTempPaint() {
+    const p = state.paint; if (!p) return;
+    const g = ensureTemp();
+    const pts = p.points.map((q) => `${q.x},${q.y}`).join(" ");
+    g.innerHTML = `<polyline points="${pts}" fill="none" stroke="${p.type === "marker" ? "#2563eb" : "#fbbf24"}" stroke-width="${p.type === "marker" ? 6 : 18}" opacity=".45" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+  function updateGhost(p) {
+    if (state.mode !== "place" || !state.placement) return;
+    if (p) state.ghost = p;
+    const q = state.ghost; if (!q) return;
+    const spec = state.placement; const [w, h] = defaultBox(spec.shape, spec.type);
+    const g = ensureTemp();
+    const rect = `<rect x="${q.x - w / 2}" y="${q.y - h / 2}" width="${w}" height="${h}" rx="8" fill="#e8f1ff" fill-opacity=".55" stroke="#2563eb" stroke-dasharray="${6 / view.state.scale} ${4 / view.state.scale}"/>`;
+    g.innerHTML = rect + `<text x="${q.x}" y="${q.y + 4}" text-anchor="middle" font-size="12" fill="#2563eb">${spec.label || ""}</text>`;
+  }
+  function fit(padding = 80) {
+    const b = BR.render.bounds(BR.data.board, new Set(BR.data.board.nodes.filter((n) => n.type !== "paint").map((n) => n.id)));
+    const r = wrap.getBoundingClientRect();
+    if (!b.w || !b.h) return;
+    const scale = Math.max(MIN, Math.min(2, Math.min((r.width - padding * 2) / b.w, (r.height - padding * 2) / b.h)));
+    view.state.scale = scale;
+    view.state.tx = r.width / 2 - (b.x + b.w / 2) * scale;
+    view.state.ty = r.height / 2 - (b.y + b.h / 2) * scale;
+    redraw(); if (BR.ui) BR.ui.refreshZoom();
+  }
+  BR.canvas = { mount, fit, selectOnly, toggleSelect, clearSelection, setMode, placeNode, duplicateSelection, toWorld, toScreen, view, state, redraw };
+})();

@@ -1,0 +1,19 @@
+{
+  "id": "S1",
+  "name": "铺满视口的画板外壳",
+  "actor": "第一次打开参照实现的产品经理",
+  "goal": "确认页面不是小块白卡片，画布占满工作区且能看到类型列表与示例节点",
+  "preconditions": "LocalStorage 无既有数据（首次打开）",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开 board-reference/index.html" },
+    { "action": "assertEval", "name": "画布铺满工作区", "script": "(()=>{const r=document.querySelector('#stage').getBoundingClientRect();return r.width>900&&r.height>600&&r.left>=240&&r.top>=48;})()", "equals": true },
+    { "action": "assertCount", "selector": ".type-row", "equals": 13 },
+    { "action": "assertCount", "selector": ".element-item", "min": 10 },
+    { "action": "assertEval", "name": "示例节点已渲染", "script": "BR.data.board.nodes.length>=10 && document.querySelectorAll('#stage [data-node-id]').length>=10", "equals": true },
+    { "action": "screenshot", "name": "shell-fullcanvas" }
+  ],
+  "expected": ["画布填满右侧工作区，点阵背景，无白色卡片边界", "左侧有基础图形/文字/便签/连线/分区/画笔分组", "画布内已渲染示例节点和连线"],
+  "passCriteria": "步骤全部通过且截图可见全屏点阵与节点",
+  "evidence": ["evidence/S1/"]
+}

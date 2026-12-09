@@ -1,0 +1,26 @@
+{
+  "id": "S8",
+  "name": "缩放、框选与刷新持久化（边界流）",
+  "actor": "长期维护画板的负责人",
+  "goal": "滚轮指针缩放后框选多个节点，追加节点并刷新仍保留",
+  "preconditions": "示例画板已加载",
+  "flowType": "边界流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__beforeScale=BR.view.state.scale" },
+    { "action": "wheel", "x": 600, "y": 300, "deltaY": -400 },
+    { "action": "assertEval", "name": "指针中心放大", "script": "BR.view.state.scale>window.__beforeScale", "equals": true },
+    { "action": "eval", "script": "BoardReference.addNode({id:'box_a',type:'composite_shape',shape:'rect',x:100,y:760,width:150,height:90,text:'A'});BoardReference.addNode({id:'box_b',type:'composite_shape',shape:'rect',x:300,y:760,width:150,height:90,text:'B'});BR.canvas.fit();" },
+    { "action": "marqueeWorld", "from": { "x": 70, "y": 730 }, "to": { "x": 500, "y": 880 } },
+    { "action": "assertEval", "name": "框选至少两个节点", "script": "BR.state.selection.size>=2", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "eval", "script": "BoardReference.addNode({id:'persist_node',type:'sticky_note',x:600,y:820,width:180,height:120,text:'刷新后仍在'})" },
+    { "action": "wait", "ms": 200 },
+    { "action": "reload" },
+    { "action": "assertEval", "name": "刷新后节点仍在", "script": "BR.data.get('persist_node')!==undefined&&BR.data.get('persist_node').text.text==='刷新后仍在'", "equals": true },
+    { "action": "screenshot", "name": "zoom-marquee-reload" }
+  ],
+  "expected": ["滚轮以指针为中心放大", "空白拖拽出现蓝色框选并选中多个节点", "Esc 取消选中", "刷新后 localStorage 中的新增节点仍在"],
+  "passCriteria": "scale/selection/reload 断言全部通过，截图可见框选或刷新后节点",
+  "evidence": ["evidence/S8/"]
+}

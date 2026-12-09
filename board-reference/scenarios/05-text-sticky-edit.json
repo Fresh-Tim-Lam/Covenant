@@ -1,0 +1,27 @@
+{
+  "id": "S5",
+  "name": "双击编辑文字与便签内容",
+  "actor": "补充标题和备注的评审人",
+  "goal": "直接双击文字/便签节点弹出编辑框，保存后文字完整可读",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "dblclick", "selector": ".node[data-node-id=text_title]" },
+    { "action": "assertVisible", "selector": "#text-dialog" },
+    { "action": "fill", "selector": "#text-input", "value": "流程评审 · Board Reference" },
+    { "action": "click", "selector": "#text-save" },
+    { "action": "assertEval", "name": "文字已更新", "script": "BR.data.get('text_title').text.text==='流程评审 · Board Reference'", "equals": true },
+    { "action": "assertEval", "name": "标题单行完整不断词", "script": "document.querySelectorAll('.node[data-node-id=text_title] tspan').length===1", "equals": true },
+    { "action": "eval", "script": "BR.data.add(BR.data.createNode('sticky_note',{id:'note_edit',x:760,y:560,width:180,height:120,text:'便签初始'}));BR.render.draw();" },
+    { "action": "dblclick", "selector": ".node[data-node-id=note_edit]" },
+    { "action": "assertVisible", "selector": "#text-dialog" },
+    { "action": "fill", "selector": "#text-input", "value": "便签：评审前确认范围" },
+    { "action": "click", "selector": "#text-save" },
+    { "action": "assertEval", "name": "便签已更新", "script": "BR.data.get('note_edit').text.text.includes('评审前')", "equals": true },
+    { "action": "screenshot", "name": "text-sticky-edit" }
+  ],
+  "expected": ["直接双击文字/便签节点即弹出编辑对话框（不经过工具栏）", "保存后画布文字立即更新且完整可读、不把单词/标题拆成碎行", "便签同样支持双击编辑"],
+  "passCriteria": "真实 dblclick 路径两步都弹出对话框；text.text 与 tspan 单行断言通过，截图可见完整文字",
+  "evidence": ["evidence/S5/"]
+}
