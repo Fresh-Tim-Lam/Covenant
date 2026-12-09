@@ -78,6 +78,9 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 11 | G4 图例 | ✅ 已合并 | projectLegend + script-legend.ts + 5 tests；F11 11/11；615 tests |
 | 12 | G7 泳道（layout axis/order） | ✅ 代码已合并（**dist 未重建**，等 L6 后 build） | swimlane.ts 106 行 + 6 tests；621 tests；无 axis 原路径 |
 | 13 | P1-10 快照沉淀 + 回放（scripts） | ✅ 已合并（dist 未动） | snapshot.mjs 249 行 + 12 tests；F11 replay identical；快照基线 docs/audits/snapshots/f11 |
+| 14 | 前端重做前置：调研 + 架构设计 | ✅ 已合并 | 悬浮窗/布线 24 条保留行为；10 模块架构 v1；用户拍板（新包/无框架/悬浮窗增强/完整编辑器） |
+| 15 | 补丁扩展（完整编辑器前置） | ✅ 已合并 | c960583：props/区域新建/成员/标签字段四类 op；patch 123/123（+33） |
+| 16 | M1a packages/web 骨架 | ✅ 已合并 | 13afdba：shell/app 双入口 + viewer-data/v2 契约 + esbuild 单文件；12 tests |
 
 ## 7. 上下文压缩/中断恢复
 
