@@ -1,0 +1,264 @@
+{
+  "scenario": "boardshell-defects",
+  "date": "2026-12-09T06:16:36.991Z",
+  "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html",
+  "total": 24,
+  "passed": 24,
+  "failed": 0,
+  "consoleErrors": [
+    "TypeError: Cannot read properties of null (reading 'classList')"
+  ],
+  "steps": [
+    {
+      "step": 1,
+      "action": "goto",
+      "desc": "打开新前端页面",
+      "pass": true,
+      "ms": 549,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\01-goto.png"
+    },
+    {
+      "step": 2,
+      "action": "waitFor",
+      "desc": "工作条可见",
+      "pass": true,
+      "ms": 50,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\02-waitFor.png"
+    },
+    {
+      "step": 2,
+      "action": "evalStore",
+      "desc": "D1 基线：工具栏初始 hidden=true 时的 computed display",
+      "value": {
+        "hiddenAttr": true,
+        "computedDisplay": "flex",
+        "rect": [
+          272,
+          978,
+          162,
+          32
+        ]
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\03-eval.png",
+      "pass": true
+    },
+    {
+      "step": 4,
+      "action": "click",
+      "desc": "切到 orders/dfd",
+      "pass": true,
+      "ms": 115,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\04-click.png"
+    },
+    {
+      "step": 5,
+      "action": "mouseMoveToSelector",
+      "desc": "悬停元素 e.gateway",
+      "pass": true,
+      "ms": 78,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\05-mouseMoveToSelector.png"
+    },
+    {
+      "step": 6,
+      "action": "assertEval",
+      "desc": "等 160ms（hover 80ms + 余量）",
+      "pass": true,
+      "ms": 212,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\06-assertEval.png",
+      "value": true
+    },
+    {
+      "step": 6,
+      "action": "evalStore",
+      "desc": "D4/D5 证据：元素窗隐藏但引导线仍在；hover 是否把焦点移到 info 按钮",
+      "value": {
+        "toolbarVisible": true,
+        "buttons": [
+          "info",
+          "note",
+          "edit",
+          "define",
+          "delete",
+          "more"
+        ],
+        "elementWindows": [
+          "element/e.gateway/display=none"
+        ],
+        "visibleElementWindows": 0,
+        "guides": 1,
+        "activeElement": "info"
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\07-eval.png",
+      "pass": true
+    },
+    {
+      "step": 8,
+      "action": "mouseMoveToSelector",
+      "desc": "移开鼠标（悬停图例）",
+      "pass": true,
+      "ms": 65,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\08-mouseMoveToSelector.png"
+    },
+    {
+      "step": 9,
+      "action": "assertEval",
+      "desc": "等 300ms（leave 200ms + 余量）",
+      "pass": true,
+      "ms": 335,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\09-assertEval.png",
+      "value": true
+    },
+    {
+      "step": 9,
+      "action": "evalStore",
+      "desc": "D1 核心证据：hidden=true 但 display=flex 且仍可命中（隐藏失效）",
+      "value": {
+        "hiddenAttr": true,
+        "computedDisplay": "flex",
+        "stillHitTestable": true,
+        "rect": [
+          480,
+          316,
+          162,
+          32
+        ]
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\10-eval.png",
+      "pass": true
+    },
+    {
+      "step": 11,
+      "action": "click",
+      "desc": "切到 impl-status-demo（有双区数据）",
+      "pass": true,
+      "ms": 62,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\11-click.png"
+    },
+    {
+      "step": 12,
+      "action": "click",
+      "desc": "点击元素（元素悬浮窗被 CSS 隐藏）",
+      "pass": true,
+      "ms": 47,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\12-click.png"
+    },
+    {
+      "step": 13,
+      "action": "assertEval",
+      "desc": "等 120ms 让窗口内容渲染",
+      "pass": true,
+      "ms": 170,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\13-assertEval.png",
+      "value": true
+    },
+    {
+      "step": 13,
+      "action": "evalStore",
+      "desc": "D3a 证据：双区数据在隐藏元素窗 DOM 中",
+      "value": {
+        "elementWindows": [
+          {
+            "target": "e.gateway",
+            "display": "none",
+            "hasCdv": false
+          }
+        ],
+        "cvdCount": 0,
+        "dualText": []
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\14-eval.png",
+      "pass": true
+    },
+    {
+      "step": 15,
+      "action": "click",
+      "desc": "信息 popover",
+      "pass": true,
+      "ms": 50,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\15-click.png"
+    },
+    {
+      "step": 16,
+      "action": "waitFor",
+      "desc": "popover 可见",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\16-waitFor.png"
+    },
+    {
+      "step": 16,
+      "action": "evalStore",
+      "desc": "D3b 证据：信息 popover 未承载双区",
+      "value": {
+        "hasDualZone": false,
+        "text": "×支付网关kindcontainersummary鉴权、限流、路由techKtorimpl_statusimplementedevidencesrc/gateway/main.ts、docs/design/gateway.md"
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\17-eval.png",
+      "pass": true
+    },
+    {
+      "step": 18,
+      "action": "click",
+      "desc": "关闭 popover",
+      "pass": true,
+      "ms": 41,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\18-click.png"
+    },
+    {
+      "step": 19,
+      "action": "press",
+      "desc": "Esc 关闭浮层",
+      "pass": true,
+      "ms": 34,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\19-press.png"
+    },
+    {
+      "step": 20,
+      "action": "click",
+      "desc": "D2 复现：点击工作条「编辑」模式（预期抛 TypeError）",
+      "pass": true,
+      "ms": 39,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\20-click.png"
+    },
+    {
+      "step": 20,
+      "action": "evalStore",
+      "desc": "D2a 证据：首次点击后 UI 仍停留在浏览态（aria/elements tab 未切换）",
+      "value": {
+        "editPressed": "false",
+        "browsePressed": "true",
+        "elementsHidden": true,
+        "editorBarInWorkbar": true
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\21-eval.png",
+      "pass": true
+    },
+    {
+      "step": 22,
+      "action": "click",
+      "desc": "D2 复现：第二次点击「编辑」",
+      "pass": true,
+      "ms": 47,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\22-click.png"
+    },
+    {
+      "step": 22,
+      "action": "evalStore",
+      "desc": "D2b 证据：第二次点击才切到编辑态（状态机被脏状态破坏）",
+      "value": {
+        "editPressed": "true",
+        "elementsHidden": false
+      },
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\23-eval.png",
+      "pass": true
+    },
+    {
+      "step": 24,
+      "action": "screenshot",
+      "desc": "缺陷复现截图",
+      "pass": true,
+      "ms": 31,
+      "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\boardshell-defects\\24-defects.png"
+    }
+  ]
+}

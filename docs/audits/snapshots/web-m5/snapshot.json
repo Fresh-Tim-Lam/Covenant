@@ -1,22 +1,22 @@
 {
   "schema": "covenant-snapshot/v1",
   "name": "web-m5",
-  "createdAt": "2026-12-09T03:39:15.539Z",
+  "createdAt": "2026-12-09T06:17:34.381Z",
   "scenario": {
     "name": "feature12-web",
     "file": "scripts/interaction/feature12-web.json",
-    "desc": "剧本 F12：新前端单文件（dist/covenant-web.html）——27 图/切图/悬停窗/钉住/多窗/图例/编辑器/批注/双区/切图刷新"
+    "desc": "剧本 F12（新版飞书画板壳）：27 图/侧栏视图·元素 tabs/图例/悬浮工具栏（悬停·钉住·批注·属性面板）/放置新建/双区/区域窗/段窗/切图刷新"
   },
   "env": {
-    "commit": "63f4aca",
-    "distSha256": "95570e9bdc01b82fe6a620da00dd4c0b1aca8c10fad1f8bc1ef38edf6ee7f43e",
+    "commit": "dbfb5ac",
+    "distSha256": "df6f9821969f9e2e52a71539f6b0a981ce71c9b70d78231ca7229de62541c326",
     "browser": "158.0.4370.61",
     "node": "v24.19.0",
     "platform": "win32"
   },
   "counts": {
-    "total": 105,
-    "passed": 105,
+    "total": 133,
+    "passed": 133,
     "failed": 0
   },
   "consoleErrors": 0,

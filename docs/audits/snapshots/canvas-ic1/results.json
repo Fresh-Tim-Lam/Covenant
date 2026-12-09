@@ -6,18 +6,18 @@
       "action": "goto",
       "desc": "① 打开新前端页面（IC-1 自由画布）",
       "pass": true,
-      "ms": 371,
+      "ms": 509,
       "screenshot": "screenshots/01-goto.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 2,
       "action": "waitFor",
       "desc": "① 画布工具条可见",
       "pass": true,
-      "ms": 50,
+      "ms": 43,
       "screenshot": "screenshots/02-waitFor.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 3,
@@ -25,9 +25,9 @@
       "desc": "① 初始比例合法（大图自动适合内容 <=100%）",
       "pass": true,
       "value": true,
-      "ms": 39,
+      "ms": 31,
       "screenshot": "screenshots/03-assertEval.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 4,
@@ -35,9 +35,9 @@
       "desc": "① 27 图全部自由画布模式 + 比例/复位/适合控件齐全",
       "pass": true,
       "value": true,
-      "ms": 33,
+      "ms": 37,
       "screenshot": "screenshots/04-assertEval.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 5,
@@ -47,7 +47,7 @@
       "value": 27,
       "ms": 33,
       "screenshot": "screenshots/05-assertCount.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 6,
@@ -55,18 +55,18 @@
       "desc": "① 仍无外部请求（单文件）",
       "pass": true,
       "value": true,
-      "ms": 32,
+      "ms": 34,
       "screenshot": "screenshots/06-assertEval.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 7,
       "action": "screenshot",
       "desc": "① 首屏截图",
       "pass": true,
-      "ms": 35,
+      "ms": 33,
       "screenshot": "screenshots/07-initial.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 7,
@@ -76,20 +76,20 @@
       "value": {
         "active": "covenant/self-architecture#v.main",
         "viewBoxW": 1914,
-        "svgCssW": 982,
-        "cssScale": 0.5131
+        "svgCssW": 984,
+        "cssScale": 0.5141
       },
       "screenshot": "screenshots/07-08-eval.png",
-      "screenshotSha256": "ceccccd57a44dd4c167ea451ec9fa0253eead64645f698d17a435b576fd6333c"
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 9,
       "action": "click",
       "desc": "诊断：在大图（首图）上单击第一个元素",
       "pass": true,
-      "ms": 153,
+      "ms": 58,
       "screenshot": "screenshots/09-click.png",
-      "screenshotSha256": "eaec86a857ee05153ef51357da61ac4999c4c92e77d020685e51b75eaa2ea948"
+      "screenshotSha256": "55bf2f5c24c0905c8cf3a88d3306aa22e05c8a915bcd008217c24d1751f5c366"
     },
     {
       "step": 9,
@@ -98,21 +98,21 @@
       "pass": true,
       "value": {
         "nodeRect": [
-          288,
-          436,
-          97,
+          286,
+          334,
+          98,
           38
         ],
         "selRect": [
-          285,
-          433,
-          103,
+          283,
+          331,
+          104,
           44
         ],
-        "cssScale": 0.5131
+        "cssScale": 0.5141
       },
       "screenshot": "screenshots/09-10-eval.png",
-      "screenshotSha256": "eaec86a857ee05153ef51357da61ac4999c4c92e77d020685e51b75eaa2ea948"
+      "screenshotSha256": "55bf2f5c24c0905c8cf3a88d3306aa22e05c8a915bcd008217c24d1751f5c366"
     },
     {
       "step": 11,
@@ -121,7 +121,7 @@
       "pass": true,
       "ms": 118,
       "screenshot": "screenshots/11-mouseDrag.png",
-      "screenshotSha256": "71a43d37a748867868efbab3b53892b974a2ce920bda6d8ecfd69ef26b924978"
+      "screenshotSha256": "175271f158d3648e2c0426009c7911e6a662902f65961f33d07bacd121a9fb2d"
     },
     {
       "step": 11,
@@ -130,21 +130,21 @@
       "pass": true,
       "value": {
         "pending": "pending 1",
-        "nodeTransform": "translate(194.908px, 0px)",
-        "cssScale": 0.5131,
+        "nodeTransform": "translate(194.512px, 0px)",
+        "cssScale": 0.5141,
         "dragPx": 100
       },
       "screenshot": "screenshots/11-12-eval.png",
-      "screenshotSha256": "71a43d37a748867868efbab3b53892b974a2ce920bda6d8ecfd69ef26b924978"
+      "screenshotSha256": "175271f158d3648e2c0426009c7911e6a662902f65961f33d07bacd121a9fb2d"
     },
     {
       "step": 13,
       "action": "press",
       "desc": "清理诊断产生的悬浮窗",
       "pass": true,
-      "ms": 34,
+      "ms": 33,
       "screenshot": "screenshots/13-press.png",
-      "screenshotSha256": "3e7f0ed2661e499dd9d7ad5a60f3fefa4d14f5c0650efdc3e5b5dadf81b969d6"
+      "screenshotSha256": "141d622fc20d6354ec91bfd2690b13515b75d0bec18c9682f14180b2d2fec458"
     },
     {
       "step": 14,
@@ -153,7 +153,7 @@
       "pass": true,
       "ms": 33,
       "screenshot": "screenshots/14-press.png",
-      "screenshotSha256": "3e7f0ed2661e499dd9d7ad5a60f3fefa4d14f5c0650efdc3e5b5dadf81b969d6"
+      "screenshotSha256": "141d622fc20d6354ec91bfd2690b13515b75d0bec18c9682f14180b2d2fec458"
     },
     {
       "step": 14,
@@ -162,21 +162,21 @@
       "pass": true,
       "value": {
         "pct": "51%",
-        "rootW": 1030,
-        "renderedContentW": 982,
+        "rootW": 1032,
+        "renderedContentW": 984,
         "coverage": 0.953
       },
       "screenshot": "screenshots/14-15-eval.png",
-      "screenshotSha256": "3e7f0ed2661e499dd9d7ad5a60f3fefa4d14f5c0650efdc3e5b5dadf81b969d6"
+      "screenshotSha256": "141d622fc20d6354ec91bfd2690b13515b75d0bec18c9682f14180b2d2fec458"
     },
     {
       "step": 16,
       "action": "click",
       "desc": "切到 payments/deployment（已知节点 id，便于画布专项）",
       "pass": true,
-      "ms": 67,
+      "ms": 49,
       "screenshot": "screenshots/16-click.png",
-      "screenshotSha256": "36046976c9b139a0e3cdba2a82d648b185bafbfdf3cce49da9ee2b57ab23f08d"
+      "screenshotSha256": "265836da3270148fa71b947c403fb3b5b0e38b3e1785fe1c895841f4ab08239d"
     },
     {
       "step": 17,
@@ -184,9 +184,9 @@
       "desc": "切图后视口初始化（自动适合内容，比例合法）",
       "pass": true,
       "value": true,
-      "ms": 33,
+      "ms": 34,
       "screenshot": "screenshots/17-assertEval.png",
-      "screenshotSha256": "36046976c9b139a0e3cdba2a82d648b185bafbfdf3cce49da9ee2b57ab23f08d"
+      "screenshotSha256": "265836da3270148fa71b947c403fb3b5b0e38b3e1785fe1c895841f4ab08239d"
     },
     {
       "step": 17,
@@ -197,21 +197,21 @@
         "pct": "100%",
         "cssScale": 1,
         "anchorCenter": [
-          645,
-          360
+          644,
+          382
         ]
       },
       "screenshot": "screenshots/17-18-eval.png",
-      "screenshotSha256": "36046976c9b139a0e3cdba2a82d648b185bafbfdf3cce49da9ee2b57ab23f08d"
+      "screenshotSha256": "265836da3270148fa71b947c403fb3b5b0e38b3e1785fe1c895841f4ab08239d"
     },
     {
       "step": 19,
       "action": "wheelAt",
       "desc": "② 真实滚轮缩放（指针停在 e.api 中心）",
       "pass": true,
-      "ms": 69,
+      "ms": 65,
       "screenshot": "screenshots/19-wheelAt.png",
-      "screenshotSha256": "4eec021efa567319481e5d77c8b56e8b64c02d48c1b7401d998505e3662297bd"
+      "screenshotSha256": "224a991a3d9a3b18c8bad6044e203ba4ccf841c29f8f79e1bb05d91c69a9eb1c"
     },
     {
       "step": 20,
@@ -219,9 +219,9 @@
       "desc": "② 比例 100%→110%",
       "pass": true,
       "value": "110%",
-      "ms": 40,
+      "ms": 35,
       "screenshot": "screenshots/20-assertText.png",
-      "screenshotSha256": "4eec021efa567319481e5d77c8b56e8b64c02d48c1b7401d998505e3662297bd"
+      "screenshotSha256": "224a991a3d9a3b18c8bad6044e203ba4ccf841c29f8f79e1bb05d91c69a9eb1c"
     },
     {
       "step": 21,
@@ -229,18 +229,18 @@
       "desc": "② 指针锚点稳定（节点中心漂移 <1.5px）",
       "pass": true,
       "value": true,
-      "ms": 34,
+      "ms": 29,
       "screenshot": "screenshots/21-assertEval.png",
-      "screenshotSha256": "4eec021efa567319481e5d77c8b56e8b64c02d48c1b7401d998505e3662297bd"
+      "screenshotSha256": "661b0299c2f473c5fa5eb79cac04becdc5ddcba4e032c7ff43f2f39386b4fdbf"
     },
     {
       "step": 22,
       "action": "press",
       "desc": "③ Ctrl+0 复位到 100%",
       "pass": true,
-      "ms": 34,
+      "ms": 28,
       "screenshot": "screenshots/22-press.png",
-      "screenshotSha256": "d0292b535e4c8984da027063be4fe268eb52c3e35301203cb5d2772ca5cb22bc"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 23,
@@ -248,9 +248,9 @@
       "desc": "③ 复位后比例 = 100%",
       "pass": true,
       "value": "100%",
-      "ms": 30,
+      "ms": 33,
       "screenshot": "screenshots/23-assertText.png",
-      "screenshotSha256": "d0292b535e4c8984da027063be4fe268eb52c3e35301203cb5d2772ca5cb22bc"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 24,
@@ -260,16 +260,16 @@
       "value": true,
       "ms": 33,
       "screenshot": "screenshots/24-assertEval.png",
-      "screenshotSha256": "d0292b535e4c8984da027063be4fe268eb52c3e35301203cb5d2772ca5cb22bc"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 25,
       "action": "press",
       "desc": "④ Ctrl+1 适合内容",
       "pass": true,
-      "ms": 35,
+      "ms": 32,
       "screenshot": "screenshots/25-press.png",
-      "screenshotSha256": "67186b22c02fa1ea852653cd31a46489799a9e700ef81aba3a93e5ff19b0aa66"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 26,
@@ -277,9 +277,9 @@
       "desc": "④ 适合后比例合法且内容基本填满视口",
       "pass": true,
       "value": true,
-      "ms": 34,
+      "ms": 36,
       "screenshot": "screenshots/26-assertEval.png",
-      "screenshotSha256": "67186b22c02fa1ea852653cd31a46489799a9e700ef81aba3a93e5ff19b0aa66"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 26,
@@ -288,13 +288,13 @@
       "pass": true,
       "value": {
         "pct": "100%",
-        "rootW": 1030,
+        "rootW": 1032,
         "renderedContentW": 966,
-        "coverage": 0.938,
-        "transform": "translate(20px, 79px) scale(1)"
+        "coverage": 0.936,
+        "transform": "translate(9px, 75px) scale(1)"
       },
       "screenshot": "screenshots/26-27-eval.png",
-      "screenshotSha256": "67186b22c02fa1ea852653cd31a46489799a9e700ef81aba3a93e5ff19b0aa66"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 27,
@@ -302,38 +302,38 @@
       "desc": "⑤ 平移前 transform 基线",
       "pass": true,
       "value": {
-        "before": "translate(20px, 79px) scale(1)",
+        "before": "translate(9px, 75px) scale(1)",
         "pct": "100%"
       },
       "screenshot": "screenshots/27-28-eval.png",
-      "screenshotSha256": "67186b22c02fa1ea852653cd31a46489799a9e700ef81aba3a93e5ff19b0aa66"
+      "screenshotSha256": "88db279798cf4fbba76a0f362e681fd69d3de54dfe8074f8c121267c0cbae3e5"
     },
     {
       "step": 29,
       "action": "keyDown",
       "desc": "⑤ 按住空格",
       "pass": true,
-      "ms": 34,
+      "ms": 33,
       "screenshot": "screenshots/29-keyDown.png",
-      "screenshotSha256": "1ef8b7eb5858a8115931161370e9b85899a7dbe2dc15dc1e2b53df50991d1340"
+      "screenshotSha256": "3bb82b41f1fedfc977d445b2febc6ae55534bbf26d08265833726b28c0268d06"
     },
     {
       "step": 30,
       "action": "mouseDrag",
       "desc": "⑤ 空格+左键拖拽平移画布",
       "pass": true,
-      "ms": 108,
+      "ms": 98,
       "screenshot": "screenshots/30-mouseDrag.png",
-      "screenshotSha256": "d9f2e6b5a1496dbfaa2be1390af4023d5f378edc4e702f372cb3dbd5bf273b27"
+      "screenshotSha256": "d4b46f028c232d71ce903eb376c0a83399f6e21eeec24ad3370b27227409a04a"
     },
     {
       "step": 31,
       "action": "keyUp",
       "desc": "⑤ 松开空格",
       "pass": true,
-      "ms": 33,
+      "ms": 29,
       "screenshot": "screenshots/31-keyUp.png",
-      "screenshotSha256": "d9f2e6b5a1496dbfaa2be1390af4023d5f378edc4e702f372cb3dbd5bf273b27"
+      "screenshotSha256": "d4b46f028c232d71ce903eb376c0a83399f6e21eeec24ad3370b27227409a04a"
     },
     {
       "step": 32,
@@ -341,18 +341,18 @@
       "desc": "⑤ 平移位移 tx/ty = +120/+60 且 scale 不变",
       "pass": true,
       "value": true,
-      "ms": 31,
+      "ms": 30,
       "screenshot": "screenshots/32-assertEval.png",
-      "screenshotSha256": "32e3867253d92a497470da4b6d4af259a5147df3de281ce43fcc022a8ee91a32"
+      "screenshotSha256": "291c1916c1dd3c8f2050db5a8d109bb9c8844c4051d64427062c2c10cb143837"
     },
     {
       "step": 33,
       "action": "press",
       "desc": "⑤ 平移后重新适合，保证节点在视口内",
       "pass": true,
-      "ms": 32,
+      "ms": 31,
       "screenshot": "screenshots/33-press.png",
-      "screenshotSha256": "af62ca43a6b696dc40a7e49ff0ac5ca54db2847f29500cfa098c954210b58f00"
+      "screenshotSha256": "1060a19dce11168369f643a8538d67cd71267a4f52824f4c05f54d8085934ccb"
     },
     {
       "step": 34,
@@ -360,18 +360,18 @@
       "desc": "等待指针封印冷却（260ms）",
       "pass": true,
       "value": true,
-      "ms": 385,
+      "ms": 387,
       "screenshot": "screenshots/34-assertEval.png",
-      "screenshotSha256": "af62ca43a6b696dc40a7e49ff0ac5ca54db2847f29500cfa098c954210b58f00"
+      "screenshotSha256": "1060a19dce11168369f643a8538d67cd71267a4f52824f4c05f54d8085934ccb"
     },
     {
       "step": 35,
       "action": "click",
       "desc": "⑥ 单击元素（自由画布独立选中）",
       "pass": true,
-      "ms": 60,
+      "ms": 62,
       "screenshot": "screenshots/35-click.png",
-      "screenshotSha256": "995c8186753ab942d8bd249902aaf6fec87972b37d2b4006228429a0d6648949"
+      "screenshotSha256": "90a9660a9c2efae66e47e22d6e3cc23e05a56d10bffe9355bcbb24d9cdced1fd"
     },
     {
       "step": 36,
@@ -379,9 +379,9 @@
       "desc": "⑥ 独立选中框可见 + 节点选中态",
       "pass": true,
       "value": true,
-      "ms": 33,
+      "ms": 29,
       "screenshot": "screenshots/36-assertEval.png",
-      "screenshotSha256": "995c8186753ab942d8bd249902aaf6fec87972b37d2b4006228429a0d6648949"
+      "screenshotSha256": "90a9660a9c2efae66e47e22d6e3cc23e05a56d10bffe9355bcbb24d9cdced1fd"
     },
     {
       "step": 36,
@@ -390,30 +390,30 @@
       "pass": true,
       "value": {
         "nodeRect": [
-          670,
-          497,
+          669,
+          519,
           190,
           74
         ],
         "selRect": [
-          667,
-          494,
+          666,
+          516,
           196,
           80
         ],
         "cssScale": "1"
       },
       "screenshot": "screenshots/36-37-eval.png",
-      "screenshotSha256": "995c8186753ab942d8bd249902aaf6fec87972b37d2b4006228429a0d6648949"
+      "screenshotSha256": "90a9660a9c2efae66e47e22d6e3cc23e05a56d10bffe9355bcbb24d9cdced1fd"
     },
     {
       "step": 38,
       "action": "mouseDrag",
       "desc": "⑦ 真实拖拽元素 +100px（屏幕像素）",
       "pass": true,
-      "ms": 118,
+      "ms": 101,
       "screenshot": "screenshots/38-mouseDrag.png",
-      "screenshotSha256": "48696bf7740c27a51a7a100246fcad1d47edefb39d6000df466197e378882e0c"
+      "screenshotSha256": "fa924fc8a8a0f032f47a9b28f614cc996a0127ba6b930e9960203de796ff710a"
     },
     {
       "step": 39,
@@ -421,9 +421,9 @@
       "desc": "⑦ 拖拽生成 pending（pins 变更）",
       "pass": true,
       "value": "pending 1",
-      "ms": 35,
+      "ms": 34,
       "screenshot": "screenshots/39-assertText.png",
-      "screenshotSha256": "48696bf7740c27a51a7a100246fcad1d47edefb39d6000df466197e378882e0c"
+      "screenshotSha256": "fa924fc8a8a0f032f47a9b28f614cc996a0127ba6b930e9960203de796ff710a"
     },
     {
       "step": 40,
@@ -431,9 +431,9 @@
       "desc": "⑦ 元素位移 + 选中框跟随",
       "pass": true,
       "value": true,
-      "ms": 33,
+      "ms": 34,
       "screenshot": "screenshots/40-assertEval.png",
-      "screenshotSha256": "48696bf7740c27a51a7a100246fcad1d47edefb39d6000df466197e378882e0c"
+      "screenshotSha256": "fa924fc8a8a0f032f47a9b28f614cc996a0127ba6b930e9960203de796ff710a"
     },
     {
       "step": 40,
@@ -448,25 +448,25 @@
         "cssScale": 1
       },
       "screenshot": "screenshots/40-41-eval.png",
-      "screenshotSha256": "48696bf7740c27a51a7a100246fcad1d47edefb39d6000df466197e378882e0c"
+      "screenshotSha256": "fa924fc8a8a0f032f47a9b28f614cc996a0127ba6b930e9960203de796ff710a"
     },
     {
       "step": 42,
       "action": "click",
       "desc": "⑨ 打开导出补丁 JSON",
       "pass": true,
-      "ms": 111,
+      "ms": 61,
       "screenshot": "screenshots/42-click.png",
-      "screenshotSha256": "087c2a5ded06bda3fd99a37a586699e1e1b901bc8f1983ed6f3d97f7982d0c00"
+      "screenshotSha256": "8fea71121ef5ad9e8b7d9a6672b677efdc12dda629727378aad29e8e8e6841c2"
     },
     {
       "step": 43,
       "action": "waitFor",
       "desc": "⑨ 导出 textarea 出现",
       "pass": true,
-      "ms": 29,
+      "ms": 33,
       "screenshot": "screenshots/43-waitFor.png",
-      "screenshotSha256": "087c2a5ded06bda3fd99a37a586699e1e1b901bc8f1983ed6f3d97f7982d0c00"
+      "screenshotSha256": "8fea71121ef5ad9e8b7d9a6672b677efdc12dda629727378aad29e8e8e6841c2"
     },
     {
       "step": 44,
@@ -474,9 +474,9 @@
       "desc": "⑨ 导出含 replace /views/v.main/layout/pins/e.web（CLI patch 格式）",
       "pass": true,
       "value": true,
-      "ms": 41,
+      "ms": 30,
       "screenshot": "screenshots/44-assertEval.png",
-      "screenshotSha256": "087c2a5ded06bda3fd99a37a586699e1e1b901bc8f1983ed6f3d97f7982d0c00"
+      "screenshotSha256": "8fea71121ef5ad9e8b7d9a6672b677efdc12dda629727378aad29e8e8e6841c2"
     },
     {
       "step": 44,
@@ -493,110 +493,108 @@
         "pending": "pending 1"
       },
       "screenshot": "screenshots/44-45-eval.png",
-      "screenshotSha256": "087c2a5ded06bda3fd99a37a586699e1e1b901bc8f1983ed6f3d97f7982d0c00"
+      "screenshotSha256": "8fea71121ef5ad9e8b7d9a6672b677efdc12dda629727378aad29e8e8e6841c2"
     },
     {
       "step": 46,
       "action": "screenshot",
       "desc": "⑨ 导出补丁截图",
       "pass": true,
-      "ms": 42,
+      "ms": 38,
       "screenshot": "screenshots/46-export-pins.png",
-      "screenshotSha256": "087c2a5ded06bda3fd99a37a586699e1e1b901bc8f1983ed6f3d97f7982d0c00"
+      "screenshotSha256": "8fea71121ef5ad9e8b7d9a6672b677efdc12dda629727378aad29e8e8e6841c2"
     },
     {
       "step": 47,
       "action": "click",
       "desc": "关闭导出弹窗",
       "pass": true,
-      "ms": 56,
+      "ms": 57,
       "screenshot": "screenshots/47-click.png",
-      "screenshotSha256": "17d40c62de30ca86cef55a9636abaed773d6012aecfb8cdad93fe95972b9cb15"
+      "screenshotSha256": "fa924fc8a8a0f032f47a9b28f614cc996a0127ba6b930e9960203de796ff710a"
     },
     {
       "step": 48,
       "action": "press",
       "desc": "清理拖拽产生的悬浮窗",
       "pass": true,
-      "ms": 39,
+      "ms": 38,
       "screenshot": "screenshots/48-press.png",
-      "screenshotSha256": "17d40c62de30ca86cef55a9636abaed773d6012aecfb8cdad93fe95972b9cb15"
+      "screenshotSha256": "4c2644b20cf434a72422f7bebb4135ee76ce4bcf55b52ad7de56999fd3b99607"
     },
     {
       "step": 49,
-      "action": "assertEval",
-      "desc": "⑩ 前窗口已清空",
+      "action": "goto",
+      "desc": "⑩ 重载页面（重置工具栏/窗口 DOM，避免上个文档残留干扰浮层用例）",
       "pass": true,
-      "value": true,
-      "ms": 45,
-      "screenshot": "screenshots/49-assertEval.png",
-      "screenshotSha256": "17d40c62de30ca86cef55a9636abaed773d6012aecfb8cdad93fe95972b9cb15"
+      "ms": 111,
+      "screenshot": "screenshots/49-goto.png",
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 50,
-      "action": "click",
-      "desc": "⑩ 切到含批注角标的图（quickstart/mini）",
+      "action": "waitFor",
+      "desc": "⑩ 工作条可见",
       "pass": true,
-      "ms": 63,
-      "screenshot": "screenshots/50-click.png",
-      "screenshotSha256": "2046b24d910c7751779b8b26f287f96dddc2a68bcda8f2360ce8e669e5d30aed"
+      "ms": 56,
+      "screenshot": "screenshots/50-waitFor.png",
+      "screenshotSha256": "7d8841f05450ba18164799b04f84ffe294788672f12c55deb29577b88983bf9b"
     },
     {
       "step": 51,
+      "action": "click",
+      "desc": "⑩ 切到含批注角标的图（quickstart/mini）",
+      "pass": true,
+      "ms": 86,
+      "screenshot": "screenshots/51-click.png",
+      "screenshotSha256": "ec3845a84155267f09b4d74cca3d30dcf52a2e762afbafbcbaec0457d4b752d5"
+    },
+    {
+      "step": 52,
       "action": "assertEval",
       "desc": "⑩ 批注角标可见（e.gateway ×1）",
       "pass": true,
       "value": true,
-      "ms": 44,
-      "screenshot": "screenshots/51-assertEval.png",
-      "screenshotSha256": "2046b24d910c7751779b8b26f287f96dddc2a68bcda8f2360ce8e669e5d30aed"
-    },
-    {
-      "step": 52,
-      "action": "click",
-      "desc": "⑩ 打开元素悬浮窗",
-      "pass": true,
-      "ms": 64,
-      "screenshot": "screenshots/52-click.png",
-      "screenshotSha256": "5256873ab43c17e80468e88c03ee80996358bad4d9428f11c584de3c945a736c"
+      "ms": 39,
+      "screenshot": "screenshots/52-assertEval.png",
+      "screenshotSha256": "ec3845a84155267f09b4d74cca3d30dcf52a2e762afbafbcbaec0457d4b752d5"
     },
     {
       "step": 53,
-      "action": "waitFor",
-      "desc": "⑩ 悬浮窗出现",
+      "action": "mouseClickAtPathMid",
+      "desc": "⑩ 先验证悬浮窗（关系/段窗）：点边路径中点",
       "pass": true,
-      "ms": 46,
-      "screenshot": "screenshots/53-waitFor.png",
-      "screenshotSha256": "5256873ab43c17e80468e88c03ee80996358bad4d9428f11c584de3c945a736c"
+      "ms": 105,
+      "screenshot": "screenshots/53-mouseClickAtPathMid.png",
+      "screenshotSha256": "b5a662372fc775df3fb6cea8c78cf5d5ae1466cd9bf35a60d082046613a9ed31"
     },
     {
       "step": 54,
-      "action": "assertEval",
-      "desc": "⑩ 悬浮窗引导线存在",
+      "action": "waitFor",
+      "desc": "⑩ 段窗（悬浮窗）可见",
       "pass": true,
-      "value": true,
-      "ms": 42,
-      "screenshot": "screenshots/54-assertEval.png",
-      "screenshotSha256": "5256873ab43c17e80468e88c03ee80996358bad4d9428f11c584de3c945a736c"
+      "ms": 49,
+      "screenshot": "screenshots/54-waitFor.png",
+      "screenshotSha256": "b5a662372fc775df3fb6cea8c78cf5d5ae1466cd9bf35a60d082046613a9ed31"
     },
     {
       "step": 55,
-      "action": "assertEval",
-      "desc": "⑩ 引导线锚点与元素中心对齐（不错位）",
+      "action": "assertText",
+      "desc": "⑩ 段窗标题“关系段 · kind · 段 k/n”",
       "pass": true,
-      "value": true,
-      "ms": 50,
-      "screenshot": "screenshots/55-assertEval.png",
-      "screenshotSha256": "5256873ab43c17e80468e88c03ee80996358bad4d9428f11c584de3c945a736c"
+      "value": "关系段 · calls · 段 2/4",
+      "ms": 48,
+      "screenshot": "screenshots/55-assertText.png",
+      "screenshotSha256": "b5a662372fc775df3fb6cea8c78cf5d5ae1466cd9bf35a60d082046613a9ed31"
     },
     {
       "step": 56,
       "action": "wheelAt",
       "desc": "⑩ 窗口打开时滚轮缩放",
       "pass": true,
-      "ms": 75,
+      "ms": 77,
       "screenshot": "screenshots/56-wheelAt.png",
-      "screenshotSha256": "29c987b9ea61b4c73ffca6adce70a0ca94e411eefc254ed15e081055f3fef286"
+      "screenshotSha256": "3bfd802722b15c1a8cac5f8918236bd2eb19c5ade6c71cd9ab4a78e79cc320a2"
     },
     {
       "step": 57,
@@ -604,231 +602,430 @@
       "desc": "⑩ 比例 100%→110%",
       "pass": true,
       "value": "110%",
-      "ms": 51,
+      "ms": 43,
       "screenshot": "screenshots/57-assertText.png",
-      "screenshotSha256": "29c987b9ea61b4c73ffca6adce70a0ca94e411eefc254ed15e081055f3fef286"
+      "screenshotSha256": "3bfd802722b15c1a8cac5f8918236bd2eb19c5ade6c71cd9ab4a78e79cc320a2"
     },
     {
       "step": 58,
       "action": "assertEval",
-      "desc": "⑩ 缩放后引导线仍对齐且窗口保留",
+      "desc": "⑩ 缩放后段窗保留 + 引导线有限坐标（悬浮窗不错位链路）",
       "pass": true,
       "value": true,
-      "ms": 46,
+      "ms": 41,
       "screenshot": "screenshots/58-assertEval.png",
-      "screenshotSha256": "29c987b9ea61b4c73ffca6adce70a0ca94e411eefc254ed15e081055f3fef286"
+      "screenshotSha256": "7cd5a9074e597a47b3c5fa4411d17bf27ca4b61840fc3941f06d05f8acec99e5"
     },
     {
       "step": 59,
-      "action": "keyDown",
-      "desc": "⑩ 按住空格",
+      "action": "screenshot",
+      "desc": "⑩ 悬浮窗缩放截图",
       "pass": true,
-      "ms": 44,
-      "screenshot": "screenshots/59-keyDown.png",
-      "screenshotSha256": "29c987b9ea61b4c73ffca6adce70a0ca94e411eefc254ed15e081055f3fef286"
+      "ms": 41,
+      "screenshot": "screenshots/59-overlay-window-zoom.png",
+      "screenshotSha256": "7cd5a9074e597a47b3c5fa4411d17bf27ca4b61840fc3941f06d05f8acec99e5"
     },
     {
       "step": 60,
-      "action": "mouseDrag",
-      "desc": "⑩ 空格+拖拽平移画布",
+      "action": "click",
+      "desc": "⑩ 关闭段窗",
       "pass": true,
-      "ms": 215,
-      "screenshot": "screenshots/60-mouseDrag.png",
-      "screenshotSha256": "281dc62e00e7c07bc8aeec870c39685e86b65742cb1eb6394155e8bfffbc7515"
+      "ms": 66,
+      "screenshot": "screenshots/60-click.png",
+      "screenshotSha256": "5d7049cedfc3e5ff406ca458f1ff824513b290d9d251dd1c551918b944e659ee"
     },
     {
       "step": 61,
-      "action": "keyUp",
-      "desc": "⑩ 松开空格",
+      "action": "press",
+      "desc": "⑩ Ctrl+0 复位到 100%",
       "pass": true,
-      "ms": 44,
-      "screenshot": "screenshots/61-keyUp.png",
-      "screenshotSha256": "281dc62e00e7c07bc8aeec870c39685e86b65742cb1eb6394155e8bfffbc7515"
+      "ms": 42,
+      "screenshot": "screenshots/61-press.png",
+      "screenshotSha256": "e8aa33ec5df031f90cc4ed7c408abe871483e2f037a1c77afd4f10bcc7eea4e9"
     },
     {
       "step": 62,
-      "action": "assertEval",
-      "desc": "⑩ 平移后引导线仍对齐（浮层不错位）",
+      "action": "assertText",
+      "desc": "⑩ 复位后 100%",
       "pass": true,
-      "value": true,
-      "ms": 40,
-      "screenshot": "screenshots/62-assertEval.png",
-      "screenshotSha256": "281dc62e00e7c07bc8aeec870c39685e86b65742cb1eb6394155e8bfffbc7515"
+      "value": "100%",
+      "ms": 42,
+      "screenshot": "screenshots/62-assertText.png",
+      "screenshotSha256": "e8aa33ec5df031f90cc4ed7c408abe871483e2f037a1c77afd4f10bcc7eea4e9"
     },
     {
       "step": 63,
-      "action": "screenshot",
-      "desc": "⑩ 缩放+平移后浮层截图",
+      "action": "click",
+      "desc": "⑩ 点元素 → 悬浮工具栏钉住（新浮层）",
       "pass": true,
-      "ms": 42,
-      "screenshot": "screenshots/63-overlay-zoom-pan.png",
-      "screenshotSha256": "281dc62e00e7c07bc8aeec870c39685e86b65742cb1eb6394155e8bfffbc7515"
+      "ms": 68,
+      "screenshot": "screenshots/63-click.png",
+      "screenshotSha256": "eeed32a6075d23b43fee291908173ee9d537b994b953099f3aa9c887eb83ab78"
     },
     {
       "step": 64,
-      "action": "click",
-      "desc": "关闭悬浮窗",
+      "action": "assertEval",
+      "desc": "⑩ 工具栏可见（6 按钮）+ 元素悬浮窗停用 + 角标仍在",
       "pass": true,
-      "ms": 64,
-      "screenshot": "screenshots/64-click.png",
-      "screenshotSha256": "9770e71beffb5378294ca41c3111787f10c682629850bc8e9fa94aa304e4035f"
+      "value": true,
+      "ms": 44,
+      "screenshot": "screenshots/64-assertEval.png",
+      "screenshotSha256": "eeed32a6075d23b43fee291908173ee9d537b994b953099f3aa9c887eb83ab78"
     },
     {
-      "step": 65,
-      "action": "click",
-      "desc": "⑪ 切到从未访问的图验证视口/比例复位（quickstart 已缩放+平移）",
+      "step": 64,
+      "action": "evalStore",
+      "desc": "⑩ 工具栏几何 + 隐藏元素窗遗留引导线诊断（缺陷 D4 证据）",
       "pass": true,
-      "ms": 64,
-      "screenshot": "screenshots/65-click.png",
-      "screenshotSha256": "48475ae1f5dee6e2b7307ba4c9d9d582a4d5dbe8043b63859909ca4ec9ea9149"
+      "value": {
+        "toolbarRect": [
+          683,
+          305,
+          162,
+          32
+        ],
+        "hiddenWins": [
+          "element/e.gateway/display=none"
+        ],
+        "guides": 1,
+        "pinnedMore": "true"
+      },
+      "screenshot": "screenshots/64-65-eval.png",
+      "screenshotSha256": "eeed32a6075d23b43fee291908173ee9d537b994b953099f3aa9c887eb83ab78"
     },
     {
       "step": 66,
       "action": "assertEval",
-      "desc": "⑪ 切图后比例重置为该图适合值（<=100%）",
+      "desc": "⑩ 工具栏位于元素上方（bottom≈元素上边-8px，水平居中 ±容差）",
       "pass": true,
       "value": true,
-      "ms": 45,
+      "ms": 42,
       "screenshot": "screenshots/66-assertEval.png",
-      "screenshotSha256": "48475ae1f5dee6e2b7307ba4c9d9d582a4d5dbe8043b63859909ca4ec9ea9149"
+      "screenshotSha256": "eeed32a6075d23b43fee291908173ee9d537b994b953099f3aa9c887eb83ab78"
     },
     {
       "step": 67,
+      "action": "wheelAt",
+      "desc": "⑩ 工具栏钉住时滚轮缩放",
+      "pass": true,
+      "ms": 75,
+      "screenshot": "screenshots/67-wheelAt.png",
+      "screenshotSha256": "0d7fce410d764a938ae2bd4accd2d6ddde77232cf487ec867e5c005356dbabe3"
+    },
+    {
+      "step": 68,
+      "action": "assertText",
+      "desc": "⑩ 比例 100%→110%",
+      "pass": true,
+      "value": "110%",
+      "ms": 38,
+      "screenshot": "screenshots/68-assertText.png",
+      "screenshotSha256": "0d7fce410d764a938ae2bd4accd2d6ddde77232cf487ec867e5c005356dbabe3"
+    },
+    {
+      "step": 69,
+      "action": "assertEval",
+      "desc": "⑩ 缩放后工具栏仍锚在元素上方（跟随 IC-1 视口）",
+      "pass": true,
+      "value": true,
+      "ms": 45,
+      "screenshot": "screenshots/69-assertEval.png",
+      "screenshotSha256": "0d7fce410d764a938ae2bd4accd2d6ddde77232cf487ec867e5c005356dbabe3"
+    },
+    {
+      "step": 70,
+      "action": "keyDown",
+      "desc": "⑩ 按住空格",
+      "pass": true,
+      "ms": 42,
+      "screenshot": "screenshots/70-keyDown.png",
+      "screenshotSha256": "8608a89437ed64b38deaf3dc6732e49c85f2934292f090d3b9e442ebd96663c9"
+    },
+    {
+      "step": 71,
+      "action": "mouseDrag",
+      "desc": "⑩ 空格+拖拽平移画布",
+      "pass": true,
+      "ms": 142,
+      "screenshot": "screenshots/71-mouseDrag.png",
+      "screenshotSha256": "32f66489d5601f9031d4c58a3e73a487deda8aeab27ab13aff0f131e93ad07fe"
+    },
+    {
+      "step": 72,
+      "action": "keyUp",
+      "desc": "⑩ 松开空格",
+      "pass": true,
+      "ms": 37,
+      "screenshot": "screenshots/72-keyUp.png",
+      "screenshotSha256": "32f66489d5601f9031d4c58a3e73a487deda8aeab27ab13aff0f131e93ad07fe"
+    },
+    {
+      "step": 73,
+      "action": "assertEval",
+      "desc": "⑩ 等 rAF 让工具栏跟随平移后的视口",
+      "pass": true,
+      "value": true,
+      "ms": 278,
+      "screenshot": "screenshots/73-assertEval.png",
+      "screenshotSha256": "32f66489d5601f9031d4c58a3e73a487deda8aeab27ab13aff0f131e93ad07fe"
+    },
+    {
+      "step": 73,
+      "action": "evalStore",
+      "desc": "⑩ 平移后工具栏位置诊断",
+      "pass": true,
+      "value": {
+        "toolbarRect": [
+          763,
+          341,
+          162,
+          32
+        ],
+        "nodeTopCenter": [
+          844,
+          381
+        ],
+        "gap": 0,
+        "cx": 0,
+        "hidden": true,
+        "transform": "translate(106.7px, 216.5px) scale(1.1)",
+        "pct": "110%"
+      },
+      "screenshot": "screenshots/73-74-eval.png",
+      "screenshotSha256": "32f66489d5601f9031d4c58a3e73a487deda8aeab27ab13aff0f131e93ad07fe"
+    },
+    {
+      "step": 75,
+      "action": "assertEval",
+      "desc": "⑩ 平移手势末的空白点击关闭钉住工具栏（点别处消失）",
+      "pass": true,
+      "value": true,
+      "ms": 42,
+      "screenshot": "screenshots/75-assertEval.png",
+      "screenshotSha256": "32f66489d5601f9031d4c58a3e73a487deda8aeab27ab13aff0f131e93ad07fe"
+    },
+    {
+      "step": 76,
+      "action": "click",
+      "desc": "⑩ 平移后重新点元素钉住工具栏",
+      "pass": true,
+      "ms": 66,
+      "screenshot": "screenshots/76-click.png",
+      "screenshotSha256": "b477fd457cebf55de8c6c4ab2b32456b11ef3e8f436a2bbe2912684bdeade5bf"
+    },
+    {
+      "step": 77,
+      "action": "assertEval",
+      "desc": "⑩ 平移后工具栏重新出现并仍锚在元素上方（浮层不错位）",
+      "pass": true,
+      "value": true,
+      "ms": 42,
+      "screenshot": "screenshots/77-assertEval.png",
+      "screenshotSha256": "b477fd457cebf55de8c6c4ab2b32456b11ef3e8f436a2bbe2912684bdeade5bf"
+    },
+    {
+      "step": 78,
+      "action": "screenshot",
+      "desc": "⑩ 工具栏缩放+平移截图",
+      "pass": true,
+      "ms": 42,
+      "screenshot": "screenshots/78-overlay-toolbar-zoom-pan.png",
+      "screenshotSha256": "b477fd457cebf55de8c6c4ab2b32456b11ef3e8f436a2bbe2912684bdeade5bf"
+    },
+    {
+      "step": 79,
+      "action": "press",
+      "desc": "⑩ Esc 关闭工具栏",
+      "pass": true,
+      "ms": 41,
+      "screenshot": "screenshots/79-press.png",
+      "screenshotSha256": "59a066d53b95cf61348f34bc0e6c3d7dc2484adc43722b2e315b4d279996373d"
+    },
+    {
+      "step": 80,
+      "action": "assertEval",
+      "desc": "⑩ Esc 后工具栏状态机消失",
+      "pass": true,
+      "value": true,
+      "ms": 42,
+      "screenshot": "screenshots/80-assertEval.png",
+      "screenshotSha256": "59a066d53b95cf61348f34bc0e6c3d7dc2484adc43722b2e315b4d279996373d"
+    },
+    {
+      "step": 80,
+      "action": "evalStore",
+      "desc": "⑩ 缺陷诊断：hidden 后 CSS display 仍为 flex（真实缺陷 D1）",
+      "pass": true,
+      "value": {
+        "hiddenAttr": true,
+        "computedDisplay": "flex",
+        "stillHitTestable": true,
+        "rect": [
+          763,
+          341,
+          162,
+          32
+        ]
+      },
+      "screenshot": "screenshots/80-81-eval.png",
+      "screenshotSha256": "59a066d53b95cf61348f34bc0e6c3d7dc2484adc43722b2e315b4d279996373d"
+    },
+    {
+      "step": 82,
+      "action": "click",
+      "desc": "⑪ 切到从未访问的图验证视口/比例复位（quickstart 已缩放+平移）",
+      "pass": true,
+      "ms": 76,
+      "screenshot": "screenshots/82-click.png",
+      "screenshotSha256": "fc0858e74a75361f88a2e265905fe300616e934f5138f452c65ecde82f605137"
+    },
+    {
+      "step": 83,
+      "action": "assertEval",
+      "desc": "⑪ 切图后比例重置为该图适合值（<=100%）",
+      "pass": true,
+      "value": true,
+      "ms": 43,
+      "screenshot": "screenshots/83-assertEval.png",
+      "screenshotSha256": "fc0858e74a75361f88a2e265905fe300616e934f5138f452c65ecde82f605137"
+    },
+    {
+      "step": 84,
       "action": "assertEval",
       "desc": "⑪ 切图后：视口已初始化/选中清空/窗口引导线 pending 无残留",
       "pass": true,
       "value": true,
-      "ms": 42,
-      "screenshot": "screenshots/67-assertEval.png",
-      "screenshotSha256": "48475ae1f5dee6e2b7307ba4c9d9d582a4d5dbe8043b63859909ca4ec9ea9149"
+      "ms": 41,
+      "screenshot": "screenshots/84-assertEval.png",
+      "screenshotSha256": "fc0858e74a75361f88a2e265905fe300616e934f5138f452c65ecde82f605137"
     },
     {
-      "step": 68,
+      "step": 85,
       "action": "click",
       "desc": "回到此前访问过的 deployment（验证视口记忆，非缺陷）",
       "pass": true,
-      "ms": 60,
-      "screenshot": "screenshots/68-click.png",
-      "screenshotSha256": "e06b556b46ff59991bf4316c53ba657a04048bd3d03139faf31fc23d605e4902"
+      "ms": 67,
+      "screenshot": "screenshots/85-click.png",
+      "screenshotSha256": "b90ab9de5c8236f13090e96e96e5643320861ffc47b5d2b29800ac9214d2d96d"
     },
     {
-      "step": 68,
+      "step": 85,
       "action": "evalStore",
       "desc": "⑪ 行为记录：回访文档恢复上次视口（视口记忆）",
       "pass": true,
       "value": {
         "pct": "100%",
-        "transform": "translate(20px, 79px) scale(1)"
+        "transform": "translate(9px, 75px) scale(1)"
       },
-      "screenshot": "screenshots/68-69-eval.png",
-      "screenshotSha256": "e06b556b46ff59991bf4316c53ba657a04048bd3d03139faf31fc23d605e4902"
+      "screenshot": "screenshots/85-86-eval.png",
+      "screenshotSha256": "b90ab9de5c8236f13090e96e96e5643320861ffc47b5d2b29800ac9214d2d96d"
     },
     {
-      "step": 70,
+      "step": 87,
       "action": "press",
       "desc": "⑪ 回访后按 Ctrl+0 复位，继续删除用例",
       "pass": true,
-      "ms": 44,
-      "screenshot": "screenshots/70-press.png",
-      "screenshotSha256": "e06b556b46ff59991bf4316c53ba657a04048bd3d03139faf31fc23d605e4902"
+      "ms": 42,
+      "screenshot": "screenshots/87-press.png",
+      "screenshotSha256": "b90ab9de5c8236f13090e96e96e5643320861ffc47b5d2b29800ac9214d2d96d"
     },
     {
-      "step": 71,
+      "step": 88,
       "action": "assertText",
       "desc": "⑪ Ctrl+0 后 100%（删除用例前置）",
       "pass": true,
       "value": "100%",
-      "ms": 42,
-      "screenshot": "screenshots/71-assertText.png",
-      "screenshotSha256": "e06b556b46ff59991bf4316c53ba657a04048bd3d03139faf31fc23d605e4902"
+      "ms": 41,
+      "screenshot": "screenshots/88-assertText.png",
+      "screenshotSha256": "b90ab9de5c8236f13090e96e96e5643320861ffc47b5d2b29800ac9214d2d96d"
     },
     {
-      "step": 72,
+      "step": 89,
       "action": "click",
       "desc": "⑧ 选中无引用元素 e.pg",
       "pass": true,
-      "ms": 68,
-      "screenshot": "screenshots/72-click.png",
-      "screenshotSha256": "b48ff2501abcf792d023dd560a9e6c37e5b9b979ea0c80b7525d576458499932"
+      "ms": 66,
+      "screenshot": "screenshots/89-click.png",
+      "screenshotSha256": "24ffddb098c70673bba80826b93172a20ccf7bef56c292077fa957563e94a526"
     },
     {
-      "step": 73,
+      "step": 90,
       "action": "assertEval",
       "desc": "⑥ 切图后选中框仍可用",
       "pass": true,
       "value": true,
-      "ms": 41,
-      "screenshot": "screenshots/73-assertEval.png",
-      "screenshotSha256": "b48ff2501abcf792d023dd560a9e6c37e5b9b979ea0c80b7525d576458499932"
+      "ms": 43,
+      "screenshot": "screenshots/90-assertEval.png",
+      "screenshotSha256": "24ffddb098c70673bba80826b93172a20ccf7bef56c292077fa957563e94a526"
     },
     {
-      "step": 74,
+      "step": 91,
       "action": "press",
       "desc": "⑧ DELETE 删除选中元素",
       "pass": true,
-      "ms": 42,
-      "screenshot": "screenshots/74-press.png",
-      "screenshotSha256": "eae9c5d430aee4cd94d4fa51930cadc6719bdcf7eb91dc56ef07c322bb67aaef"
+      "ms": 41,
+      "screenshot": "screenshots/91-press.png",
+      "screenshotSha256": "1021dd4b7545cc1ce810c475b5053e736ae4e05370f70f966d429bbbf9ff0385"
     },
     {
-      "step": 75,
+      "step": 92,
       "action": "assertText",
       "desc": "⑧ DELETE 后 pending 增加",
       "pass": true,
       "value": "pending 1",
-      "ms": 42,
-      "screenshot": "screenshots/75-assertText.png",
-      "screenshotSha256": "eae9c5d430aee4cd94d4fa51930cadc6719bdcf7eb91dc56ef07c322bb67aaef"
+      "ms": 41,
+      "screenshot": "screenshots/92-assertText.png",
+      "screenshotSha256": "1021dd4b7545cc1ce810c475b5053e736ae4e05370f70f966d429bbbf9ff0385"
     },
     {
-      "step": 76,
+      "step": 93,
       "action": "assertEval",
       "desc": "⑧ 被删元素隐藏 + 选中框清空",
       "pass": true,
       "value": true,
       "ms": 42,
-      "screenshot": "screenshots/76-assertEval.png",
-      "screenshotSha256": "eae9c5d430aee4cd94d4fa51930cadc6719bdcf7eb91dc56ef07c322bb67aaef"
+      "screenshot": "screenshots/93-assertEval.png",
+      "screenshotSha256": "1021dd4b7545cc1ce810c475b5053e736ae4e05370f70f966d429bbbf9ff0385"
     },
     {
-      "step": 77,
+      "step": 94,
       "action": "click",
       "desc": "⑧ 导出删除 pending 验证",
       "pass": true,
-      "ms": 69,
-      "screenshot": "screenshots/77-click.png",
-      "screenshotSha256": "797ab2656de669f4cf9cd3ee13ac31adf6a1c9f8c21af382b52a03521417b2f3"
+      "ms": 70,
+      "screenshot": "screenshots/94-click.png",
+      "screenshotSha256": "95b4cfe8459b2cf0b538d31f35c46c7f3ed71c4550dae5a18a1bc2dd05610105"
     },
     {
-      "step": 78,
+      "step": 95,
       "action": "waitFor",
       "desc": "导出弹窗出现",
       "pass": true,
-      "ms": 47,
-      "screenshot": "screenshots/78-waitFor.png",
-      "screenshotSha256": "797ab2656de669f4cf9cd3ee13ac31adf6a1c9f8c21af382b52a03521417b2f3"
+      "ms": 46,
+      "screenshot": "screenshots/95-waitFor.png",
+      "screenshotSha256": "95b4cfe8459b2cf0b538d31f35c46c7f3ed71c4550dae5a18a1bc2dd05610105"
     },
     {
-      "step": 79,
+      "step": 96,
       "action": "assertEval",
       "desc": "⑧ 导出含 remove /elements/e.pg（patch 格式）",
       "pass": true,
       "value": true,
-      "ms": 43,
-      "screenshot": "screenshots/79-assertEval.png",
-      "screenshotSha256": "797ab2656de669f4cf9cd3ee13ac31adf6a1c9f8c21af382b52a03521417b2f3"
+      "ms": 46,
+      "screenshot": "screenshots/96-assertEval.png",
+      "screenshotSha256": "95b4cfe8459b2cf0b538d31f35c46c7f3ed71c4550dae5a18a1bc2dd05610105"
     },
     {
-      "step": 80,
+      "step": 97,
       "action": "click",
       "desc": "关闭导出弹窗",
       "pass": true,
-      "ms": 56,
-      "screenshot": "screenshots/80-click.png",
-      "screenshotSha256": "c0b0154726c0889ca5b170ce74993df06ff4e3b61348669cc607a4b205fd81fd"
+      "ms": 60,
+      "screenshot": "screenshots/97-click.png",
+      "screenshotSha256": "318b6da822da0e81c7cf62e207730d90c4e24d931f98f6c8b6d4c662f526668c"
     },
     {
-      "step": 80,
+      "step": 97,
       "action": "evalStore",
       "desc": "终态诊断",
       "pass": true,
@@ -836,21 +1033,21 @@
         "activeDoc": "payments/deployment#v.main",
         "pct": "100%",
         "pending": "pending 1",
-        "windows": 0,
-        "guides": 0,
+        "windows": 1,
+        "guides": 1,
         "selectionHidden": true
       },
-      "screenshot": "screenshots/80-81-eval.png",
-      "screenshotSha256": "c0b0154726c0889ca5b170ce74993df06ff4e3b61348669cc607a4b205fd81fd"
+      "screenshot": "screenshots/97-98-eval.png",
+      "screenshotSha256": "318b6da822da0e81c7cf62e207730d90c4e24d931f98f6c8b6d4c662f526668c"
     },
     {
-      "step": 82,
+      "step": 99,
       "action": "screenshot",
       "desc": "最终截图",
       "pass": true,
-      "ms": 45,
-      "screenshot": "screenshots/82-final-deployment.png",
-      "screenshotSha256": "c0b0154726c0889ca5b170ce74993df06ff4e3b61348669cc607a4b205fd81fd"
+      "ms": 42,
+      "screenshot": "screenshots/99-final-deployment.png",
+      "screenshotSha256": "318b6da822da0e81c7cf62e207730d90c4e24d931f98f6c8b6d4c662f526668c"
     }
   ]
 }

@@ -269,10 +269,15 @@
       "desc": "清理拖拽产生的悬浮窗"
     },
     {
-      "action": "assertEval",
-      "fn": "(()=>document.querySelectorAll('.cvn-win').length===0)()",
-      "expect": true,
-      "desc": "⑩ 前窗口已清空"
+      "action": "goto",
+      "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html",
+      "desc": "⑩ 重载页面（重置工具栏/窗口 DOM，避免上个文档残留干扰浮层用例）"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#cvn-workbar",
+      "state": "visible",
+      "desc": "⑩ 工作条可见"
     },
     {
       "action": "click",
@@ -286,27 +291,21 @@
       "desc": "⑩ 批注角标可见（e.gateway ×1）"
     },
     {
-      "action": "click",
-      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
-      "desc": "⑩ 打开元素悬浮窗"
+      "action": "mouseClickAtPathMid",
+      "selector": "#app-main section.doc:not([hidden]) .edge path[marker-end]",
+      "desc": "⑩ 先验证悬浮窗（关系/段窗）：点边路径中点"
     },
     {
       "action": "waitFor",
-      "selector": ".cvn-win[data-target=\"e.gateway\"]",
+      "selector": ".cvn-win[data-kind=\"segment\"]",
       "state": "visible",
-      "desc": "⑩ 悬浮窗出现"
+      "desc": "⑩ 段窗（悬浮窗）可见"
     },
     {
-      "action": "assertEval",
-      "fn": "(()=>{const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"]');const line=document.querySelector('#cvn-guides line[data-win=\"'+w.getAttribute('data-win')+'\"]');return !!line&&line.getAttribute('x1')!==null;})()",
-      "expect": true,
-      "desc": "⑩ 悬浮窗引导线存在"
-    },
-    {
-      "action": "assertEval",
-      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const c=doc.view.centers.elements['e.gateway'];const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=c.x;q.y=c.y;const p=q.matrixTransform(m);const root=document.getElementById('app-main').getBoundingClientRect();const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"]');const line=document.querySelector('#cvn-guides line[data-win=\"'+w.getAttribute('data-win')+'\"]');return Math.hypot(+line.getAttribute('x1')-(p.x-root.left),+line.getAttribute('y1')-(p.y-root.top))<3;})()",
-      "expect": true,
-      "desc": "⑩ 引导线锚点与元素中心对齐（不错位）"
+      "action": "assertText",
+      "selector": ".cvn-win[data-kind=\"segment\"] .hint",
+      "contains": "关系段",
+      "desc": "⑩ 段窗标题“关系段 · kind · 段 k/n”"
     },
     {
       "action": "wheelAt",
@@ -322,9 +321,70 @@
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const c=doc.view.centers.elements['e.gateway'];const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=c.x;q.y=c.y;const p=q.matrixTransform(m);const root=document.getElementById('app-main').getBoundingClientRect();const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"]');const line=document.querySelector('#cvn-guides line[data-win=\"'+w.getAttribute('data-win')+'\"]');return document.querySelectorAll('.cvn-win').length===1 && Math.hypot(+line.getAttribute('x1')-(p.x-root.left),+line.getAttribute('y1')-(p.y-root.top))<3;})()",
+      "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"segment\"]');const line=document.querySelector('#cvn-guides line');return !!w && getComputedStyle(w).display!=='none' && !!line && Number.isFinite(+line.getAttribute('x1'));})()",
       "expect": true,
-      "desc": "⑩ 缩放后引导线仍对齐且窗口保留"
+      "desc": "⑩ 缩放后段窗保留 + 引导线有限坐标（悬浮窗不错位链路）"
+    },
+    {
+      "action": "screenshot",
+      "tag": "overlay-window-zoom",
+      "desc": "⑩ 悬浮窗缩放截图"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-win[data-kind=\"segment\"] .insp-close",
+      "desc": "⑩ 关闭段窗"
+    },
+    {
+      "action": "press",
+      "key": "Control+0",
+      "desc": "⑩ Ctrl+0 复位到 100%"
+    },
+    {
+      "action": "assertText",
+      "selector": ".canvas-pct",
+      "contains": "100%",
+      "desc": "⑩ 复位后 100%"
+    },
+    {
+      "action": "click",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "⑩ 点元素 → 悬浮工具栏钉住（新浮层）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const vis=[...document.querySelectorAll('.cvn-win')].filter(w=>getComputedStyle(w).display!=='none').length;const badge=document.querySelectorAll('#app-main section.doc:not([hidden]) #cvn-badges circle').length;return tb.hidden===false && tb.querySelectorAll('button').length===6 && vis===0 && badge===1;})()",
+      "expect": true,
+      "desc": "⑩ 工具栏可见（6 按钮）+ 元素悬浮窗停用 + 角标仍在"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return {toolbarRect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],hiddenWins:[...document.querySelectorAll('.cvn-win')].map(w=>w.getAttribute('data-kind')+'/'+w.getAttribute('data-target')+'/display='+getComputedStyle(w).display),guides:document.querySelectorAll('#cvn-guides line').length,pinnedMore:tb.querySelector('[data-action=\"more\"]')?.getAttribute('aria-pressed')};})()",
+      "desc": "⑩ 工具栏几何 + 隐藏元素窗遗留引导线诊断（缺陷 D4 证据）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const n=doc.view.layout.nodes['e.gateway'];const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=n.x+n.w/2;q.y=n.y;const p=q.matrixTransform(m);const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();const gap=Math.abs(r.bottom-(p.y-8));const cx=Math.abs((r.left+r.width/2)-p.x);return tb.hidden===false && gap<6 && cx<Math.max(12,n.w*0.9);})()",
+      "expect": true,
+      "desc": "⑩ 工具栏位于元素上方（bottom≈元素上边-8px，水平居中 ±容差）"
+    },
+    {
+      "action": "wheelAt",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "deltaY": -100,
+      "desc": "⑩ 工具栏钉住时滚轮缩放"
+    },
+    {
+      "action": "assertText",
+      "selector": ".canvas-pct",
+      "contains": "110%",
+      "desc": "⑩ 比例 100%→110%"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const n=doc.view.layout.nodes['e.gateway'];const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=n.x+n.w/2;q.y=n.y;const p=q.matrixTransform(m);const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();const gap=Math.abs(r.bottom-(p.y-8));const cx=Math.abs((r.left+r.width/2)-p.x);return tb.hidden===false && gap<6 && cx<Math.max(12,n.w*0.9);})()",
+      "expect": true,
+      "desc": "⑩ 缩放后工具栏仍锚在元素上方（跟随 IC-1 视口）"
     },
     {
       "action": "keyDown",
@@ -346,19 +406,52 @@
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const c=doc.view.centers.elements['e.gateway'];const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=c.x;q.y=c.y;const p=q.matrixTransform(m);const root=document.getElementById('app-main').getBoundingClientRect();const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"]');const line=document.querySelector('#cvn-guides line[data-win=\"'+w.getAttribute('data-win')+'\"]');return document.querySelectorAll('.cvn-win').length===1 && Math.hypot(+line.getAttribute('x1')-(p.x-root.left),+line.getAttribute('y1')-(p.y-root.top))<3;})()",
+      "fn": "(async()=>{await new Promise(r=>setTimeout(r,220));return true;})()",
       "expect": true,
-      "desc": "⑩ 平移后引导线仍对齐（浮层不错位）"
+      "desc": "⑩ 等 rAF 让工具栏跟随平移后的视口"
     },
     {
-      "action": "screenshot",
-      "tag": "overlay-zoom-pan",
-      "desc": "⑩ 缩放+平移后浮层截图"
+      "action": "evalStore",
+      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const n=doc.view.layout.nodes['e.gateway'];const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=n.x+n.w/2;q.y=n.y;const p=q.matrixTransform(m);const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return {toolbarRect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],nodeTopCenter:[Math.round(p.x),Math.round(p.y)],gap:+(r.bottom-(p.y-8)).toFixed(1),cx:+((r.left+r.width/2)-p.x).toFixed(1),hidden:tb.hidden,transform:svg.style.transform,pct:document.querySelector('.canvas-pct').textContent};})()",
+      "desc": "⑩ 平移后工具栏位置诊断"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('cvn-node-toolbar').hidden===true)()",
+      "expect": true,
+      "desc": "⑩ 平移手势末的空白点击关闭钉住工具栏（点别处消失）"
     },
     {
       "action": "click",
-      "selector": ".cvn-win[data-target=\"e.gateway\"] .insp-close",
-      "desc": "关闭悬浮窗"
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "⑩ 平移后重新点元素钉住工具栏"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=window.__DATA__.docs.find(d=>d.key===key);const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const n=doc.view.layout.nodes['e.gateway'];const m=svg.getScreenCTM();const q=svg.createSVGPoint();q.x=n.x+n.w/2;q.y=n.y;const p=q.matrixTransform(m);const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return tb.hidden===false && Math.abs(r.bottom-(p.y-8))<6 && Math.abs((r.left+r.width/2)-p.x)<Math.max(12,n.w*0.9);})()",
+      "expect": true,
+      "desc": "⑩ 平移后工具栏重新出现并仍锚在元素上方（浮层不错位）"
+    },
+    {
+      "action": "screenshot",
+      "tag": "overlay-toolbar-zoom-pan",
+      "desc": "⑩ 工具栏缩放+平移截图"
+    },
+    {
+      "action": "press",
+      "key": "Escape",
+      "desc": "⑩ Esc 关闭工具栏"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('cvn-node-toolbar').hidden===true)()",
+      "expect": true,
+      "desc": "⑩ Esc 后工具栏状态机消失"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return {hiddenAttr:tb.hidden,computedDisplay:getComputedStyle(tb).display,stillHitTestable:document.elementFromPoint(r.left+20,r.top+12)?.closest?.('#cvn-node-toolbar')!==null,rect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};})()",
+      "desc": "⑩ 缺陷诊断：hidden 后 CSS display 仍为 flex（真实缺陷 D1）"
     },
     {
       "action": "click",

@@ -1,0 +1,30 @@
+{
+  "name": "boardshell-defects",
+  "desc": "飞书画板壳缺陷复现（D1 工具栏 hidden 失效 / D2 编辑模式切换异常 / D3 双区入口缺失 / D4 隐藏窗遗留引导线 / D5 hover 夺焦）",
+  "steps": [
+    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html", "desc": "打开新前端页面" },
+    { "action": "waitFor", "selector": "#cvn-workbar", "state": "visible", "desc": "工作条可见" },
+    { "action": "evalStore", "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');return {hiddenAttr:tb.hidden,computedDisplay:getComputedStyle(tb).display,rect:(()=>{const r=tb.getBoundingClientRect();return [Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)];})()};})()", "desc": "D1 基线：工具栏初始 hidden=true 时的 computed display" },
+    { "action": "click", "selector": "#views .views-doc[data-doc=\"orders/dfd#v.main\"]", "desc": "切到 orders/dfd" },
+    { "action": "mouseMoveToSelector", "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]", "desc": "悬停元素 e.gateway" },
+    { "action": "assertEval", "fn": "(async()=>{await new Promise(r=>setTimeout(r,160));return true;})()", "expect": true, "desc": "等 160ms（hover 80ms + 余量）" },
+    { "action": "evalStore", "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');return {toolbarVisible:!tb.hidden,buttons:[...tb.querySelectorAll('button')].map(b=>b.dataset.action),elementWindows:[...document.querySelectorAll('.cvn-win')].map(w=>w.getAttribute('data-kind')+'/'+w.getAttribute('data-target')+'/display='+getComputedStyle(w).display),visibleElementWindows:[...document.querySelectorAll('.cvn-win[data-kind=\"element\"]')].filter(w=>getComputedStyle(w).display!=='none').length,guides:document.querySelectorAll('#cvn-guides line').length,activeElement:document.activeElement?.getAttribute?.('data-action')??document.activeElement?.tagName};})()", "desc": "D4/D5 证据：元素窗隐藏但引导线仍在；hover 是否把焦点移到 info 按钮" },
+    { "action": "mouseMoveToSelector", "selector": "#cvn-legend .cvn-legend-title", "desc": "移开鼠标（悬停图例）" },
+    { "action": "assertEval", "fn": "(async()=>{await new Promise(r=>setTimeout(r,300));return true;})()", "expect": true, "desc": "等 300ms（leave 200ms + 余量）" },
+    { "action": "evalStore", "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return {hiddenAttr:tb.hidden,computedDisplay:getComputedStyle(tb).display,stillHitTestable:document.elementFromPoint(r.left+20,r.top+12)?.closest?.('#cvn-node-toolbar')!==null,rect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};})()", "desc": "D1 核心证据：hidden=true 但 display=flex 且仍可命中（隐藏失效）" },
+    { "action": "click", "selector": "#views .views-doc[data-doc=\"example/impl-status-demo#v.main\"]", "desc": "切到 impl-status-demo（有双区数据）" },
+    { "action": "click", "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]", "desc": "点击元素（元素悬浮窗被 CSS 隐藏）" },
+    { "action": "assertEval", "fn": "(async()=>{await new Promise(r=>setTimeout(r,120));return true;})()", "expect": true, "desc": "等 120ms 让窗口内容渲染" },
+    { "action": "evalStore", "fn": "(()=>{const cdvs=[...document.querySelectorAll('.cvn-win[data-kind=\"element\"] .cnv-cdv')];const win=[...document.querySelectorAll('.cvn-win[data-kind=\"element\"]')].map(w=>({target:w.getAttribute('data-target'),display:getComputedStyle(w).display,hasCdv:!!w.querySelector('.cnv-cdv')}));return {elementWindows:win,cvdCount:cdvs.length,dualText:cdvs.map(c=>c.textContent.slice(0,80))};})()", "desc": "D3a 证据：双区数据在隐藏元素窗 DOM 中" },
+    { "action": "click", "selector": "#cvn-node-toolbar [data-action=\"info\"]", "desc": "信息 popover" },
+    { "action": "waitFor", "selector": "#cvn-popover", "state": "visible", "desc": "popover 可见" },
+    { "action": "evalStore", "fn": "(()=>{const t=document.getElementById('cvn-popover')?.textContent??'';return {hasDualZone:t.includes('设计意图')&&t.includes('实现投影'),text:t.slice(0,160)};})()", "desc": "D3b 证据：信息 popover 未承载双区" },
+    { "action": "click", "selector": "#cvn-popover .cnv-pop-close", "desc": "关闭 popover" },
+    { "action": "press", "key": "Escape", "desc": "Esc 关闭浮层" },
+    { "action": "click", "selector": ".cnv-mode-edit", "desc": "D2 复现：点击工作条「编辑」模式（预期抛 TypeError）" },
+    { "action": "evalStore", "fn": "(()=>{const edit=document.querySelector('.cnv-mode-edit');const browse=document.querySelector('.cnv-mode-browse');return {editPressed:edit.getAttribute('aria-pressed'),browsePressed:browse.getAttribute('aria-pressed'),elementsHidden:document.getElementById('cnv-elements').hidden,editorBarInWorkbar:!!document.querySelector('#cvn-workbar .cvn-editor-bar')};})()", "desc": "D2a 证据：首次点击后 UI 仍停留在浏览态（aria/elements tab 未切换）" },
+    { "action": "click", "selector": ".cnv-mode-edit", "desc": "D2 复现：第二次点击「编辑」" },
+    { "action": "evalStore", "fn": "(()=>{const edit=document.querySelector('.cnv-mode-edit');return {editPressed:edit.getAttribute('aria-pressed'),elementsHidden:document.getElementById('cnv-elements').hidden};})()", "desc": "D2b 证据：第二次点击才切到编辑态（状态机被脏状态破坏）" },
+    { "action": "screenshot", "tag": "defects", "desc": "缺陷复现截图" }
+  ]
+}

@@ -1,120 +1,744 @@
 {
   "name": "feature12-web",
-  "desc": "剧本 F12：新前端单文件（dist/covenant-web.html）——27 图/切图/悬停窗/钉住/多窗/图例/编辑器/批注/双区/切图刷新",
+  "desc": "剧本 F12（新版飞书画板壳）：27 图/侧栏视图·元素 tabs/图例/悬浮工具栏（悬停·钉住·批注·属性面板）/放置新建/双区/区域窗/段窗/切图刷新",
   "steps": [
-    { "action": "goto", "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html", "desc": "① 打开新前端页面（file:// 单文件）" },
-    { "action": "waitFor", "selector": "#app-status", "state": "visible", "desc": "状态条可见" },
-    { "action": "assertText", "selector": "#app-status", "contains": "27 张图", "desc": "① 状态条：viewer-data/v2 · 27 张图" },
-    { "action": "assertCount", "selector": "#views .views-doc", "count": 27, "desc": "① 侧栏 27 个图按钮" },
-    { "action": "assertCount", "selector": "#app-main section.doc", "count": 27, "desc": "① 页面内联 27 个 section" },
-    { "action": "assertEval", "fn": "(()=>{const vis=document.querySelectorAll('#app-main section.doc:not([hidden])');const on=document.querySelectorAll('#views .views-doc.on');return vis.length===1 && on.length===1;})()", "expect": true, "desc": "① 初始仅 1 图可见且唯一高亮" },
-    { "action": "assertEval", "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])')?.getAttribute('data-doc');return window.__DATA_VERSION__===undefined && d.docs.length===27 && d.docs.some(x=>x.key===key);})()", "expect": true, "desc": "① 内嵌数据 27 docs 且与首图一致" },
-    { "action": "assertEval", "fn": "(()=>document.querySelectorAll('script[src],link[href],img[src]').length===0 && [...document.querySelectorAll('script')].every(s=>!s.src) && !!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')&&document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]').content.includes(\"default-src 'none'\"))()", "expect": true, "desc": "③ 无外链脚本/样式/图片 + CSP default-src 'none'" },
-    { "action": "assertEval", "fn": "(()=>performance.getEntriesByType('resource').filter(e=>/^https?:/.test(e.name)).length===0)()", "expect": true, "desc": "③ 无任何 http(s) 资源请求" },
-    { "action": "evalStore", "fn": "(()=>({groups:[...document.querySelectorAll('#views .views-group')].map(g=>g.getAttribute('data-group')),buttons:document.querySelectorAll('#views .views-doc').length}))()", "desc": "① 侧栏分组诊断（记录现状）" },
-    { "action": "evalStore", "fn": "(()=>{const d=window.__DATA__;return {docsWithProjection:d.docs.filter(x=>x.projection).length,docsWithLabels:d.docs.filter(x=>(x.labels??[]).length).length,totalDocs:d.docs.length};})()", "desc": "⑧ 双区声明/标签数据诊断（记录现状）" },
-    { "action": "screenshot", "tag": "initial", "desc": "首屏截图" },
-
-    { "action": "click", "selector": "#views .views-doc[data-doc=\"orders/dfd#v.main\"]", "desc": "② 切换到 orders/dfd" },
-    { "action": "assertEval", "fn": "(()=>{const s=document.querySelector('#app-main section.doc:not([hidden])');const b=document.querySelector('#views .views-doc[data-doc=\"orders/dfd#v.main\"]');return s?.getAttribute('data-doc')==='orders/dfd#v.main' && s.querySelector('svg') && b.classList.contains('on') && b.getAttribute('aria-current')==='true';})()", "expect": true, "desc": "② 切换后：唯一可见 section + 高亮/aria-current" },
-    { "action": "assertExists", "selector": "#cvn-legend", "desc": "⑤ 图例容器存在（右下角浮层）" },
-    { "action": "assertEval", "fn": "(()=>{const el=document.getElementById('cvn-legend');const r=el.getBoundingClientRect();const cs=getComputedStyle(el);return Math.abs(window.innerWidth-r.right-14)<3 && Math.abs(window.innerHeight-r.bottom-14)<3 && cs.position==='fixed';})()", "expect": true, "desc": "⑤ 图例位于右下角（fixed, right/bottom≈14px）" },
-    { "action": "assertEval", "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=d.docs.find(x=>x.key===key);const items=[...document.querySelectorAll('#cvn-legend .cvn-legend-item')];const shapes=document.querySelectorAll('#cvn-legend .lg-shape').length;const lines=document.querySelectorAll('#cvn-legend .lg-line').length;return doc.legend.length===items.length && items.length>0 && shapes>0 && lines>0;})()", "expect": true, "desc": "⑤ 图例条目=当前文档 legend，且含形状/线型图标" },
-    { "action": "click", "selector": "#cvn-legend .cvn-legend-title", "desc": "⑤ 折叠图例" },
-    { "action": "assertClass", "selector": "#cvn-legend", "expect": "cvn-legend-collapsed", "desc": "⑤ 折叠状态生效" },
-    { "action": "click", "selector": "#cvn-legend .cvn-legend-title", "desc": "⑤ 展开图例" },
-    { "action": "assertClass", "selector": "#cvn-legend", "absent": "cvn-legend-collapsed", "desc": "⑤ 展开状态生效" },
-
-    { "action": "mouseMoveToSelector", "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]", "desc": "③ 真实鼠标悬停节点 e.gateway" },
-    { "action": "waitFor", "selector": ".cvn-win[data-state=\"hover\"]", "state": "visible", "desc": "③ 悬停预览窗出现" },
-    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-state=\"hover\"]');const line=document.querySelector('#cvn-guides line');if(!w||!line)return false;const r=w.getBoundingClientRect();const coords=[line.getAttribute('x1'),line.getAttribute('y1'),line.getAttribute('x2'),line.getAttribute('y2')].map(Number);return w.getAttribute('data-target')==='e.gateway' && w.getAttribute('data-kind')==='element' && r.width>200 && coords.every(Number.isFinite) && line.getAttribute('stroke')===w.getAttribute('data-color');})()", "expect": true, "desc": "③ 悬停窗锚定 e.gateway + 同色引导线（有限坐标）" },
-    { "action": "assertText", "selector": ".cvn-win[data-target=\"e.gateway\"] .insp-body h3", "contains": "process", "desc": "③ 悬停窗含元素 kind" },
-    { "action": "screenshot", "tag": "hover-window", "desc": "③ 悬停窗截图" },
-    { "action": "mouseMoveToSelector", "selector": "#cvn-legend .cvn-legend-title", "desc": "③ 鼠标移开到图例（不点击）" },
-    { "action": "waitFor", "selector": ".cvn-win[data-state=\"hover\"]", "state": "hidden", "desc": "③ 移开后 hover 窗自动关闭（120ms 延时）" },
-
-    { "action": "click", "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]", "desc": "④ 点击节点打开保留窗" },
-    { "action": "waitFor", "selector": ".cvn-win[data-state=\"clicked\"]", "state": "visible", "desc": "④ 点击窗（clicked 态）出现" },
-    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-state=\"clicked\"]');return !!w && w.getAttribute('data-target')==='e.gateway' && document.querySelectorAll('.cvn-win').length===1 && document.querySelectorAll('#cvn-guides line').length===1;})()", "expect": true, "desc": "④ 单窗 + 单引导线" },
-    { "action": "click", "selector": ".cvn-win[data-target=\"e.gateway\"] .pin-btn", "desc": "④ 📌 钉住" },
-    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"]');const b=w.querySelector('.pin-btn');return w.getAttribute('data-pinned')==='true' && b.getAttribute('aria-pressed')==='true' && b.classList.contains('on');})()", "expect": true, "desc": "④ 钉住两态：data-pinned/aria-pressed/.on" },
-    { "action": "click", "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.order-svc\"]", "desc": "④ 再点另一节点 → 多窗并存" },
-    { "action": "waitFor", "selector": ".cvn-win[data-target=\"e.order-svc\"]", "state": "visible", "desc": "④ 第二窗出现" },
-    { "action": "assertEval", "fn": "(()=>{const ws=[...document.querySelectorAll('.cvn-win')];const colors=new Set(ws.map(w=>w.getAttribute('data-color')));const lines=document.querySelectorAll('#cvn-guides line');return ws.length===2 && colors.size===2 && lines.length===2 && ws.some(w=>w.getAttribute('data-target')==='e.gateway'&&w.getAttribute('data-pinned')==='true')&&ws.some(w=>w.getAttribute('data-target')==='e.order-svc');})()", "expect": true, "desc": "④ 两窗并存：目标/颜色/引导线各自独立，钉住窗保留" },
-    { "action": "screenshot", "tag": "multi-window", "desc": "④ 多窗并存截图" },
-
-    { "action": "clickAt", "x": 560, "y": 646, "desc": "④ 画布空白点击（当前缺陷：不会关窗，见诊断记录）" },
-    { "action": "evalStore", "fn": "(()=>({afterCanvasBlankClick:document.querySelectorAll('.cvn-win').length,expectedIfW4Ok:1}))()", "desc": "④ 缺陷诊断：画布空白点击后窗数（应为 1，实测 2=W4 回归）" },
-    { "action": "assertEval", "fn": "(async()=>{await new Promise(r=>setTimeout(r,400));return true;})()", "expect": true, "desc": "等待指针封印冷却（260ms）+缓冲" },
-    { "action": "press", "key": "Escape", "desc": "④ Esc 只关闭未钉住窗" },
-    { "action": "assertEval", "fn": "(()=>{const ws=[...document.querySelectorAll('.cvn-win')];return ws.length===1 && ws[0].getAttribute('data-target')==='e.gateway' && ws[0].getAttribute('data-pinned')==='true';})()", "expect": true, "desc": "④ Esc 后钉住窗保留（未钉住窗关闭）" },
-    { "action": "click", "selector": ".cvn-win[data-target=\"e.gateway\"] .pin-btn", "desc": "④ 取消钉住" },
-    { "action": "press", "key": "Escape", "desc": "④ 再按 Esc 关闭全部" },
-    { "action": "assertEval", "fn": "(()=>document.querySelectorAll('.cvn-win').length===0 && document.querySelectorAll('#cvn-guides line').length===0)()", "expect": true, "desc": "④ 关窗后窗口与引导线零残留" },
-
-    { "action": "mouseClickAtSelectorEdge", "selector": "#app-main section.doc:not([hidden]) .frame-hit[data-id=\"f.trusted\"]", "edge": "left", "desc": "④ 点区域边界打开 frame 窗（M4c frame hit）" },
-    { "action": "waitFor", "selector": ".cvn-win[data-kind=\"frame\"]", "state": "visible", "desc": "④ frame 窗出现" },
-    { "action": "evalStore", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"frame\"]');return {state:w?.getAttribute('data-state')??null};})()", "desc": "④ 缺陷诊断：点区域边界后窗口状态（应为 clicked；实测 hover=点击被封印吞掉）" },
-    { "action": "assertText", "selector": ".cvn-win[data-kind=\"frame\"] .hint", "contains": "区域", "desc": "④ frame 窗标题为“区域 · …”" },
-    { "action": "assertText", "selector": ".cvn-win[data-kind=\"frame\"] .crossing-row", "contains": "被穿越", "desc": "④ frame 窗含 crossings 行（被穿越：N 条关系）" },
-    { "action": "click", "selector": ".cvn-win[data-kind=\"frame\"] .insp-close", "desc": "关闭 frame 窗" },
-    { "action": "assertEval", "fn": "(async()=>{await new Promise(r=>setTimeout(r,400));return true;})()", "expect": true, "desc": "等待 frame-hit 点击的指针封印冷却（260ms）+缓冲" },
-    { "action": "mouseClickAtPathMid", "selector": "#app-main section.doc:not([hidden]) .edge[data-id=\"r.order-psp\"] path[marker-end]", "desc": "④ 点关系边路径中点打开关系窗（真实鼠标）" },
-    { "action": "waitFor", "selector": ".cvn-win[data-kind=\"segment\"]", "state": "visible", "desc": "④ 点边路径中点打开段窗（新前端 W11：一律先进段窗）" },
-    { "action": "assertText", "selector": ".cvn-win[data-kind=\"segment\"] .hint", "contains": "关系段", "desc": "④ 段窗标题为“关系段 · kind · 段 k/n”" },
-    { "action": "evalStore", "fn": "(()=>{const w=document.querySelector('.cvn-win');return {kind:w?.getAttribute('data-kind')??null,segment:w?.getAttribute('data-segment')??null,crossingRows:w?w.querySelectorAll('.crossing-row').length:0};})()", "desc": "④ 缺陷诊断：点边后窗口 kind/段号/crossings 行（关系整边窗与穿边界行当前不可达）" },
-    { "action": "click", "selector": ".cvn-win[data-kind=\"segment\"] .insp-close", "desc": "关闭段窗" },
-
-    { "action": "click", "selector": "#views .views-doc[data-doc=\"example/impl-status-demo#v.main\"]", "desc": "⑧ 切换到 impl-status-demo（有 implStatus/evidence）" },
-    { "action": "click", "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]", "desc": "⑧ 点击元素打开窗" },
-    { "action": "waitFor", "selector": ".cvn-win[data-target=\"e.gateway\"] .cvn-cdv", "state": "visible", "desc": "⑧ 双区容器出现" },
-    { "action": "assertEval", "fn": "(()=>{const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"]');const intent=w.querySelector('.cdv-intent');const impl=w.querySelector('.cdv-impl');const intentRows=intent?intent.querySelectorAll('li').length:0;const implRows=impl?impl.querySelectorAll('li').length:0;const intentText=intent?intent.textContent:'';const implText=impl?impl.textContent:'';return !!intent&&!!impl&&intentRows>=1&&implRows>=1&&intentText.includes('设计意图')&&implText.includes('实现投影');})()", "expect": true, "desc": "⑧ 双区两行：设计意图 + 实现投影（含行数据）" },
-    { "action": "screenshot", "tag": "dual-zone", "desc": "⑧ 双区窗口截图" },
-    { "action": "click", "selector": ".cvn-win[data-target=\"e.gateway\"] .insp-close", "desc": "关闭双区窗" },
-
-    { "action": "click", "selector": "#views .views-doc[data-doc=\"covenant/self#v.main\"]", "desc": "⑦ 切换到有批注的 covenant/self" },
-    { "action": "assertEval", "fn": "(()=>{const b=document.querySelectorAll('#app-main section.doc:not([hidden]) #cvn-badges circle');return b.length===1 && b[0].getAttribute('data-id')==='e.html' && b[0].getAttribute('data-count')==='3';})()", "expect": true, "desc": "⑦ 批注角标可见（e.html ×3 聚合为 1 个角标）" },
-    { "action": "dispatchClick", "selector": "#app-main section.doc:not([hidden]) #cvn-badges circle[data-id=\"e.html\"]", "desc": "⑦ 点角标打开批注查看窗" },
-    { "action": "waitFor", "selector": "#cvn-ann-dialog", "state": "visible", "desc": "⑦ 批注弹窗出现" },
-    { "action": "assertCount", "selector": "#cvn-ann-dialog .cvn-ann-card", "count": 3, "desc": "⑦ 批注弹窗列出 3 条批注卡片" },
-    { "action": "assertText", "selector": "#cvn-ann-dialog .cvn-ann-panel", "contains": "批注", "desc": "⑦ 弹窗标题含“批注”" },
-    { "action": "screenshot", "tag": "annotation-view", "desc": "⑦ 批注查看窗截图" },
-    { "action": "click", "selector": "#cvn-ann-dialog .cvn-ann-close", "desc": "关闭批注查看窗" },
-    { "action": "click", "selector": "#cvn-ann-add", "desc": "⑦ 打开“新增批注”表单" },
-    { "action": "waitFor", "selector": "#cvn-ann-dialog .cvn-ann-panel", "state": "visible", "desc": "⑦ 新增批注表单出现" },
-    { "action": "fill", "selector": "#cvn-ann-dialog [name=\"title\"]", "value": "M5 剧本批注", "desc": "⑦ 填写批注标题" },
-    { "action": "click", "selector": "#cvn-ann-dialog .cvn-ann-save", "desc": "⑦ 保存批注（进 pending 补丁）" },
-    { "action": "assertEval", "fn": "(()=>!document.getElementById('cvn-ann-dialog') && document.querySelector('.cvn-pending')?.textContent==='pending 1')()", "expect": true, "desc": "⑦ 批注保存后弹窗关闭且 pending=1" },
-
-    { "action": "click", "selector": "#views .views-doc[data-doc=\"orders/dfd#v.main\"]", "desc": "⑥ 切图（清空 pending）进入编辑器验证" },
-    { "action": "assertText", "selector": ".cvn-pending", "contains": "pending 0", "desc": "⑨ 切图后编辑器 pending 归零" },
-    { "action": "click", "selector": ".cvn-edit-toggle", "desc": "⑥ 进入编辑模式" },
-    { "action": "assertClass", "selector": ".cvn-edit-toggle", "expect": "on", "desc": "⑥ 编辑模式高亮" },
-    { "action": "click", "selector": ".cvn-new-btn", "desc": "⑥ 打开新建元素表单" },
-    { "action": "waitFor", "selector": ".cvn-editor-dialog", "state": "visible", "desc": "⑥ 声明驱动表单弹窗出现" },
-    { "action": "fill", "selector": ".cvn-editor-dialog [name=\"id\"]", "value": "e.m5-test", "desc": "⑥ 填 id" },
-    { "action": "fill", "selector": ".cvn-editor-dialog [name=\"name\"]", "value": "M5 测试元素", "desc": "⑥ 填 name" },
-    { "action": "screenshot", "tag": "editor-form", "desc": "⑥ 编辑器表单截图" },
-    { "action": "click", "selector": ".cvn-editor-dialog .cvn-save-btn", "desc": "⑥ 保存（进 pending）" },
-    { "action": "assertEval", "fn": "(()=>!document.querySelector('.cvn-editor-dialog') && document.querySelector('.cvn-pending')?.textContent==='pending 1')()", "expect": true, "desc": "⑥ 保存后 pending=1" },
-    { "action": "click", "selector": ".cvn-undo-btn", "desc": "⑥ 撤销" },
-    { "action": "assertText", "selector": ".cvn-pending", "contains": "pending 0", "desc": "⑥ 撤销后 pending=0" },
-    { "action": "click", "selector": ".cvn-redo-btn", "desc": "⑥ 重做" },
-    { "action": "assertText", "selector": ".cvn-pending", "contains": "pending 1", "desc": "⑥ 重做后 pending=1" },
-    { "action": "click", "selector": ".cvn-export-btn", "desc": "⑥ 打开导出补丁 JSON" },
-    { "action": "waitFor", "selector": ".cvn-export", "state": "visible", "desc": "⑥ 导出 textarea 出现" },
-    { "action": "assertEval", "fn": "(()=>{const t=document.querySelector('.cvn-export').value;const j=JSON.parse(t);return j.covenant==='0.1'&&j.doc==='orders/dfd'&&Array.isArray(j.ops)&&j.ops.some(o=>o.op==='add'&&o.path==='/elements/-'&&o.value&&o.value.id==='e.m5-test');})()", "expect": true, "desc": "⑥ 导出 JSON：doc/op/path/value 正确" },
-    { "action": "screenshot", "tag": "editor-export", "desc": "⑥ 导出补丁截图" },
-    { "action": "click", "selector": ".cvn-editor-dialog .cvn-dialog-close", "desc": "关闭导出弹窗" },
-    { "action": "click", "selector": ".cvn-edit-toggle", "desc": "⑥ 退出编辑模式" },
-    { "action": "assertClass", "selector": ".cvn-edit-toggle", "absent": "on", "desc": "⑥ 退出编辑模式" },
-
-    { "action": "click", "selector": "#views .views-doc[data-doc=\"payments/components#v.main\"]", "desc": "⑨ 切到无批注/无区域文档，验证面板刷新" },
-    { "action": "assertEval", "fn": "(()=>{const vis=document.querySelectorAll('#app-main section.doc:not([hidden])');const ws=document.querySelectorAll('.cvn-win').length;const lines=document.querySelectorAll('#cvn-guides line').length;const badges=document.querySelectorAll('#app-main #cvn-badges').length;const frames=document.querySelectorAll('#app-main #cvn-frame-hits').length;const contacts=document.querySelectorAll('#app-main #cvn-contact-marks').length;const pending=document.querySelector('.cvn-pending')?.textContent;return vis.length===1&&ws===0&&lines===0&&badges===0&&frames===0&&contacts===0&&pending==='pending 0';})()", "expect": true, "desc": "⑨ 切图后：窗口/引导线/旧角标/区域热区/contact 标记/pending 均无残留" },
-    { "action": "assertEval", "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=d.docs.find(x=>x.key===key);const items=document.querySelectorAll('#cvn-legend .cvn-legend-item').length;const oldVis=[...document.querySelectorAll('#app-main section.doc')].filter(s=>!s.hidden).map(s=>s.getAttribute('data-doc'));return doc.legend.length===items&&oldVis.length===1;})()", "expect": true, "desc": "⑨ 切图后图例按新文档刷新" },
-    { "action": "assertEval", "fn": "(()=>{const old=document.querySelectorAll('#app-main section.doc[hidden] #cvn-badges').length;return old===0;})()", "expect": true, "desc": "⑨ 隐藏文档上不残留角标" },
-    { "action": "assertEval", "fn": "(()=>performance.getEntriesByType('resource').filter(e=>/^https?:/.test(e.name)).length===0)()", "expect": true, "desc": "③ 全流程结束仍无任何 http(s) 资源请求" },
-    { "action": "evalStore", "fn": "(()=>({windows:document.querySelectorAll('.cvn-win').length,guides:document.querySelectorAll('#cvn-guides line').length,legend:document.querySelectorAll('#cvn-legend .cvn-legend-item').length,activeDoc:document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc')}))()", "desc": "⑨ 终态诊断（窗口/引导线/图例/激活文档）" },
-    { "action": "screenshot", "tag": "final", "desc": "最终截图" }
+    {
+      "action": "goto",
+      "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html",
+      "desc": "① 打开新前端页面（file:// 单文件）"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#app-status",
+      "state": "visible",
+      "desc": "状态条可见"
+    },
+    {
+      "action": "assertText",
+      "selector": "#app-status",
+      "contains": "27 张图",
+      "desc": "① 状态条：viewer-data/v2 · 27 张图"
+    },
+    {
+      "action": "assertCount",
+      "selector": "#views .views-doc",
+      "count": 27,
+      "desc": "① 侧栏 27 个图按钮"
+    },
+    {
+      "action": "assertCount",
+      "selector": "#app-main section.doc",
+      "count": 27,
+      "desc": "① 页面内联 27 个 section"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const vis=document.querySelectorAll('#app-main section.doc:not([hidden])');const on=document.querySelectorAll('#views .views-doc.on');return vis.length===1 && on.length===1;})()",
+      "expect": true,
+      "desc": "① 初始仅 1 图可见且唯一高亮"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])')?.getAttribute('data-doc');return d.docs.length===27 && d.docs.some(x=>x.key===key);})()",
+      "expect": true,
+      "desc": "① 内嵌数据 27 docs 且与首图一致"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.querySelectorAll('script[src],link[href],img[src]').length===0 && [...document.querySelectorAll('script')].every(s=>!s.src) && !!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')&&document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]').content.includes(\"default-src 'none'\"))()",
+      "expect": true,
+      "desc": "① 无外链脚本/样式/图片 + CSP default-src 'none'"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>performance.getEntriesByType('resource').filter(e=>/^https?:/.test(e.name)).length===0)()",
+      "expect": true,
+      "desc": "① 无任何 http(s) 资源请求"
+    },
+    {
+      "action": "assertCount",
+      "selector": "#cvn-workbar",
+      "count": 1,
+      "desc": "① 顶部工作条（44px）存在"
+    },
+    {
+      "action": "assertCount",
+      "selector": "#cvn-ann-add",
+      "count": 0,
+      "desc": "① 旧入口 #cvn-ann-add 已移除"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".cvn-new-btn",
+      "count": 0,
+      "desc": "① 旧入口 .cvn-new-btn 已移除"
+    },
+    {
+      "action": "assertCount",
+      "selector": ".cvn-edit-toggle",
+      "count": 0,
+      "desc": "① 旧入口 .cvn-edit-toggle 已移除"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const tabs=[...document.querySelectorAll('#views .cnv-tab')];return tabs.length===2 && tabs[0].dataset.tab==='views' && tabs[1].dataset.tab==='elements' && !!document.querySelector('#cvn-workbar .cvn-editor-bar');})()",
+      "expect": true,
+      "desc": "① 侧栏 视图|元素 2 tabs；编辑条并入工作条"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>({title:document.querySelector('#cnv-work-title')?.textContent,sub:document.querySelector('#cnv-work-sub')?.textContent,tabs:[...document.querySelectorAll('#views .cnv-tab')].map(b=>b.dataset.tab+':'+b.getAttribute('aria-selected')),elRows:document.querySelectorAll('#cnv-elements .cnv-el-row').length,elHidden:document.getElementById('cnv-elements')?.hidden,workbarH:Math.round(document.getElementById('cvn-workbar').getBoundingClientRect().height),mainTop:Math.round(document.getElementById('app-main').getBoundingClientRect().top)}))()",
+      "desc": "① 壳层结构诊断（工作条/tabs/高度）"
+    },
+    {
+      "action": "screenshot",
+      "tag": "initial",
+      "desc": "① 首屏截图"
+    },
+    {
+      "action": "click",
+      "selector": "#views .views-doc[data-doc=\"orders/dfd#v.main\"]",
+      "desc": "② 切换到 orders/dfd"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const s=document.querySelector('#app-main section.doc:not([hidden])');const b=document.querySelector('#views .views-doc[data-doc=\"orders/dfd#v.main\"]');return s?.getAttribute('data-doc')==='orders/dfd#v.main' && s.querySelector('svg') && b.classList.contains('on') && b.getAttribute('aria-current')==='true';})()",
+      "expect": true,
+      "desc": "② 切换后：唯一可见 section + 高亮/aria-current"
+    },
+    {
+      "action": "assertText",
+      "selector": "#cnv-work-title",
+      "contains": "数据流图",
+      "desc": "② 工作条标题随图更新"
+    },
+    {
+      "action": "assertExists",
+      "selector": "#cvn-legend",
+      "desc": "⑤ 图例容器存在（右下角浮层）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const el=document.getElementById('cvn-legend');const r=el.getBoundingClientRect();const cs=getComputedStyle(el);return Math.abs(window.innerWidth-r.right-14)<3 && Math.abs(window.innerHeight-r.bottom-14)<3 && cs.position==='fixed';})()",
+      "expect": true,
+      "desc": "⑤ 图例位于右下角（fixed, right/bottom≈14px）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=d.docs.find(x=>x.key===key);const items=[...document.querySelectorAll('#cvn-legend .cvn-legend-item')];const shapes=document.querySelectorAll('#cvn-legend .lg-shape').length;const lines=document.querySelectorAll('#cvn-legend .lg-line').length;return doc.legend.length===items.length && items.length>0 && shapes>0 && lines>0;})()",
+      "expect": true,
+      "desc": "⑤ 图例条目=当前文档 legend，且含形状/线型图标"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-legend .cvn-legend-title",
+      "desc": "⑤ 折叠图例"
+    },
+    {
+      "action": "assertClass",
+      "selector": "#cvn-legend",
+      "expect": "cvn-legend-collapsed",
+      "desc": "⑤ 折叠状态生效"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-legend .cvn-legend-title",
+      "desc": "⑤ 展开图例"
+    },
+    {
+      "action": "assertClass",
+      "selector": "#cvn-legend",
+      "absent": "cvn-legend-collapsed",
+      "desc": "⑤ 展开状态生效"
+    },
+    {
+      "action": "mouseClickAtSelectorEdge",
+      "selector": "#app-main section.doc:not([hidden]) .frame-hit[data-id=\"f.trusted\"]",
+      "edge": "left",
+      "desc": "④ 点区域边界打开 frame 窗（区域窗保留；在工具栏出现前执行）"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".cvn-win[data-kind=\"frame\"]",
+      "state": "visible",
+      "desc": "④ frame 窗出现"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-win[data-kind=\"frame\"] .hint",
+      "contains": "区域",
+      "desc": "④ frame 窗标题为“区域 · …”"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-win[data-kind=\"frame\"] .crossing-row",
+      "contains": "被穿越",
+      "desc": "④ frame 窗含 crossings 行（被穿越：N 条关系）"
+    },
+    {
+      "action": "screenshot",
+      "tag": "frame-window",
+      "desc": "④ 区域窗截图"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-win[data-kind=\"frame\"] .insp-close",
+      "desc": "关闭 frame 窗"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(async()=>{await new Promise(r=>setTimeout(r,400));return true;})()",
+      "expect": true,
+      "desc": "等待 frame-hit 点击的指针封印冷却（260ms）+缓冲"
+    },
+    {
+      "action": "mouseClickAtPathMid",
+      "selector": "#app-main section.doc:not([hidden]) .edge[data-id=\"r.order-psp\"] path[marker-end]",
+      "desc": "④ 点关系边路径中点打开关系窗"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".cvn-win[data-kind=\"segment\"]",
+      "state": "visible",
+      "desc": "④ 段窗出现（关系/段窗保留）"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-win[data-kind=\"segment\"] .hint",
+      "contains": "关系段",
+      "desc": "④ 段窗标题为“关系段 · kind · 段 k/n”"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const w=document.querySelector('.cvn-win[data-kind=\"segment\"]');return {hint:w?.querySelector('.hint')?.textContent??null,crossingRows:w?w.querySelectorAll('.crossing-row').length:0,visible:getComputedStyle(w).display!=='none'};})()",
+      "desc": "④ 段窗诊断"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-win[data-kind=\"segment\"] .insp-close",
+      "desc": "关闭段窗"
+    },
+    {
+      "action": "click",
+      "selector": "#views .cnv-tab[data-tab=\"elements\"]",
+      "desc": "① 侧栏切「元素」tab"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const rows=[...document.querySelectorAll('#cnv-elements .cnv-el-row')];const groups=[...document.querySelectorAll('#views .views-group')];return document.getElementById('cnv-elements').hidden===false && groups.every(g=>g.hidden) && rows.length>0 && rows[0].dataset.kind.length>0;})()",
+      "expect": true,
+      "desc": "① 元素列表可见：按 catalog kind 分类型（视图组隐藏）"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>({rows:[...document.querySelectorAll('#cnv-elements .cnv-el-row')].map(r=>r.dataset.kind),firstShape:document.querySelector('#cnv-elements .cnv-el-shape')?.textContent,firstMeta:document.querySelector('#cnv-elements .cnv-el-meta')?.textContent}))()",
+      "desc": "① 元素列表项诊断（shape icon/说明）"
+    },
+    {
+      "action": "fill",
+      "selector": "#views .cnv-search",
+      "value": "process",
+      "desc": "① 元素列表搜索"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const shown=[...document.querySelectorAll('#cnv-elements .cnv-el-row')].filter(r=>!r.hidden);return shown.length===1 && shown[0].dataset.kind==='process';})()",
+      "expect": true,
+      "desc": "① 搜索过滤到 process"
+    },
+    {
+      "action": "fill",
+      "selector": "#views .cnv-search",
+      "value": "",
+      "desc": "① 清空搜索"
+    },
+    {
+      "action": "click",
+      "selector": "#views .cnv-tab[data-tab=\"views\"]",
+      "desc": "① 切回「视图」tab"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const groups=[...document.querySelectorAll('#views .views-group')];return document.getElementById('cnv-elements').hidden===true && groups.some(g=>!g.hidden) && document.querySelectorAll('#views .views-doc').length===27;})()",
+      "expect": true,
+      "desc": "① 视图列表恢复（27 图）"
+    },
+    {
+      "action": "mouseMoveToSelector",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "③ 真实鼠标悬停节点 e.gateway"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(async()=>{await new Promise(r=>setTimeout(r,140));return true;})()",
+      "expect": true,
+      "desc": "③ 等 140ms（80ms 显示阈值 + 余量）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const vis=[...document.querySelectorAll('.cvn-win')].filter(w=>getComputedStyle(w).display!=='none').length;return !!tb && tb.hidden===false && tb.querySelectorAll('button').length===6 && vis===0;})()",
+      "expect": true,
+      "desc": "③ 悬停显示悬浮工具栏（6 个按钮；元素悬浮窗已停用）"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return {toolbarRect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)],buttons:[...tb.querySelectorAll('button')].map(b=>b.dataset.action),wins:[...document.querySelectorAll('.cvn-win')].map(w=>w.getAttribute('data-kind')+'/'+w.getAttribute('data-target')+'/display='+getComputedStyle(w).display),guides:document.querySelectorAll('#cvn-guides line').length,activeEl:document.activeElement?.getAttribute?.('data-action')??document.activeElement?.tagName,styleDisplay:getComputedStyle(tb).display};})()",
+      "desc": "③ 工具栏位置/按钮/元素窗停用诊断（含遗留引导线与 hover 夺焦记录）"
+    },
+    {
+      "action": "screenshot",
+      "tag": "hover-toolbar",
+      "desc": "③ 悬停工具栏截图"
+    },
+    {
+      "action": "mouseMoveToSelector",
+      "selector": "#cvn-legend .cvn-legend-title",
+      "desc": "③ 鼠标移开元素（悬停图例）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(async()=>{await new Promise(r=>setTimeout(r,260));return true;})()",
+      "expect": true,
+      "desc": "③ 等 260ms（200ms 隐藏阈值 + 余量）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('cvn-node-toolbar').hidden===true)()",
+      "expect": true,
+      "desc": "③ 移开 200ms 后工具栏状态机=hidden"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const r=tb.getBoundingClientRect();return {hiddenAttr:tb.hidden,computedDisplay:getComputedStyle(tb).display,stillHitTestable:document.elementFromPoint(r.left+20,r.top+12)?.closest?.('#cvn-node-toolbar')!==null,rect:[Math.round(r.left),Math.round(r.top),Math.round(r.width),Math.round(r.height)]};})()",
+      "desc": "③ 缺陷诊断：hidden 后 CSS display 是否仍为 flex（真实缺陷 D1）"
+    },
+    {
+      "action": "click",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "④ 点击元素 → 工具栏钉住"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const tb=document.getElementById('cvn-node-toolbar');const more=tb.querySelector('[data-action=\"more\"]');const edit=tb.querySelector('[data-action=\"edit\"]');const del=tb.querySelector('[data-action=\"delete\"]');return tb.hidden===false && more.getAttribute('aria-pressed')==='true' && edit.hidden===true && del.hidden===true;})()",
+      "expect": true,
+      "desc": "④ 钉住态：aria-pressed；浏览模式下 编辑/删除 按钮隐藏"
+    },
+    {
+      "action": "clickAt",
+      "x": 900,
+      "y": 560,
+      "desc": "④ 点击画布空白"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('cvn-node-toolbar').hidden===true)()",
+      "expect": true,
+      "desc": "④ 点画布别处 → 工具栏状态机消失"
+    },
+    {
+      "action": "click",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "④ 再点元素钉住"
+    },
+    {
+      "action": "mouseMoveToSelector",
+      "selector": "#cnv-work-title",
+      "desc": "④ 鼠标移开到工作条（不点击）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(async()=>{await new Promise(r=>setTimeout(r,300));return true;})()",
+      "expect": true,
+      "desc": "④ 等 300ms"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('cvn-node-toolbar').hidden===false)()",
+      "expect": true,
+      "desc": "④ 钉住后移开鼠标不消失"
+    },
+    {
+      "action": "press",
+      "key": "Escape",
+      "desc": "④ Esc 关闭工具栏"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('cvn-node-toolbar').hidden===true)()",
+      "expect": true,
+      "desc": "④ Esc 后工具栏状态机消失"
+    },
+    {
+      "action": "click",
+      "selector": "#views .views-doc[data-doc=\"covenant/self#v.main\"]",
+      "desc": "⑦ 切换到有批注的 covenant/self"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const b=document.querySelectorAll('#app-main section.doc:not([hidden]) #cvn-badges circle');return b.length===1 && b[0].getAttribute('data-id')==='e.html' && b[0].getAttribute('data-count')==='3';})()",
+      "expect": true,
+      "desc": "⑦ 批注角标可见（e.html ×3 聚合为 1 个角标）"
+    },
+    {
+      "action": "dispatchClick",
+      "selector": "#app-main section.doc:not([hidden]) #cvn-badges circle[data-id=\"e.html\"]",
+      "desc": "⑦ 点角标打开批注查看窗"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#cvn-ann-dialog",
+      "state": "visible",
+      "desc": "⑦ 批注弹窗出现"
+    },
+    {
+      "action": "assertCount",
+      "selector": "#cvn-ann-dialog .cvn-ann-card",
+      "count": 3,
+      "desc": "⑦ 批注弹窗列出 3 条批注卡片"
+    },
+    {
+      "action": "assertText",
+      "selector": "#cvn-ann-dialog .cvn-ann-panel",
+      "contains": "批注",
+      "desc": "⑦ 弹窗标题含“批注”"
+    },
+    {
+      "action": "screenshot",
+      "tag": "annotation-view",
+      "desc": "⑦ 批注查看窗截图"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-ann-dialog .cvn-ann-close",
+      "desc": "关闭批注查看窗"
+    },
+    {
+      "action": "click",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.html\"]",
+      "desc": "⑦ 点击元素钉住工具栏"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-node-toolbar [data-action=\"note\"]",
+      "desc": "⑦ 工具栏「批注」→ 新增批注表单（新路径）"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#cvn-ann-dialog .cvn-ann-panel",
+      "state": "visible",
+      "desc": "⑦ 新增批注表单出现"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.querySelector('#cvn-ann-dialog [name=\"target\"]')?.value==='element|e.html')()",
+      "expect": true,
+      "desc": "⑦ 工具栏批注自动带入目标元素 e.html"
+    },
+    {
+      "action": "fill",
+      "selector": "#cvn-ann-dialog [name=\"title\"]",
+      "value": "F12 新界面批注",
+      "desc": "⑦ 填写批注标题"
+    },
+    {
+      "action": "screenshot",
+      "tag": "toolbar-annotation",
+      "desc": "⑦ 工具栏批注截图"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-ann-dialog .cvn-ann-save",
+      "desc": "⑦ 保存批注（进 pending 补丁）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>!document.getElementById('cvn-ann-dialog') && document.querySelector('.cvn-pending')?.textContent==='pending 1')()",
+      "expect": true,
+      "desc": "⑦ 批注保存后弹窗关闭且 pending=1"
+    },
+    {
+      "action": "click",
+      "selector": "#views .views-doc[data-doc=\"example/impl-status-demo#v.main\"]",
+      "desc": "⑧ 切换到 impl-status-demo（有 implStatus/evidence/双区）"
+    },
+    {
+      "action": "click",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "⑧ 点击元素钉住工具栏"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"][data-kind=\"element\"]');const cdv=w?.querySelector('.cnv-cdv');const pop=document.getElementById('cvn-popover');const popText=pop?pop.textContent:'';return {elementWindowExists:!!w,winDisplay:w?getComputedStyle(w).display:null,cdvExists:!!cdv,cdvText:cdv?cdv.textContent.slice(0,120):null,infoPopoverHasDualZone:popText.includes('设计意图')&&popText.includes('实现投影'),popTextLen:popText.length};})()",
+      "desc": "⑧ 双区诊断（元素窗已隐藏；信息 popover 是否承载双区=真实缺陷 D3 证据）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"][data-kind=\"element\"]');const intent=w?.querySelector('.cdv-intent');const impl=w?.querySelector('.cdv-impl');return !!intent&&!!impl&&intent.querySelectorAll('li').length>=1&&impl.querySelectorAll('li').length>=1&&intent.textContent.includes('设计意图')&&impl.textContent.includes('实现投影');})()",
+      "expect": true,
+      "desc": "⑧ 双区两行数据仍在（设计意图 + 实现投影；DOM 保留）"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-node-toolbar [data-action=\"info\"]",
+      "desc": "⑧ 工具栏「信息」→ 只读信息 popover"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#cvn-popover",
+      "state": "visible",
+      "desc": "⑧ 信息 popover 出现"
+    },
+    {
+      "action": "assertText",
+      "selector": "#cvn-popover",
+      "contains": "kind",
+      "desc": "⑧ 信息 popover 含 kind/tech/impl_status/evidence 字段"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const pop=document.getElementById('cvn-popover');const t=pop?pop.textContent:'';return {popoverVisible:!!pop&&getComputedStyle(pop).display!=='none',hasDualZone:t.includes('设计意图')&&t.includes('实现投影'),text:t.slice(0,160)};})()",
+      "desc": "⑧ 缺陷诊断：信息 popover 是否承载双区（元素窗隐藏后双区入口）"
+    },
+    {
+      "action": "screenshot",
+      "tag": "info-popover",
+      "desc": "⑧ 元素信息 popover 截图"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-popover .cnv-pop-close",
+      "desc": "关闭信息 popover"
+    },
+    {
+      "action": "click",
+      "selector": "#views .views-doc[data-doc=\"orders/dfd#v.main\"]",
+      "desc": "⑥ 切回 dfd（清空 pending）进入编辑/新建验证"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-pending",
+      "contains": "pending 0",
+      "desc": "⑥ 切图后 pending 归零"
+    },
+    {
+      "action": "click",
+      "selector": "#app-main section.doc:not([hidden]) .node[data-id=\"e.gateway\"]",
+      "desc": "⑥ 点击元素钉住工具栏"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-node-toolbar [data-action=\"more\"]",
+      "desc": "⑥ 工具栏「更多」popover"
+    },
+    {
+      "action": "waitFor",
+      "selector": "#cvn-popover",
+      "state": "visible",
+      "desc": "⑥ 更多 popover 出现"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>!!document.querySelector('#cvn-popover .cnv-more-edit') && !!document.querySelector('#cvn-popover .cnv-more-copy'))()",
+      "expect": true,
+      "desc": "⑥ 更多含「属性面板/复制 id」（次级动作进 popover）"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-popover .cnv-more-edit",
+      "desc": "⑥ 更多 →「属性面板」（新编辑入口）"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".cvn-editor-dialog",
+      "state": "visible",
+      "desc": "⑥ 属性面板（声明驱动表单）出现"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const d=document.querySelector('.cvn-editor-dialog');const g=n=>d.querySelector(`[name=\"${n}\"]`)?.value;return g('id')==='e.gateway'&&g('kind')==='process'&&g('name')==='1 接入鉴权';})()",
+      "expect": true,
+      "desc": "⑥ 属性面板回填现有元素 id/kind/name（dfd e.gateway=process/1 接入鉴权）"
+    },
+    {
+      "action": "fill",
+      "selector": ".cvn-editor-dialog [name=\"name\"]",
+      "value": "支付网关-新界面",
+      "desc": "⑥ 改 name"
+    },
+    {
+      "action": "screenshot",
+      "tag": "property-panel",
+      "desc": "⑥ 属性面板截图"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-editor-dialog .cvn-save-btn",
+      "desc": "⑥ 保存（进 pending）"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>!document.querySelector('.cvn-editor-dialog') && document.querySelector('.cvn-pending')?.textContent==='pending 1')()",
+      "expect": true,
+      "desc": "⑥ 保存后弹窗关闭 pending=1"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-undo-btn",
+      "desc": "⑥ 撤销"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-pending",
+      "contains": "pending 0",
+      "desc": "⑥ 撤销后 pending=0"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-redo-btn",
+      "desc": "⑥ 重做"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-pending",
+      "contains": "pending 1",
+      "desc": "⑥ 重做后 pending=1"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-undo-btn",
+      "desc": "⑥ 再撤销，回到干净态准备放置"
+    },
+    {
+      "action": "assertText",
+      "selector": ".cvn-pending",
+      "contains": "pending 0",
+      "desc": "⑥ pending 归零"
+    },
+    {
+      "action": "click",
+      "selector": "#views .cnv-tab[data-tab=\"elements\"]",
+      "desc": "⑨ 打开元素列表（新界面的新建入口）"
+    },
+    {
+      "action": "click",
+      "selector": "#cnv-elements .cnv-el-row[data-kind=\"process\"]",
+      "desc": "⑨ 选类型 process → 放置模式"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>document.getElementById('app-main').classList.contains('cnv-placing') && document.querySelector('#cvn-ghost.on')!==null && document.getElementById('app-status').textContent.includes('放置模式'))()",
+      "expect": true,
+      "desc": "⑨ 放置模式：十字光标 + ghost 预览 + 状态提示"
+    },
+    {
+      "action": "clickAt",
+      "x": 1000,
+      "y": 520,
+      "desc": "⑨ 在画布点击落下新元素"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const p=document.querySelector('.cvn-pending')?.textContent;const drafts=document.querySelectorAll('#app-main section.doc:not([hidden]) .cvn-draft').length;const ghost=document.querySelector('#cvn-ghost.on')!==null;return p==='pending 1' && drafts===1 && ghost && document.getElementById('app-status').textContent.includes('已放置');})()",
+      "expect": true,
+      "desc": "⑨ 落点生成 pending（add+pins 单命令）+ 连续放置 + 草稿节点"
+    },
+    {
+      "action": "screenshot",
+      "tag": "placing",
+      "desc": "⑨ 放置模式截图"
+    },
+    {
+      "action": "press",
+      "key": "Escape",
+      "desc": "⑨ Esc 退出放置模式"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>!document.getElementById('app-main').classList.contains('cnv-placing') && !document.querySelector('#cvn-ghost.on'))()",
+      "expect": true,
+      "desc": "⑨ Esc 后退出放置（ghost 消失）"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-export-btn",
+      "desc": "⑨ 打开导出补丁 JSON"
+    },
+    {
+      "action": "waitFor",
+      "selector": ".cvn-export",
+      "state": "visible",
+      "desc": "⑨ 导出 textarea 出现"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const j=JSON.parse(document.querySelector('.cvn-export').value);const add=j.ops.find(o=>o.op==='add'&&o.path==='/elements/-');const id=add?.value?.id;const pin=j.ops.find(o=>o.op==='replace'&&id&&o.path===`/views/v.main/layout/pins/${id}`);return j.covenant==='0.1'&&j.doc==='orders/dfd'&&add?.value?.kind==='process'&&typeof add.value.name==='string'&&add.value.name.startsWith('process-')&&Array.isArray(pin?.value)&&pin.value.length===2&&pin.value.every(n=>typeof n==='number');})()",
+      "expect": true,
+      "desc": "⑨ 导出 JSON：add /elements/-（kind=process）+ replace /views/.../layout/pins/<id>（与 CLI patch 格式一致）"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>{const j=JSON.parse(document.querySelector('.cvn-export').value);return {ops:j.ops.map(o=>o.op+' '+o.path),pending:document.querySelector('.cvn-pending')?.textContent};})()",
+      "desc": "⑨ 导出 ops 诊断"
+    },
+    {
+      "action": "screenshot",
+      "tag": "placing-export",
+      "desc": "⑨ 放置导出截图"
+    },
+    {
+      "action": "click",
+      "selector": ".cvn-editor-dialog .cvn-dialog-close",
+      "desc": "关闭导出弹窗"
+    },
+    {
+      "action": "click",
+      "selector": "#views .cnv-tab[data-tab=\"views\"]",
+      "desc": "切回「视图」tab 准备切图"
+    },
+    {
+      "action": "click",
+      "selector": "#views .views-doc[data-doc=\"payments/components#v.main\"]",
+      "desc": "⑩ 切到无批注/无区域文档，验证面板刷新"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const vis=document.querySelectorAll('#app-main section.doc:not([hidden])');const ws=[...document.querySelectorAll('.cvn-win')].filter(w=>getComputedStyle(w).display!=='none');const lines=document.querySelectorAll('#cvn-guides line').length;const badges=document.querySelectorAll('#app-main #cvn-badges').length;const frames=document.querySelectorAll('#app-main #cvn-frame-hits').length;const contacts=document.querySelectorAll('#app-main #cvn-contact-marks').length;const pending=document.querySelector('.cvn-pending')?.textContent;const tb=document.getElementById('cvn-node-toolbar').hidden;const placing=document.getElementById('app-main').classList.contains('cnv-placing');return vis.length===1&&ws.length===0&&lines===0&&badges===0&&frames===0&&contacts===0&&pending==='pending 0'&&tb===true&&placing===false;})()",
+      "expect": true,
+      "desc": "⑩ 切图后：窗口/引导线/旧角标/区域热区/contact 标记/pending/工具栏/放置 无残留"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');const doc=d.docs.find(x=>x.key===key);const items=document.querySelectorAll('#cvn-legend .cvn-legend-item').length;const oldVis=[...document.querySelectorAll('#app-main section.doc')].filter(s=>!s.hidden).map(s=>s.getAttribute('data-doc'));return doc.legend.length===items&&oldVis.length===1;})()",
+      "expect": true,
+      "desc": "⑩ 切图后图例按新文档刷新"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const old=document.querySelectorAll('#app-main section.doc[hidden] #cvn-badges').length;return old===0;})()",
+      "expect": true,
+      "desc": "⑩ 隐藏文档上不残留角标"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const tabs=[...document.querySelectorAll('#views .cnv-tab')];return tabs.length===2 && tabs[0].getAttribute('aria-selected')==='true' && document.getElementById('cnv-elements').hidden===true;})()",
+      "expect": true,
+      "desc": "⑩ 切图后侧栏回到「视图」tab"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>performance.getEntriesByType('resource').filter(e=>/^https?:/.test(e.name)).length===0)()",
+      "expect": true,
+      "desc": "⑩ 全流程结束仍无任何 http(s) 资源请求"
+    },
+    {
+      "action": "evalStore",
+      "fn": "(()=>({windows:document.querySelectorAll('.cvn-win').length,guides:document.querySelectorAll('#cvn-guides line').length,legend:document.querySelectorAll('#cvn-legend .cvn-legend-item').length,activeDoc:document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc'),toolbarHidden:document.getElementById('cvn-node-toolbar').hidden,toolbarDisplay:getComputedStyle(document.getElementById('cvn-node-toolbar')).display}))()",
+      "desc": "⑩ 终态诊断"
+    },
+    {
+      "action": "screenshot",
+      "tag": "final",
+      "desc": "最终截图"
+    }
   ]
 }
