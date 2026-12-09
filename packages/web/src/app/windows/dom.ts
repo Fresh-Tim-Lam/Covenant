@@ -54,7 +54,7 @@ export function nudgeWindow(
   win: GuideWin,
   anchorScreen: Point,
   targetId: string,
-  kind: "element" | "relation" | "segment",
+  kind: "element" | "relation" | "segment" | "frame",
 ): void {
   const w = win.el.offsetWidth || 360;
   const h = win.el.offsetHeight || 180;
@@ -66,7 +66,11 @@ export function nudgeWindow(
   };
   const obstacles: Rect[] = [{ x: anchorScreen.x - 24, y: anchorScreen.y - 24, w: 48, h: 48 }];
   const targetEl = svg.querySelector(
-    kind === "element" ? `.node[data-id="${targetId}"]` : `.edge[data-id="${targetId}"]`,
+    kind === "element"
+      ? `.node[data-id="${targetId}"]`
+      : kind === "frame"
+        ? `.frame-hit[data-id="${targetId}"]`
+        : `.edge[data-id="${targetId}"]`,
   );
   if (targetEl) obstacles.push(relRect(root, targetEl as SVGGraphicsElement));
   if (!obstacles.some((o) => overlaps(rect, o))) return;

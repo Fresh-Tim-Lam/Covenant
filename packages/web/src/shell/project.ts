@@ -8,6 +8,7 @@ import type { CovenantDoc } from "@covenant/core";
 import { layout, selectView } from "@covenant/layout";
 import { buildCatalog, getProfile } from "@covenant/profile";
 import { renderSvg } from "@covenant/render";
+import { projectCdvFields, projectCrossings } from "./cdv-projection";
 import {
   VIEWER_DATA_VERSION,
   type ViewerData,
@@ -154,6 +155,10 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
       }),
     );
     const annotationCounts: Record<string, number> = {};
+    const cdv = projectCdvFields(d, view);
+    const crossings = projectCrossings(d, segments, frames);
+    const projection = (d as unknown as { projection?: Record<string, { intent?: string[]; impl?: string[] }> })
+      .projection;
     for (const a of d.annotations ?? []) {
       if (a.status !== "open" && a.status !== "ack") continue;
       const t = a.target;
@@ -192,7 +197,7 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
         centers: { elements: centers, relations: {} },
         segments,
         frames,
-        crossings: [],
+        crossings: crossings ?? [],
         legend,
         labels: {},
       },
@@ -249,6 +254,9 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
         at: a.created,
       })),
       annotationCounts,
+      cdv,
+      ...(crossings ? { crossings } : {}),
+      ...(projection ? { projection } : {}),
       catalog: {
         profileRef: d.profile,
         kinds: catalogKinds,

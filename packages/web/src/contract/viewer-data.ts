@@ -152,6 +152,7 @@ export interface ViewerAnnotation {
 
 export interface ViewerCdvFields {
   props?: Record<string, unknown>;
+  constraints?: unknown[];
   links?: { kind: string; ref: string }[];
   impl_status?: string;
   representation?: "line" | "contact";
@@ -220,6 +221,10 @@ export interface ViewerDoc {
   annotations?: ViewerAnnotation[];
   /** 角标计数：`kind|id|segment`（document 为 `document|`），只统计 open/ack（M4b） */
   annotationCounts?: Record<string, number>;
+  /** 命名空间投影声明（M4c）：kind -> intent/impl 字段名；缺省回退现有字段 */
+  projection?: Record<string, { intent?: string[]; impl?: string[] }>;
+  /** 跨边界记录（M4c；与 view.crossings 双写兼容） */
+  crossings?: ViewerCrossing[];
   catalog?: ViewerCatalog;
   cdv?: ViewerCdv;
   writeback?: ViewerWriteback;

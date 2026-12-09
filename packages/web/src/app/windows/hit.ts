@@ -16,6 +16,8 @@ export function targetAt(target: EventTarget | null): HitTarget | null {
     const n = Number(seg.getAttribute("data-segment"));
     if (id && Number.isFinite(n)) return { kind: "segment", id, segment: n };
   }
+  const frame = el.closest(".frame-hit[data-id]") as Element | null;
+  if (frame) return { kind: "frame", id: frame.getAttribute("data-id")!, segment: null };
   const node = el.closest(".node[data-id]") as Element | null;
   if (node) return { kind: "element", id: node.getAttribute("data-id")!, segment: null };
   const edge = el.closest(".edge[data-id]") as Element | null;

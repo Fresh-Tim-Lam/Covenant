@@ -15,7 +15,7 @@ import { createWindowElement, ensureGuide, ensureStyle, guideLine, injectSegment
 interface WinRec extends WinLike {
   el: HTMLElement; line: SVGLineElement; anchor: Point; anchorScreen: Point; closeTimer: number | null;
 }
-export interface WindowManagerOptions { root: HTMLElement; doc: ViewerDoc; svg: SVGSVGElement; now?: () => number }
+export interface WindowManagerOptions { root: HTMLElement; doc: ViewerDoc; svg: SVGSVGElement; now?: () => number; decorate?: (kind: string, targetId: string, segment: number | null, el: HTMLElement) => void }
 const keyOf = (t: HitTarget): string => `${t.kind}|${t.id}|${t.segment ?? ""}`;
 
 export class WindowManager {
@@ -31,12 +31,14 @@ export class WindowManager {
   private suppressUntil = 0;
   private zTop = 20;
   private seq = 0;
+  private decorate?: WindowManagerOptions["decorate"];
 
   constructor(opts: WindowManagerOptions) {
     this.root = opts.root;
     this.doc = opts.doc;
     this.svg = opts.svg;
     this.now = opts.now ?? (() => Date.now());
+    this.decorate = opts.decorate;
     if (getComputedStyle(this.root).position === "static") this.root.style.position = "relative";
     ensureStyle();
     this.guide = ensureGuide(this.root);
@@ -202,6 +204,7 @@ export class WindowManager {
     });
     this.place(rec, state);
     this.bringFront(rec);
+    this.decorate?.(rec.kind, rec.targetId, rec.segment, rec.el);
     return rec;
   }
 
@@ -217,7 +220,9 @@ export class WindowManager {
     const targetEl = this.svg.querySelector(
       rec.kind === "element"
         ? `.node[data-id="${cssEscape(rec.targetId)}"]`
-        : `.edge[data-id="${cssEscape(rec.targetId)}"]`,
+        : rec.kind === "frame"
+          ? `.frame-hit[data-id="${cssEscape(rec.targetId)}"]`
+          : `.edge[data-id="${cssEscape(rec.targetId)}"]`,
     );
     if (targetEl) obstacles.push(relRect(this.root, targetEl as SVGGraphicsElement));
     const pos = placeAvoiding(desired, w, h, viewport, obstacles);

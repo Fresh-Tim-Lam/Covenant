@@ -7,7 +7,7 @@ import { WIN_W, type Point } from "./geometry";
 
 export interface WinLike {
   id: string;
-  kind: "element" | "relation" | "segment";
+  kind: "element" | "relation" | "segment" | "frame";
   targetId: string;
   segment: number | null;
   state: "hover" | "clicked";
@@ -37,6 +37,10 @@ export function ensureStyle(): void {
 }
 
 export function contentTitle(doc: ViewerDoc, kind: WinLike["kind"], id: string, segment: number | null, n: number): string {
+  if (kind === "frame") {
+    const f = (doc.frames ?? []).find((x) => x.id === id);
+    return `区域 · ${f?.name ?? id}`;
+  }
   if (kind === "element") {
     const e = (doc.elements ?? []).find((x) => x.id === id);
     return `元素 · ${e?.name ?? id}`;
@@ -47,6 +51,10 @@ export function contentTitle(doc: ViewerDoc, kind: WinLike["kind"], id: string, 
 }
 
 export function contentBody(doc: ViewerDoc, kind: WinLike["kind"], id: string, segment: number | null): string {
+  if (kind === "frame") {
+    const f = (doc.frames ?? []).find((x) => x.id === id);
+    return `<h3>${esc(f?.kind ?? "")}</h3><p>${esc((f?.members ?? []).join("、") || "（无成员）")}</p><div class="kv">位置：区域角标</div>`;
+  }
   if (kind === "element") {
     const e = (doc.elements ?? []).find((x) => x.id === id);
     return `<h3>${esc(e?.kind ?? "")}</h3><p>${esc(e?.summary ?? "（无摘要）")}</p><div class="kv">位置：元素中心</div>`;

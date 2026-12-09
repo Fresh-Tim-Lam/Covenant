@@ -1,11 +1,12 @@
 /**
- * 浏览器入口（M2/M3a/M4a/M4b）：骨架状态 + 悬浮窗/跟随 + 编辑器 + 图例 + 批注角标/新增。
+ * 浏览器入口（M2/M3a/M4a/M4b/M4c+d）：悬浮窗/跟随 + 编辑器 + 图例 + 批注 + CDV 双区/crossings/contact。
  *
  * 边界（架构 D1/D7）：运行时零第三方依赖、无外部请求；不 import node:fs、
  * @covenant/layout、@covenant/patch。数据只读 window.__DATA__，编辑器只进 pending。
  */
 import { isViewerData, VIEWER_DATA_VERSION, type ViewerData } from "../contract/viewer-data";
 import { AnnotationController } from "./annotations";
+import { CdvController } from "./cdv";
 import { EditorController } from "./editor";
 import { LegendController } from "./legend";
 import { WindowManager } from "./windows";
@@ -20,6 +21,7 @@ let manager: WindowManager | null = null;
 let editor: EditorController | null = null;
 let legend: LegendController | null = null;
 let annotations: AnnotationController | null = null;
+let cdv: CdvController | null = null;
 
 function cssEscape(s: string): string {
   return s.replace(/["\\]/g, "\\$&");
@@ -86,13 +88,34 @@ function installCanvas(root: HTMLElement, getSvg: () => SVGSVGElement | null): v
   });
 }
 
+function initCdv(data: ViewerData): void {
+  cdv?.destroy();
+  cdv = new CdvController();
+  const current = activeDoc(data);
+  if (!current) return;
+  cdv.setDoc(current.doc, current.svg);
+  document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-doc") ?? "";
+      const doc = data.docs.find((d) => d.key === key);
+      const svg = sectionOf(key);
+      if (doc && svg && cdv) cdv.setDoc(doc, svg);
+    });
+  });
+}
+
 function initWindows(data: ViewerData): void {
   manager?.destroy();
   manager = null;
   const root = document.getElementById("app-main") as HTMLElement | null;
   const current = activeDoc(data);
   if (!root || !current) return;
-  manager = new WindowManager({ root, doc: current.doc, svg: current.svg });
+  manager = new WindowManager({
+    root,
+    doc: current.doc,
+    svg: current.svg,
+    decorate: (kind, id, segment, el) => cdv?.decorateWindow(kind, id, segment, el),
+  });
   document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-doc") ?? "";
@@ -176,6 +199,7 @@ export function bootApp(): void {
     p.textContent = summary;
     host.appendChild(p);
   }
+  if (isViewerData(data)) initCdv(data);
   if (isViewerData(data)) initWindows(data);
   if (isViewerData(data)) initEditor(data);
   if (isViewerData(data)) initLegend(data);

@@ -300,7 +300,17 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: 9406e36355ed85e6b733e71c94f7c1d7b2397e08489722fb02a462e17b455245
+    source_sha256: 3604cd365358763161b6fec57f1491aaa6cceee9eff4130f206e019f393de108
+  - file: packages/web/src/shell/cdv-projection.ts
+    f: shell 投影：CDV 字段与 crossings（line 段与 frame 相交）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/core/src/index.ts
+    a:
+      - packages/web/src/shell/project.ts
+    s:
+      - 无 declaration 时走 fallback；crossings 稳定排序
+    source_sha256: d3cecd783ed969765b181b510e345ee433cffe1e96599682cd0ef8aefdfb36c5
   - file: packages/web/src/shell/project.ts
     f: shell 投影：复用 layout/render 生成 viewer-data v2
     r:
@@ -311,7 +321,7 @@ entries:
       - packages/web/src/shell/renderShell.ts
     s:
       - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
-    source_sha256: c0fe0e1372db94d8d69ab5577af5b93c39da512e8dbd4b71fd66c5b25cacbb53
+    source_sha256: 2fbca77b2d5825068fa7a8d38bafac5175869fe0c48aa792d8eda14a2a73502c
   - file: packages/web/src/shell/group.ts
     f: 侧栏分组规则（meta.group/来源路径/doc id）
     r:
@@ -370,7 +380,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - 运行时生成，不引外部资源
-    source_sha256: 77363866098fb721a26a9b3a53e10d83e794e6a3ac9685f7f9bd2d8e9206cc30
+    source_sha256: f2f74627811d426654650f137bdfbd91ed5ae171db517b077f6d318cffc983a6
   - file: packages/web/src/app/windows/geometry.ts
     f: 窗口几何（锚点屏幕位置/夹取/避让/跟随位移）
     r:
@@ -379,7 +389,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - 纯函数可测；getScreenCTM 计算锚点位移
-    source_sha256: d76947b3a9e9c1652dc30048bb1f8f358a51b6a2c7596a5ede835c94e8afeec0
+    source_sha256: d0d63d99bc53a2470998ff020603ef532fe7fc884e45f92ee19c21e597a8bb5a
   - file: packages/web/src/app/windows/hit.ts
     f: 段热区与命中辅助（段窗/整边窗）
     r: []
@@ -387,7 +397,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - 复用旧版段热区语义（seg-hit）
-    source_sha256: 85cf1f45feb8458e0d967cc1d0c4c6b272815ddfec0632b307fc96b0ff2bf40c
+    source_sha256: 1e53fb51fd79413274957d750165bd6d8637798bb267d3f29e2d21565f6204df
   - file: packages/web/src/app/windows/manager.ts
     f: 窗口状态机（悬停/钉住/多窗/拖拽/跟随/清理）
     r:
@@ -399,7 +409,7 @@ entries:
       - packages/web/src/app/windows.ts
     s:
       - W1-W12 逐条保持；不钳制画布拖拽
-    source_sha256: adf7559c04daea33dfe886492420aa4f68db803d93a2adb0a361ac1229ae1cd3
+    source_sha256: a6509b161eb216f469569fca82daaa88b4576b701c48ccc590e53ee7622937be
   - file: packages/web/src/app/windows/view.ts
     f: 窗口内容渲染（M2 占位：kind/summary）
     r:
@@ -408,7 +418,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - M4 替换为完整 inspector 内容
-    source_sha256: ba460bbb38c232cadd084ee29c44768a8c9ab8851e863518b6657d7c3c9d883d
+    source_sha256: 5046dde8fd61f5cd05d9114af4750b18901b738494ba9a25acf34a7c8aede968
   - file: packages/web/src/app/editor.ts
     f: 编辑器入口（装配 schema/validate/commands/form/ui）
     r:
@@ -499,6 +509,17 @@ entries:
     s:
       - document 计数无角标；切图无批注时移除角标组零残留
     source_sha256: 566813a9f8e47dfc110c11f3f0d40dd0ccc247c81dc671eb35e1e809b5fb79d8
+  - file: packages/web/src/app/cdv.ts
+    f: 新前端 CDV 双区/跨边界/邻接提示（窗口装饰）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/web/src/app/windows/manager.ts
+      - packages/web/src/shell/project.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - 无声明回退 name/summary/impl_status；无 crossings 不插行；contact 与静态标记不重复
+    source_sha256: d6e3248b97be85346ce51cf8a7d4ec8f5d32fa6a77f2c81615a4a318cc0e9608
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -507,7 +528,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: 9a245cb6af89dcc9dd24bd60cb1ac3ecb4d655924f49388d6b9671fa2bf76f86
+    source_sha256: c8bd39df7c025bae6767b05844e3edf0fb9a8531999182a3624a28e298a6f4a7
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

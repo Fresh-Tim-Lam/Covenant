@@ -89,6 +89,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 22 | 补丁补缺口（元素顶层字段/类型变更/区域删除） | ✅ Lead 亲自动手（agent 额度不足） | gate-top.test.ts 12 测试；722 全仓；编辑器导出补丁可被 CLI 接受 |
 | 23 | M4a 新前端图例 | ✅ 已合并 | legend.ts 157 行 + 6 测试；728 全仓 |
 | 24 | M4b 新前端批注 | ✅ 已合并 | annotations.ts 258 行 + 7 测试；735 全仓；新增批注并入导出 |
+| 25 | M4c+d 双区/跨边界/邻接 | ✅ 已合并 | cdv.ts 222 行 + 7 测试；742 全仓；单文件 1.16MB |
 
 ## 7. 上下文压缩/中断恢复
 

@@ -32,7 +32,7 @@ export interface Rect {
   h: number;
 }
 
-export type WinKind = "element" | "relation" | "segment";
+export type WinKind = "element" | "relation" | "segment" | "frame";
 
 /** 元素中心 / 整边弧长中点 / 段中点（SVG 用户坐标）。 */
 export function anchorUser(
@@ -42,6 +42,10 @@ export function anchorUser(
   segment: number | null,
 ): Point | null {
   const view = doc.view;
+  if (kind === "frame") {
+    const r = view.frames[id]?.rect;
+    return r ? { x: r.x + r.w, y: r.y + 8 } : null;
+  }
   if (kind === "element") {
     const c = view.centers.elements[id];
     if (c) return { x: c.x, y: c.y };

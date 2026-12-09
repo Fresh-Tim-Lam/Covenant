@@ -45,6 +45,14 @@ describe("M1b-2 shell：27 图分组/切换", () => {
     expect(Object.values(withCounts!.annotationCounts!).every((n) => n > 0)).toBe(true);
   });
 
+  it("cdv/crossings 投影最小字段（M4c+d）", () => {
+    const data = loadShellData(root);
+    const withCdv = data.docs.find((d) => Object.keys(d.cdv?.elements ?? {}).length > 0);
+    expect(withCdv).toBeDefined();
+    const withCross = data.docs.find((d) => (d.crossings ?? []).length > 0);
+    expect(withCross).toBeDefined();
+  });
+
   it("legend 投影含 element shape/dash 与 relation 线型（M4a）", () => {
     const data = loadShellData(root);
     const entries = data.docs.flatMap((d) => d.legend ?? []);

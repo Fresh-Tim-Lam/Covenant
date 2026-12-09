@@ -86,6 +86,7 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     node!.dispatchEvent(new dom.window.MouseEvent("pointerover", { bubbles: true, clientX: 40, clientY: 40 }));
     expect(d.querySelectorAll(".cvn-win")).toHaveLength(1);
     expect(d.querySelectorAll("#cvn-guides line")).toHaveLength(1);
+    expect(d.querySelector(".cvn-win .cdv-sec")).not.toBeNull();
     expect((dom.window as unknown as { __DATA__: { version: string } }).__DATA__.version).toBe(
       "covenant/viewer-data/v2",
     );
