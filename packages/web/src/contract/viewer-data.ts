@@ -1,0 +1,233 @@
+/**
+ * `covenant/viewer-data/v2` 数据契约（M1a 骨架）。
+ *
+ * 边界：只含类型/常量/纯守卫函数；不 import DOM、Node、@covenant/layout 或
+ * @covenant/patch（浏览器 bundle 必须保持零运行时依赖）。
+ * 设计：docs/design/frontend-architecture-v1.md §2（字段全可选兼容旧数据）。
+ */
+
+export const VIEWER_DATA_VERSION = "covenant/viewer-data/v2" as const;
+export type ViewerDataVersion = typeof VIEWER_DATA_VERSION;
+
+export interface ViewerGenerator {
+  name: string;
+  version: string;
+}
+
+export interface ViewerMeta {
+  title: string;
+  docs: number;
+  annotations: number;
+}
+
+export interface ViewerRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+export interface ViewerPoint {
+  x: number;
+  y: number;
+}
+
+export interface ViewerSegmentGeometry {
+  points: [number, number][];
+  segmentCount: number;
+}
+
+export interface ViewerFrameGeometry {
+  rect: ViewerRect;
+  titleRect?: ViewerRect;
+}
+
+export interface ViewerLabelGeometry {
+  rect: ViewerRect;
+}
+
+export interface ViewerCrossing {
+  relation: string;
+  frame: string;
+}
+
+export interface ViewerLegendEntry {
+  kind: string;
+  type: "element" | "relation";
+  shape?: string;
+  dash?: string;
+  label?: string;
+}
+
+export interface ViewerAnchor {
+  x: number;
+  y: number;
+}
+
+export interface ViewerGeometry {
+  size: { width: number; height: number };
+  layout: { nodes: Record<string, ViewerRect> };
+  anchors: { elements: Record<string, ViewerAnchor>; relations: Record<string, ViewerAnchor> };
+  centers: { elements: Record<string, ViewerAnchor>; relations: Record<string, ViewerAnchor> };
+  segments: Record<string, ViewerSegmentGeometry>;
+  frames: Record<string, ViewerFrameGeometry>;
+  crossings?: ViewerCrossing[];
+  legend?: ViewerLegendEntry[];
+  labels?: Record<string, ViewerLabelGeometry>;
+}
+
+export interface ViewerEvidence {
+  kind: string;
+  path: string;
+  lines?: string;
+}
+
+export interface ViewerElement {
+  id: string;
+  kind: string;
+  name: string;
+  summary?: string;
+  tech?: string;
+  tags?: string[];
+  props?: Record<string, unknown>;
+  implStatus?: string;
+  implStatusExplicit?: boolean;
+  evidence?: ViewerEvidence[];
+  shape?: string;
+  parent?: string | null;
+}
+
+export interface ViewerRelation {
+  id: string;
+  kind: string;
+  from: string;
+  to: string;
+  summary?: string;
+  representation?: "line" | "contact";
+  role?: string;
+  implStatus?: string;
+  implStatusExplicit?: boolean;
+  evidence?: ViewerEvidence[];
+}
+
+export interface ViewerFrame {
+  id: string;
+  kind: string;
+  name: string;
+  members: string[];
+  parent?: string | null;
+  overlap?: string[];
+  axis?: "horizontal" | "vertical";
+  order?: string[];
+}
+
+export interface ViewerLabel {
+  id: string;
+  text: string;
+  attach?: { kind: string; id: string } | null;
+  anchor?: string;
+  x?: number;
+  y?: number;
+}
+
+export interface ViewerAnnotationTarget {
+  kind: "element" | "relation" | "frame" | "label" | "view";
+  id?: string;
+}
+
+export interface ViewerAnnotation {
+  id: string;
+  target: ViewerAnnotationTarget;
+  type: string;
+  severity: string;
+  title: string;
+  body?: string;
+  status: string;
+  author?: string;
+  aiHint?: string;
+}
+
+export interface ViewerCdvFields {
+  props?: Record<string, unknown>;
+  links?: { kind: string; ref: string }[];
+  impl_status?: string;
+  representation?: "line" | "contact";
+}
+
+export interface ViewerCdv {
+  layer?: string | null;
+  includeClosed?: boolean;
+  elements: Record<string, ViewerCdvFields>;
+  relations: Record<string, ViewerCdvFields>;
+}
+
+export interface ViewerCatalogSpec {
+  shape?: string;
+  required?: string[];
+  enums?: Record<string, unknown>;
+  defaults?: Record<string, unknown>;
+  constraints?: string[];
+  layer?: string | null;
+  projection?: { intent?: string[]; impl?: string[] };
+}
+
+export interface ViewerCatalog {
+  profileRef: string;
+  namespaces?: string[];
+  kinds: string[];
+  byKind: Record<string, ViewerCatalogSpec>;
+}
+
+export interface ViewerWriteback {
+  docPath: string;
+  baseRev: number;
+  baseHash?: string;
+  serve?: { patch?: string; edit?: string };
+}
+
+export interface ViewerDoc {
+  key: string;
+  docId: string;
+  viewId: string | null;
+  title: string;
+  group?: string;
+  purpose?: string;
+  nonGoals?: string[];
+  rev?: number;
+  profile?: string;
+  sourcePath?: string;
+  capabilities?: string[];
+  view: ViewerGeometry;
+  elements: ViewerElement[];
+  relations: ViewerRelation[];
+  frames?: ViewerFrame[];
+  labels?: ViewerLabel[];
+  annotations?: ViewerAnnotation[];
+  catalog?: ViewerCatalog;
+  cdv?: ViewerCdv;
+  writeback?: ViewerWriteback;
+}
+
+export interface ViewerData {
+  version: ViewerDataVersion;
+  generator: ViewerGenerator;
+  hash?: string;
+  meta: ViewerMeta;
+  docs: ViewerDoc[];
+}
+
+/** 浏览器/Node 共用的最小守卫：版本 + docs 数组；字段级兼容由消费方按需回退。 */
+export function isViewerData(value: unknown): value is ViewerData {
+  if (!value || typeof value !== "object") return false;
+  const v = value as Partial<ViewerData>;
+  return v.version === VIEWER_DATA_VERSION && Array.isArray(v.docs);
+}
+
+export function emptyViewerData(title = "Covenant"): ViewerData {
+  return {
+    version: VIEWER_DATA_VERSION,
+    generator: { name: "covenant", version: "0.5.0" },
+    meta: { title, docs: 0, annotations: 0 },
+    docs: [],
+  };
+}

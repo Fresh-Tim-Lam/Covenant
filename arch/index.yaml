@@ -291,6 +291,34 @@ entries:
     s:
       - contact 不参与标签/段热区/交叉点计算；与 junction 圆点区分
     source_sha256: faf0b389a7f9da71a685b28a3a381f815fb68fdbf4c7898af9bc24cda4f7b00c
+  - file: packages/web/src/contract/viewer-data.ts
+    f: viewer-data/v2 数据契约类型（文档/几何/标签/区域/图例/catalog/cdv）
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/web/src/shell/renderShell.ts
+      - packages/web/src/app/main.ts
+    s:
+      - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
+    source_sha256: 0561fb769cbed34845af5a3e9526ce5f65f5e2b0608adf4b299501be19b1f7a5
+  - file: packages/web/src/shell/renderShell.ts
+    f: Node 侧 shell 模板：生成最小单文件 HTML（CSS/侧栏/#app/内联 DATA/app 插槽）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+    a:
+      - packages/cli/src/index.ts
+    s:
+      - 不读文件系统；无外部请求
+    source_sha256: 087cf12dfbc8bf1a01587b091eec8d58a2a1b7ef56c5fb25fde87813a5a4d367
+  - file: packages/web/src/app/main.ts
+    f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+    a:
+      - packages/web/scripts/build-app.mjs
+    s:
+      - 无框架/无外部请求；禁 import node:fs/layout/patch
+    source_sha256: 7c0d242db12b38195044b67949b16012970d946dbe71abd931303dd31ff3a051
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:
@@ -834,7 +862,7 @@ entries:
       - 只动目标行/块、不重排 YAML（保注释）
       - '删空时规范化为 annotations: []'
       - 本文件不判断合法性（门禁/复验在 gate/apply）
-    source_sha256: d99f30be93afbe100fa57ad0cbab3938b02229e31a58108b8771d060198cbfe9
+    source_sha256: ffca5571e7b4cc125317c99bd03d0feca5a4c2b1a94b59bec86ac46ba154e3d7
   - file: packages/patch/src/parse.ts
     f: 补丁文件解析与结构校验
     r:
@@ -843,7 +871,50 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 只解析不写盘；路径必须是受支持的 annotations 操作
-    source_sha256: 29e198dbc87e7353c49d5231a2c69b7c1d9c0f4f7e75d773a741663be3ca21bc
+    source_sha256: 59548c704d63311426e09810ab259cbdd89935477b19037fe0bfdab7fea3e76d
+  - file: packages/patch/src/gate-shape.ts
+    f: gate 共用字段形状判定（label/frame 的 id/enum/结构）
+    r:
+      - packages/core/src/index.ts
+      - packages/patch/src/gate-mirror.ts
+    a:
+      - packages/patch/src/gate-atoms.ts
+      - packages/patch/src/gate-edit.ts
+    s:
+      - 只判形状不含跨对象
+    source_sha256: ce0a915a170bfae384b0b653e17328a1e3c0ad529628d6d3f582ff75c66931cd
+  - file: packages/patch/src/gate-edit.ts
+    f: 完整编辑器扩展 op 门禁（props/frame 新建/members/label 字段）
+    r:
+      - packages/patch/src/gate-shape.ts
+      - packages/patch/src/gate-mirror.ts
+      - packages/patch/src/parse.ts
+    a:
+      - packages/patch/src/gate-pipeline.ts
+    s:
+      - 形状非法不进 working doc
+    source_sha256: cdada122ee90daf3b5cba902a8bc1f3775cbb837c6c3ca32a86dab0693f1155c
+  - file: packages/patch/src/gate-pipeline.ts
+    f: 合成 post-patch doc 后 validateL2/L3 差集镜像 gate/*
+    r:
+      - packages/patch/src/gate-atoms.ts
+      - packages/patch/src/gate-edit.ts
+      - packages/patch/src/gate-mirror.ts
+      - packages/validate/src/index.ts
+    a:
+      - packages/patch/src/gate.ts
+    s:
+      - 上下文 op 避免同补丁新建再引用误报
+    source_sha256: b2947f981578ece5482459c1378c2e7a9f011b24a425ea454db53113643bee99
+  - file: packages/patch/src/text-edit.ts
+    f: 扩展 op 的文本级局部编辑（保注释，块状明确拒绝）
+    r:
+      - packages/patch/src/text.ts
+    a:
+      - packages/patch/src/apply.ts
+    s:
+      - 返回 null 必须拒绝补丁不得静默跳过
+    source_sha256: 82472ac72e041b89f60c42b362c038f2ea021f43e0eaa1f8f8f81b38502b97b6
   - file: packages/patch/src/gate.ts
     f: 补丁门禁：AI 信任边界 + labels/frame/relation 原子字段
     r:
@@ -853,7 +924,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 门禁失败不得写任何字节；ai:* 不得改状态/写 ai_hint
-    source_sha256: 6a49818f084d69460bf88dc67657ee70c2210315ed11b403a28e57eee84d6f92
+    source_sha256: da38a6fb85717f034ff190be08cb4674710762987b524e5393a621e06b2818d6
   - file: packages/patch/src/gate-atoms.ts
     f: 补丁门禁的原子 A 批字段校验（labels/relation/frame）
     r:
@@ -865,7 +936,7 @@ entries:
       - packages/patch/src/gate.ts
     s:
       - 原子 op 先累计到 working doc 再一次性校验，避免多 op 误报；形状非法不进 working doc
-    source_sha256: c7928b629a4a2dd4ecf2e3097855db6b428ef880035ebe8ceb98aefbaac8e87d
+    source_sha256: 3a7b80a38f30c5a2fbefe380f0c3a7220bf57294a609731acef62e7b03c29321
   - file: packages/patch/src/gate-mirror.ts
     f: validate finding 到 gate 镜像码与 severity 语义
     r:
@@ -894,7 +965,7 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 文本级编辑保注释；幂等性由 base_rev 与调用方校验
-    source_sha256: 1b80f873ad7b1c01468880f16892ff24eae9ae43cda94225f2f01a1fa55b2509
+    source_sha256: fda7cc6ad2b9f29c2e14c37939f235f97c4409ef6d70f9e452c684fc391e3fa7
   - file: packages/patch/src/audit.ts
     f: 写前审计（intent → rename → commit）
     r: []

@@ -1,0 +1,29 @@
+{
+  "name": "@covenant/web",
+  "version": "0.5.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/shell/renderShell.ts",
+  "types": "./src/shell/renderShell.ts",
+  "exports": {
+    "./shell": {
+      "types": "./src/shell/renderShell.ts",
+      "default": "./src/shell/renderShell.ts"
+    },
+    "./app": {
+      "types": "./src/app/main.ts",
+      "default": "./src/app/main.ts"
+    },
+    "./contract": {
+      "types": "./src/contract/viewer-data.ts",
+      "default": "./src/contract/viewer-data.ts"
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build-app.mjs",
+    "build:single": "node scripts/build-single.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
