@@ -1,0 +1,201 @@
+/* 飞书画板参照实现 · 数据层：board-v1 节点模型 / localStorage / 导入导出。
+ * 与 Feishu OpenAPI board-v1 对齐：基础属性 x/y/width/height/angle/locked/z_index/text/style，
+ * 专属属性 composite_shape/connector/section/paint/sticky_note。 */
+(function () {
+  "use strict";
+  const BR = (window.BR = window.BR || {});
+  const VERSION = "covenant/board-reference/v1";
+  const STORAGE_KEY = "covenant.board-reference.v1";
+
+  const SHAPES = [
+    { type: "rect", label: "矩形", icon: "▭" },
+    { type: "round_rect", label: "圆角矩形", icon: "▢" },
+    { type: "ellipse", label: "椭圆", icon: "◯" },
+    { type: "diamond", label: "菱形", icon: "◇" },
+    { type: "triangle", label: "三角形", icon: "△" },
+    { type: "hexagon", label: "六边形", icon: "⬡" },
+    { type: "star", label: "五角星", icon: "☆" },
+  ];
+  const ARROWS = [
+    { id: "none", label: "无箭头" },
+    { id: "triangle_arrow", label: "三角形箭头" },
+    { id: "empty_triangle_arrow", label: "空心三角形箭头" },
+    { id: "line_arrow", label: "线性箭头" },
+    { id: "circle_arrow", label: "圆形箭头" },
+    { id: "empty_circle_arrow", label: "空心圆形箭头" },
+    { id: "diamond_arrow", label: "菱形箭头" },
+    { id: "empty_diamond_arrow", label: "空心菱形箭头" },
+    { id: "single_arrow", label: "单箭头" },
+    { id: "multi_arrow", label: "多箭头" },
+    { id: "exact_single_arrow", label: "精确箭头" },
+    { id: "zero_or_multi_arrow", label: "零或多箭头" },
+    { id: "zero_or_single_arrow", label: "零或单箭头" },
+    { id: "single_or_multi_arrow", label: "单或多箭头" },
+  ];
+  const FLOWS = [
+    { id: "straight", label: "直线" },
+    { id: "right_angled_polyline", label: "直角折线" },
+    { id: "polyline", label: "折线" },
+    { id: "curve", label: "曲线" },
+  ];
+  const brushes = [
+    { type: "highlight", label: "高亮笔", icon: "▍" },
+    { type: "marker", label: "马克笔", icon: "✎" },
+  ];
+  let seq = 1;
+  const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${(seq++).toString(36)}`;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const nowText = () => ({ text: "", font_weight: "regular", font_size: 14, horizontal_align: "center", vertical_align: "mid" });
+  const baseStyle = (fill) => ({ fill_color: fill || "#ffffff", fill_opacity: 100, border_style: "solid", border_width: "narrow", border_color: "#2563eb", border_opacity: 100 });
+
+  function defaultSize(type, shape) {
+    if (type === "section") return [360, 240];
+    if (type === "sticky_note") return [180, 140];
+    if (type === "text_shape") return [180, 44];
+    if (type === "paint") return [1, 1];
+    if (shape === "ellipse" || shape === "star") return [120, 120];
+    if (shape === "diamond" || shape === "hexagon") return [160, 100];
+    return [170, 88];
+  }
+
+  function createNode(type, opts) {
+    const o = Object.assign({ x: 80, y: 80, text: "" }, opts || {});
+    const shape = type === "composite_shape" ? o.shape || "rect" : undefined;
+    const [w, h] = o.size || defaultSize(type, shape);
+    const palette = ["#e8f1ff", "#e7f7ef", "#fff6dc", "#f3e8ff", "#ffe9e6"];
+    const fill = o.fill || palette[Math.floor(Math.random() * palette.length)];
+    const node = {
+      id: o.id || uid(type === "composite_shape" ? shape : type),
+      type,
+      parent_id: null,
+      x: o.x,
+      y: o.y,
+      width: o.width || w,
+      height: o.height || h,
+      angle: o.angle || 0,
+      locked: !!o.locked,
+      z_index: o.z_index == null ? maxZ() + 1 : o.z_index,
+      text: Object.assign(nowText(), { text: o.text || "" }),
+      style: Object.assign(baseStyle(fill), o.style || {}),
+    };
+    if (type === "composite_shape") node.composite_shape = { type: shape };
+    if (type === "sticky_note") { node.sticky_note = { show_author_info: true }; node.style.fill_color = o.fill || "#fff3b0"; }
+    if (type === "section") { node.section = { title: o.title || "分区" }; node.style.fill_color = o.fill || "#eef4ff"; node.style.border_color = "#8ab4f8"; }
+    if (type === "text_shape") { node.style.border_style = "none"; node.style.fill_color = "transparent"; }
+    if (type === "paint") {
+      node.paint = { type: o.paintType || "highlight", lines: o.lines || [], width: o.paintWidth || (o.paintType === "marker" ? 6 : 18), color: o.color || (o.paintType === "marker" ? "#2563eb" : "#fbbf24") };
+      node.style = baseStyle("transparent"); node.style.border_style = "none";
+    }
+    if (type === "connector") {
+      node.connector = {
+        start: o.start || { position: { x: o.x, y: o.y } },
+        end: o.end || { position: { x: o.x + 180, y: o.y + 80 } },
+        shape: o.flow || "straight",
+        arrow_style: o.arrow || "triangle_arrow",
+        arrow_style_end: o.arrowEnd || undefined,
+        turning_point: o.turning_point || [],
+      };
+      node.style.border_color = o.color || "#64748b";
+      node.style.fill_color = "transparent";
+    }
+    return node;
+  }
+
+  function sampleBoard() {
+    const nodes = [];
+    const add = (n) => { n.z_index = nodes.length + 1; nodes.push(n); return n; };
+    const a = add(createNode("composite_shape", { id: "shape_a", shape: "round_rect", x: 100, y: 160, width: 190, height: 92, text: "需求澄清", fill: "#e8f1ff" }));
+    const b = add(createNode("composite_shape", { id: "shape_b", shape: "diamond", x: 390, y: 140, width: 180, height: 120, text: "方案评审", fill: "#fff6dc" }));
+    const c = add(createNode("composite_shape", { id: "shape_c", shape: "ellipse", x: 660, y: 160, width: 150, height: 92, text: "交付", fill: "#e7f7ef" }));
+    add(createNode("text_shape", { id: "text_title", x: 96, y: 72, width: 300, height: 42, text: "飞书画板 · 核心能力参照" }));
+    add(createNode("sticky_note", { id: "note_1", x: 100, y: 340, width: 170, height: 120, text: "便签：先框选，再拖拽" }));
+    add(createNode("section", { id: "section_1", x: 60, y: 40, width: 860, height: 470, title: "流程设计" }));
+    add(createNode("connector", {
+      id: "conn_1",
+      start: { attached_object: { id: "shape_a", snap_to: "right" } },
+      end: { attached_object: { id: "shape_b", snap_to: "left" } },
+      arrow: "triangle_arrow", flow: "right_angled_polyline", color: "#64748b",
+    }));
+    add(createNode("connector", {
+      id: "conn_2",
+      start: { attached_object: { id: "shape_b", snap_to: "right" } },
+      end: { attached_object: { id: "shape_c", snap_to: "left" } },
+      arrow: "triangle_arrow", flow: "straight", color: "#64748b",
+    }));
+    add(createNode("paint", { id: "paint_1", paintType: "highlight", lines: [{ x: 90, y: 630 }, { x: 250, y: 630 }, { x: 405, y: 635 }], color: "#fde68a" }));
+    add(createNode("composite_shape", { id: "shape_star", shape: "star", x: 650, y: 540, width: 110, height: 110, text: "重点", fill: "#ffe9e6" }));
+    return { version: VERSION, whiteboard: { id: "wb_reference_001", title: "飞书画板参照", theme: 1 }, nodes };
+  }
+
+  function normalize(board) {
+    if (!board || typeof board !== "object" || !Array.isArray(board.nodes)) throw new Error("JSON 需包含 nodes 数组");
+    const b = {
+      version: VERSION,
+      whiteboard: Object.assign({ id: "wb_imported", title: "导入的画板", theme: 1 }, board.whiteboard || {}),
+      nodes: board.nodes.filter((n) => n && n.type).map((n) => {
+        const type = String(n.type);
+        const shape = n.composite_shape && n.composite_shape.type;
+        const created = createNode(type, {
+          id: n.id, x: Number(n.x) || 0, y: Number(n.y) || 0,
+          width: Number(n.width) || undefined, height: Number(n.height) || undefined,
+          angle: Number(n.angle) || 0, locked: !!n.locked, z_index: Number(n.z_index) || 0,
+          text: n.text && typeof n.text === "object" ? n.text.text : n.text,
+          shape, fill: n.style && n.style.fill_color, style: n.style,
+          title: n.section && n.section.title, paintType: n.paint && n.paint.type,
+          lines: n.paint && n.paint.lines, color: n.paint && n.paint.color,
+          start: n.connector && n.connector.start, end: n.connector && n.connector.end,
+          flow: n.connector && n.connector.shape, arrow: n.connector && n.connector.arrow_style,
+          turning_point: n.connector && n.connector.turning_point,
+        });
+        if (n.parent_id) created.parent_id = n.parent_id;
+        if (n.text && typeof n.text === "object") created.text = Object.assign(nowText(), n.text);
+        if (n.style && typeof n.style === "object") created.style = Object.assign(created.style, n.style);
+        if (n.connector) created.connector = Object.assign(created.connector, n.connector);
+        if (n.sticky_note) created.sticky_note = Object.assign(created.sticky_note || {}, n.sticky_note);
+        if (n.paint) created.paint = Object.assign(created.paint || {}, n.paint);
+        return created;
+      }),
+    };
+    b.nodes.forEach((n, i) => { if (!n.z_index) n.z_index = i + 1; });
+    return b;
+  }
+
+  let board = null;
+  let listeners = [];
+  function emit() { listeners.forEach((fn) => { try { fn(board); } catch (e) { console.error(e); } }); }
+  function maxZ() { return board ? board.nodes.reduce((m, n) => Math.max(m, Number(n.z_index) || 0), 0) : 0; }
+  function get(id) { return board && board.nodes.find((n) => n.id === id); }
+  function add(node) { board.nodes.push(node); emit(); return node; }
+  function update(id, patch) {
+    const n = get(id); if (!n) return null;
+    Object.assign(n, patch);
+    if (patch.text && typeof patch.text === "string") n.text = Object.assign({}, n.text, { text: patch.text });
+    emit(); return n;
+  }
+  function remove(id) { board.nodes = board.nodes.filter((n) => n.id !== id); board.nodes.forEach((n) => { if (n.connector) ["start", "end"].forEach((k) => { const at = n.connector[k] && n.connector[k].attached_object; if (at && at.id === id) delete n.connector[k].attached_object; }); }); emit(); }
+  function load(b) { board = normalize(b); save(); emit(); return board; }
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(board)); } catch (e) { console.warn("localStorage 写入失败", e); } }
+  function importJSON(text) { return load(JSON.parse(text)); }
+  function exportJSON() { return JSON.stringify(board, null, 2); }
+  function createDefault() { board = sampleBoard(); save(); return board; }
+  function boot() {
+    let raw = null;
+    try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
+    if (raw) { try { board = normalize(JSON.parse(raw)); } catch (e) { board = sampleBoard(); } }
+    else board = sampleBoard();
+    return board;
+  }
+  function subscribe(fn) { listeners.push(fn); return () => { listeners = listeners.filter((x) => x !== fn); }; }
+  function stats() {
+    const by = {}; board.nodes.forEach((n) => { const k = n.type === "composite_shape" ? `composite_shape:${n.composite_shape.type}` : n.type; by[k] = (by[k] || 0) + 1; });
+    return { total: board.nodes.length, by };
+  }
+
+  BR.data = {
+    VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
+    get board() { return board; },
+    createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats,
+    get whiteboard() { return board && board.whiteboard; },
+  };
+})();
