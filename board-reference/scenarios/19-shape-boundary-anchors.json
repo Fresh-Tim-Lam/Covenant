@@ -1,0 +1,20 @@
+{
+  "id": "S19",
+  "name": "非矩形形状锚点落在图形边界",
+  "actor": "在菱形/三角形/六边形/星形/椭圆之间连线的流程作者",
+  "goal": "非矩形形状的锚点由中心向 bbox 目标点射线与形状边界求交；矩形行为不变；数据 position 仍为 0–1",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const specs=[{t:'rect',x:100,y:100,w:150,h:90},{t:'diamond',x:350,y:100,w:150,h:90},{t:'triangle',x:600,y:100,w:150,h:90},{t:'hexagon',x:100,y:300,w:150,h:90},{t:'star',x:350,y:300,w:150,h:90},{t:'ellipse',x:600,y:300,w:150,h:90}];const nodes=specs.map((s,i)=>({id:'s_'+s.t,type:'composite_shape',composite_shape:{type:s.t},x:s.x,y:s.y,width:s.w,height:s.h,z_index:i+1,text:{text:s.t,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}}));BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s19',title:'S19 非矩形锚点'},nodes});window.__specs=specs;window.__connIds=specs.map((s)=>{const c=BoardReference.addConnector({attached_object:{id:'s_'+s.t,snap_to:'right',position:0.25}},{position:{x:s.x+260,y:s.y+s.h/2}});return c;});BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "每条连线 start 都在对应形状边界 2px 内", "script": "(()=>{return window.__specs.every((s,i)=>{const n=BR.data.get('s_'+s.t),c=BR.data.get(window.__connIds[i]);const g=BR.render.connectorGeometry(c,BR.data.board);return BR.anchor.distanceToBoundary(n,g.s)<2;});})()", "equals": true },
+    { "action": "assertEval", "name": "任意 side/position 锚点均在形状边界 2px 内", "script": "(()=>{return window.__specs.every(s=>{const n=BR.data.get('s_'+s.t);return ['top','right','bottom','left'].every(side=>[0.1,0.25,0.5,0.75,0.9].every(pos=>BR.anchor.distanceToBoundary(n,BR.anchor.point(n,side,pos))<2));});})()", "equals": true },
+    { "action": "assertEval", "name": "非矩形锚点明显偏离包围盒", "script": "(()=>{return window.__specs.filter(s=>s.t!=='rect').every(s=>{const n=BR.data.get('s_'+s.t),p=BR.anchor.point(n,'right',0.25),b={x:n.x+n.width,y:n.y+n.height*0.25};return Math.hypot(p.x-b.x,p.y-b.y)>5;});})()", "equals": true },
+    { "action": "assertEval", "name": "矩形锚点保持 bbox 行为", "script": "(()=>{const n=BR.data.get('s_rect');const p=BR.anchor.point(n,'right',0.25);return Math.abs(p.x-(n.x+n.width))<1e-6 && Math.abs(p.y-(n.y+n.height*0.25))<1e-6;})()", "equals": true },
+    { "action": "screenshot", "name": "shape-boundary-anchors" }
+  ],
+  "expected": ["diamond/triangle/hexagon/star/ellipse 的连线端点落在图形边界，而不是虚线 bbox", "任意 side+position 的锚点距形状边界 <2px", "非矩形 right 0.25 锚点与 bbox 对应点距离 >5px", "rect 锚点仍等于 bbox 边点"],
+  "passCriteria": "五类非矩形边界距离 <2 且 bbox 偏离 >5；矩形 bbox 误差 <1e-6",
+  "evidence": ["evidence/S19/"]
+}

@@ -3,12 +3,52 @@
   "use strict";
   const BR = (window.BR = window.BR || {});
   const clamp = (v) => Math.max(0.04, Math.min(0.96, v));
-  function point(n, side, position) {
-    const p = clamp(Number(position == null ? 0.5 : position)), w = n.width, h = n.height;
+  function bboxPoint(n, side, p) {
+    const w = n.width, h = n.height;
     if (side === "top") return { x: n.x + w * p, y: n.y };
     if (side === "bottom") return { x: n.x + w * p, y: n.y + h };
     if (side === "right") return { x: n.x + w, y: n.y + h * p };
     return { x: n.x, y: n.y + h * p };
+  }
+  function polygon(n, kind) {
+    const x = n.x, y = n.y, w = n.width, h = n.height, cx = x + w / 2, cy = y + h / 2;
+    if (kind === "diamond") return [{ x: cx, y }, { x: x + w, y: cy }, { x: cx, y: y + h }, { x, y: cy }];
+    if (kind === "triangle") return [{ x: cx, y }, { x: x + w, y: y + h }, { x, y: y + h }];
+    if (kind === "hexagon") { const k = w * 0.25; return [{ x: x + k, y }, { x: x + w - k, y }, { x: x + w, y: cy }, { x: x + w - k, y: y + h }, { x: x + k, y: y + h }, { x, y: cy }]; }
+    if (kind === "star") {
+      const out = [];
+      for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? 0.42 : 1; out.push({ x: cx + Math.cos(a) * (w / 2) * k, y: cy + Math.sin(a) * (h / 2) * k }); }
+      return out;
+    }
+    return null;
+  }
+  function boundary(n) {
+    const kind = n.type === "composite_shape" && n.composite_shape ? n.composite_shape.type : "rect";
+    const pts = polygon(n, kind);
+    if (pts) return { kind: "polygon", shape: kind, points: pts };
+    if (kind === "ellipse") return { kind: "ellipse", shape: kind, cx: n.x + n.width / 2, cy: n.y + n.height / 2, a: n.width / 2, b: n.height / 2 };
+    return { kind: "rect", shape: kind, x: n.x, y: n.y, w: n.width, h: n.height };
+  }
+  function point(n, side, position) {
+    const p = clamp(Number(position == null ? 0.5 : position));
+    const P = bboxPoint(n, side, p), b = boundary(n), C = { x: n.x + n.width / 2, y: n.y + n.height / 2 };
+    if (b.kind === "rect") return P;
+    if (b.kind === "ellipse") {
+      const dx = P.x - C.x, dy = P.y - C.y, k = 1 / Math.hypot(dx / b.a, dy / b.b);
+      return { x: C.x + dx * k, y: C.y + dy * k };
+    }
+    const rx = P.x - C.x, ry = P.y - C.y;
+    if (!rx && !ry) return P;
+    let best = null, bt = Infinity;
+    for (let i = 0; i < b.points.length; i++) {
+      const A = b.points[i], B = b.points[(i + 1) % b.points.length];
+      const ex = B.x - A.x, ey = B.y - A.y, D = ex * ry - rx * ey;
+      if (Math.abs(D) < 1e-9) continue;
+      const t = (-(A.x - C.x) * ey + ex * (A.y - C.y)) / D;
+      const u = (rx * (A.y - C.y) - ry * (A.x - C.x)) / D;
+      if (t > 0 && t < bt && u >= -1e-6 && u <= 1 + 1e-6) { bt = t; best = { x: C.x + rx * t, y: C.y + ry * t }; }
+    }
+    return best || P;
   }
   function nearest(n, at) {
     const dx = at.x - (n.x + n.width / 2), dy = at.y - (n.y + n.height / 2);
@@ -38,5 +78,19 @@
       list.forEach((x) => { x.position = Math.round(clamp(Number(x.position)) * 1000) / 1000; });
     });
   }
-  BR.anchor = { point, nearest, spread };
+  function segmentDist(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
+    const t = len ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / len)) : 0;
+    return Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+  }
+  function distanceToBoundary(n, p) {
+    const b = boundary(n);
+    if (b.kind === "polygon") return b.points.reduce((m, a, i) => Math.min(m, segmentDist(p, a, b.points[(i + 1) % b.points.length])), Infinity);
+    if (b.kind === "ellipse") {
+      const dx = p.x - b.cx, dy = p.y - b.cy, r = Math.hypot(dx / b.a, dy / b.b);
+      return r ? Math.hypot(p.x - (b.cx + dx / r), p.y - (b.cy + dy / r)) : Math.min(b.a, b.b);
+    }
+    return Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h));
+  }
+  BR.anchor = { point, nearest, spread, boundary, distanceToBoundary };
 })();

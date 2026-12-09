@@ -175,26 +175,11 @@
     const s = endpoint(c.start, { get: (id) => board.nodes.find((x) => x.id === id) });
     const e = endpoint(c.end, { get: (id) => board.nodes.find((x) => x.id === id) });
     const shape = c.shape || "straight";
-    let d = "", mid = { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 };
-    if (shape === "right_angled_polyline") {
-      const turns = (c.turning_point || []).filter((p) => p && (p.x || p.y));
-      if (turns.length) {
-        const pts = [s, ...turns.map((p) => ({ x: s.x + Number(p.x || 0), y: s.y + Number(p.y || 0) })), e];
-        d = `M${pts.map((p) => `${p.x},${p.y}`).join(" L")}`;
-      } else {
-        const horizontalFirst = Math.abs(e.x - s.x) >= Math.abs(e.y - s.y);
-        const a = horizontalFirst ? { x: mid.x, y: s.y } : { x: s.x, y: mid.y };
-        const b = horizontalFirst ? { x: mid.x, y: e.y } : { x: e.x, y: mid.y };
-        d = `M${s.x},${s.y} L${a.x},${a.y} L${b.x},${b.y} L${e.x},${e.y}`;
-      }
-    } else if (shape === "polyline") {
-      const turns = c.turning_point || [];
-      const pts = [s, ...turns.map((p) => ({ x: s.x + Number(p.x || 0), y: s.y + Number(p.y || 0) })), e];
-      d = `M${pts.map((p) => `${p.x},${p.y}`).join(" L")}`;
-    } else if (shape === "curve") {
-      d = `M${s.x},${s.y} C${mid.x},${s.y} ${mid.x},${e.y} ${e.x},${e.y}`;
-    } else d = `M${s.x},${s.y} L${e.x},${e.y}`;
-    return { d, s, e, mid };
+    const sideS = c.start && c.start.attached_object ? c.start.attached_object.snap_to : null;
+    const sideE = c.end && c.end.attached_object ? c.end.attached_object.snap_to : null;
+    const offset = BR.route ? BR.route.pairOffset(n, board) : 0;
+    const r = BR.route ? BR.route.path(s, e, shape, c.turning_point, sideS, sideE, 20, offset) : { d: `M${s.x},${s.y} L${e.x},${e.y}`, points: [s, e] };
+    return { d: r.d, s, e, points: r.points, mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }, offset };
   }
   function connectorSvg(n, sel) {
     const g = connectorGeometry(n, BR.data.board || { nodes: [] });

@@ -1,0 +1,19 @@
+{
+  "id": "S21",
+  "name": "同对元素三线路径不重合且平行偏移",
+  "actor": "在同一对节点间画多条并行连线的架构师",
+  "goal": "同一对元素三条线内部路由按 10px 递增平行偏移，锚点仍独立错开，任意两条路径不完全重合",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});const nodes=[mk('a21',200,250,160,100,'source'),mk('b21',700,250,160,100,'target')];BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s21',title:'S21 多线偏移'},nodes});window.__c=[0.35,0.5,0.65].map((p)=>BoardReference.addConnector({attached_object:{id:'a21',snap_to:'right',position:p}},{attached_object:{id:'b21',snap_to:'left',position:p}},{flow:'right_angled_polyline'}));BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "三条线内部平行段按 ≥8px 偏移", "script": "(()=>{const ys=window.__c.map(id=>{const g=BR.render.connectorGeometry(BR.data.get(id),BR.data.board);return g.points[2].y;}).sort((a,b)=>a-b);return ys.length===3 && ys[1]-ys[0]>=8 && ys[2]-ys[1]>=8;})()", "equals": true },
+    { "action": "assertEval", "name": "任意两条路径不完全重合", "script": "(()=>{const ps=window.__c.map(id=>JSON.stringify(BR.render.connectorGeometry(BR.data.get(id),BR.data.board).points));return new Set(ps).size===3;})()", "equals": true },
+    { "action": "assertEval", "name": "锚点仍独立错开", "script": "(()=>{const ps=window.__c.map(id=>BR.data.get(id).connector.start.attached_object.position).sort((a,b)=>a-b);return ps[1]-ps[0]>=0.1 && ps[2]-ps[1]>=0.1;})()", "equals": true },
+    { "action": "screenshot", "name": "parallel-offset" }
+  ],
+  "expected": ["三条同对连线内部平行段按 ≥8px 偏移", "三条 path points 互不相同", "start position 仍按 .35/.5/.65 独立错开"],
+  "passCriteria": "内部折点间距 ≥8、路径集合大小 3、锚点相邻差 ≥0.1",
+  "evidence": ["evidence/S21/"]
+}

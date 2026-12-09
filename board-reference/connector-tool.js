@@ -23,8 +23,8 @@
     const w = BR.data.worldOf(n);
     const p = at || { x: w.x + w.width, y: w.y + w.height / 2 };
     const a = BR.anchor.nearest(w, p);
-    pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), target: null };
-    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null);
+    pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), startSide: a.side, target: null };
+    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null, a.side, null);
     return true;
   }
   function startSelected() {
@@ -58,9 +58,9 @@
     let end = p, snap = null;
     if (target) { snap = snapFor(target, p); end = snap.point; }
     const w = world(pending.id), a = BR.anchor.nearest(w, end);
-    pending.start = BR.anchor.point(w, a.side, a.position);
+    pending.start = BR.anchor.point(w, a.side, a.position); pending.startSide = a.side;
     pending.target = target; pending.end = end; pending.snap = snap;
-    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap);
+    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap, a.side, snap ? snap.side : null);
     return true;
   }
   function complete(target, p) {
