@@ -78,7 +78,7 @@
   }
   function cancel() {
     if (!pending) return false;
-    pending = null; BR.preview.clear(stage); return true;
+    pending = null; BR.preview.clear(stage); BR.canvas.setMode("select"); if (BR.ui) BR.ui.status("已取消连线"); return true;
   }
   function finish() {
     if (!endDrag) return false;

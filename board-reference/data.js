@@ -8,13 +8,13 @@
   const STORAGE_KEY = "covenant.board-reference.v1";
 
   const SHAPES = [
-    { type: "rect", label: "矩形", icon: "▭" },
-    { type: "round_rect", label: "圆角矩形", icon: "▢" },
-    { type: "ellipse", label: "椭圆", icon: "◯" },
-    { type: "diamond", label: "菱形", icon: "◇" },
-    { type: "triangle", label: "三角形", icon: "△" },
-    { type: "hexagon", label: "六边形", icon: "⬡" },
-    { type: "star", label: "五角星", icon: "☆" },
+    { type: "rect", label: "矩形", icon: "shapeRect" },
+    { type: "round_rect", label: "圆角矩形", icon: "shapeRound" },
+    { type: "ellipse", label: "椭圆", icon: "shapeEllipse" },
+    { type: "diamond", label: "菱形", icon: "shapeDiamond" },
+    { type: "triangle", label: "三角形", icon: "shapeTriangle" },
+    { type: "hexagon", label: "六边形", icon: "shapeHexagon" },
+    { type: "star", label: "五角星", icon: "shapeStar" },
   ];
   const ARROWS = [
     { id: "none", label: "无箭头" },
@@ -39,8 +39,8 @@
     { id: "curve", label: "曲线" },
   ];
   const brushes = [
-    { type: "highlight", label: "高亮笔", icon: "▍" },
-    { type: "marker", label: "马克笔", icon: "✎" },
+    { type: "highlight", label: "高亮笔", icon: "highlight" },
+    { type: "marker", label: "马克笔", icon: "marker" },
   ];
   let seq = 1;
   const uid = (prefix) => `${prefix}_${Date.now().toString(36)}_${(seq++).toString(36)}`;

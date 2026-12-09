@@ -143,7 +143,7 @@
     return `<g class="node${sel}${lock}" data-node-id="${esc(n.id)}" data-type="${esc(n.type)}" transform="${tf}" tabindex="0" role="button" aria-label="${label}">${body}${textSvg(n, n.text && n.text.text_color)}${n.locked ? lockBadge(n) : ""}</g>`;
   }
   function lockBadge(n) {
-    return `<g class="lock-badge" transform="translate(${n.x + nw(n) - 16},${n.y + 8})"><circle r="8" fill="#fff" stroke="#94a3b8"/><text y="3.5" font-size="9" text-anchor="middle" fill="#64748b">🔒</text></g>`;
+    return `<g class="lock-badge" transform="translate(${n.x + nw(n) - 16},${n.y + 8})"><circle r="8" fill="#fff" stroke="#94a3b8"/><g transform="translate(-5,-5) scale(.42)" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${BR.icons ? BR.icons.path("lock") : ""}</g></g>`;
   }
   function paintSvg(n, sel) {
     const p = n.paint || { lines: [] };

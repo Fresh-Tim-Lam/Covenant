@@ -8,7 +8,7 @@ const here = dirname(fileURLToPath(import.meta.url));
 let html = readFileSync(join(here, "index.html"), "utf8");
 const css = readFileSync(join(here, "style.css"), "utf8");
 html = html.replace(/<link rel="stylesheet" href="\.\/style\.css">/, `<style>\n${css}\n</style>`);
-for (const name of ["data.js", "anchor.js", "route.js", "preview.js", "render.js", "canvas.js", "connector-tool.js", "section-tool.js", "context.js", "ui.js", "app.js"]) {
+for (const name of ["icons.js", "data.js", "anchor.js", "route.js", "preview.js", "render.js", "canvas.js", "connector-tool.js", "section-tool.js", "context.js", "ui.js", "app.js"]) {
   const js = readFileSync(join(here, name), "utf8");
   html = html.replace(`<script src="./${name}"></script>`, `<script>\n${js}\n</script>`);
 }

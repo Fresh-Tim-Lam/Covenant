@@ -33,7 +33,7 @@
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", n ? `元素操作 ${n.id}` : "画布操作");
     const items = n ? (n.type === "connector" ? connectorItems(n) : elementItems(n)) : blankItems();
-    menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${esc(it.label)}${it.sub ? '<span class="cvn-ctx-arrow" aria-hidden="true">›</span>' : ""}</button>`).join("");
+    menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${BR.icons.svg(it.icon, 16)}<span class="cvn-ctx-label">${esc(it.label)}</span>${it.sub ? BR.icons.svg("chevron", 14) : ""}</button>`).join("");
     wrap.appendChild(menu);
     const rect = menu.getBoundingClientRect();
     menu.style.left = `${Math.max(6, Math.min(wrap.clientWidth - rect.width - 6, point.x))}px`;
@@ -47,23 +47,23 @@
   }
   function blankItems() {
     return [
-      { key: "paste", label: "粘贴" }, { key: "selectAll", label: "全选" },
-      { sep: true }, { key: "fit", label: "适合视图" }, { key: "grid", label: `网格：${gridOn ? "开" : "关"}` },
+      { key: "paste", label: "粘贴", icon: "paste" }, { key: "selectAll", label: "全选", icon: "selectAll" },
+      { sep: true }, { key: "fit", label: "适合视图", icon: "fit" }, { key: "grid", label: `网格：${gridOn ? "开" : "关"}`, icon: "grid" },
     ];
   }
   function elementItems(n) {
     return [
-      { key: "edit", label: "编辑" }, { key: "copy", label: "复制" },
-      { sep: true }, { key: "lock", label: n.locked ? "解锁" : "锁定" },
-      { key: "front", label: "置顶" }, { key: "back", label: "置底" },
-      { sep: true }, { key: "delete", label: "删除" },
+      { key: "edit", label: "编辑", icon: "edit" }, { key: "copy", label: "复制", icon: "copy" },
+      { sep: true }, { key: "lock", label: n.locked ? "解锁" : "锁定", icon: n.locked ? "unlock" : "lock" },
+      { key: "front", label: "置顶", icon: "front" }, { key: "back", label: "置底", icon: "back" },
+      { sep: true }, { key: "delete", label: "删除", icon: "delete" },
     ];
   }
   function connectorItems(n) {
     return [
-      { key: "arrow", label: `箭头样式：${arrowLabel(n.connector?.arrow_style)}`, sub: "arrow" },
-      { key: "flow", label: `走线：${flowLabel(n.connector?.shape)}`, sub: "flow" },
-      { sep: true }, { key: "copy", label: "复制" }, { key: "delete", label: "删除" },
+      { key: "arrow", label: `箭头样式：${arrowLabel(n.connector?.arrow_style)}`, icon: "arrow", sub: "arrow" },
+      { key: "flow", label: `走线：${flowLabel(n.connector?.shape)}`, icon: "flow", sub: "flow" },
+      { sep: true }, { key: "copy", label: "复制", icon: "copy" }, { key: "delete", label: "删除", icon: "delete" },
     ];
   }
   function arrowLabel(id) { return (ARROWS().find((a) => a.id === (id || "none")) || ARROWS()[0]).label; }
@@ -90,8 +90,8 @@
     submenu.id = "cvn-context-sub";
     submenu.setAttribute("role", "menu");
     submenu.setAttribute("aria-label", kind === "arrow" ? "箭头样式" : "走线样式");
-    const list = kind === "arrow" ? ARROWS().map((a) => ({ key: `a:${a.id}`, label: `${arrowLabel(n.connector?.arrow_style) === a.label ? "✓ " : ""}${a.label}` })) : FLOWS().map((f) => ({ key: `f:${f.id}`, label: `${flowLabel(n.connector?.shape) === f.label ? "✓ " : ""}${f.label}` }));
-    submenu.innerHTML = list.map((it) => `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}">${esc(it.label)}</button>`).join("");
+    const list = kind === "arrow" ? ARROWS().map((a) => ({ key: `a:${a.id}`, label: a.label, icon: "arrow", checked: arrowLabel(n.connector?.arrow_style) === a.label })) : FLOWS().map((f) => ({ key: `f:${f.id}`, label: f.label, icon: "flow", checked: flowLabel(n.connector?.shape) === f.label }));
+    submenu.innerHTML = list.map((it) => `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}">${BR.icons.svg(it.icon, 15)}<span class="cvn-ctx-label">${esc(it.label)}</span>${it.checked ? BR.icons.svg("check", 14) : ""}</button>`).join("");
     menu.appendChild(submenu);
     const mr = menu.getBoundingClientRect(), sr = submenu.getBoundingClientRect();
     const left = mr.right + sr.width > wrap.clientWidth ? -sr.width - 2 : mr.width - 4;

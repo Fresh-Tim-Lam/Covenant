@@ -23,18 +23,18 @@
     const groups = [
       ["基础图形", BR.data.SHAPES.map((s) => ({ type: "composite_shape", shape: s.type, label: s.label, icon: s.icon }))],
       ["文字 / 便签", [
-        { type: "text_shape", label: "文字", icon: "T" },
-        { type: "sticky_note", label: "便签", icon: "▤" },
+        { type: "text_shape", label: "文字", icon: "text" },
+        { type: "sticky_note", label: "便签", icon: "sticky" },
       ]],
       ["连线 / 分区", [
-        { type: "connector", label: "连线", icon: "↗" },
-        { type: "section", label: "分区", icon: "▣" },
+        { type: "connector", label: "连线", icon: "connector" },
+        { type: "section", label: "分区", icon: "section" },
       ]],
       ["画笔", BR.data.brushes.map((b) => ({ type: "paint", paintType: b.type, label: b.label, icon: b.icon }))],
     ];
     els.typeGroups.innerHTML = groups.map(([title, items]) =>
       `<div class="type-group"><div class="type-group-title">${esc(title)}</div>` +
-      items.map((it) => `<button type="button" class="type-row" draggable="true" data-type="${esc(it.type)}" data-shape="${esc(it.shape || "")}" data-paint="${esc(it.paintType || "")}" data-label="${esc(it.label)}"><span class="type-icon">${esc(it.icon)}</span><span>${esc(it.label)}</span></button>`).join("") +
+      items.map((it) => `<button type="button" class="type-row" draggable="true" data-type="${esc(it.type)}" data-shape="${esc(it.shape || "")}" data-paint="${esc(it.paintType || "")}" data-label="${esc(it.label)}"><span class="type-icon">${BR.icons.svg(it.icon, 16)}</span><span>${esc(it.label)}</span></button>`).join("") +
       `</div>`
     ).join("");
     els.typeGroups.querySelectorAll(".type-row").forEach((btn) => {
@@ -124,8 +124,8 @@
     els.toolbar.dataset.target = id;
     els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint" || n.type === "connector";
     els.toolbar.querySelector('[data-action="connect"]').hidden = n.type === "paint" || n.type === "connector";
-    els.toolbar.querySelector('[data-action="lock"]').textContent = n.locked ? "🔓" : "🔒";
-    els.toolbar.querySelector('[data-action="lock"]').setAttribute("aria-label", n.locked ? "解锁" : "锁定");
+    const lockBtn = els.toolbar.querySelector('[data-action="lock"]'); BR.icons.set(lockBtn, n.locked ? "unlock" : "lock");
+    lockBtn.setAttribute("aria-label", n.locked ? "解锁" : "锁定");
     positionToolbar(n);
     if (pin) els.toolbar.querySelector("button").focus({ preventScroll: true });
   }
@@ -245,7 +245,7 @@
     nodes.forEach((n) => { const k = groupOf(n); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(n); });
     els.list.innerHTML = [...groups.entries()].map(([title, arr]) =>
       `<div class="type-group"><div class="type-group-title">${esc(title)}</div>` +
-      arr.map((n) => `<button type="button" class="element-item" data-id="${esc(n.id)}"><span>${esc(nodeLabel(n))}</span><span class="etype">${esc(nodeTypeLabel(n))}</span></button>`).join("") +
+      arr.map((n) => `<button type="button" class="element-item" data-id="${esc(n.id)}"><span class="etype-icon">${BR.icons.svg(BR.icons.forNode(n), 16)}</span><span>${esc(nodeLabel(n))}</span><span class="etype">${esc(nodeTypeLabel(n))}</span></button>`).join("") +
       `</div>`
     ).join("");
     els.list.querySelectorAll(".element-item").forEach((btn) => {

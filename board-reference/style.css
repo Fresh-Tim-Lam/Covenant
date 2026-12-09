@@ -32,6 +32,11 @@ body {
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
+.icon { display: block; flex: none; }
+.etype-icon { color: var(--muted); display: grid; place-items: center; flex: none; }
+.hud-icon { display: grid; place-items: center; color: var(--muted); }
+.node-toolbar button.primary { color: var(--accent); }
+.node-toolbar button.primary:hover { background: var(--accent-soft); color: #1e40af; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
@@ -155,10 +160,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 }
 #cvn-context-sub { position: absolute; z-index: 41; min-width: 168px; }
 #cvn-context button, #cvn-context-sub button {
-  display: flex; justify-content: space-between; align-items: center; gap: 18px; width: 100%;
+  display: flex; justify-content: flex-start; align-items: center; gap: 8px; width: 100%;
   height: 28px; padding: 0 9px; border: 0; border-radius: var(--radius-sm);
   background: transparent; color: #344054; text-align: left; font-size: 12px;
 }
+.cvn-ctx-label { flex: 1; }
 #cvn-context button:hover, #cvn-context button:focus-visible, #cvn-context-sub button:hover, #cvn-context-sub button:focus-visible { background: var(--sub); }
 #cvn-context .cvn-ctx-sep { height: 1px; margin: 4px 6px; background: var(--line); }
 .cvn-ctx-arrow { color: var(--muted); }

@@ -8,21 +8,21 @@
 </head>
 <body>
   <header id="topbar">
-    <div class="brand"><span class="brand-mark">▦</span><span>Board Reference</span><span class="badge">board-v1</span></div>
+    <div class="brand"><span class="brand-mark" data-icon="logo" data-icon-size="18"></span><span>Board Reference</span><span class="badge">board-v1</span></div>
     <div class="doc-title" id="doc-title">飞书画板参照</div>
     <div class="spacer"></div>
     <div class="zoom-controls" role="group" aria-label="画布缩放">
-      <button id="zoom-out" title="缩小" aria-label="缩小">−</button>
+      <button id="zoom-out" title="缩小" aria-label="缩小"><span data-icon="minus" data-icon-size="18"></span></button>
       <button id="zoom-value" class="zoom-value" title="重置 100%" aria-label="重置缩放">100%</button>
-      <button id="zoom-in" title="放大" aria-label="放大">＋</button>
-      <button id="zoom-fit" title="适合内容" aria-label="适合内容">适合</button>
+      <button id="zoom-in" title="放大" aria-label="放大"><span data-icon="plus" data-icon-size="18"></span></button>
+      <button id="zoom-fit" title="适合内容" aria-label="适合内容"><span data-icon="fit" data-icon-size="18"></span></button>
     </div>
     <div class="top-actions">
-      <button id="btn-undo" title="撤销 (Ctrl+Z)" disabled>撤销</button>
-      <button id="btn-redo" title="重做 (Ctrl+Shift+Z)" disabled>重做</button>
-      <button id="btn-import" title="导入 JSON">导入</button>
-      <button id="btn-export" title="导出 JSON">导出</button>
-      <button id="btn-help" title="快捷键与 API">帮助</button>
+      <button id="btn-undo" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled><span data-icon="undo" data-icon-size="18"></span></button>
+      <button id="btn-redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled><span data-icon="redo" data-icon-size="18"></span></button>
+      <button id="btn-import" title="导入 JSON" aria-label="导入 JSON"><span data-icon="import" data-icon-size="18"></span></button>
+      <button id="btn-export" title="导出 JSON" aria-label="导出 JSON"><span data-icon="export" data-icon-size="18"></span></button>
+      <button id="btn-help" title="快捷键与 API" aria-label="帮助"><span data-icon="help" data-icon-size="18"></span></button>
     </div>
   </header>
 
@@ -44,19 +44,21 @@
     <div id="marquee" class="marquee" aria-hidden="true"></div>
     <div id="ghost-hint" class="ghost-hint" hidden></div>
     <div id="node-toolbar" class="node-toolbar" role="toolbar" aria-label="元素工具栏" hidden>
-      <button data-action="edit" title="编辑文字" aria-label="编辑文字">✎</button>
-      <button data-action="connect" title="从该元素连线" aria-label="连线">↗</button>
-      <button data-action="duplicate" title="复制" aria-label="复制">⧉</button>
-      <button data-action="lock" title="锁定/解锁" aria-label="锁定">🔒</button>
-      <button data-action="front" title="置顶" aria-label="置顶">⬆</button>
-      <button data-action="back" title="置底" aria-label="置底">⬇</button>
-      <button data-action="delete" title="删除" aria-label="删除" class="danger">🗑</button>
+      <button data-action="edit" title="编辑文字" aria-label="编辑文字"><span data-icon="edit"></span></button>
+      <button data-action="connect" class="primary" title="从该元素连线" aria-label="连线"><span data-icon="connect"></span></button>
+      <button data-action="duplicate" title="复制" aria-label="复制"><span data-icon="duplicate"></span></button>
+      <button data-action="lock" title="锁定/解锁" aria-label="锁定"><span data-icon="lock"></span></button>
+      <button data-action="front" title="置顶" aria-label="置顶"><span data-icon="front"></span></button>
+      <button data-action="back" title="置底" aria-label="置底"><span data-icon="back"></span></button>
+      <button data-action="delete" title="删除" aria-label="删除" class="danger"><span data-icon="delete"></span></button>
     </div>
   </main>
 
   <div id="statusbar" role="status" aria-live="polite">
+    <span class="hud-icon" data-icon="cursor" data-icon-size="14"></span>
     <span id="status-text">就绪 · 左键框选，空格拖动画布，滚轮缩放</span>
     <span id="selection-info"></span>
+    <span class="hud-icon" data-icon="zoom" data-icon-size="14"></span>
     <span id="zoom-info">100%</span>
   </div>
 
@@ -88,6 +90,7 @@
   <input id="file-input" type="file" accept="application/json,.json" hidden>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
+  <script src="./icons.js"></script>
   <script src="./data.js"></script>
   <script src="./anchor.js"></script>
   <script src="./route.js"></script>
