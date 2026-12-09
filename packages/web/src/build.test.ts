@@ -31,7 +31,9 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     const code = readFileSync(js, "utf8");
     expect(code).toContain("骨架就绪");
     expect(code.length).toBeGreaterThan(100);
-    expect(readFileSync(css, "utf8")).toContain("#app-main");
+    const builtCss = readFileSync(css, "utf8");
+    expect(builtCss).toContain("#app-main");
+    expect(builtCss).toContain("max-width: none");
   });
 
   it("package exports 暴露 ./shell ./app ./project，esbuild 为 devDependency", () => {
@@ -51,6 +53,7 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(html).toContain('class="views-doc"');
     expect((html.match(/<section class="doc"/g) ?? []).length).toBe(27);
     expect((html.match(/<svg/g) ?? []).length).toBeGreaterThanOrEqual(27);
+    expect(html).toContain("max-width: none");
     expect(html).not.toMatch(/<(script|link|img)[^>]+src=/);
     expect(html.match(/https?:\/\/(?!www\.w3\.org)[^"'\s)]+/g) ?? []).toEqual([]);
   });
@@ -71,7 +74,8 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(d.querySelectorAll("#cvn-legend .cvn-legend-item").length).toBeGreaterThan(0);
     expect(d.getElementById("cvn-ann-add")).not.toBeNull();
     expect(d.querySelector("#cvn-canvas-bar")).not.toBeNull();
-    expect(d.querySelector("#cvn-canvas-bar .canvas-pct")!.textContent).toBe("100%");
+    expect(d.querySelector("#cvn-canvas-bar .canvas-pct")!.textContent).toMatch(/^\d+%$/);
+    expect(parseInt(d.querySelector("#cvn-canvas-bar .canvas-pct")!.textContent!, 10)).toBeLessThan(100);
     (d.querySelector(".cvn-new-btn") as HTMLButtonElement).click();
     expect(d.querySelector(".cvn-editor-dialog")).not.toBeNull();
     (d.querySelector(".cvn-dialog-close") as HTMLButtonElement).click();

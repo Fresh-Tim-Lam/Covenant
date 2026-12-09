@@ -69,6 +69,7 @@ describe("IC-1 无限画布", () => {
       onChange: (v) => changes.push({ ...v }),
     });
     canvas.setDoc(makeDoc(), env.svg);
+    canvas.reset();
     canvas.flush();
   });
   afterEach(() => {
@@ -172,5 +173,54 @@ describe("IC-1 无限画布", () => {
     expect(b).toEqual({ x: 0, y: 0, w: 800, h: 600 });
     expect(document.querySelector("#cvn-canvas-bar")).not.toBeNull();
     expect(env.svg.style.transform).toContain("scale(1)");
+  });
+
+  it("P1-D1/D2/D3：大图首次适合内容、选中框 1:1、拖拽 100px 跟手、Ctrl+1/0", () => {
+    const bigEnv = makeEnv();
+    Object.defineProperty(bigEnv.root, "clientWidth", { value: 1006, configurable: true });
+    Object.defineProperty(bigEnv.root, "clientHeight", { value: 540, configurable: true });
+    const big = new CanvasController({ root: bigEnv.root, stage: (_l, ops) => staged.push(ops) });
+    const d = makeDoc();
+    d.view.contentBounds = { x: 0, y: 0, w: 1914, h: 1000 };
+    d.view.layout.nodes.n0 = { x: 100, y: 100, w: 200, h: 100 };
+    d.view.positions!.n0 = [100, 100];
+    big.setDoc(d, bigEnv.svg);
+    const fitScale = Math.min(1, Math.min((1006 - 48) / 1914, (540 - 48) / 1000));
+    expect(big.view.scale).toBeCloseTo(fitScale, 2);
+    big.select("n0");
+    const box = bigEnv.root.querySelector<HTMLElement>("#cvn-selection")!;
+    expect(parseFloat(box.style.width)).toBeCloseTo(200 * fitScale + 6, 1);
+    const node = bigEnv.svg.querySelector(".node")!;
+    node.dispatchEvent(new bigEnv.dom.window.MouseEvent("pointerdown", { bubbles: true, clientX: 10, clientY: 10, button: 0 }));
+    document.dispatchEvent(new bigEnv.dom.window.MouseEvent("pointermove", { bubbles: true, clientX: 110, clientY: 10 }));
+    document.dispatchEvent(new bigEnv.dom.window.MouseEvent("pointerup", { bubbles: true }));
+    const op = (staged as { op: string; value: number[] }[][])[0]![0]!;
+    expect(op.op).toBe("replace");
+    expect(op.value[0]).toBeCloseTo(100 + 100 / fitScale, 1);
+    document.dispatchEvent(new bigEnv.dom.window.KeyboardEvent("keydown", { key: "1", ctrlKey: true, bubbles: true }));
+    big.flush();
+    expect(big.view.scale).toBeCloseTo(fitScale, 2);
+    document.dispatchEvent(new bigEnv.dom.window.KeyboardEvent("keydown", { key: "0", ctrlKey: true, bubbles: true }));
+    big.flush();
+    expect(big.view.scale).toBe(1);
+    big.destroy();
+    bigEnv.dom.window.close();
+  });
+
+  it("首次无保存视口自动适合；已有视口切回恢复；窄图保持 100%", () => {
+    const first = new CanvasController({ root: env.root });
+    const d = makeDoc();
+    d.view.contentBounds = { x: 0, y: 0, w: 500, h: 300 };
+    first.setDoc(d, env.svg);
+    expect(first.view.scale).toBe(1);
+    first.zoomAt(100, 100, 2);
+    first.flush();
+    const svg2 = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const d2 = makeDoc();
+    d2.key = "d2";
+    first.setDoc(d2, svg2);
+    first.setDoc(d, env.svg);
+    expect(first.view.scale).toBeCloseTo(2, 1);
+    first.destroy();
   });
 });
