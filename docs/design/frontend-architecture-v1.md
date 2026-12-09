@@ -308,7 +308,7 @@ pnpm package:kit → build:web → 把 app.js/CSS 放入 kit viewer/ → CLI bun
 | 真实浏览器/性能（26 docs、密集图） | L5.5 不稳/卡顿 | 静态 SVG 为主、运行时局部更新；大文档先只渲染激活 section；剧本 headless Edge |
 | 黄金图误伤 | 全局回归 | M1 前不动 render 输出；新字段无值不输出；golden 仅 Lead 更新 |
 
-### 8.3 待拍板（开工前）
+### 8.3 待拍板（开工前）——**2026-12-09 用户拍板结果**：①技术路线=新包+无框架+单文件（同意）；②悬浮窗=增强（窗口跟随+自动避让）；③编辑器=完整增删改（先补 gate 缺口）。其余项（catalog 来源/资产交付/旧路径退役）由 Lead 按推荐值执行。
 
 1. **gate 扩展**：是否在 M3 前加 `replace /elements/<id>/props/*`、`add /frames/-`、`replace /frames/<id>/members`、`replace /labels/<id>/*`？否则 M3/M4 的编辑范围需按 §4.2 缩减。
 2. **catalog 来源**：只投影 profile，还是同时接 namespace 声明 loader（影响 M3 表单词表与 CDV 双区）。
