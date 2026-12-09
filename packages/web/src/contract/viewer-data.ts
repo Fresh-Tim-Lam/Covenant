@@ -67,6 +67,12 @@ export interface ViewerAnchor {
 export interface ViewerGeometry {
   size: { width: number; height: number };
   layout: { nodes: Record<string, ViewerRect> };
+  /** IC-1 世界坐标（pins 优先，否则布局结果） */
+  positions?: Record<string, [number, number]>;
+  pins?: Record<string, [number, number]>;
+  contentBounds?: ViewerRect;
+  viewport?: { x: number; y: number; zoom: number };
+  canvasMode?: "free" | "layout";
   anchors: { elements: Record<string, ViewerAnchor>; relations: Record<string, ViewerAnchor> };
   centers: { elements: Record<string, ViewerAnchor>; relations: Record<string, ViewerAnchor> };
   segments: Record<string, ViewerSegmentGeometry>;

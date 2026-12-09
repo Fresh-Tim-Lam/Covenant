@@ -193,6 +193,11 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
       view: {
         size: { width: result.width, height: result.height },
         layout: { nodes: result.nodes },
+        positions: Object.fromEntries(Object.entries(result.nodes).map(([id, r]) => [id, [r.x, r.y]])),
+        pins: view?.layout?.pins ?? {},
+        contentBounds: { x: 0, y: 0, w: result.width, h: result.height },
+        viewport: { x: 0, y: 0, zoom: 1 },
+        canvasMode: "free",
         anchors,
         centers: { elements: centers, relations: {} },
         segments,

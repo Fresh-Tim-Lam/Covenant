@@ -1,11 +1,12 @@
 /**
- * 浏览器入口（M2/M3a/M4a/M4b/M4c+d）：悬浮窗/跟随 + 编辑器 + 图例 + 批注 + CDV 双区/crossings/contact。
+ * 浏览器入口（M2/M3a/M4a/M4b/M4c+d/IC-1）：悬浮窗/跟随 + 编辑器 + 图例 + 批注 + CDV + 无限画布视口。
  *
  * 边界（架构 D1/D7）：运行时零第三方依赖、无外部请求；不 import node:fs、
  * @covenant/layout、@covenant/patch。数据只读 window.__DATA__，编辑器只进 pending。
  */
 import { isViewerData, VIEWER_DATA_VERSION, type ViewerData } from "../contract/viewer-data";
 import { AnnotationController } from "./annotations";
+import { CanvasController } from "./canvas";
 import { CdvController } from "./cdv";
 import { EditorController } from "./editor";
 import { LegendController } from "./legend";
@@ -22,6 +23,7 @@ let editor: EditorController | null = null;
 let legend: LegendController | null = null;
 let annotations: AnnotationController | null = null;
 let cdv: CdvController | null = null;
+let canvas: CanvasController | null = null;
 
 function cssEscape(s: string): string {
   return s.replace(/["\\]/g, "\\$&");
@@ -41,60 +43,26 @@ function activeDoc(data: ViewerData): { doc: ViewerData["docs"][number]; svg: SV
   return doc && svg ? { doc, svg } : null;
 }
 
-function installCanvas(root: HTMLElement, getSvg: () => SVGSVGElement | null): void {
-  let scale = 1;
-  let tx = 0;
-  let ty = 0;
-  const apply = (): void => {
-    const svg = getSvg();
-    if (!svg) return;
-    svg.style.transformOrigin = "0 0";
-    svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
-    manager?.refreshFollow();
-  };
-  root.addEventListener(
-    "wheel",
-    (ev) => {
-      if ((ev.target as Element).closest?.(".cvn-win")) return;
-      ev.preventDefault();
-      scale = Math.max(0.4, Math.min(3, scale * (ev.deltaY < 0 ? 1.1 : 0.9)));
-      apply();
-    },
-    { passive: false },
-  );
-  let panning = false;
-  let pendingPan = false;
-  let startX = 0;
-  let startY = 0;
-  let lastX = 0;
-  let lastY = 0;
-  const PAN_THRESHOLD = 4;
-  const CLICKABLE = ".cvn-win, .node, .edge, .seg-hit, .frame-hit, .contact-hit, #cvn-badges, #cvn-legend, #cvn-ann-add, .cvn-editor-bar, .cvn-editor-dialog, .cvn-editor-backdrop, #cvn-ann-dialog, #views";
-  root.addEventListener("pointerdown", (ev) => {
-    if ((ev.target as Element).closest?.(CLICKABLE)) return;
-    pendingPan = true;
-    panning = false;
-    startX = lastX = ev.clientX;
-    startY = lastY = ev.clientY;
+function initCanvas(data: ViewerData): void {
+  canvas?.destroy();
+  canvas = null;
+  const root = document.getElementById("app-main") as HTMLElement | null;
+  const current = activeDoc(data);
+  if (!root || !current) return;
+  canvas = new CanvasController({
+    root,
+    stage: (label, ops) => editor?.addExternalCommand(label, ops),
+    onChange: () => manager?.refreshFollow(),
+    onPan: (active) => manager?.setPanning(active),
   });
-  document.addEventListener("pointermove", (ev) => {
-    if (!pendingPan) return;
-    if (!panning) {
-      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < PAN_THRESHOLD) return;
-      panning = true;
-      manager?.setPanning(true);
-    }
-    tx += ev.clientX - lastX;
-    ty += ev.clientY - lastY;
-    lastX = ev.clientX;
-    lastY = ev.clientY;
-    apply();
-  });
-  document.addEventListener("pointerup", () => {
-    pendingPan = false;
-    if (!panning) return;
-    panning = false;
-    manager?.setPanning(false);
+  canvas.setDoc(current.doc, current.svg);
+  document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-doc") ?? "";
+      const doc = data.docs.find((d) => d.key === key);
+      const svg = sectionOf(key);
+      if (doc && svg && canvas) canvas.setDoc(doc, svg);
+    });
   });
 }
 
@@ -133,10 +101,6 @@ function initWindows(data: ViewerData): void {
       const svg = sectionOf(key);
       if (doc && svg && manager) manager.setDoc(doc, svg);
     });
-  });
-  installCanvas(root, () => {
-    const section = document.querySelector<HTMLElement>("#app-main section.doc:not([hidden])");
-    return section?.querySelector("svg") ?? null;
   });
 }
 
@@ -214,6 +178,7 @@ export function bootApp(): void {
   if (isViewerData(data)) initEditor(data);
   if (isViewerData(data)) initLegend(data);
   if (isViewerData(data)) initAnnotations(data);
+  if (isViewerData(data)) initCanvas(data);
 }
 
 if (typeof document !== "undefined") {

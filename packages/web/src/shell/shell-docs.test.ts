@@ -45,6 +45,15 @@ describe("M1b-2 shell：27 图分组/切换", () => {
     expect(Object.values(withCounts!.annotationCounts!).every((n) => n > 0)).toBe(true);
   });
 
+  it("IC-1 投影 positions/contentBounds/canvasMode（默认自由画布）", () => {
+    const data = loadShellData(root);
+    const d = data.docs.find((x) => Object.keys(x.view.positions ?? {}).length > 0)!;
+    expect(d).toBeDefined();
+    expect(d.view.canvasMode).toBe("free");
+    expect(d.view.contentBounds).toBeTruthy();
+    expect(d.view.positions![Object.keys(d.view.positions!)[0]!]).toHaveLength(2);
+  });
+
   it("cdv/crossings 投影最小字段（M4c+d）", () => {
     const data = loadShellData(root);
     const withCdv = data.docs.find((d) => Object.keys(d.cdv?.elements ?? {}).length > 0);

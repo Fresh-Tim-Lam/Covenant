@@ -300,7 +300,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: 3604cd365358763161b6fec57f1491aaa6cceee9eff4130f206e019f393de108
+    source_sha256: 155d27ae6f3ad2d1b7d4e160c7e4f1a6f94cb6614fcbf9e15e7db8eaf48b10d4
   - file: packages/web/src/shell/cdv-projection.ts
     f: shell 投影：CDV 字段与 crossings（line 段与 frame 相交）
     r:
@@ -321,7 +321,7 @@ entries:
       - packages/web/src/shell/renderShell.ts
     s:
       - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
-    source_sha256: 2fbca77b2d5825068fa7a8d38bafac5175869fe0c48aa792d8eda14a2a73502c
+    source_sha256: 3272a610a35f54addf34181a7be7d60323f4216c51456bb300f7b7a4159c4fef
   - file: packages/web/src/shell/group.ts
     f: 侧栏分组规则（meta.group/来源路径/doc id）
     r:
@@ -520,6 +520,52 @@ entries:
     s:
       - 无声明回退 name/summary/impl_status；无 crossings 不插行；contact 与静态标记不重复
     source_sha256: d6e3248b97be85346ce51cf8a7d4ec8f5d32fa6a77f2c81615a4a318cc0e9608
+  - file: packages/web/src/app/canvas.ts
+    f: 无限画布视口层（世界坐标/矩阵变换/缩放平移/复位/适合内容）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/web/src/app/canvas-utils.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - 默认 mode=free；浮层跟随 onChange refreshFollow；0.05-8 缩放
+    source_sha256: 8a094d78710d174b0d9ee2575357eacb7d6c82229746075ade79207ebac1edf3
+  - file: packages/web/src/app/canvas-utils.ts
+    f: canvas 共用常量与小工具
+    r: []
+    a:
+      - packages/web/src/app/canvas.ts
+    s:
+      - 单一变换入口
+    source_sha256: 3775cb5eb39b078e1694db48dc45dde1c67ce07bf556f4f80930965a18f0681c
+  - file: packages/web/src/app/canvas-actions.ts
+    f: canvas 拖拽/删除动作（pins pending + remove /elements/-）
+    r:
+      - packages/web/src/app/canvas.ts
+      - packages/web/src/app/editor/commands.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - pins 为视图会话态；导出依赖 CLI set op（待补）
+    source_sha256: fc050b6a7cd45375f05771a32a1591f7a4cab6f25344aad76a19f182cf2e8621
+  - file: packages/web/src/app/canvas-culling.ts
+    f: 视口裁剪（v2 bbox，>300 元素启用）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+    a:
+      - packages/web/src/app/canvas.ts
+    s:
+      - bbox 来自数据不测 DOM；rAF 节流
+    source_sha256: 1401b802c4c65b3829301d8d0fde10118ee69b4662916b2a298400bffa510f76
+  - file: packages/web/src/app/canvas-ui.ts
+    f: 底部比例控件（100%/适合/滑杆/自动整理占位）
+    r:
+      - packages/web/src/app/canvas.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - 自动整理本期仅占位
+    source_sha256: 4fb63d44377ca5a1119636c04e5c189a84841a07f91f2af53fd003a8e57ab02d
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -528,7 +574,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: 7617678cd3a6c074c701018557ce7e0091265dde6f6b11d0a92c877d8581b5f9
+    source_sha256: c0ce024acf61c58e48f4c48f52a07a4b86de4eedef085435ec4032f46c936a77
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:
