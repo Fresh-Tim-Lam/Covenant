@@ -69,6 +69,7 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(d.querySelector(".cvn-new-btn")).not.toBeNull();
     expect(d.querySelector("#cvn-legend")).not.toBeNull();
     expect(d.querySelectorAll("#cvn-legend .cvn-legend-item").length).toBeGreaterThan(0);
+    expect(d.getElementById("cvn-ann-add")).not.toBeNull();
     (d.querySelector(".cvn-new-btn") as HTMLButtonElement).click();
     expect(d.querySelector(".cvn-editor-dialog")).not.toBeNull();
     (d.querySelector(".cvn-dialog-close") as HTMLButtonElement).click();

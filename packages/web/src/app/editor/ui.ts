@@ -152,6 +152,12 @@ export class EditorController {
     this.renderPending();
   }
 
+  /** 供批注等外部模块把命令并入同一 pending/导出。 */
+  addExternalCommand(label: string, ops: Parameters<PendingStore["add"]>[1]): void {
+    this.store.add(label, ops);
+    this.renderPending();
+  }
+
   private openDialog(kind: EditKind, values: Values): void {
     this.closeDialog();
     const spec = formSpecFor(kind, this.doc, values);

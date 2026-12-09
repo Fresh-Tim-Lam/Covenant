@@ -127,6 +127,49 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
     const centers = Object.fromEntries(
       Object.entries(result.nodes).map(([id, r]) => [id, { x: r.x + r.w / 2, y: r.y + r.h / 2 }]),
     );
+    const anchors = {
+      elements: Object.fromEntries(
+        Object.entries(result.nodes).map(([id, r]) => [id, { x: r.x + r.w - 12, y: r.y + 12 }]),
+      ),
+      relations: Object.fromEntries(
+        result.edges.map((e) => {
+          const p = e.points;
+          const mid = p.length === 4 ? { x: (p[1]!.x + p[2]!.x) / 2, y: (p[1]!.y + p[2]!.y) / 2 } : (p[0] ?? { x: 0, y: 0 });
+          return [e.id, { x: mid.x + 18, y: mid.y - 8 }];
+        }),
+      ),
+    };
+    const frames = Object.fromEntries(
+      (d.frames ?? []).flatMap((frame) => {
+        const rects = (frame.members ?? [])
+          .map((m) => result.nodes[m])
+          .filter((r): r is NonNullable<typeof r> => Boolean(r));
+        if (!rects.length) return [];
+        const pad = 18;
+        const x = Math.min(...rects.map((r) => r.x)) - pad;
+        const y = Math.min(...rects.map((r) => r.y)) - pad - 14;
+        const x2 = Math.max(...rects.map((r) => r.x + r.w)) + pad;
+        const y2 = Math.max(...rects.map((r) => r.y + r.h)) + pad;
+        return [[frame.id, { rect: { x, y, w: x2 - x, h: y2 - y } }]];
+      }),
+    );
+    const annotationCounts: Record<string, number> = {};
+    for (const a of d.annotations ?? []) {
+      if (a.status !== "open" && a.status !== "ack") continue;
+      const t = a.target;
+      if (t.kind === "document") {
+        annotationCounts["document|"] = (annotationCounts["document|"] ?? 0) + 1;
+        continue;
+      }
+      if (t.kind === "region") {
+        annotationCounts["region|"] = (annotationCounts["region|"] ?? 0) + 1;
+        continue;
+      }
+      if (!t.id || (t.kind !== "element" && t.kind !== "relation" && t.kind !== "frame")) continue;
+      const seg = t.kind === "relation" && t.segment != null ? String(t.segment) : "";
+      const key = `${t.kind}|${t.id}|${seg}`;
+      annotationCounts[key] = (annotationCounts[key] ?? 0) + 1;
+    }
     return {
       key,
       docId: d.id,
@@ -145,10 +188,10 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
       view: {
         size: { width: result.width, height: result.height },
         layout: { nodes: result.nodes },
-        anchors: { elements: {}, relations: {} },
+        anchors,
         centers: { elements: centers, relations: {} },
         segments,
-        frames: {},
+        frames,
         crossings: [],
         legend,
         labels: {},
@@ -203,7 +246,9 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
         body: a.body,
         status: a.status,
         author: a.author,
+        at: a.created,
       })),
+      annotationCounts,
       catalog: {
         profileRef: d.profile,
         kinds: catalogKinds,

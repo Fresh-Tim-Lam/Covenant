@@ -300,7 +300,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: eb03cf8b8d17b1358d88248d8b0eace4e8fd37d47ef013013ea42d0e607b22af
+    source_sha256: 9406e36355ed85e6b733e71c94f7c1d7b2397e08489722fb02a462e17b455245
   - file: packages/web/src/shell/project.ts
     f: shell 投影：复用 layout/render 生成 viewer-data v2
     r:
@@ -311,7 +311,7 @@ entries:
       - packages/web/src/shell/renderShell.ts
     s:
       - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
-    source_sha256: 7bc420147301bf9ce13d38effa235a5b117d5ddf818223e8d77d02fe4df96d97
+    source_sha256: c0fe0e1372db94d8d69ab5577af5b93c39da512e8dbd4b71fd66c5b25cacbb53
   - file: packages/web/src/shell/group.ts
     f: 侧栏分组规则（meta.group/来源路径/doc id）
     r:
@@ -468,7 +468,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 导出为 JSON textarea（下载留 M4）
-    source_sha256: 78fec5764bcc0ffae9ce5a98c3fb36f3aea6154f6d42d0f9c1d62376c852d2c3
+    source_sha256: be92d38091f54b36fd3b81c241fde64a8049efbc6fbce5d7253f5972c0219976
   - file: packages/web/src/app/editor/fixture.ts
     f: 编辑器测试 fixture（catalog/文档）
     r:
@@ -488,6 +488,17 @@ entries:
     s:
       - 无 legend 时移除容器并清理 style；切图刷新
     source_sha256: f654d0d8a0f335e17615aee5b1abdb1eed85e3587409a67d53fa0f3fdd94ab13
+  - file: packages/web/src/app/annotations.ts
+    f: 新前端批注角标与查看/新增（add /annotations/- 并入 pending）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/web/src/shell/project.ts
+      - packages/web/src/app/editor/commands.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - document 计数无角标；切图无批注时移除角标组零残留
+    source_sha256: 566813a9f8e47dfc110c11f3f0d40dd0ccc247c81dc671eb35e1e809b5fb79d8
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -496,7 +507,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: 58b3b18cf4be7d903eaf34de88c71842d37a4054cf0e0e4ee304d765924968e2
+    source_sha256: 9a245cb6af89dcc9dd24bd60cb1ac3ecb4d655924f49388d6b9671fa2bf76f86
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

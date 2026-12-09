@@ -133,6 +133,7 @@ export interface ViewerLabel {
 export interface ViewerAnnotationTarget {
   kind: "document" | "element" | "relation" | "frame" | "label" | "view" | "region";
   id?: string;
+  segment?: number | null;
 }
 
 export interface ViewerAnnotation {
@@ -144,6 +145,8 @@ export interface ViewerAnnotation {
   body?: string;
   status: string;
   author?: string;
+  /** 创建时间（M4b；旧数据可缺省） */
+  at?: string;
   aiHint?: string;
 }
 
@@ -215,6 +218,8 @@ export interface ViewerDoc {
   frames?: ViewerFrame[];
   labels?: ViewerLabel[];
   annotations?: ViewerAnnotation[];
+  /** 角标计数：`kind|id|segment`（document 为 `document|`），只统计 open/ack（M4b） */
+  annotationCounts?: Record<string, number>;
   catalog?: ViewerCatalog;
   cdv?: ViewerCdv;
   writeback?: ViewerWriteback;

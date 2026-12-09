@@ -34,6 +34,17 @@ describe("M1b-2 shell：27 图分组/切换", () => {
     expect(arch.closest(".views-group")!.querySelector(".views-group-title")!.textContent).toBe("自身架构");
   });
 
+  it("annotations 投影含 at/target 与 open/ack 角标计数（M4b）", () => {
+    const data = loadShellData(root);
+    const anns = data.docs.flatMap((d) => d.annotations ?? []);
+    expect(anns.length).toBeGreaterThan(0);
+    expect(anns.every((a) => a.target && typeof a.id === "string")).toBe(true);
+    expect(anns.some((a) => typeof a.at === "string")).toBe(true);
+    const withCounts = data.docs.find((d) => Object.keys(d.annotationCounts ?? {}).length > 0);
+    expect(withCounts).toBeDefined();
+    expect(Object.values(withCounts!.annotationCounts!).every((n) => n > 0)).toBe(true);
+  });
+
   it("legend 投影含 element shape/dash 与 relation 线型（M4a）", () => {
     const data = loadShellData(root);
     const entries = data.docs.flatMap((d) => d.legend ?? []);
