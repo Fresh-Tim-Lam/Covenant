@@ -19,6 +19,8 @@ export interface WinHandlers {
   scheduleClose: () => void;
   bringFront: () => void;
   setPanning: (active: boolean) => void;
+  /** P1-3：段窗「整条关系」入口。 */
+  openWholeEdge?: () => void;
   /** 增强②：拖窗过程中若遮住锚定元素则轻推让位（不钳制普通拖拽）。 */
   onMove?: () => void;
 }
@@ -137,6 +139,11 @@ export function bindWindowEl(
     if (target.closest(".insp-close")) {
       ev.stopPropagation();
       handlers.close();
+      return;
+    }
+    if (target.closest(".open-whole-edge")) {
+      ev.stopPropagation();
+      handlers.openWholeEdge?.();
       return;
     }
     if (target.closest(".pin-btn")) {

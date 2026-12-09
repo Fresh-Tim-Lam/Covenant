@@ -63,18 +63,27 @@ function installCanvas(root: HTMLElement, getSvg: () => SVGSVGElement | null): v
     { passive: false },
   );
   let panning = false;
+  let pendingPan = false;
+  let startX = 0;
+  let startY = 0;
   let lastX = 0;
   let lastY = 0;
+  const PAN_THRESHOLD = 4;
+  const CLICKABLE = ".cvn-win, .node, .edge, .seg-hit, .frame-hit, .contact-hit, #cvn-badges, #cvn-legend, #cvn-ann-add, .cvn-editor-bar, .cvn-editor-dialog, .cvn-editor-backdrop, #cvn-ann-dialog, #views";
   root.addEventListener("pointerdown", (ev) => {
-    const el = ev.target as Element;
-    if (el.closest?.(".cvn-win, .node, .edge, .seg-hit, #views")) return;
-    panning = true;
-    lastX = ev.clientX;
-    lastY = ev.clientY;
-    manager?.setPanning(true);
+    if ((ev.target as Element).closest?.(CLICKABLE)) return;
+    pendingPan = true;
+    panning = false;
+    startX = lastX = ev.clientX;
+    startY = lastY = ev.clientY;
   });
   document.addEventListener("pointermove", (ev) => {
-    if (!panning) return;
+    if (!pendingPan) return;
+    if (!panning) {
+      if (Math.hypot(ev.clientX - startX, ev.clientY - startY) < PAN_THRESHOLD) return;
+      panning = true;
+      manager?.setPanning(true);
+    }
     tx += ev.clientX - lastX;
     ty += ev.clientY - lastY;
     lastX = ev.clientX;
@@ -82,6 +91,7 @@ function installCanvas(root: HTMLElement, getSvg: () => SVGSVGElement | null): v
     apply();
   });
   document.addEventListener("pointerup", () => {
+    pendingPan = false;
     if (!panning) return;
     panning = false;
     manager?.setPanning(false);

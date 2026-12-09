@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { JSDOM } from "jsdom";
 import type { ViewerDoc } from "../contract/viewer-data";
 import { CdvController, contactOf, crossingLines, dualZones } from "./cdv";
+import { WindowManager } from "./windows";
 
 function makeDoc(opts: { declared?: boolean; contact?: boolean; crossings?: boolean } = {}): ViewerDoc {
   return {
@@ -153,5 +154,34 @@ describe("M4c+d CDV 双区 / crossings / contact", () => {
     expect(svg().querySelector("#cvn-contact-marks")).not.toBeNull();
     ctrl.setDoc(makeDoc(), document.createElementNS("http://www.w3.org/2000/svg", "svg"));
     expect(svg().querySelector("#cvn-contact-marks")).toBeNull();
+  });
+
+  it("P1-3 Alt+点段热区 → 整边窗并显示穿边界行", () => {
+    vi.stubGlobal("getComputedStyle", dom.window.getComputedStyle.bind(dom.window));
+    const root = document.createElement("div");
+    root.id = "app-main";
+    const svgEl = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const edge = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    edge.setAttribute("class", "edge");
+    edge.setAttribute("data-id", "r.line");
+    svgEl.appendChild(edge);
+    root.appendChild(svgEl);
+    document.body.appendChild(root);
+    const doc = makeDoc({ crossings: true });
+    const mgr = new WindowManager({
+      root,
+      doc,
+      svg: svgEl as unknown as SVGSVGElement,
+      decorate: (kind, id, segment, el) => ctrl.decorateWindow(kind, id, segment, el),
+    });
+    ctrl.setDoc(doc, svgEl as unknown as SVGSVGElement);
+    const seg = svgEl.querySelector('.seg-hit[data-id="r.line"]')!;
+    expect(seg).not.toBeNull();
+    seg.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, altKey: true }));
+    const relationWin = document.querySelector('.cvn-win[data-kind="relation"]')!;
+    expect(relationWin).not.toBeNull();
+    expect(relationWin.querySelector(".crossing-row")!.textContent).toContain("穿边界");
+    mgr.destroy();
+    root.remove();
   });
 });

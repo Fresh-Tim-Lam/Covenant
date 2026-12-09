@@ -24,3 +24,9 @@ export function targetAt(target: EventTarget | null): HitTarget | null {
   if (edge) return { kind: "relation", id: edge.getAttribute("data-id")!, segment: null };
   return null;
 }
+
+/** Alt+点段热区 → 整边窗（P1-3 入口）。 */
+export function clickTarget(target: EventTarget | null, altKey: boolean): HitTarget | null {
+  const t = targetAt(target);
+  return altKey && t?.kind === "segment" ? { kind: "relation", id: t.id, segment: null } : t;
+}

@@ -87,6 +87,29 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(d.querySelectorAll(".cvn-win")).toHaveLength(1);
     expect(d.querySelectorAll("#cvn-guides line")).toHaveLength(1);
     expect(d.querySelector(".cvn-win .cdv-sec")).not.toBeNull();
+    // P0-1 纯点击不启动 260ms 指针封印：点空白关闭未钉住窗
+    const blank = targetSection.querySelector("svg")!;
+    blank.dispatchEvent(new dom.window.MouseEvent("pointerdown", { bubbles: true, clientX: 5, clientY: 5 }));
+    blank.dispatchEvent(new dom.window.MouseEvent("pointerup", { bubbles: true, clientX: 5, clientY: 5 }));
+    blank.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, clientX: 5, clientY: 5 }));
+    expect(d.querySelectorAll(".cvn-win")).toHaveLength(0);
+    // P1-1 frame-hit 可点击进 clicked（不被 panning 封印吞掉）
+    const data = (dom.window as unknown as { __DATA__: { docs: { key: string; frames?: unknown[]; view: { segments: object } }[] } }).__DATA__;
+    const p1Doc = data.docs.find((x) => (x.frames?.length ?? 0) > 0 && Object.keys(x.view.segments).length > 0)!;
+    const p1Btn = Array.from(buttons).find((b) => b.getAttribute("data-doc") === p1Doc.key)!;
+    p1Btn.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+    const p1Sec = Array.from(sections).find((s) => s.getAttribute("data-doc") === p1Doc.key)!;
+    const frameHit = p1Sec.querySelector(".frame-hit[data-id]")!;
+    expect(frameHit).not.toBeNull();
+    frameHit.dispatchEvent(new dom.window.MouseEvent("pointerdown", { bubbles: true }));
+    frameHit.dispatchEvent(new dom.window.MouseEvent("pointerup", { bubbles: true }));
+    frameHit.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+    expect(d.querySelector('.cvn-win[data-kind="frame"][data-state="clicked"]')).not.toBeNull();
+    // P1-3 Alt+点段热区 → 整边窗
+    const seg = p1Sec.querySelector(".seg-hit[data-id]")!;
+    expect(seg).not.toBeNull();
+    seg.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, altKey: true }));
+    expect(d.querySelector('.cvn-win[data-kind="relation"]')).not.toBeNull();
     expect((dom.window as unknown as { __DATA__: { version: string } }).__DATA__.version).toBe(
       "covenant/viewer-data/v2",
     );

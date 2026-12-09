@@ -8,7 +8,7 @@ import {
   type Point, type Rect, type WinKind,
 } from "./geometry";
 import { type ColorMemo, takeWindowColor } from "./color";
-import { type HitTarget, targetAt } from "./hit";
+import { type HitTarget, clickTarget, targetAt } from "./hit";
 import { bindWindowEl, nudgeWindow, refreshGuideFor, relRect, screenOf, viewportRect } from "./dom";
 import { createWindowElement, ensureGuide, ensureStyle, guideLine, injectSegmentHits, type WinLike } from "./view";
 
@@ -139,8 +139,8 @@ export class WindowManager {
     if (this.suppressed()) return;
     const el = ev.target as Element | null;
     if (el?.closest?.(".cvn-win")) return;
-    if (el?.closest?.("#views, header, a[download], #toast, .node, .edge, .seg-hit")) {
-      const t = targetAt(ev.target);
+    if (el?.closest?.("#views, header, a[download], #toast, .node, .edge, .seg-hit, .frame-hit, .contact-hit")) {
+      const t = clickTarget(ev.target, Boolean((ev as MouseEvent).altKey));
       if (t) {
         this.lastPointer = { x: (ev as MouseEvent).clientX ?? 0, y: (ev as MouseEvent).clientY ?? 0 };
         this.open(t, "clicked");
@@ -201,11 +201,11 @@ export class WindowManager {
       bringFront: () => this.bringFront(rec),
       setPanning: (active) => this.setPanning(active),
       onMove: () => nudgeWindow(this.root, this.svg, rec, rec.anchorScreen, rec.targetId, rec.kind),
+      openWholeEdge: () => this.open({ kind: "relation", id: rec.targetId, segment: null }, "clicked"),
     });
     this.place(rec, state);
     this.bringFront(rec);
-    this.decorate?.(rec.kind, rec.targetId, rec.segment, rec.el);
-    return rec;
+    this.decorate?.(rec.kind, rec.targetId, rec.segment, rec.el); return rec;
   }
 
   private place(rec: WinRec, state: "hover" | "clicked"): void {

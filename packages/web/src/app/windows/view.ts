@@ -60,7 +60,8 @@ export function contentBody(doc: ViewerDoc, kind: WinLike["kind"], id: string, s
     return `<h3>${esc(e?.kind ?? "")}</h3><p>${esc(e?.summary ?? "（无摘要）")}</p><div class="kv">位置：元素中心</div>`;
   }
   const r = (doc.relations ?? []).find((x) => x.id === id);
-  return `<h3>${esc(r?.kind ?? "")}</h3><p>${esc(r?.summary ?? "（无摘要）")}</p><div class="kv">位置：${kind === "segment" ? `段 ${segment ?? 0} 中点` : "整边弧长中点"}</div>`;
+  const whole = kind === "segment" ? '<button type="button" class="open-whole-edge">查看整条关系</button>' : "";
+  return `<h3>${esc(r?.kind ?? "")}</h3><p>${esc(r?.summary ?? "（无摘要）")}</p><div class="kv">位置：${kind === "segment" ? `段 ${segment ?? 0} 中点` : "整边弧长中点"}</div>${whole}`;
 }
 
 function esc(s: string): string {

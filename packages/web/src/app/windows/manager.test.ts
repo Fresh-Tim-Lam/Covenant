@@ -261,4 +261,22 @@ describe("M2 悬浮窗 W1–W12", () => {
     manager.refreshFollow();
     expect(parseFloat(win.style.left)).toBe(left + 50);
   });
+
+  it("P1-3 Alt+点段热区直达整边窗", () => {
+    const seg = env.svg.querySelector('.seg-hit[data-id="r1"]')!;
+    fire(seg, "click", { altKey: true });
+    const rel = manager.getWindow("relation", "r1");
+    expect(rel).toBeDefined();
+    expect(rel!.segment).toBeNull();
+    expect(rel!.kind).toBe("relation");
+  });
+
+  it("P1-3 段窗「查看整条关系」按钮直达整边窗", () => {
+    const seg = env.svg.querySelector('.seg-hit[data-id="r1"]')!;
+    fire(seg, "click");
+    const btn = env.root.querySelector(".cvn-win .open-whole-edge");
+    expect(btn).not.toBeNull();
+    fire(btn!, "click");
+    expect(manager.getWindow("relation", "r1")).toBeDefined();
+  });
 });
