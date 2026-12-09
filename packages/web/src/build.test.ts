@@ -34,31 +34,41 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(readFileSync(css, "utf8")).toContain("#app-main");
   });
 
-  it("package exports 暴露 ./shell 与 ./app，esbuild 为 devDependency", () => {
+  it("package exports 暴露 ./shell ./app ./project，esbuild 为 devDependency", () => {
     const manifest = JSON.parse(readFileSync(join(pkg, "package.json"), "utf8"));
     expect(manifest.name).toBe("@covenant/web");
     expect(manifest.exports["./shell"]).toBeTruthy();
     expect(manifest.exports["./app"]).toBeTruthy();
+    expect(manifest.exports["./project"]).toBeTruthy();
     expect(manifest.devDependencies.esbuild).toBeTruthy();
   });
 
-  it("build-single 产出可打开的骨架 HTML（内联 data/app/CSS，无外部请求）", () => {
+  it("build-single 产出 26 图单文件 HTML（内联 data/app/CSS，无外部请求）", () => {
     const out = join(root, ".tmp", "web-single.html");
     expect(existsSync(out)).toBe(true);
     const html = readFileSync(out, "utf8");
     expect(html).toContain('id="covenant-data"');
-    expect(html).toContain("骨架就绪");
+    expect(html).toContain('class="views-doc"');
+    expect((html.match(/<section class="doc"/g) ?? []).length).toBe(26);
+    expect((html.match(/<svg/g) ?? []).length).toBeGreaterThanOrEqual(26);
     expect(html).not.toMatch(/<(script|link|img)[^>]+src=/);
-    expect(html).not.toMatch(/https?:\/\//);
+    expect(html.match(/https?:\/\/(?!www\.w3\.org)[^"'\s)]+/g) ?? []).toEqual([]);
   });
 
-  it("单文件在 jsdom 中执行后显示「骨架就绪」", async () => {
+  it("单文件在 jsdom 中执行后：26 section/按钮、app 状态、切换可见", async () => {
     const html = readFileSync(join(root, ".tmp", "web-single.html"), "utf8");
     const dom = new JSDOM(html, { runScripts: "dangerously", url: "https://example.test/" });
     await new Promise((r) => setTimeout(r, 20));
-    const main = dom.window.document.getElementById("app-main")!;
-    expect(main.textContent).toContain("骨架就绪");
-    expect(main.textContent).toContain("covenant/viewer-data/v2");
+    const d = dom.window.document;
+    expect(d.querySelectorAll('#app-main section.doc')).toHaveLength(26);
+    expect(d.querySelectorAll('#views .views-doc')).toHaveLength(26);
+    expect(d.getElementById("app-status")!.textContent).toContain("骨架就绪");
+    expect(d.getElementById("app-status")!.textContent).toContain("26 张图");
+    const buttons = d.querySelectorAll<HTMLButtonElement>("#views .views-doc");
+    const sections = d.querySelectorAll<HTMLElement>("#app-main section.doc");
+    buttons[2]!.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
+    expect(sections[2]!.hidden).toBe(false);
+    expect(sections[0]!.hidden).toBe(true);
     expect((dom.window as unknown as { __DATA__: { version: string } }).__DATA__.version).toBe(
       "covenant/viewer-data/v2",
     );

@@ -13,19 +13,23 @@ declare global {
 }
 
 export function bootApp(): void {
+  const data = window.__DATA__;
+  const summary = isViewerData(data)
+    ? `${VIEWER_DATA_VERSION} · ${data.docs.length} 张图`
+    : "未注入 viewer-data/v2（骨架模式）";
+  const status = document.getElementById("app-status");
+  if (status) {
+    status.textContent = `骨架就绪 · ${summary}`;
+    return;
+  }
   const host = document.getElementById("app-main") ?? document.getElementById("app");
   if (!host) return;
-  const data = window.__DATA__;
   host.textContent = "";
   const h1 = document.createElement("h1");
   h1.textContent = "骨架就绪";
   host.appendChild(h1);
   const p = document.createElement("p");
-  if (isViewerData(data)) {
-    p.textContent = `${VIEWER_DATA_VERSION} · ${data.docs.length} 张图`;
-  } else {
-    p.textContent = "未注入 viewer-data/v2（骨架模式）";
-  }
+  p.textContent = summary;
   host.appendChild(p);
 }
 

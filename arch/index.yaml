@@ -300,7 +300,27 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: 0561fb769cbed34845af5a3e9526ce5f65f5e2b0608adf4b299501be19b1f7a5
+    source_sha256: 58da6cdd70497aa5d61207074e6e85ea437e4f02cb12b7e7f51f4b8bfa7d9bb7
+  - file: packages/web/src/shell/project.ts
+    f: shell 投影：复用 layout/render 生成 viewer-data v2
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/layout/src/index.ts
+      - packages/render/src/index.ts
+    a:
+      - packages/web/src/shell/renderShell.ts
+    s:
+      - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
+    source_sha256: dacb19212ee6074147e16a9622dfb52ffbdf0f0263b713d557cc453360a27e69
+  - file: packages/web/src/shell/load-docs.ts
+    f: 读 examples/arch 解析为 DocView 输入
+    r:
+      - packages/core/src/index.ts
+    a:
+      - packages/web/scripts/build-single.mjs
+    s:
+      - 构建单文件/测试用；M1b-2 删除 atom/swimlane 排除
+    source_sha256: f42bcdfbb1bd595840d57337d44a80a55cef026725a608fde0c10500140f1efc
   - file: packages/web/src/shell/renderShell.ts
     f: Node 侧 shell 模板：生成最小单文件 HTML（CSS/侧栏/#app/内联 DATA/app 插槽）
     r:
@@ -309,7 +329,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 不读文件系统；无外部请求
-    source_sha256: 087cf12dfbc8bf1a01587b091eec8d58a2a1b7ef56c5fb25fde87813a5a4d367
+    source_sha256: f3c16c77d68ad16c3deb1208537be8983efc546bbad2648d7f44f094f64d18bc
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -318,7 +338,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: 7c0d242db12b38195044b67949b16012970d946dbe71abd931303dd31ff3a051
+    source_sha256: ecf109c870e9bcbfcba7ba8911a1d82ea80bfa95d0d2f1e7bcc81a3fb9f9941e
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

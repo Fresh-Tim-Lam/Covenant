@@ -131,7 +131,7 @@ export interface ViewerLabel {
 }
 
 export interface ViewerAnnotationTarget {
-  kind: "element" | "relation" | "frame" | "label" | "view";
+  kind: "document" | "element" | "relation" | "frame" | "label" | "view" | "region";
   id?: string;
 }
 
@@ -197,6 +197,8 @@ export interface ViewerDoc {
   profile?: string;
   sourcePath?: string;
   capabilities?: string[];
+  /** 构建期静态 SVG（M1b：shell 直接内嵌；浏览器不重新渲染） */
+  svg?: string;
   view: ViewerGeometry;
   elements: ViewerElement[];
   relations: ViewerRelation[];

@@ -1,9 +1,10 @@
 /**
- * Node 侧 shell 模板（M1a）：生成最小单文件 HTML 骨架。
+ * Node 侧 shell 模板（M1b-1）：生成单文件 HTML 骨架 + 26 图侧栏/静态 SVG 切换。
  *
- * 边界：不读文件系统、不 import Node 模块；CSS/数据/app bundle 都由参数传入，
- * 便于 CLI（M1b）与测试复用同一模板。
+ * 边界：不读文件系统、不 import Node 模块；数据/SVG/CSS/app bundle 均由调用方传入。
+ * 浏览器交互只做最小切换（隐藏 section），悬浮窗/编辑等留给 M2/M3。
  */
+import type { ViewerData } from "../contract/viewer-data";
 
 export interface ShellOptions {
   /** esbuild 产出的浏览器 IIFE bundle 源码（内联到最后一个 script） */
@@ -13,7 +14,11 @@ export interface ShellOptions {
   title?: string;
 }
 
-const DEFAULT_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a;background:#f8fafc}#app{display:grid;grid-template-columns:220px 1fr;min-height:100vh}#views{background:#fff;border-right:1px solid #e2e8f0;padding:12px}#app-main{padding:16px}`;
+const DEFAULT_CSS = `:root{color-scheme:light}*{box-sizing:border-box}body{margin:0;font:14px -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:#0f172a;background:#f8fafc}#app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}#views{background:#fff;border-right:1px solid #e2e8f0;padding:10px;overflow:auto;max-height:100vh}#views .views-doc{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;color:inherit;font:inherit;padding:6px 8px;border-radius:6px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#views .views-doc.on{background:#eef2ff;border-color:#c7d2fe}#app-main{padding:12px;overflow:auto;min-width:0}section.doc[hidden]{display:none}section.doc svg{max-width:100%;height:auto}#app-status{color:#64748b;font-size:12px;padding:4px 2px 10px}`;
+
+function esc(s: string): string {
+  return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+}
 
 function safeJson(value: unknown): string {
   return JSON.stringify(value)
@@ -22,7 +27,6 @@ function safeJson(value: unknown): string {
     .replace(/&/g, "\\u0026");
 }
 
-/** 数据里可能带 title；非 v2 输入也能渲染骨架（CLI 尚未投影时）。 */
 function titleOf(data: unknown, fallback: string): string {
   if (data && typeof data === "object") {
     const meta = (data as { meta?: { title?: unknown } }).meta;
@@ -32,11 +36,36 @@ function titleOf(data: unknown, fallback: string): string {
   return fallback;
 }
 
+function shellDocs(data: unknown): { key: string; label: string; svg: string }[] {
+  const docs = (data as Partial<ViewerData> | null)?.docs;
+  if (!Array.isArray(docs)) return [];
+  return docs.map((d) => ({
+    key: String(d.key),
+    label: String(d.title || d.key),
+    svg: typeof d.svg === "string" ? d.svg : "",
+  }));
+}
+
+const SWITCH_SCRIPT = `(function(){var btns=document.querySelectorAll("#views .views-doc");var secs=document.querySelectorAll("#app-main section.doc");function show(key){for(var i=0;i<secs.length;i++){var on=secs[i].getAttribute("data-doc")===key;secs[i].hidden=!on;}for(var j=0;j<btns.length;j++){var ok=btns[j].getAttribute("data-doc")===key;btns[j].classList.toggle("on",ok);}}for(var k=0;k<btns.length;k++){btns[k].addEventListener("click",function(){show(this.getAttribute("data-doc"));});}if(btns.length)show(btns[0].getAttribute("data-doc"));})();`;
+
 export function renderShell(data: unknown, options: ShellOptions = {}): string {
   const title = options.title ?? titleOf(data, "Covenant");
   const json = safeJson(data);
   const css = options.appCss ?? DEFAULT_CSS;
   const app = options.appScript ?? "";
+  const docs = shellDocs(data);
+  const buttons = docs
+    .map(
+      (d) =>
+        `<button type="button" class="views-doc" data-doc="${esc(d.key)}" title="${esc(d.label)}">${esc(d.label)}</button>`,
+    )
+    .join("\n        ");
+  const sections = docs
+    .map(
+      (d, i) =>
+        `<section class="doc" data-doc="${esc(d.key)}"${i === 0 ? "" : " hidden"}>${d.svg}</section>`,
+    )
+    .join("\n");
   return [
     "<!doctype html>",
     '<html lang="zh-CN">',
@@ -44,14 +73,17 @@ export function renderShell(data: unknown, options: ShellOptions = {}): string {
     '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">`,
-    `<title>${title.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c]!)}</title>`,
+    `<title>${esc(title)}</title>`,
     `<style>${css}</style>`,
     "</head>",
     "<body>",
-    '<aside id="views" aria-label="视图列表"></aside>',
-    '<div id="app"><div id="app-main"></div></div>',
+    '<div id="app">',
+    `  <aside id="views" aria-label="视图列表">\n        ${buttons}\n      </aside>`,
+    `  <main id="app-main"><div id="app-status"></div>\n${sections}\n</main>`,
+    "</div>",
     `<script id="covenant-data" type="application/json">${json}</script>`,
     `<script>window.__DATA__=JSON.parse(document.getElementById("covenant-data").textContent||"{}");</script>`,
+    `<script>${SWITCH_SCRIPT}</script>`,
     `<script>${app}</script>`,
     "</body>",
     "</html>",

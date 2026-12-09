@@ -21,12 +21,25 @@ function sources(dir: string): { path: string; text: string }[] {
 const BANNED = /from\s+["'](node:fs|node:path|@covenant\/layout|@covenant\/patch)(["'/])|require\(\s*["'](node:fs|@covenant\/layout|@covenant\/patch)["']\)/;
 
 describe("运行时边界（app/shell）", () => {
-  it("app 与 shell 均不 import node:fs / @covenant/layout / @covenant/patch", () => {
-    const files = [...sources(join(pkg, "src/app")), ...sources(join(pkg, "src/shell"))];
+  it("浏览器运行时（app/contract/shell 模板）不 import node:fs / layout / patch", () => {
+    const files = [
+      ...sources(join(pkg, "src/app")),
+      ...sources(join(pkg, "src/contract")),
+      ...sources(join(pkg, "src/shell")).filter((f) => f.path.endsWith("renderShell.ts")),
+    ];
     expect(files.length).toBeGreaterThan(0);
     for (const f of files) {
       expect(f.text, `${f.path} 命中禁用依赖`).not.toMatch(BANNED);
     }
+  });
+
+  it("Node 投影（project/load-docs）只复用 layout/render，不改包", () => {
+    const project = sources(join(pkg, "src/shell")).filter((f) =>
+      /(project|load-docs)\.ts$/.test(f.path),
+    );
+    expect(project.length).toBe(2);
+    expect(project.some((f) => f.text.includes("@covenant/layout"))).toBe(true);
+    expect(project.some((f) => f.text.includes("@covenant/render"))).toBe(true);
   });
 
   it("app 不发外部请求、不引用外部资源", () => {

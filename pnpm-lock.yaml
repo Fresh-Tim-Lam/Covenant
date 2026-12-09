@@ -213,6 +213,16 @@ importers:
         version: 3.0.1(ajv@8.20.0)
 
   packages/web:
+    dependencies:
+      '@covenant/core':
+        specifier: workspace:*
+        version: link:../core
+      '@covenant/layout':
+        specifier: workspace:*
+        version: link:../layout
+      '@covenant/render':
+        specifier: workspace:*
+        version: link:../render
     devDependencies:
       esbuild:
         specifier: ^0.28.2

@@ -1,0 +1,151 @@
+/**
+ * M1b-1 Node 侧投影：DocView 输入 → viewer-data/v2（静态 SVG 复用现有 layout/render）。
+ *
+ * 边界：只 import @covenant/core|layout|render；不修改这三个包，也不读文件系统。
+ * 浏览器 bundle 不 import 本文件（app 只消费 shell 内联的 DATA）。
+ */
+import type { CovenantDoc } from "@covenant/core";
+import { layout, selectView } from "@covenant/layout";
+import { renderSvg } from "@covenant/render";
+import {
+  VIEWER_DATA_VERSION,
+  type ViewerData,
+  type ViewerDoc,
+  type ViewerLegendEntry,
+} from "../contract/viewer-data";
+
+export interface ShellDocInput {
+  doc: CovenantDoc;
+  viewId?: string;
+  viewTitle?: string;
+  source?: string;
+}
+
+function unique<T>(xs: T[]): T[] {
+  return [...new Set(xs)];
+}
+
+export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): ViewerData {
+  const docs: ViewerDoc[] = inputs.map((input) => {
+    const d = input.doc;
+    const view = input.viewId
+      ? (d.views ?? []).find((v) => v.id === input.viewId)
+      : (d.views && d.views.length ? d.views[0] : undefined);
+    const selection = selectView(d, view);
+    const result = layout(d, {
+      direction: view?.layout?.direction,
+      rankGap: view?.layout?.spacing?.rank,
+      nodeGap: view?.layout?.spacing?.node,
+      pins: view?.layout?.pins,
+      includeIds: selection.elementIds,
+      includeRelationIds: selection.relationIds,
+    });
+    const svg = renderSvg(d, result, {
+      title: view?.title ?? d.meta?.title,
+      view,
+      showBadges: false,
+    });
+    const key = view?.id ? `${d.id}#${view.id}` : d.id;
+    const elementKinds = unique((d.elements ?? []).map((e) => e.kind)).sort();
+    const relationKinds = unique((d.relations ?? []).map((r) => r.kind)).sort();
+    const legend: ViewerLegendEntry[] = [
+      ...elementKinds.map((kind) => ({ kind, type: "element" as const, label: kind })),
+      ...relationKinds.map((kind) => ({ kind, type: "relation" as const, label: kind })),
+    ];
+    const segments = Object.fromEntries(
+      result.edges.map((e) => [
+        e.id,
+        { points: e.points.map((p) => [p.x, p.y] as [number, number]), segmentCount: e.segmentCount },
+      ]),
+    );
+    const centers = Object.fromEntries(
+      Object.entries(result.nodes).map(([id, r]) => [id, { x: r.x + r.w / 2, y: r.y + r.h / 2 }]),
+    );
+    return {
+      key,
+      docId: d.id,
+      viewId: view?.id ?? null,
+      title: view?.title ?? d.meta?.title ?? d.id,
+      purpose: d.meta?.purpose,
+      nonGoals: d.meta?.non_goals,
+      rev: d.meta?.rev,
+      profile: d.profile,
+      sourcePath: input.source,
+      capabilities: ["static-svg", "legend"],
+      svg,
+      view: {
+        size: { width: result.width, height: result.height },
+        layout: { nodes: result.nodes },
+        anchors: { elements: {}, relations: {} },
+        centers: { elements: centers, relations: {} },
+        segments,
+        frames: {},
+        crossings: [],
+        legend,
+        labels: {},
+      },
+      elements: (d.elements ?? []).map((e) => ({
+        id: e.id,
+        kind: e.kind,
+        name: e.name,
+        summary: e.summary,
+        tech: e.tech,
+        tags: e.tags,
+        props: e.props,
+        implStatus: e.impl_status,
+        evidence: e.evidence?.map((ev) => ({ kind: ev.kind, path: ev.path, lines: ev.lines })),
+        parent: e.parent ?? null,
+      })),
+      relations: (d.relations ?? []).map((r) => ({
+        id: r.id,
+        kind: r.kind,
+        from: r.from,
+        to: r.to,
+        summary: r.summary,
+        representation: r.representation,
+        role: r.role,
+        implStatus: r.impl_status,
+        evidence: r.evidence?.map((ev) => ({ kind: ev.kind, path: ev.path, lines: ev.lines })),
+      })),
+      frames: (d.frames ?? []).map((f) => ({
+        id: f.id,
+        kind: f.kind,
+        name: f.name,
+        members: f.members,
+        parent: f.parent ?? null,
+        overlap: f.overlap,
+        axis: f.axis,
+        order: f.order,
+      })),
+      labels: (d.labels ?? []).map((l) => ({
+        id: l.id,
+        text: l.text,
+        attach: l.attach ?? null,
+        anchor: l.anchor,
+        x: l.x,
+        y: l.y,
+      })),
+      annotations: (d.annotations ?? []).map((a) => ({
+        id: a.id,
+        target: a.target,
+        type: a.type,
+        severity: a.severity,
+        title: a.title,
+        body: a.body,
+        status: a.status,
+        author: a.author,
+      })),
+      catalog: { profileRef: d.profile, kinds: elementKinds, byKind: {} },
+    };
+  });
+  return {
+    version: VIEWER_DATA_VERSION,
+    generator: { name: "covenant", version: "0.5.0" },
+    meta: {
+      title,
+      docs: docs.length,
+      annotations: docs.reduce((n, d) => n + (d.annotations?.length ?? 0), 0),
+    },
+    docs,
+  };
+}

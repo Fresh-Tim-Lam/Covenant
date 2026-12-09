@@ -17,11 +17,20 @@
     "./contract": {
       "types": "./src/contract/viewer-data.ts",
       "default": "./src/contract/viewer-data.ts"
+    },
+    "./project": {
+      "types": "./src/shell/project.ts",
+      "default": "./src/shell/project.ts"
     }
   },
   "scripts": {
     "build": "node scripts/build-app.mjs",
     "build:single": "node scripts/build-single.mjs"
+  },
+  "dependencies": {
+    "@covenant/core": "workspace:*",
+    "@covenant/layout": "workspace:*",
+    "@covenant/render": "workspace:*"
   },
   "devDependencies": {
     "esbuild": "^0.28.2"
