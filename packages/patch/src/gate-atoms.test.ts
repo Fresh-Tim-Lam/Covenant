@@ -352,11 +352,11 @@ describe("A 批 8/9：frame.set axis / order", () => {
 });
 
 describe("兼容：未支持的 op 仍被 gate/op 拒绝", () => {
-  it("views add / elements kind set 不在本批范围", () => {
+  it("views add 不在本批范围；元素 kind set 已由 gate-edit 支持", () => {
     expect(
       codes([{ op: "add", path: "/views/-", value: { id: "v.x", views: [] } }]),
     ).toContain("gate/op");
-    expect(codes([set("/elements/e.a/kind", "datastore")])).toContain("gate/op");
+    expect(codes([set("/elements/e.a/kind", "datastore")])).not.toContain("gate/op");
   });
 
   it("无 A 批 op 的补丁不触发新校验（批注补丁沿用原语义）", () => {

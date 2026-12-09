@@ -1059,7 +1059,7 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 只解析不写盘；路径必须是受支持的 annotations 操作
-    source_sha256: 59548c704d63311426e09810ab259cbdd89935477b19037fe0bfdab7fea3e76d
+    source_sha256: 6255846b59b00a0da7a43c11736d7268a0c4f96ed12c8d616305ba0af78a365e
   - file: packages/patch/src/gate-shape.ts
     f: gate 共用字段形状判定（label/frame 的 id/enum/结构）
     r:
@@ -1081,7 +1081,7 @@ entries:
       - packages/patch/src/gate-pipeline.ts
     s:
       - 形状非法不进 working doc
-    source_sha256: cdada122ee90daf3b5cba902a8bc1f3775cbb837c6c3ca32a86dab0693f1155c
+    source_sha256: be0baa6982e40df7b58fa88250ca75018cac26bd654af0657553221d0a5e617a
   - file: packages/patch/src/gate-pipeline.ts
     f: 合成 post-patch doc 后 validateL2/L3 差集镜像 gate/*
     r:
@@ -1102,7 +1102,7 @@ entries:
       - packages/patch/src/apply.ts
     s:
       - 返回 null 必须拒绝补丁不得静默跳过
-    source_sha256: 82472ac72e041b89f60c42b362c038f2ea021f43e0eaa1f8f8f81b38502b97b6
+    source_sha256: 19da7750128f0434dec868a6d9d71a7fa37c080ea6034390b8622fb5e6b609ad
   - file: packages/patch/src/gate.ts
     f: 补丁门禁：AI 信任边界 + labels/frame/relation 原子字段
     r:
@@ -1153,7 +1153,7 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 文本级编辑保注释；幂等性由 base_rev 与调用方校验
-    source_sha256: fda7cc6ad2b9f29c2e14c37939f235f97c4409ef6d70f9e452c684fc391e3fa7
+    source_sha256: b33eb45babcfa45da6e3592bf83e32e59943955193cd51f89449183f16d18a1b
   - file: packages/patch/src/audit.ts
     f: 写前审计（intent → rename → commit）
     r: []

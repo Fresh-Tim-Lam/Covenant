@@ -274,8 +274,8 @@ describe("跨 op / 兼容", () => {
     ).toEqual([]);
   });
 
-  it("未支持路径仍 gate/op（views add / 元素 kind set）", () => {
+  it("未支持路径仍 gate/op（views add）；元素 kind set 已支持", () => {
     expect(codes([{ op: "add", path: "/views/-", value: { id: "v.x", views: [] } }])).toContain("gate/op");
-    expect(codes([set("/elements/e.a/kind", "datastore")])).toContain("gate/op");
+    expect(codes([set("/elements/e.a/kind", "datastore")])).not.toContain("gate/op");
   });
 });

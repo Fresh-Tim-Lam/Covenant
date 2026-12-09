@@ -18,7 +18,7 @@ import { classifyOps, finding } from "./parse";
 import { replaceAnnotationBlocks } from "./text";
 import type { Patch } from "./parse";
 import { appendAnnotations, appendElements, appendRelations, applyStatusChanges, bumpRev, removeAnnotationBlocks, removeNamedBlocks } from "./text";
-import { appendFrames, appendLabels, replaceLabelBlock, setElementProp, setFrameMembers, setLabelField } from "./text-edit";
+import { appendFrames, appendLabels, replaceLabelBlock, setElementField, setElementProp, setFrameMembers, setLabelField } from "./text-edit";
 
 export interface ApplyOptions {
   /** 操作者标识，写入审计 */
@@ -121,6 +121,8 @@ export function applyPatch(
     classified.removes.length +
     classified.edits.length +
     classified.elementProps.length +
+    classified.elementFields.length +
+    classified.frameRemoves.length +
     classified.frameAdds.length +
     classified.frameMemberSets.length +
     classified.labelAdds.length +
@@ -167,6 +169,14 @@ export function applyPatch(
     const edited = setElementProp(next, set.id, set.key, set.value);
     if (edited === null) return editTextFailure(`/elements/${set.id}/props/${set.key}`);
     next = edited;
+  }
+  for (const set of classified.elementFields) {
+    const edited = setElementField(next, set.id, set.field, set.value);
+    if (edited === null) return editTextFailure(`/elements/${set.id}/${set.field}`);
+    next = edited;
+  }
+  if (classified.frameRemoves.length > 0) {
+    next = removeNamedBlocks(next, "frames", classified.frameRemoves);
   }
   if (classified.frameAdds.length > 0) {
     next = appendFrames(next, classified.frameAdds.map((op) => (op.value ?? {}) as Record<string, unknown>));

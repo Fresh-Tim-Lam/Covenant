@@ -85,7 +85,8 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 18 | M1b-2 侧栏分组/视图切换/27 图 | ✅ 已合并 | group.ts 复刻旧 docGroup；27 section/按钮/SVG；web 18 tests |
 | 19 | M1b-3 CLI build --web | ✅ 已合并 | 命令 build <目标> --web --out；新前端 27 图 887KB；默认 build 字节不变；676 全仓 |
 | 20 | M2 悬浮窗（W1-W12 + 跟随/避让增强） | ✅ 已合并 | windows.ts 拆分 6 文件；20 测试覆盖 W1-W12+跟随；697 全仓 |
-| 21 | M3a 声明驱动编辑器 | ✅ 已合并 | editor/ 6 文件（schema/validate/commands/form/ui/fixture）+ 13 测试；710 全仓；导出 patch 待 gate 补顶层字段 op |
+| 21 | M3a 声明驱动编辑器 | ✅ 已合并 | editor/ 6 文件（schema/validate/commands/form/ui/fixture）+ 13 测试；710 全仓 |
+| 22 | 补丁补缺口（元素顶层字段/类型变更/区域删除） | ✅ Lead 亲自动手（agent 额度不足） | gate-top.test.ts 12 测试；722 全仓；编辑器导出补丁可被 CLI 接受 |
 
 ## 7. 上下文压缩/中断恢复
 

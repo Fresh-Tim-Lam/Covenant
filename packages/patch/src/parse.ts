@@ -48,6 +48,8 @@ export const FRAME_FIELD_PATH = /^\/frames\/([^/]+)\/(parent|overlap|axis|order)
 export const FRAMES_ADD_PATH = "/frames/-";
 export const ELEMENT_PROPS_PATH = /^\/elements\/([^/]+)\/props\/([^/]*)$/;
 export const FRAME_MEMBERS_PATH = /^\/frames\/([^/]+)\/members$/;
+export const ELEMENT_FIELD_PATH = /^\/elements\/([^/]+)\/(name|summary|tech|kind)$/;
+export const FRAME_PATH = /^\/frames\/([^/]+)$/;
 export const LABEL_FIELD_PATH = /^\/labels\/([^/]+)\/(text|attach|anchor|offset|x|y)$/;
 
 /** JSON Pointer token 解码（~1 → /，~0 → ~） */
@@ -72,6 +74,12 @@ export interface FrameMemberSet {
   members: unknown;
 }
 
+export interface ElementFieldSet {
+  id: string;
+  field: string;
+  value: unknown;
+}
+
 export interface LabelFieldSet {
   id: string;
   field: string;
@@ -91,8 +99,10 @@ export function classifyOps(ops: PatchOp[]): {
   labelRemoves: string[];
   labelEdits: AnnotationEdit[];
   elementProps: ElementPropSet[];
+  elementFields: ElementFieldSet[];
   frameAdds: PatchOp[];
   frameMemberSets: FrameMemberSet[];
+  frameRemoves: string[];
   labelFieldSets: LabelFieldSet[];
   unknown: PatchOp[];
 } {
@@ -108,8 +118,10 @@ export function classifyOps(ops: PatchOp[]): {
   const labelRemoves: string[] = [];
   const labelEdits: AnnotationEdit[] = [];
   const elementProps: ElementPropSet[] = [];
+  const elementFields: ElementFieldSet[] = [];
   const frameAdds: PatchOp[] = [];
   const frameMemberSets: FrameMemberSet[] = [];
+  const frameRemoves: string[] = [];
   const labelFieldSets: LabelFieldSet[] = [];
   const unknown: PatchOp[] = [];
   for (const op of ops ?? []) {
@@ -136,6 +148,16 @@ export function classifyOps(ops: PatchOp[]): {
     const pm = ELEMENT_PROPS_PATH.exec(op.path ?? "");
     if (op.op === "replace" && pm) {
       elementProps.push({ id: pm[1]!, key: decodePointerToken(pm[2] ?? ""), value: op.value });
+      continue;
+    }
+    const ef = ELEMENT_FIELD_PATH.exec(op.path ?? "");
+    if (op.op === "replace" && ef) {
+      elementFields.push({ id: ef[1]!, field: ef[2]!, value: op.value });
+      continue;
+    }
+    const fr = FRAME_PATH.exec(op.path ?? "");
+    if (op.op === "remove" && fr) {
+      frameRemoves.push(fr[1]!);
       continue;
     }
     const fm = FRAME_MEMBERS_PATH.exec(op.path ?? "");
@@ -196,6 +218,8 @@ export function classifyOps(ops: PatchOp[]): {
     labelRemoves,
     labelEdits,
     elementProps,
+    elementFields,
+    frameRemoves,
     frameAdds,
     frameMemberSets,
     labelFieldSets,

@@ -140,6 +140,17 @@ function updateFlowMap(current: string, key: string, value: unknown): string | n
 }
 
 /** `replace /elements/<id>/props/<key>`：只在段内改 props，不动其他字段/注释 */
+/** 元素顶层字段（name/summary/tech/kind）的局部文本编辑；块状写法明确拒绝。 */
+export function setElementField(text: string, id: string, field: string, value: unknown): string | null {
+  const lines = text.split(/\r?\n/);
+  const block = findItemBlock(lines, "elements", id);
+  if (!block) return null;
+  const fieldIdx = findFieldLine(lines, block, new RegExp(`^    ${field}:`));
+  if (fieldIdx < 0) return null;
+  if (isBlockStyle(lines, fieldIdx)) return null;
+  lines[fieldIdx] = `    ${field}: ${JSON.stringify(value ?? "")}`;
+  return lines.join("\n");
+}
 export function setElementProp(text: string, id: string, key: string, value: unknown): string | null {
   const lines = text.split(/\r?\n/);
   const block = findItemBlock(lines, "elements", id);

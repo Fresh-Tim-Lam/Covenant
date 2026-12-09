@@ -15,18 +15,20 @@ import {
   FRAME_FIELDS,
   FRAME_ID,
   LABEL_FIELDS,
+  ROLE,
   withFrameField,
 } from "./gate-shape";
 import { atomFinding } from "./gate-mirror";
-import { ELEMENT_PROPS_PATH, FRAME_MEMBERS_PATH, FRAMES_ADD_PATH, LABEL_FIELD_PATH } from "./parse";
+import { ELEMENT_FIELD_PATH, ELEMENT_PROPS_PATH, FRAME_MEMBERS_PATH, FRAME_PATH, FRAMES_ADD_PATH, LABEL_FIELD_PATH } from "./parse";
 import type { PatchOp } from "./parse";
 
 /** 该 op 是否属于本模块负责的编辑 op（gate-pipeline 据此分派） */
 export function isEditOp(op: PatchOp): boolean {
   const path = op.path ?? "";
   if (op.op === "add" && path === FRAMES_ADD_PATH) return true;
+  if (op.op === "remove" && FRAME_PATH.test(path)) return true;
   if (op.op !== "replace") return false;
-  return ELEMENT_PROPS_PATH.test(path) || FRAME_MEMBERS_PATH.test(path) || LABEL_FIELD_PATH.test(path);
+  return ELEMENT_PROPS_PATH.test(path) || ELEMENT_FIELD_PATH.test(path) || FRAME_MEMBERS_PATH.test(path) || LABEL_FIELD_PATH.test(path);
 }
 
 function applyElementPropOp(
@@ -126,6 +128,58 @@ function applyLabelFieldOp(
   touched.add(id);
 }
 
+function applyElementFieldOp(
+  working: CovenantDoc,
+  op: PatchOp,
+  id: string,
+  field: string,
+  touched: Set<string>,
+  out: Finding[],
+): void {
+  const elements = working.elements ?? [];
+  const element = elements.find((e) => e.id === id);
+  if (!element) {
+    out.push(atomFinding("gate/element-exists", `元素 ${id} 不存在`));
+    return;
+  }
+  if (op.value === undefined) {
+    out.push(atomFinding("gate/element-field-value", `元素 ${field} 缺少 value`));
+    return;
+  }
+  if (field === "name" && (typeof op.value !== "string" || !op.value.trim())) {
+    out.push(atomFinding("gate/element-name", "元素 name 必须是非空字符串"));
+    return;
+  }
+  if ((field === "summary" || field === "tech") && typeof op.value !== "string" && !Array.isArray(op.value)) {
+    out.push(atomFinding("gate/element-field-type", `元素 ${field} 必须是字符串或字符串数组`));
+    return;
+  }
+  if (field === "kind" && (typeof op.value !== "string" || !ROLE.test(op.value))) {
+    out.push(atomFinding("gate/element-kind", "元素 kind 必须是 slug（小写字母/数字/连字符）"));
+    return;
+  }
+  working.elements = elements.map((e) => (e.id === id ? ({ ...e, [field]: op.value } as typeof e) : e));
+  touched.add(id);
+}
+
+function applyFrameRemoveOp(working: CovenantDoc, id: string, touched: Set<string>, out: Finding[]): void {
+  const frames = working.frames ?? [];
+  if (!frames.some((f) => f.id === id)) {
+    out.push(atomFinding("gate/frame-exists", `frame ${id} 不存在`));
+    return;
+  }
+  const usedByLabel = (working.labels ?? []).some((l) => l.attach?.kind === "frame" && l.attach.id === id);
+  const usedByAnn = (working.annotations ?? []).some((a) => {
+    const t = a.target as { kind?: string; id?: string } | undefined;
+    return t?.kind === "frame" && t?.id === id;
+  });
+  if (usedByLabel || usedByAnn) {
+    out.push(atomFinding("gate/frame-in-use", `frame ${id} 仍被标签或批注引用，先移除引用`));
+    return;
+  }
+  working.frames = frames.filter((f) => f.id !== id);
+  touched.add(id);
+}
 /** 把一个编辑 op 应用到 working doc（结构错误写入 out；未通过形状校验的改动不写入） */
 export function applyEditOp(working: CovenantDoc, op: PatchOp, touched: Set<string>, out: Finding[]): void {
   const path = op.path ?? "";
@@ -146,5 +200,15 @@ export function applyEditOp(working: CovenantDoc, op: PatchOp, touched: Set<stri
   const labelMatch = LABEL_FIELD_PATH.exec(path);
   if (labelMatch) {
     applyLabelFieldOp(working, op, labelMatch[1]!, labelMatch[2]!, touched, out);
+    return;
+  }
+  const fieldMatch = ELEMENT_FIELD_PATH.exec(path);
+  if (fieldMatch) {
+    applyElementFieldOp(working, op, fieldMatch[1]!, fieldMatch[2]!, touched, out);
+    return;
+  }
+  const frameMatch = FRAME_PATH.exec(path);
+  if (op.op === "remove" && frameMatch) {
+    applyFrameRemoveOp(working, frameMatch[1]!, touched, out);
   }
 }
