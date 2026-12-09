@@ -1,0 +1,26 @@
+{
+  "id": "S10",
+  "name": "选中元素后 hover 容器不抢工具栏 + 画笔包围框移动笔迹跟随",
+  "actor": "在分区里标注重点的设计师",
+  "goal": "选中元素后鼠标扫过容器空白不换工具栏目标；拖动画笔时画迹同步平移",
+  "preconditions": "示例画板已加载，存在 shape_a、section_1、paint_1",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertVisible", "selector": "#node-toolbar" },
+    { "action": "assertEval", "name": "工具栏钉在 shape_a", "script": "document.querySelector('#node-toolbar').dataset.target==='shape_a'", "equals": true },
+    { "action": "eval", "script": "window.__toolbarBefore={target:document.querySelector('#node-toolbar').dataset.target,top:document.querySelector('#node-toolbar').style.top}" },
+    { "action": "mouseMoveWorld", "world": { "x": 870, "y": 70 } },
+    { "action": "wait", "ms": 220 },
+    { "action": "assertEval", "name": "容器空白 hover 不抢已选中元素工具栏", "script": "(()=>{const tb=document.querySelector('#node-toolbar');return !tb.hidden && tb.dataset.target==='shape_a' && tb.style.top===window.__toolbarBefore.top;})()", "equals": true },
+    { "action": "screenshot", "name": "pinned-toolbar" },
+    { "action": "eval", "script": "window.__p0=JSON.parse(JSON.stringify(BR.data.get('paint_1')));" },
+    { "action": "dragSelector", "fromWorld": { "x": 180, "y": 632 }, "dx": 70, "dy": 40 },
+    { "action": "assertEval", "name": "画笔包围框与 lines 同步平移", "script": "(()=>{const p=BR.data.get('paint_1'),o=window.__p0;return p.x!==o.x && Math.abs((p.paint.lines[0].x-o.paint.lines[0].x)-(p.x-o.x))<2 && Math.abs((p.paint.lines[0].y-o.paint.lines[0].y)-(p.y-o.y))<2;})()", "equals": true },
+    { "action": "screenshot", "name": "pinned-toolbar-paint" }
+  ],
+  "expected": ["选中 shape_a 后工具栏显示在其上方", "鼠标移到分区空白 200ms 后工具栏目标仍是 shape_a、位置不跳", "拖动画笔节点后 paint.lines 与 x/y 等量平移"],
+  "passCriteria": "toolbar dataset.target=shape_a 且 top 不变；paint lines 位移与节点位移差<2px",
+  "evidence": ["evidence/S10/"]
+}

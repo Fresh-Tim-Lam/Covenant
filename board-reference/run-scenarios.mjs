@@ -52,6 +52,13 @@ async function runAction(page, step, shot) {
     case "fill": await page.locator(step.selector).first().fill(step.value, { timeout: 5000 }); break;
     case "key": await page.keyboard.press(step.key); break;
     case "mouseClick": { const p = await screenPoint(page, step.x, step.y); await page.mouse.click(p.x, p.y); break; }
+    case "mouseMove": { const p = await screenPoint(page, step.x, step.y); await page.mouse.move(p.x, p.y); break; }
+    case "mouseMoveWorld": { const p = await worldToClient(page, step.world); await page.mouse.move(p.x, p.y); break; }
+    case "rightClick": {
+      if (step.selector) await page.locator(step.selector).first().click({ button: "right", timeout: 5000 });
+      else { const p = await screenPoint(page, step.x, step.y); await page.mouse.click(p.x, p.y, { button: "right" }); }
+      break;
+    }
     case "mouseDrag": {
       const a = await screenPoint(page, step.from[0], step.from[1]);
       const b = await screenPoint(page, step.to[0], step.to[1]);

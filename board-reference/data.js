@@ -85,6 +85,12 @@
     if (type === "paint") {
       node.paint = { type: o.paintType || "highlight", lines: o.lines || [], width: o.paintWidth || (o.paintType === "marker" ? 6 : 18), color: o.color || (o.paintType === "marker" ? "#2563eb" : "#fbbf24") };
       node.style = baseStyle("transparent"); node.style.border_style = "none";
+      const pts = node.paint.lines;
+      if (pts.length) {
+        const xs = pts.map((p) => Number(p.x) || 0), ys = pts.map((p) => Number(p.y) || 0);
+        node.x = Math.min(...xs); node.y = Math.min(...ys);
+        node.width = Math.max(2, Math.max(...xs) - node.x); node.height = Math.max(2, Math.max(...ys) - node.y);
+      }
     }
     if (type === "connector") {
       node.connector = {
@@ -157,6 +163,15 @@
       }),
     };
     b.nodes.forEach((n, i) => { if (!n.z_index) n.z_index = i + 1; });
+    return migrateContainers(b);
+  }
+  function migrateContainers(b) {
+    const sections = b.nodes.filter((n) => n.type === "section");
+    for (const n of b.nodes) {
+      if (n.type === "section" || n.type === "connector" || n.type === "paint" || n.parent_id) continue;
+      const sec = sections.filter((s) => n.x + n.width / 2 >= s.x && n.x + n.width / 2 <= s.x + s.width && n.y + n.height / 2 >= s.y && n.y + n.height / 2 <= s.y + s.height).sort((a, c) => a.width * a.height - c.width * c.height)[0];
+      if (sec) { n.parent_id = sec.id; n.x -= sec.x; n.y -= sec.y; }
+    }
     return b;
   }
 
@@ -165,6 +180,23 @@
   function emit() { listeners.forEach((fn) => { try { fn(board); } catch (e) { console.error(e); } }); }
   function maxZ() { return board ? board.nodes.reduce((m, n) => Math.max(m, Number(n.z_index) || 0), 0) : 0; }
   function get(id) { return board && board.nodes.find((n) => n.id === id); }
+  function worldOf(node) {
+    let x = node.x, y = node.y, p = node.parent_id;
+    const seen = new Set([node.id]);
+    while (p && !seen.has(p)) {
+      const s = get(p); if (!s) break;
+      seen.add(p); x += s.x; y += s.y; p = s.parent_id;
+    }
+    return Object.assign({}, node, { x, y, parent_id: null });
+  }
+  function parentOffset(id) {
+    const n = get(id); const p = n && n.parent_id ? get(n.parent_id) : null;
+    return p ? { x: worldOf(p).x, y: worldOf(p).y } : { x: 0, y: 0 };
+  }
+  function sectionAt(x, y, excludeId) {
+    if (!board) return null;
+    return board.nodes.filter((n) => n.type === "section" && n.id !== excludeId && x >= worldOf(n).x && x <= worldOf(n).x + n.width && y >= worldOf(n).y && y <= worldOf(n).y + n.height).sort((a, b) => a.width * a.height - b.width * b.height)[0] || null;
+  }
   function add(node) { board.nodes.push(node); emit(); return node; }
   function update(id, patch) {
     const n = get(id); if (!n) return null;
@@ -172,17 +204,31 @@
     if (patch.text && typeof patch.text === "string") n.text = Object.assign({}, n.text, { text: patch.text });
     emit(); return n;
   }
-  function remove(id) { board.nodes = board.nodes.filter((n) => n.id !== id); board.nodes.forEach((n) => { if (n.connector) ["start", "end"].forEach((k) => { const at = n.connector[k] && n.connector[k].attached_object; if (at && at.id === id) delete n.connector[k].attached_object; }); }); emit(); }
+  function remove(id) {
+    if (!board) return;
+    const doomed = new Set([id]);
+    let grew = true;
+    while (grew) {
+      grew = false;
+      board.nodes.forEach((n) => { if (n.parent_id && doomed.has(n.parent_id) && !doomed.has(n.id)) { doomed.add(n.id); grew = true; } });
+    }
+    board.nodes.filter((n) => n.type === "connector").forEach((c) => {
+      const ends = c.connector ? ["start", "end"] : [];
+      if (ends.some((k) => c.connector[k] && c.connector[k].attached_object && doomed.has(c.connector[k].attached_object.id))) doomed.add(c.id);
+    });
+    board.nodes = board.nodes.filter((n) => !doomed.has(n.id));
+    emit();
+  }
   function load(b) { board = normalize(b); save(); emit(); return board; }
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(board)); } catch (e) { console.warn("localStorage 写入失败", e); } }
   function importJSON(text) { return load(JSON.parse(text)); }
   function exportJSON() { return JSON.stringify(board, null, 2); }
-  function createDefault() { board = sampleBoard(); save(); return board; }
+  function createDefault() { board = normalize(sampleBoard()); save(); return board; }
   function boot() {
     let raw = null;
     try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) { raw = null; }
-    if (raw) { try { board = normalize(JSON.parse(raw)); } catch (e) { board = sampleBoard(); } }
-    else board = sampleBoard();
+    if (raw) { try { board = normalize(JSON.parse(raw)); } catch (e) { board = normalize(sampleBoard()); } }
+    else board = normalize(sampleBoard());
     return board;
   }
   function subscribe(fn) { listeners.push(fn); return () => { listeners = listeners.filter((x) => x !== fn); }; }
@@ -195,7 +241,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

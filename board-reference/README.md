@@ -11,10 +11,10 @@
 
 ```bash
 node board-reference/build-single.mjs
-# 产物：board-reference/dist/board.html（77 KB，CSS/JS 全内联，可直接发给别人打开）
+# 产物：board-reference/dist/board.html（79 KB，CSS/JS 全内联，可直接发给别人打开）
 ```
 
-无需安装任何 npm 依赖；应用是 5 个经典脚本 + 1 个 CSS，无框架、无网络请求。
+无需安装任何 npm 依赖；应用是 6 个经典脚本 + 1 个 CSS，无框架、无网络请求。
 
 > 技术选择：页面运行时是零依赖纯 JavaScript（ES2020 classic scripts，双击即用），未引入 TS 构建链；若后续并入 Covenant 再迁 TS。`run-scenarios.mjs` 复用仓库已有的 `playwright-core`，只用于本地验收，不进入页面运行时。
 
@@ -26,12 +26,13 @@ node board-reference/build-single.mjs
 | 视口 | 滚轮以指针为中心缩放 0.2–4；空格+拖拽 / 中键平移；100%/适合按钮 |
 | 选择 | 左键空白拖拽蓝色框选；Shift 加选；Esc 取消选中/退出放置；点空白取消 |
 | 基础图形 7 种 | `rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`（`composite_shape.type`） |
-| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（title/fill/边框） |
+| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：子节点 parent_id + 相对坐标，移动分区跟随，删除级联） |
 | 连线 | 选中元素后从四边连接点拖到目标元素吸附；`straight` / `right_angled_polyline` / `polyline` / `curve`；14 种 `arrow_style`（`connector.arrow_style`） |
-| 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点 |
+| 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点；移动/缩放时 lines 同步 |
 | 节点编辑 | 拖动、四角缩放、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
 | 元素列表 | 按基础图形 / 文字便签 / 连线分区 / 画笔分组；搜索；点击选中；从类型列表点击后落点放置，或拖拽到画布 |
-| 悬浮工具栏 | hover 显示、点击固定、点空白/Esc 消失；编辑/锁定/置顶/置底/复制/删除（锁定删除会拒绝） |
+| 悬浮工具栏 | hover 显示、点击固定、点空白/Esc 消失；选中元素后 hover 容器空白不抢工具栏；编辑/锁定/置顶/置底/复制/删除 |
+| 右键菜单 | 空白：粘贴/全选/适合视图/网格；元素：编辑/复制/锁定/置顶/置底/删除；连线：箭头样式/走线/删除；支持子菜单、Esc/点外关闭、方向键/Enter |
 | 数据 | localStorage 自动保存（`covenant.board-reference.v1`）；JSON 导入/导出；`window.BoardReference` 给 agent/人写入，见 [API.md](API.md) |
 | 撤销/重做 | 粗粒度快照（拖动完成后 260ms 入栈）；Ctrl+Z / Ctrl+Shift+Z；最多 40 步 |
 
@@ -51,14 +52,15 @@ node board-reference/build-single.mjs
 
 ## 场景剧本（真实 Edge）
 
-`scenarios/*.json` 是 8 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
+`scenarios/*.json` 是 12 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
 
 ```bash
-node board-reference/run-scenarios.mjs            # 8/8 pass
+node board-reference/run-scenarios.mjs            # 12/12 pass
 node board-reference/run-scenarios.mjs --only S4  # 单场景
+node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临时证据，不覆盖 evidence/
 ```
 
-结果：**8/8 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+结果：**12/12 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
 
 | ID | 场景 | 流类型 |
 |---|---|---|
@@ -70,6 +72,10 @@ node board-reference/run-scenarios.mjs --only S4  # 单场景
 | S6 | 马克笔手绘批注 | 正常 |
 | S7 | 锁定节点阻止删除/拖动 | 异常 |
 | S8 | 缩放、框选、刷新持久化 | 边界 |
+| S9 | 分区真容器：拖动跟随 + 删除级联 | 正常 |
+| S10 | 选中元素后 hover 容器不抢工具栏 + 画笔 lines 跟随 | 正常 |
+| S11 | 右键菜单：空白/元素/连线 + 子菜单 + Esc | 正常 |
+| S12 | 元素/连线右键菜单键盘导航（箭头键/Enter/Esc/←） | 正常 |
 
 > 真实浏览器剧本已绿，但**手感/视觉审美仍需用户 L6 人验**；jsdom 不参与本参照实现。
 
@@ -90,6 +96,6 @@ node board-reference/run-scenarios.mjs --only S4  # 单场景
 - `ui.js`：类型/元素列表、悬浮工具栏、文字编辑、导入导出
 - `app.js`：启动、全局 API、撤销/重做
 - `API.md`：节点 JSON + `window.BoardReference` 写入接口
-- `scenarios/` + `run-scenarios.mjs`：8 条真实浏览器场景
+- `scenarios/` + `run-scenarios.mjs`：12 条真实浏览器场景
 - `evidence/`：截图与 `report.json`
 - `build-single.mjs`：一键内联单文件

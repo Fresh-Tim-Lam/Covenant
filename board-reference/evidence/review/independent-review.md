@@ -1,66 +1,56 @@
-# 独立评审报告：飞书画板参照实现第一批（最终复验）
+# 独立评审报告：飞书画板参照实现（第三批复验：D5 右键菜单键盘导航）
 
-> 评审人：scenario-tester（专职场景测试人员）｜依据 `docs/audits/interaction/scenario-testing-standard.md`
-> 初评 2026-12-09 16:51（结论 FAIL）；**最终复验 2026-12-09 17:4x（结论 PASS）**。
-> 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手，无并发改 evidence。
+> 评审人：scenario-tester｜依据 `docs/audits/interaction/scenario-testing-standard.md`
+> 历史：第一批初评 FAIL → 第一批复验 PASS（8/8）→ 第二批 FAIL（D5 右键菜单键盘）→ **本批复验 PASS（12/12）**。
+> 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手，无并发写。
 
-## 一、最终结论：**PASS**
+## 一、结论：**PASS**（D5 已关闭，无阻塞缺陷）
 
-- 独立取证目录（我自己跑出来的，未覆盖任何他人证据）：
-  - `board-reference/evidence/review/retake-2026-12-09/report.json` + `S1..S8/`
-  - `board-reference/evidence/review/retake-2026-12-09-run2/report.json` + `S1..S8/`
-- 两次独立运行均 **8/8 passed**：S1 6 / S2 26 / S3 8 / S4 6 / S5 14 / S6 5 / S7 16 / S8 13（合计 **94 步**；S2 因新增可见性断言由 24→26 步）。所有场景 `pageErrors=0`，我的取证目录内**没有任何 `-failure.png`**。
-- 初评的 4 个缺陷中，产品缺陷 D1/D2/D4 已修复并经我独立验证；D3 是上一轮过程性问题（证据被并发清理），本轮开发者停手后不再发生，不作为本批放行阻塞项。
+- 独立取证（两次，未覆盖他人证据）：
+  - `board-reference/evidence/review/retake3-2026-12-09/report.json` + `S1..S12/`
+  - `board-reference/evidence/review/retake3-2026-12-09-b/report.json` + `S1..S12/`
+- 两次均 **12/12 passed / 198 步**：S1 6 / S2 26 / S3 8 / S4 6 / S5 14 / S6 5 / S7 16 / S8 13 / S9 11 / S10 13 / S11 41 / S12 39；两轮 `pageErrors` 合计 **0**，我的取证目录内无 `-failure.png`。
+- 记录偏差（非缺陷）：开发者声明"191 步"，实测报告为 **198 步**（S11 41 + S12 39 + 其余 118）。仅计数口径不一致，场景与断言均通过。
 
-## 二、初评缺陷闭环
+## 二、D5 真实键盘事件复验（不只看 S12 绿）
 
-| 初评缺陷 | 开发者修复声明 | 我的独立验证 | 结论 |
-|---|---|---|---|
-| D1（高）双击编辑失效、S5 换工具栏路径冒充 | `onDbl` 在 target=svg/none 时用坐标 + 节点 bbox 反向命中，按 z 取顶层；S5 改回真实 dblclick | 只读探针三种节点全部弹框且绑定正确 id；S5 报告动作序列含两次 `dblclick` | **已关闭** |
-| D2（中）S2 新节点被视口裁切却只数节点 | 新增"10 新节点屏幕包围盒都在 stage 内"断言 | S2 26 步含该 `assertEval`；终局截图 10 个新节点均在画布内可见 | **已关闭** |
-| D4（低）编辑后文字断行成碎词 | 单行断言 + 渲染修复 | S5 `tspan.length===1` 断言通过；终局截图标题"流程评审 · Board Reference"单行完整 | **已关闭** |
-| D3（中）评审中失败痕迹被删、报告被重写 | 本轮开发者停手，用 `--out` 取证 | 我的两个 `retake-*` 目录独立完整，无并发写入 | **不再阻塞**（过程留痕见初评记录） |
+脚本：`board-reference/evidence/review/probe-d5-keyboard.mjs`；留证：`board-reference/evidence/review/probe-d5-keyboard-result.json`。
 
-## 三、双击只读探针结果（task-83 主证据）
-
-脚本：`board-reference/evidence/review/probe-dblclick.mjs`；输出留存：`board-reference/evidence/review/probe-dblclick-result.json`。
-
-```json
-{"probe":"task-83-dblclick-edit","results":[
- {"id":"text_title","beforeOpen":false,"afterOpen":true,"boundId":"text_title","input":"飞书画板 · 核心能力参照","dblEvent":{"count":1,"target":"svg/none"}},
- {"id":"shape_a","beforeOpen":false,"afterOpen":true,"boundId":"shape_a","input":"需求澄清","dblEvent":{"count":1,"target":"svg/none"}},
- {"id":"note_edit","beforeOpen":false,"afterOpen":true,"boundId":"note_edit","input":"便签初始","dblEvent":{"count":1,"target":"svg/none"}}
-]}
-```
-
-文字节点、基础图形、便签三种类型双击后编辑框均从隐藏变可见，`data-node-id` 与填入值都正确。注意 `dblEvent.target` 仍是 `svg/none`——说明修复不是让 dblclick 归位到节点，而是靠 `canvas.js` 的坐标 + bbox 反向命中兜底；功能结果正确，机制与"双击命中节点"不同，后续若节点重叠/旋转需要再测。
-
-## 四、剧本目标/步骤一致性复查
-
-| 场景 | 目标 vs 步骤 | 判定 |
+| 检查 | 实测结果 | 结论 |
 |---|---|---|
-| S3 | 目标"拖到新位置 + 东南角手柄放大"；步骤 = 选中 → dragSelector 移动 → 拖 se 手柄 → 两个 assertEval | 一致 |
-| S5 | 目标"直接双击文字/便签弹框、保存后文字完整可读"；步骤 = `dblclick` text_title → assertVisible → fill → save → 单行断言 → `dblclick` note_edit → 同样流程 | **已一致**（初评不一致已修） |
-| S7 | 目标"锁定后拖拽/删除被阻止、解锁后可删"；步骤覆盖锁定、位置不变、删除拒绝、toast、解锁后删除 | 一致 |
-| S8 | 目标"缩放后框选多节点、追加并刷新保留"；步骤覆盖 wheel→scale 断言→marquee→selection 断言→Esc→addNode→reload→persist 断言 | 一致 |
-| S2（附带） | 目标补了"并在视口内可见"；步骤补了 `__beforeIds` 与 10 节点屏幕 bbox 断言 | 一致 |
+| 元素右键 → `↓↓` | shape_a 坐标始终 **(40,120)**；菜单保持 open；焦点 edit→copy→lock，全程 `focusInMenu=true` | **修复** |
+| 元素 `Enter` | 焦点在 lock 时按 Enter → `locked=true`，菜单关闭，坐标仍 (40,120) | **修复** |
+| 连线右键 → `↓/↑` | conn_1 坐标始终 **(80,80)**；焦点 arrow→flow→arrow，菜单保持 open | **修复** |
+| 连线 `→` 开子菜单 | 子菜单 open，焦点 `a:none`（在 `#cvn-context-sub` 内） | **修复** |
+| 子菜单 `↓↓` + `Enter` | 焦点 `a:empty_triangle_arrow` → Enter 后 `arrow_style=empty_triangle_arrow`，菜单关闭，连线坐标不变 | **修复** |
+| 子菜单 `←` 回父 | 子菜单消失、父菜单仍 open、焦点回到 `arrow` | **修复** |
+| `Esc` | 菜单与子菜单均关闭 | **修复** |
+| 数据变更不自动关菜单 | 菜单 open 时 `BR.data.update(...)`，菜单仍在 | **修复**（subscribe 已移除） |
+| S11 新增"有选中时开空白菜单" | 先 selectOnly(shape_a) 再空白右键 → ArrowDown：shape_a y 不变、菜单 open、焦点在菜单内 | **修复** |
+| 点外关闭（回归） | 点顶栏后菜单关闭 | 保持 |
+| 其它声明按键 | `End`→末项 delete、`Home`→首项 edit、`Tab`→下一项且焦点仍在菜单、`Space`→激活当前项并关闭菜单 | 全部可用 |
 
-## 五、肉眼期望抽查（read_image）
+## 三、剧本核对
 
-- `retake-2026-12-09/S1/06-shell-fullcanvas.png`：点阵画布铺满左栏右侧与顶栏下方全部区域，无白卡片。
-- `retake-2026-12-09/S2/26-core-nodes-visible.png`：7 图形 + 文字 + 便签 + 分区共 10 个新节点全部落在画布可视区内；有相互重叠但无被视口裁切。
-- `retake-2026-12-09/S5/14-text-sticky-edit.png`：标题"流程评审 · Board Reference"单行完整不再断词；便签"便签：评审前确认范围"可读。
-- `retake-2026-12-09/S8/13-zoom-marquee-reload.png`：刷新后 persist_node 仍在（53% 缩放下可见）。
+- S12（`12-context-keyboard.json`）：目标"↑↓ 只移焦点不移节点、Enter 执行、← 返回父菜单、Esc 关闭"，步骤逐项覆盖焦点键名、坐标不变、字段变化、菜单开闭，**目标与步骤一致、断言可判定**。
+- S11（`11-context-menus.json`）：新增 L10–L15 用例——"有选中时开空白菜单 + 方向键不移动节点"，正是上一批 D5 的漏测点；已补齐并通过。
+- 截图抽查 `retake3-2026-12-09/S12/28-context-keyboard-submenu.png`：连线右键菜单与箭头子菜单同时可见，当前项"三角形箭头"带勾选、焦点在首项，肉眼期望成立。
 
-## 六、剩余提示（非阻塞，下一批注意）
+## 四、剩余提示（非阻塞）
 
-1. 双击修复靠 bbox 反向命中 + z 排序，当前场景未覆盖**重叠节点双击**与**旋转节点双击**；若下一批涉及，需新增场景。
-2. `OPEN-QUESTIONS.md` 六问仍未裁决：Q1/Q2/Q3/Q4 相关下一批场景写不出确定期望（只能判"未判定"）；Q5/Q6 断言按实现写死，参照若有差异会出现"本地绿但参照错"。这是下一批的测试风险，不影响本批 PASS。
-3. 本批 Pass 仍不等于用户 L6 真实手感/审美点检；按规范 §4.4，CSS 手感、pointer capture、触控需用户确认。
+1. 本批未新增产品能力，仅修 D5；第一批的双击坐标 bbox 兜底、容器/画笔/右键的既有实现沿用，重叠/旋转节点双击仍未覆盖。
+2. `OPEN-QUESTIONS.md` 六问仍未裁决，下一批 Q1/Q2/Q3/Q4 相关场景仍只能判"未判定"。
+3. 本批 PASS 不替代用户 L6 真实手感/审美点检（CSS 手感、pointer capture、触控）。
 
-## 七、复现命令
+## 五、复现命令与证据路径
 
 ```
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake-2026-12-09
-node board-reference/evidence/review/probe-dblclick.mjs
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake3-2026-12-09
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake3-2026-12-09-b
+node board-reference/evidence/review/probe-d5-keyboard.mjs
 ```
+
+- 剧本：`board-reference/scenarios/11-context-menus.json`、`12-context-keyboard.json`
+- 探针输出：`board-reference/evidence/review/probe-d5-keyboard-result.json`
+
+**放行建议：可以放行本批**（无阻塞缺陷）。剩余为下一批范围与用户验收事项。

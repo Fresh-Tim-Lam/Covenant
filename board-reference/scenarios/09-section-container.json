@@ -1,0 +1,24 @@
+{
+  "id": "S9",
+  "name": "分区真容器：拖动跟随与删除级联",
+  "actor": "维护方案分区的架构负责人",
+  "goal": "拖动分区时内部元素跟随移动；删除分区时子元素一并删除",
+  "preconditions": "示例画板已加载，shape_a 位于 section_1 内",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__s0=BR.data.worldOf(BR.data.get('section_1'));window.__c0=BR.data.worldOf(BR.data.get('shape_a'))" },
+    { "action": "assertEval", "name": "子节点已归属分区且坐标为相对坐标", "script": "BR.data.get('shape_a').parent_id==='section_1' && BR.data.get('shape_a').x===40 && BR.data.get('shape_a').y===120", "equals": true },
+    { "action": "dragSelector", "fromWorld": { "x": 80, "y": 55 }, "dx": 120, "dy": 60 },
+    { "action": "assertEval", "name": "分区拖动后子节点同步世界位移", "script": "(()=>{const s=BR.data.worldOf(BR.data.get('section_1')),c=BR.data.worldOf(BR.data.get('shape_a'));return Math.abs((s.x-window.__s0.x)-(c.x-window.__c0.x))<1 && Math.abs((s.y-window.__s0.y)-(c.y-window.__c0.y))<1 && s.x!==window.__s0.x;})()", "equals": true },
+    { "action": "assertEval", "name": "子节点相对坐标未被拖动改写", "script": "BR.data.get('shape_a').x===40 && BR.data.get('shape_a').y===120", "equals": true },
+    { "action": "screenshot", "name": "section-dragged" },
+    { "action": "eval", "script": "BR.canvas.selectOnly('section_1')" },
+    { "action": "key", "key": "Delete" },
+    { "action": "assertEval", "name": "删除分区级联删除子节点", "script": "BR.data.get('section_1')===undefined && BR.data.get('shape_a')===undefined", "equals": true },
+    { "action": "screenshot", "name": "section-container" }
+  ],
+  "expected": ["子节点 parent_id 指向 section，x/y 为相对分区坐标", "拖动分区时子节点世界坐标等量跟随、相对坐标不变", "Delete 分区后子节点一并消失"],
+  "passCriteria": "拖动位移差<1px、相对坐标不变、删除后 section 与 child 均为 undefined；截图可见拖动前后布局",
+  "evidence": ["evidence/S9/"]
+}

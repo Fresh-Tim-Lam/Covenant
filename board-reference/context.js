@@ -1,0 +1,157 @@
+/* 右键菜单：空白 / 元素 / 连线；原生 contextmenu + 轻量 DOM。 */
+(function () {
+  "use strict";
+  const BR = (window.BR = window.BR || {});
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  let wrap, menu = null, submenu = null, target = null, point = { x: 0, y: 0 }, clipboard = null, gridOn = true;
+  const ARROWS = () => BR.data.ARROWS;
+  const FLOWS = () => BR.data.FLOWS;
+  function mount(wrapEl) {
+    wrap = wrapEl;
+    document.addEventListener("pointerdown", (e) => { if (menu && !menu.contains(e.target) && !submenu?.contains(e.target)) close(); }, true);
+    document.addEventListener("keydown", onKey);
+    wrap.addEventListener("contextmenu", onContext);
+  }
+  function onContext(ev) {
+    ev.preventDefault();
+    const r = wrap.getBoundingClientRect();
+    point = { x: ev.clientX - r.left, y: ev.clientY - r.top };
+    const el = ev.target.closest && ev.target.closest("[data-node-id]");
+    const n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
+    target = n;
+    if (n) {
+      if (!BR.state.selection.has(n.id)) BR.canvas.selectOnly(n.id);
+      BR.ui.hideToolbar();
+    }
+    open(n);
+  }
+  function open(n) {
+    close();
+    menu = document.createElement("div");
+    menu.id = "cvn-context";
+    menu.setAttribute("role", "menu");
+    menu.setAttribute("aria-label", n ? `元素操作 ${n.id}` : "画布操作");
+    const items = n ? (n.type === "connector" ? connectorItems(n) : elementItems(n)) : blankItems();
+    menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${esc(it.label)}${it.sub ? '<span class="cvn-ctx-arrow" aria-hidden="true">›</span>' : ""}</button>`).join("");
+    wrap.appendChild(menu);
+    const rect = menu.getBoundingClientRect();
+    menu.style.left = `${Math.max(6, Math.min(wrap.clientWidth - rect.width - 6, point.x))}px`;
+    menu.style.top = `${Math.max(6, Math.min(wrap.clientHeight - rect.height - 6, point.y))}px`;
+    menu.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", (e) => onItem(b.dataset.key, e));
+      b.addEventListener("pointerenter", () => { if (b.dataset.sub) openSub(b.dataset.sub); else closeSub(); });
+    });
+    menu.addEventListener("keydown", onMenuKey);
+    menu.querySelector("button")?.focus({ preventScroll: true });
+  }
+  function blankItems() {
+    return [
+      { key: "paste", label: "粘贴" }, { key: "selectAll", label: "全选" },
+      { sep: true }, { key: "fit", label: "适合视图" }, { key: "grid", label: `网格：${gridOn ? "开" : "关"}` },
+    ];
+  }
+  function elementItems(n) {
+    return [
+      { key: "edit", label: "编辑" }, { key: "copy", label: "复制" },
+      { sep: true }, { key: "lock", label: n.locked ? "解锁" : "锁定" },
+      { key: "front", label: "置顶" }, { key: "back", label: "置底" },
+      { sep: true }, { key: "delete", label: "删除" },
+    ];
+  }
+  function connectorItems(n) {
+    return [
+      { key: "arrow", label: `箭头样式：${arrowLabel(n.connector?.arrow_style)}`, sub: "arrow" },
+      { key: "flow", label: `走线：${flowLabel(n.connector?.shape)}`, sub: "flow" },
+      { sep: true }, { key: "copy", label: "复制" }, { key: "delete", label: "删除" },
+    ];
+  }
+  function arrowLabel(id) { return (ARROWS().find((a) => a.id === (id || "none")) || ARROWS()[0]).label; }
+  function flowLabel(id) { return (FLOWS().find((f) => f.id === (id || "straight")) || FLOWS()[0]).label; }
+  function onItem(key, ev) {
+    ev.preventDefault();
+    const n = target;
+    if (key === "paste") { paste(); return close(); }
+    if (key === "selectAll") { BR.state.selection = new Set(BR.data.board.nodes.filter((x) => x.type !== "section").map((x) => x.id)); BR.render.draw(); return close(); }
+    if (key === "fit") { BR.canvas.fit(); return close(); }
+    if (key === "grid") { gridOn = !gridOn; wrap.classList.toggle("cvn-no-grid", !gridOn); return close(); }
+    if (!n) return close();
+    if (key === "edit") { BR.ui.editText(n.id); return close(); }
+    if (key === "copy") { clipboard = JSON.parse(JSON.stringify(n)); BR.ui.status(`已复制 ${n.id}`); return close(); }
+    if (key === "lock") { if (n.locked && n.type === "section") {} BR.data.update(n.id, { locked: !n.locked }); BR.data.save(); BR.render.draw(); return close(); }
+    if (key === "front" || key === "back") { BR.data.update(n.id, { z_index: key === "front" ? BR.data.maxZ() + 1 : -1 }); BR.data.save(); BR.render.draw(); return close(); }
+    if (key === "delete") { if (n.locked) { BR.ui.toast("锁定节点不能删除"); return close(); } BR.data.remove(n.id); BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); return close(); }
+    if (key === "arrow" || key === "flow") { openSub(key); return; }
+  }
+  function openSub(kind) {
+    closeSub();
+    const n = target; if (!n) return;
+    submenu = document.createElement("div");
+    submenu.id = "cvn-context-sub";
+    submenu.setAttribute("role", "menu");
+    submenu.setAttribute("aria-label", kind === "arrow" ? "箭头样式" : "走线样式");
+    const list = kind === "arrow" ? ARROWS().map((a) => ({ key: `a:${a.id}`, label: `${arrowLabel(n.connector?.arrow_style) === a.label ? "✓ " : ""}${a.label}` })) : FLOWS().map((f) => ({ key: `f:${f.id}`, label: `${flowLabel(n.connector?.shape) === f.label ? "✓ " : ""}${f.label}` }));
+    submenu.innerHTML = list.map((it) => `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}">${esc(it.label)}</button>`).join("");
+    menu.appendChild(submenu);
+    const mr = menu.getBoundingClientRect(), sr = submenu.getBoundingClientRect();
+    const left = mr.right + sr.width > wrap.clientWidth ? -sr.width - 2 : mr.width - 4;
+    submenu.style.left = `${left}px`;
+    submenu.style.top = `${kind === "arrow" ? 0 : 36}px`;
+    submenu.querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+      const v = b.dataset.key.slice(2);
+      if (kind === "arrow") BR.data.update(n.id, { connector: Object.assign({}, n.connector, { arrow_style: v }) });
+      else BR.data.update(n.id, { connector: Object.assign({}, n.connector, { shape: v }) });
+      BR.data.save(); BR.render.draw(); close();
+    }));
+    submenu.addEventListener("keydown", onSubKey);
+    submenu.querySelector("button")?.focus({ preventScroll: true });
+  }
+  function closeSub() { submenu?.remove(); submenu = null; }
+  function close() { closeSub(); menu?.remove(); menu = null; }
+  function onMenuKey(ev) {
+    const handled = ["ArrowDown", "ArrowUp", "Home", "End", "ArrowRight", "ArrowLeft", "Escape", "Enter", " ", "Tab"];
+    if (!handled.includes(ev.key)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const items = [...menu.querySelectorAll(":scope > button")];
+    const i = items.indexOf(document.activeElement);
+    if (ev.key === "ArrowDown") items[(i + 1) % items.length]?.focus();
+    else if (ev.key === "ArrowUp") items[(i - 1 + items.length) % items.length]?.focus();
+    else if (ev.key === "Home") items[0]?.focus();
+    else if (ev.key === "End") items[items.length - 1]?.focus();
+    else if (ev.key === "ArrowRight" && items[i]?.dataset.sub) openSub(items[i].dataset.sub);
+    else if (ev.key === "ArrowLeft") { closeSub(); items[i]?.focus(); }
+    else if (ev.key === "Enter" || ev.key === " ") items[i]?.click();
+    else if (ev.key === "Tab") items[(i + (ev.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+    else if (ev.key === "Escape") close();
+  }
+  function onSubKey(ev) {
+    const handled = ["ArrowDown", "ArrowUp", "Home", "End", "ArrowLeft", "Escape", "Enter", " ", "Tab"];
+    if (!handled.includes(ev.key)) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const items = [...submenu.querySelectorAll("button")];
+    const i = items.indexOf(document.activeElement);
+    if (ev.key === "ArrowDown") items[(i + 1) % items.length]?.focus();
+    else if (ev.key === "ArrowUp") items[(i - 1 + items.length) % items.length]?.focus();
+    else if (ev.key === "Home") items[0]?.focus();
+    else if (ev.key === "End") items[items.length - 1]?.focus();
+    else if (ev.key === "ArrowLeft") { closeSub(); menu?.querySelector("button[data-sub]")?.focus(); }
+    else if (ev.key === "Enter" || ev.key === " ") items[i]?.click();
+    else if (ev.key === "Tab") items[(i + (ev.shiftKey ? -1 : 1) + items.length) % items.length]?.focus();
+    else if (ev.key === "Escape") close();
+  }
+  function onKey(ev) {
+    if (ev.key !== "Escape" || !menu) return;
+    ev.preventDefault(); ev.stopPropagation(); close();
+  }
+  function paste() {
+    if (!clipboard) { BR.ui.toast("剪贴板为空"); return; }
+    const n = JSON.parse(JSON.stringify(clipboard));
+    const wx = (point.x - BR.view.state.tx) / BR.view.state.scale, wy = (point.y - BR.view.state.ty) / BR.view.state.scale;
+    n.id = BR.data.uid(n.type); n.x = Math.round(wx); n.y = Math.round(wy);
+    if (n.connector) { n.connector.start = { position: { x: n.x, y: n.y } }; n.connector.end = { position: { x: n.x + 160, y: n.y + 80 } }; }
+    const sec = BR.data.sectionAt(wx, wy);
+    if (sec) { const sw = BR.data.worldOf(sec); n.parent_id = sec.id; n.x -= sw.x; n.y -= sw.y; } else delete n.parent_id;
+    n.z_index = BR.data.maxZ() + 1;
+    BR.data.add(n); BR.data.save(); BR.canvas.selectOnly(n.id); BR.render.draw(); BR.ui.status("已粘贴");
+  }
+  BR.context = { mount, close };
+})();

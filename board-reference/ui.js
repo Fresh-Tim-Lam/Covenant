@@ -74,9 +74,11 @@
       const el = ev.target.closest && ev.target.closest("[data-node-id]");
       if (!el) return;
       if (pinned) return;
+      const id = el.getAttribute("data-node-id");
+      const n = BR.data.get(id);
+      if (n && n.type === "section" && BR.state.selection.size) return;
       clearTimeout(hideTimer);
       clearTimeout(hoverTimer);
-      const id = el.getAttribute("data-node-id");
       hoverTimer = window.setTimeout(() => showToolbar(id, false), 120);
     });
     els.stage.addEventListener("pointerout", (ev) => {
@@ -120,6 +122,7 @@
     toolbarTarget = id;
     pinned = !!pin;
     els.toolbar.hidden = false;
+    els.toolbar.dataset.target = id;
     els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint" || n.type === "connector";
     els.toolbar.querySelector('[data-action="lock"]').textContent = n.locked ? "🔓" : "🔒";
     els.toolbar.querySelector('[data-action="lock"]').setAttribute("aria-label", n.locked ? "解锁" : "锁定");
@@ -128,7 +131,8 @@
   }
   function positionToolbar(n) {
     if (!n) return;
-    let b = { x: n.x, y: n.y, w: n.width, h: n.height };
+    const wb = BR.data.worldOf(n);
+    let b = { x: wb.x, y: wb.y, w: n.width, h: n.height };
     if (n.type === "connector") {
       const g = BR.render.connectorGeometry(n, BR.data.board);
       b = { x: Math.min(g.s.x, g.e.x), y: Math.min(g.s.y, g.e.y), w: Math.abs(g.e.x - g.s.x) || 1, h: Math.abs(g.e.y - g.s.y) || 1 };
@@ -145,7 +149,7 @@
     els.toolbar.style.transformOrigin = `${Math.max(0, Math.min(w, (bs.x + be.x) / 2 - left))}px bottom`;
   }
   function hideToolbar() {
-    els.toolbar.hidden = true; toolbarTarget = null; pinned = false;
+    els.toolbar.hidden = true; toolbarTarget = null; pinned = false; delete els.toolbar.dataset.target;
   }
   function showToolbarForSelection() {
     const ids = [...BR.state.selection];
@@ -185,13 +189,8 @@
     if (action === "duplicate") { BR.canvas.duplicateSelection(); hideToolbar(); status("已复制"); }
   }
   function editText(id) {
-    const n = BR.data.get(id);
-    if (!n) return;
-    if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
-    els.dialog.dataset.nodeId = id;
-    els.textInput.value = (n.text && n.text.text) || "";
-    els.dialog.showModal();
-    els.textInput.focus();
+    const n = BR.data.get(id); if (!n) return; if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+    els.dialog.dataset.nodeId = id; els.textInput.value = (n.text && n.text.text) || ""; els.dialog.showModal(); els.textInput.focus();
   }
   function bindControls() {
     $("#zoom-in").addEventListener("click", () => zoomBy(1.2));

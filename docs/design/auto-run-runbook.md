@@ -100,6 +100,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 33 | 新界面 5 缺陷修复 + 浏览器回归 | ✅ 完成 | 7c2b8fd 修复；F12 134/134 · F13 99/99；快照 replay identical；767 全仓 |
 | 34 | 飞书画板隔离参照（第一批） | ✅ 已归档 | board-reference/ 独立目录；8/8 场景 94 步；测试员初评 FAIL 打回→真修→独立复验 PASS；待用户 L6 点检 |
 | 35 | 工具栏清单 + 场景测试规范 + 提问机制 | ✅ 已归档 | 19 核实/15 待核；scenario-tester 新角色 |
+| 36 | 参照第二批：容器/工具栏/画笔/右键 + D5 键盘修复 | ✅ 已归档 | 12 场景 198 步；测试员两轮 FAIL→修→PASS（抓出 D5 键盘 bug）；待用户 L6 |
 
 ## 7. 上下文压缩/中断恢复
 

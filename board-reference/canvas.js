@@ -14,16 +14,11 @@
   function mount(stageEl, wrapEl, marquee) {
     stage = stageEl; wrap = wrapEl; marqueeEl = marquee;
     stage.addEventListener("wheel", onWheel, { passive: false });
-    stage.addEventListener("pointerdown", onDown);
-    stage.addEventListener("pointermove", onMove);
-    stage.addEventListener("pointerup", onUp);
-    stage.addEventListener("pointercancel", onUp);
+    stage.addEventListener("pointerdown", onDown); stage.addEventListener("pointermove", onMove); stage.addEventListener("pointerup", onUp); stage.addEventListener("pointercancel", onUp);
     stage.addEventListener("dblclick", onDbl);
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("keydown", onKeyDown); window.addEventListener("keyup", onKeyUp);
     window.addEventListener("resize", () => resizeTemp());
-    fit();
-    redraw();
+    fit(); redraw();
   }
   function resizeTemp() { updateGhost(); }
   function clearSelection() { state.selection.clear(); redraw(); if (BR.ui) BR.ui.hideToolbar(); }
@@ -31,28 +26,19 @@
   function toggleSelect(id) { if (state.selection.has(id)) state.selection.delete(id); else state.selection.add(id); redraw(); }
   function selectedNodes() { return BR.data.board.nodes.filter((n) => state.selection.has(n.id)); }
   function setMode(mode, extra) {
-    state.mode = mode; state.placement = null; state.paintTool = null; state.connectorTool = false;
-    if (mode === "place") state.placement = extra || null;
-    if (mode === "paint") state.paintTool = extra || "highlight";
-    if (mode === "connector") state.connectorTool = true;
+    state.mode = mode; state.placement = mode === "place" ? extra || null : null; state.paintTool = mode === "paint" ? extra || "highlight" : null; state.connectorTool = mode === "connector";
     if (BR.ui) BR.ui.setModeHint(state);
-    stage.style.cursor = mode === "select" ? "default" : mode === "connector" ? "crosshair" : "crosshair";
+    stage.style.cursor = mode === "select" ? "default" : "crosshair";
     if (mode === "select") clearTemp();
   }
   function toWorld(ev) { const r = wrap.getBoundingClientRect(); return view.unproject(ev.clientX - r.left, ev.clientY - r.top); }
   function toScreen(p) { return view.project(p.x, p.y); }
   function onWheel(ev) {
     ev.preventDefault();
-    const r = wrap.getBoundingClientRect();
-    const sx = ev.clientX - r.left, sy = ev.clientY - r.top;
-    const before = view.unproject(sx, sy);
-    const factor = Math.exp(-ev.deltaY * 0.0015);
-    const scale = Math.max(MIN, Math.min(MAX, view.state.scale * factor));
-    view.state.scale = scale;
-    view.state.tx = sx - before.x * scale;
-    view.state.ty = sy - before.y * scale;
-    redraw();
-    if (BR.ui) BR.ui.refreshZoom();
+    const r = wrap.getBoundingClientRect(), sx = ev.clientX - r.left, sy = ev.clientY - r.top, before = view.unproject(sx, sy);
+    const factor = Math.exp(-ev.deltaY * 0.0015), scale = Math.max(MIN, Math.min(MAX, view.state.scale * factor));
+    view.state.scale = scale; view.state.tx = sx - before.x * scale; view.state.ty = sy - before.y * scale;
+    redraw(); if (BR.ui) BR.ui.refreshZoom();
   }
   function onDown(ev) {
     if (ev.button !== 0 && ev.button !== 1) return;
@@ -75,7 +61,7 @@
       if (!ev.shiftKey && !state.selection.has(node.id)) selectOnly(node.id);
       else if (ev.shiftKey) toggleSelect(node.id);
       if (!node.locked && !state.connectorTool) {
-        state.drag = { sx: ev.clientX, sy: ev.clientY, nodes: selectedNodes().filter((n) => !n.locked).map((n) => ({ id: n.id, x: n.x, y: n.y })), moved: false };
+        state.drag = { sx: ev.clientX, sy: ev.clientY, nodes: selectedNodes().filter((n) => !n.locked).map((n) => ({ id: n.id, x: n.x, y: n.y, lines: n.type === "paint" && n.paint ? n.paint.lines.map((q) => ({ x: q.x, y: q.y })) : null })), moved: false };
         stage.setPointerCapture(ev.pointerId);
       }
       ev.preventDefault(); return;
@@ -87,14 +73,16 @@
   }
   function startPortDrag(port, source, ev) {
     if (!source) return;
-    state.portDrag = { owner: source.id, side: port.getAttribute("data-port"), start: BR.render.portPoint(source, port.getAttribute("data-port")), cur: toWorld(ev) };
+    const w = BR.data.worldOf(source);
+    state.portDrag = { owner: source.id, side: port.getAttribute("data-port"), start: BR.render.portPoint(w, port.getAttribute("data-port")), cur: toWorld(ev) };
     renderTempConnector(state.portDrag.start, state.portDrag.cur);
     stage.setPointerCapture(ev.pointerId);
     ev.preventDefault(); ev.stopPropagation();
   }
   function startResize(handle, node, p, ev) {
     if (!node || node.locked) return;
-    state.resize = { id: node.id, handle: handle.getAttribute("data-handle"), sx: p.x, sy: p.y, x: node.x, y: node.y, w: node.width, h: node.height };
+    const w = BR.data.worldOf(node), off = BR.data.parentOffset(node.id);
+    state.resize = { id: node.id, handle: handle.getAttribute("data-handle"), sx: p.x, sy: p.y, x: w.x, y: w.y, w: node.width, h: node.height, off, lines: node.type === "paint" && node.paint ? node.paint.lines.map((q) => ({ x: q.x, y: q.y })) : null };
     stage.setPointerCapture(ev.pointerId);
     ev.preventDefault(); ev.stopPropagation();
   }
@@ -104,7 +92,11 @@
     if (state.drag) {
       const dx = (ev.clientX - state.drag.sx) / view.state.scale, dy = (ev.clientY - state.drag.sy) / view.state.scale;
       if (Math.abs(dx) + Math.abs(dy) > 1) state.drag.moved = true;
-      state.drag.nodes.forEach((s) => BR.data.update(s.id, { x: Math.round(s.x + dx), y: Math.round(s.y + dy) }));
+      state.drag.nodes.forEach((s) => {
+        const n = BR.data.get(s.id); const patch = { x: Math.round(s.x + dx), y: Math.round(s.y + dy) };
+        if (n && n.paint && s.lines) patch.paint = Object.assign({}, n.paint, { lines: s.lines.map((q) => ({ x: q.x + dx, y: q.y + dy })) });
+        BR.data.update(s.id, patch);
+      });
       redraw(); return;
     }
     if (state.resize) {
@@ -113,7 +105,9 @@
       if (r.handle.includes("s")) h = Math.max(24, r.h + dy);
       if (r.handle.includes("w")) { w = Math.max(24, r.w - dx); x = r.x + r.w - w; }
       if (r.handle.includes("n")) { h = Math.max(24, r.h - dy); y = r.y + r.h - h; }
-      BR.data.update(r.id, { x: Math.round(x), y: Math.round(y), width: Math.round(w), height: Math.round(h) });
+      const patch = { x: Math.round(x - r.off.x), y: Math.round(y - r.off.y), width: Math.round(w), height: Math.round(h) };
+      if (r.lines) { const sx = r.w ? w / r.w : 1, sy = r.h ? h / r.h : 1; patch.paint = Object.assign({}, BR.data.get(r.id).paint, { lines: r.lines.map((q) => ({ x: r.x + (q.x - r.x) * sx, y: r.y + (q.y - r.y) * sy })) }); }
+      BR.data.update(r.id, patch);
       redraw(); return;
     }
     if (state.marquee) { state.marquee.x = ev.clientX; state.marquee.y = ev.clientY; updateMarquee(ev); return; }
@@ -142,8 +136,9 @@
     if (!m.add) state.selection.clear();
     BR.data.board.nodes.forEach((n) => {
       if (n.type === "section") return;
-      const a = toScreen({ x: n.x, y: n.y });
-      const b = toScreen({ x: n.x + n.width, y: n.y + n.height });
+      const w = BR.data.worldOf(n);
+      const a = toScreen({ x: w.x, y: w.y });
+      const b = toScreen({ x: w.x + n.width, y: w.y + n.height });
       if (a.x < x2 && b.x > x1 && a.y < y2 && b.y > y1) state.selection.add(n.id);
     });
     redraw(); if (BR.ui) BR.ui.showToolbarForSelection();
@@ -160,12 +155,15 @@
     const shape = spec.type === "composite_shape" ? spec.shape : undefined;
     const [w, h] = defaultBox(shape, spec.type);
     node = BR.data.createNode(spec.type, { x: Math.round(p.x - w / 2), y: Math.round(p.y - h / 2), width: w, height: h, shape, text: spec.type === "text_shape" ? "文字" : spec.type === "sticky_note" ? "便签" : "", paintType: spec.paintType });
+    const sec = BR.data.sectionAt(p.x, p.y);
+    if (sec) { const sw = BR.data.worldOf(sec); node.parent_id = sec.id; node.x = Math.round(p.x - w / 2 - sw.x); node.y = Math.round(p.y - h / 2 - sw.y); }
     clearTemp();
     BR.data.add(node); save(); selectOnly(node.id); ensureVisible(node); redraw();
     if (BR.ui) BR.ui.onCreated(node);
   }
   function ensureVisible(n) {
-    const a = view.project(n.x, n.y), b = view.project(n.x + n.width, n.y + n.height);
+    const w = BR.data.worldOf(n);
+    const a = view.project(w.x, w.y), b = view.project(w.x + n.width, w.y + n.height);
     const r = wrap.getBoundingClientRect();
     let dx = 0, dy = 0;
     if (a.x < 8) dx = 8 - a.x; else if (b.x > r.width - 8) dx = r.width - 8 - b.x;
@@ -211,7 +209,8 @@
   let lastClientX = 0, lastClientY = 0;
   document.addEventListener("pointermove", (e) => { lastClientX = e.clientX; lastClientY = e.clientY; }, true);
   function nearestSide(n, p) {
-    const ds = [["left", Math.abs(p.x - n.x)], ["right", Math.abs(p.x - (n.x + n.width))], ["top", Math.abs(p.y - n.y)], ["bottom", Math.abs(p.y - (n.y + n.height))]];
+    const w = BR.data.worldOf(n);
+    const ds = [["left", Math.abs(p.x - w.x)], ["right", Math.abs(p.x - (w.x + n.width))], ["top", Math.abs(p.y - w.y)], ["bottom", Math.abs(p.y - (w.y + n.height))]];
     ds.sort((a, b) => a[1] - b[1]); return ds[0][0];
   }
   function createConnector(start, end) {
@@ -223,13 +222,15 @@
     let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
     if (!n) {
       const p = toWorld(ev);
-      n = [...BR.data.board.nodes].filter((x) => x.type !== "connector" && x.type !== "paint" && x.type !== "section" && p.x >= x.x && p.x <= x.x + x.width && p.y >= x.y && p.y <= x.y + x.height).sort((a, b) => (b.z_index || 0) - (a.z_index || 0))[0] || null;
+      n = [...BR.data.board.nodes].filter((x) => x.type !== "connector" && x.type !== "paint" && x.type !== "section").map((x) => BR.data.worldOf(x)).filter((x) => p.x >= x.x && p.x <= x.x + x.width && p.y >= x.y && p.y <= x.y + x.height).sort((a, b) => (b.z_index || 0) - (a.z_index || 0))[0] || null;
+      const raw = n ? BR.data.get(n.id) : null; n = raw || n;
     }
     if (!n || n.type === "connector" || n.type === "paint" || n.type === "section") return;
     if (BR.ui) BR.ui.editText(n.id);
   }
   function onKeyDown(ev) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+    if (document.getElementById("cvn-context")) return;
     if (ev.key === "Escape") {
       if (state.mode !== "select") setMode("select");
       else clearSelection();

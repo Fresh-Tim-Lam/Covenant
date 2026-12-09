@@ -164,7 +164,7 @@
     if (!rec) return { x: 0, y: 0 };
     if (rec.attached_object && rec.attached_object.id) {
       const n = doc.get(rec.attached_object.id);
-      if (n) return portPoint(n, rec.attached_object.snap_to || "right");
+      if (n) return portPoint(BR.data.worldOf(n), rec.attached_object.snap_to || "right");
     }
     if (rec.position) return { x: Number(rec.position.x) || 0, y: Number(rec.position.y) || 0 };
     return { x: 0, y: 0 };
@@ -224,7 +224,8 @@
     const board = BR.data.board;
     const scale = BR.view ? BR.view.state.scale : 1;
     const groups = { section: [], connector: [], node: [], paint: [] };
-    for (const n of board.nodes) {
+    const nodes = board.nodes.map((n) => BR.data.worldOf(n));
+    for (const n of nodes) {
       if (n.type === "section") groups.section.push(n);
       else if (n.type === "connector") groups.connector.push(n);
       else if (n.type === "paint") groups.paint.push(n);
@@ -234,16 +235,16 @@
     stage.querySelector("#layer-sections").innerHTML = sort(groups.section).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-connectors").innerHTML = sort(groups.connector).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-nodes").innerHTML = sort(groups.node).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
-    stage.querySelector("#layer-overlay").innerHTML = sort(groups.paint).map((n) => nodeSvg(n, st.selection.has(n.id))).join("") + selectionOverlay(board, st, scale);
+    stage.querySelector("#layer-overlay").innerHTML = sort(groups.paint).map((n) => nodeSvg(n, st.selection.has(n.id))).join("") + selectionOverlay(nodes, st, scale);
     applyView();
     if (BR.ui) { BR.ui.refreshList(); BR.ui.refreshProperties(); }
   }
 
-  function selectionOverlay(board, st, scale) {
+  function selectionOverlay(nodes, st, scale) {
     if (!st.selection.size) return "";
     let out = "";
     for (const id of st.selection) {
-      const n = board.nodes.find((x) => x.id === id);
+      const n = nodes.find((x) => x.id === id);
       if (!n || n.type === "connector" || n.type === "paint") continue;
       if (st.selection.size === 1) out += portsSvg(n, scale);
       if (st.selection.size > 1) continue;
@@ -253,14 +254,14 @@
       out += corners.map(([h, x, y]) => `<rect class="handle" data-handle="${h}" data-owner="${esc(n.id)}" x="${x - hs / 2}" y="${y - hs / 2}" width="${hs}" height="${hs}" fill="#fff" stroke="#2563eb" stroke-width="${1.2 / scale}" rx="${1.5 / scale}"/>`).join("");
     }
     if (st.selection.size > 1) {
-      const bs = bounds(board, st.selection);
+      const bs = bounds({ nodes }, st.selection);
       out += `<rect class="sel-outline" x="${bs.x}" y="${bs.y}" width="${bs.w}" height="${bs.h}" fill="none" stroke="#2563eb" stroke-width="${1.5 / scale}" stroke-dasharray="${5 / scale} ${4 / scale}"/>`;
     }
     return out;
   }
   function bounds(board, ids) {
     let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
-    board.nodes.forEach((n) => { if (!ids.has(n.id)) return; x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + nw(n)); y2 = Math.max(y2, n.y + nh(n)); });
+    board.nodes.forEach((raw) => { if (!ids.has(raw.id)) return; const n = BR.data.worldOf(raw); x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + nw(n)); y2 = Math.max(y2, n.y + nh(n)); });
     if (x1 === Infinity) return { x: 0, y: 0, w: 0, h: 0 };
     return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
   }

@@ -80,7 +80,7 @@
 
 ### 3.4 分区 `section`
 
-`section` 是容器类型；本实现把节点画成带标题的半透明圆角区域，不改变子节点坐标（子节点仍是绝对世界坐标）。
+`section` 是**真容器**：子节点 `parent_id` 指向 section，子节点 `x/y` 是相对分区的坐标；移动 section 时子节点世界坐标自动跟随，删除 section 会级联删除子节点（以及挂在被删子节点上的连线）。
 
 ```json
 {
@@ -92,6 +92,19 @@
   "section": { "title": "流程设计" }
 }
 ```
+
+子节点示例（世界坐标 = section.x + child.x）：
+
+```json
+{
+  "id": "shape_a", "type": "composite_shape",
+  "parent_id": "section_1",
+  "x": 40, "y": 120, "width": 190, "height": 92,
+  "composite_shape": { "type": "round_rect" }
+}
+```
+
+在容器内放置新节点会自动写入 `parent_id` 并换算相对坐标。
 
 ### 3.5 连接线 `connector`
 

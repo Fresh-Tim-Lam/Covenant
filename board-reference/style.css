@@ -144,6 +144,20 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 .dialog-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .help ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; color: #344054; }
 .help .hint { color: var(--muted); font-size: 11px; }
+#canvas-wrap.cvn-no-grid { background-image: none; }
+#cvn-context, #cvn-context-sub {
+  position: absolute; z-index: 40; min-width: 176px; padding: 4px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-2);
+}
+#cvn-context-sub { position: absolute; z-index: 41; min-width: 168px; }
+#cvn-context button, #cvn-context-sub button {
+  display: flex; justify-content: space-between; align-items: center; gap: 18px; width: 100%;
+  height: 28px; padding: 0 9px; border: 0; border-radius: var(--radius-sm);
+  background: transparent; color: #344054; text-align: left; font-size: 12px;
+}
+#cvn-context button:hover, #cvn-context button:focus-visible, #cvn-context-sub button:hover, #cvn-context-sub button:focus-visible { background: var(--sub); }
+#cvn-context .cvn-ctx-sep { height: 1px; margin: 4px 6px; background: var(--line); }
+.cvn-ctx-arrow { color: var(--muted); }
 .toast { position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); background: #1f2937; color: #fff; border-radius: 999px; padding: 7px 14px; font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 140ms ease; z-index: 50; }
 .toast.show { opacity: 1; }
 @media (max-width: 900px) { :root { --side: 210px; } .doc-title { display: none; } }
