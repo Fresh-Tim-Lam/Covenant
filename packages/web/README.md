@@ -7,7 +7,7 @@
 
 - `src/contract/`：`covenant/viewer-data/v2` 类型、版本与最小守卫（浏览器/Node 共享）。
 - `src/shell/`：`renderShell(data, options)` 生成最小单文件 HTML（CSS/侧栏/app 容器/内联数据 + app bundle）。
-- `src/app/`：浏览器入口空壳，读 `window.__DATA__` 显示「骨架就绪」，无框架、无外部请求。
+- `src/app/`：浏览器入口与 M2 悬浮窗（`windows/`：W1–W12 + 跟随/避让），无框架、无外部请求。
 - `scripts/`：esbuild 构建 app bundle（`dist/app.js` + `dist/app.css`）与 shell+app 内联单文件（`.tmp/web-single.html`）。
 
 ## 依赖

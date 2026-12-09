@@ -1,15 +1,104 @@
 /**
- * 浏览器入口（M1a 骨架）。
+ * 浏览器入口（M2）：骨架状态 + 27 图页面启用悬浮窗/引导线/跟随。
  *
  * 边界（架构 D1/D7）：运行时零第三方依赖、无外部请求；不 import node:fs、
  * @covenant/layout、@covenant/patch。数据只读 window.__DATA__，写操作留给后续 pending store。
  */
-import { isViewerData, VIEWER_DATA_VERSION } from "../contract/viewer-data";
+import { isViewerData, VIEWER_DATA_VERSION, type ViewerData } from "../contract/viewer-data";
+import { WindowManager } from "./windows";
 
 declare global {
   interface Window {
     __DATA__?: unknown;
   }
+}
+
+let manager: WindowManager | null = null;
+
+function cssEscape(s: string): string {
+  return s.replace(/["\\]/g, "\\$&");
+}
+
+function sectionOf(docKey: string): SVGSVGElement | null {
+  const section = document.querySelector(`#app-main section.doc[data-doc="${cssEscape(docKey)}"]`);
+  return section?.querySelector("svg") ?? null;
+}
+
+function activeDoc(data: ViewerData): { doc: ViewerData["docs"][number]; svg: SVGSVGElement } | null {
+  const section = document.querySelector<HTMLElement>("#app-main section.doc:not([hidden])");
+  if (!section) return null;
+  const key = section.getAttribute("data-doc") ?? "";
+  const doc = data.docs.find((d) => d.key === key);
+  const svg = section.querySelector("svg");
+  return doc && svg ? { doc, svg } : null;
+}
+
+function installCanvas(root: HTMLElement, getSvg: () => SVGSVGElement | null): void {
+  let scale = 1;
+  let tx = 0;
+  let ty = 0;
+  const apply = (): void => {
+    const svg = getSvg();
+    if (!svg) return;
+    svg.style.transformOrigin = "0 0";
+    svg.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`;
+    manager?.refreshFollow();
+  };
+  root.addEventListener(
+    "wheel",
+    (ev) => {
+      if ((ev.target as Element).closest?.(".cvn-win")) return;
+      ev.preventDefault();
+      scale = Math.max(0.4, Math.min(3, scale * (ev.deltaY < 0 ? 1.1 : 0.9)));
+      apply();
+    },
+    { passive: false },
+  );
+  let panning = false;
+  let lastX = 0;
+  let lastY = 0;
+  root.addEventListener("pointerdown", (ev) => {
+    const el = ev.target as Element;
+    if (el.closest?.(".cvn-win, .node, .edge, .seg-hit, #views")) return;
+    panning = true;
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    manager?.setPanning(true);
+  });
+  document.addEventListener("pointermove", (ev) => {
+    if (!panning) return;
+    tx += ev.clientX - lastX;
+    ty += ev.clientY - lastY;
+    lastX = ev.clientX;
+    lastY = ev.clientY;
+    apply();
+  });
+  document.addEventListener("pointerup", () => {
+    if (!panning) return;
+    panning = false;
+    manager?.setPanning(false);
+  });
+}
+
+function initWindows(data: ViewerData): void {
+  manager?.destroy();
+  manager = null;
+  const root = document.getElementById("app-main") as HTMLElement | null;
+  const current = activeDoc(data);
+  if (!root || !current) return;
+  manager = new WindowManager({ root, doc: current.doc, svg: current.svg });
+  document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-doc") ?? "";
+      const doc = data.docs.find((d) => d.key === key);
+      const svg = sectionOf(key);
+      if (doc && svg && manager) manager.setDoc(doc, svg);
+    });
+  });
+  installCanvas(root, () => {
+    const section = document.querySelector<HTMLElement>("#app-main section.doc:not([hidden])");
+    return section?.querySelector("svg") ?? null;
+  });
 }
 
 export function bootApp(): void {
@@ -18,19 +107,19 @@ export function bootApp(): void {
     ? `${VIEWER_DATA_VERSION} · ${data.docs.length} 张图`
     : "未注入 viewer-data/v2（骨架模式）";
   const status = document.getElementById("app-status");
-  if (status) {
-    status.textContent = `骨架就绪 · ${summary}`;
-    return;
+  if (status) status.textContent = `骨架就绪 · ${summary}`;
+  if (!status) {
+    const host = document.getElementById("app-main") ?? document.getElementById("app");
+    if (!host) return;
+    host.textContent = "";
+    const h1 = document.createElement("h1");
+    h1.textContent = "骨架就绪";
+    host.appendChild(h1);
+    const p = document.createElement("p");
+    p.textContent = summary;
+    host.appendChild(p);
   }
-  const host = document.getElementById("app-main") ?? document.getElementById("app");
-  if (!host) return;
-  host.textContent = "";
-  const h1 = document.createElement("h1");
-  h1.textContent = "骨架就绪";
-  host.appendChild(h1);
-  const p = document.createElement("p");
-  p.textContent = summary;
-  host.appendChild(p);
+  if (isViewerData(data)) initWindows(data);
 }
 
 if (typeof document !== "undefined") {

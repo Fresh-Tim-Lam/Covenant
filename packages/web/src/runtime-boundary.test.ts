@@ -45,7 +45,7 @@ describe("运行时边界（app/shell）", () => {
   it("app 不发外部请求、不引用外部资源", () => {
     for (const f of sources(join(pkg, "src/app"))) {
       expect(f.text, f.path).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|new WebSocket/);
-      expect(f.text, f.path).not.toMatch(/https?:\/\//);
+      expect(f.text, f.path).not.toMatch(/https?:\/\/(?!www\.w3\.org)/);
     }
   });
 });

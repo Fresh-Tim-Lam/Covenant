@@ -339,6 +339,76 @@ entries:
     s:
       - 不读文件系统；无外部请求
     source_sha256: 860bdc4384cfb68c79e088cbdcd3b2532e8b25561070a93507e44d423e2dea99
+  - file: packages/web/src/app/windows.ts
+    f: 悬浮窗入口（装配 manager/geometry/view/dom/color/hit）
+    r:
+      - packages/web/src/app/windows/manager.ts
+      - packages/web/src/app/windows/geometry.ts
+      - packages/web/src/app/windows/view.ts
+      - packages/web/src/app/windows/dom.ts
+      - packages/web/src/app/windows/color.ts
+      - packages/web/src/app/windows/hit.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - W1-W12 行为保留 + 跟随/避让增强
+    source_sha256: 775e0db9446c0f01f095980fe863f5c170be1a064d8ea77de545bbdea9f353dc
+  - file: packages/web/src/app/windows/color.ts
+    f: 窗口配色（8 色 + 同色复用 400ms/10s TTL）
+    r: []
+    a:
+      - packages/web/src/app/windows/manager.ts
+    s:
+      - 同对象关窗 400ms 内复用同色
+    source_sha256: 2f326b6621c7aee4b1f807d77f12a443be1e82d61b4a7c527df820e94b64fd06
+  - file: packages/web/src/app/windows/dom.ts
+    f: 窗口 DOM 构建与绑定（标题/钉子/引导线元素）
+    r:
+      - packages/web/src/app/windows/color.ts
+      - packages/web/src/app/windows/view.ts
+    a:
+      - packages/web/src/app/windows/manager.ts
+    s:
+      - 运行时生成，不引外部资源
+    source_sha256: 77363866098fb721a26a9b3a53e10d83e794e6a3ac9685f7f9bd2d8e9206cc30
+  - file: packages/web/src/app/windows/geometry.ts
+    f: 窗口几何（锚点屏幕位置/夹取/避让/跟随位移）
+    r:
+      - packages/web/src/app/windows/hit.ts
+    a:
+      - packages/web/src/app/windows/manager.ts
+    s:
+      - 纯函数可测；getScreenCTM 计算锚点位移
+    source_sha256: d76947b3a9e9c1652dc30048bb1f8f358a51b6a2c7596a5ede835c94e8afeec0
+  - file: packages/web/src/app/windows/hit.ts
+    f: 段热区与命中辅助（段窗/整边窗）
+    r: []
+    a:
+      - packages/web/src/app/windows/manager.ts
+    s:
+      - 复用旧版段热区语义（seg-hit）
+    source_sha256: 85cf1f45feb8458e0d967cc1d0c4c6b272815ddfec0632b307fc96b0ff2bf40c
+  - file: packages/web/src/app/windows/manager.ts
+    f: 窗口状态机（悬停/钉住/多窗/拖拽/跟随/清理）
+    r:
+      - packages/web/src/app/windows/dom.ts
+      - packages/web/src/app/windows/geometry.ts
+      - packages/web/src/app/windows/view.ts
+      - packages/web/src/app/windows/color.ts
+    a:
+      - packages/web/src/app/windows.ts
+    s:
+      - W1-W12 逐条保持；不钳制画布拖拽
+    source_sha256: adf7559c04daea33dfe886492420aa4f68db803d93a2adb0a361ac1229ae1cd3
+  - file: packages/web/src/app/windows/view.ts
+    f: 窗口内容渲染（M2 占位：kind/summary）
+    r:
+      - packages/web/src/app/windows/dom.ts
+    a:
+      - packages/web/src/app/windows/manager.ts
+    s:
+      - M4 替换为完整 inspector 内容
+    source_sha256: ba460bbb38c232cadd084ee29c44768a8c9ab8851e863518b6657d7c3c9d883d
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -347,7 +417,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: ecf109c870e9bcbfcba7ba8911a1d82ea80bfa95d0d2f1e7bcc81a3fb9f9941e
+    source_sha256: 63512a08be28fdfe00b1605d28fa4dd8dbffa92ab91292929d5d6dbe0d717d9c
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

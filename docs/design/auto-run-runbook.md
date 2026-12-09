@@ -84,6 +84,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 17 | M1b-1 新前端接入 26 图 | ✅ 已合并 | project.ts 复用 layout/render；单文件 26 图；web 17 tests |
 | 18 | M1b-2 侧栏分组/视图切换/27 图 | ✅ 已合并 | group.ts 复刻旧 docGroup；27 section/按钮/SVG；web 18 tests |
 | 19 | M1b-3 CLI build --web | ✅ 已合并 | 命令 build <目标> --web --out；新前端 27 图 887KB；默认 build 字节不变；676 全仓 |
+| 20 | M2 悬浮窗（W1-W12 + 跟随/避让增强） | ✅ 已合并 | windows.ts 拆分 6 文件；20 测试覆盖 W1-W12+跟随；697 全仓 |
 
 ## 7. 上下文压缩/中断恢复
 
