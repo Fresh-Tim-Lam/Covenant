@@ -191,6 +191,8 @@ export class CanvasController {
         this.draggingNode.style.transform = `translate(${this.drag.wx + dx - o[0]}px, ${this.drag.wy + dy - o[1]}px)`;
       }
       this.showSelection(this.drag.id, this.drag.wx + dx, this.drag.wy + dy);
+      const n = this.doc?.view.layout.nodes[this.drag.id];
+      if (n) { n.x = this.drag.wx + dx; n.y = this.drag.wy + dy; this.onChange?.({ ...this.view }); }
       return;
     }
     if (!this.pan) return;

@@ -8,8 +8,10 @@ import { isViewerData, VIEWER_DATA_VERSION, type ViewerData } from "../contract/
 import { AnnotationController } from "./annotations";
 import { CanvasController } from "./canvas";
 import { CdvController } from "./cdv";
+import { ChromeController } from "./chrome";
 import { EditorController } from "./editor";
 import { LegendController } from "./legend";
+import { NodeToolbar } from "./toolbar";
 import { WindowManager } from "./windows";
 
 declare global {
@@ -24,6 +26,8 @@ let legend: LegendController | null = null;
 let annotations: AnnotationController | null = null;
 let cdv: CdvController | null = null;
 let canvas: CanvasController | null = null;
+let chrome: ChromeController | null = null;
+let toolbar: NodeToolbar | null = null;
 
 function cssEscape(s: string): string {
   return s.replace(/["\\]/g, "\\$&");
@@ -52,7 +56,10 @@ function initCanvas(data: ViewerData): void {
   canvas = new CanvasController({
     root,
     stage: (label, ops) => editor?.addExternalCommand(label, ops),
-    onChange: () => manager?.refreshFollow(),
+    onChange: () => {
+      manager?.refreshFollow();
+      toolbar?.reposition();
+    },
     onPan: (active) => manager?.setPanning(active),
   });
   canvas.setDoc(current.doc, current.svg);
@@ -155,6 +162,42 @@ function initAnnotations(data: ViewerData): void {
   });
 }
 
+function initChrome(data: ViewerData): void {
+  toolbar?.destroy();
+  chrome?.destroy();
+  const root = document.getElementById("app-main") as HTMLElement | null;
+  const current = activeDoc(data);
+  if (!root || !current || !canvas || !editor || !annotations) return;
+  chrome = new ChromeController({
+    data,
+    getActive: () => activeDoc(data),
+    canvas,
+    editor,
+    annotations,
+    stage: (label, ops) => editor?.addExternalCommand(label, ops),
+  });
+  toolbar = new NodeToolbar({
+    root,
+    canvas,
+    getActive: () => activeDoc(data),
+    editor,
+    annotations,
+    chrome,
+    stage: (label, ops) => editor?.addExternalCommand(label, ops),
+  });
+  document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-doc") ?? "";
+      const doc = data.docs.find((d) => d.key === key);
+      if (doc) {
+        chrome?.setDoc(doc);
+        toolbar?.hide();
+      }
+    });
+  });
+  chrome.setDoc(current.doc);
+}
+
 export function bootApp(): void {
   const data = window.__DATA__;
   const summary = isViewerData(data)
@@ -179,6 +222,7 @@ export function bootApp(): void {
   if (isViewerData(data)) initLegend(data);
   if (isViewerData(data)) initAnnotations(data);
   if (isViewerData(data)) initCanvas(data);
+  if (isViewerData(data)) initChrome(data);
 }
 
 if (typeof document !== "undefined") {

@@ -96,6 +96,7 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 29 | IC-1 无限画布视口+拖拽（默认自由画布） | ✅ 已合并 | canvas.ts 300 行 + 4 辅助 + 7 测试；753 全仓 |
 | 30 | IC-1 补丁闭环：CLI 支持 view pins + web 导出 replace op | ✅ Lead 亲自收口 | gate-viewpin.test.ts 6 测试；759 全仓；拖拽导出可被 CLI 接受 |
 | 31 | IC-1 大图坐标统一 + F13 浏览器验收 | ✅ 完成 | a7b2ea2 修复；F13 82/82；快照 canvas-ic1 replay identical；761 全仓 |
+| 32 | 飞书画板核心交互 + 视觉系统（task-75） | ✅ 已合并 | 30 令牌/顶部工作条/元素列表/放置双 op/悬浮工具栏/入口收敛；765 全仓；dist/covenant-web.html 已重建 |
 
 ## 7. 上下文压缩/中断恢复
 

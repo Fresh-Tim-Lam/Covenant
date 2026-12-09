@@ -348,7 +348,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 不读文件系统；无外部请求
-    source_sha256: 07d67dce15a2c2923ca5a9121e459b12d10a8abfa729ce297d2dcd3f60ffcc71
+    source_sha256: f7ea3abb5dbc9cde374a8d0acd4c00b9486c19064b157f09dc3226d487a038ff
   - file: packages/web/src/app/windows.ts
     f: 悬浮窗入口（装配 manager/geometry/view/dom/color/hit）
     r:
@@ -508,7 +508,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - document 计数无角标；切图无批注时移除角标组零残留
-    source_sha256: 566813a9f8e47dfc110c11f3f0d40dd0ccc247c81dc671eb35e1e809b5fb79d8
+    source_sha256: 7d917855eb40bcf6cb7963bf8258a56741a45632791c6d41caa4152e36d35397
   - file: packages/web/src/app/cdv.ts
     f: 新前端 CDV 双区/跨边界/邻接提示（窗口装饰）
     r:
@@ -529,7 +529,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 默认 mode=free；浮层跟随 onChange refreshFollow；0.05-8 缩放
-    source_sha256: 1e5847c187781357977399e596aa0355c9f35b7a42f70543868f91801e4a43b4
+    source_sha256: 6ac043b69a6050b43e2ef3a1e6d18da26f70bb078c58edb98771715d099a4dd8
   - file: packages/web/src/app/canvas-utils.ts
     f: canvas 共用常量与小工具
     r: []
@@ -566,6 +566,36 @@ entries:
     s:
       - 自动整理本期仅占位
     source_sha256: 4fb63d44377ca5a1119636c04e5c189a84841a07f91f2af53fd003a8e57ab02d
+  - file: packages/web/src/app/chrome.ts
+    f: 页面壳：顶部工作条/左侧视图-元素 tabs/HUD（固定 chrome <=12%）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/web/src/app/app.css
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - 44px 工作条 + 248px 侧栏；旧入口（annAdd/newBtn/editToggle）移除
+    source_sha256: 8b96dadc0dbc7180c1e638bc1cb814acd2286fc5f886a06179a3dd81412e71b8
+  - file: packages/web/src/app/placing.ts
+    f: 从元素列表放置：ghost + screenToWorld + 双 op pending
+    r:
+      - packages/web/src/app/canvas.ts
+      - packages/web/src/app/editor/commands.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - add /elements/- + pins replace 单条 pending；一次 undo 撤两 op
+    source_sha256: 946a337c8b9c3bf7c09285229a40ff8a10e6a4be029441a5a3fe13ebeec62ec0
+  - file: packages/web/src/app/toolbar.ts
+    f: 悬浮工具栏（hover80/leave200/点击 pinned/Esc）+ 入口
+    r:
+      - packages/web/src/app/canvas.ts
+      - packages/web/src/app/editor/commands.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - role=toolbar/真 button/24px/焦点环；批注/编辑/定义/删除入口
+    source_sha256: da05c78dcb46701162e256ce56a05734c740e0ae972e558cafffb68836c76fca
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -574,7 +604,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: c0ce024acf61c58e48f4c48f52a07a4b86de4eedef085435ec4032f46c936a77
+    source_sha256: 29b6e50f8338cbb773e139a49b4c1808f15e9feb0f5077812a0b168ea19ac8ed
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

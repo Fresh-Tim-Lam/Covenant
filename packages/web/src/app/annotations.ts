@@ -155,7 +155,7 @@ export class AnnotationController {
     this.openDialog(`批注 · ${kind} ${id}`, list, false);
   }
 
-  openForm(): void {
+  openForm(target?: { kind: "element"; id: string }): void {
     if (!this.doc) return;
     const targets = [
       `<option value="document|">document</option>`,
@@ -172,6 +172,7 @@ export class AnnotationController {
         `<div class="cvn-ann-error"></div>`,
       true,
     );
+    if (target && this.dialog) (this.dialog.querySelector('[name="target"]') as HTMLSelectElement).value = `element|${target.id}`;
   }
 
   private openDialog(title: string, bodyHtml: string, form: boolean): void {

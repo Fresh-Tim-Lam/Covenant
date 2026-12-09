@@ -7,7 +7,7 @@
 
 - `src/contract/`：`covenant/viewer-data/v2` 类型、版本与最小守卫（浏览器/Node 共享）。
 - `src/shell/`：`renderShell(data, options)` 生成最小单文件 HTML（CSS/侧栏/app 容器/内联数据 + app bundle）。
-- `src/app/`：浏览器入口、M2 悬浮窗（`windows/`）、M3a 编辑器（`editor/`）、M4 图例/批注/CDV（`legend.ts`/`annotations.ts`/`cdv.ts`）与 IC-1 无限画布视口（`canvas*.ts`），无框架、无外部请求。
+- `src/app/`：浏览器入口、飞书式壳（`chrome.ts`/`placing.ts`/`toolbar.ts`）、M2 悬浮窗（`windows/`）、M3a 编辑器（`editor/`）、M4 图例/批注/CDV 与 IC-1 无限画布（`canvas*.ts`），无框架、无外部请求。
 - `scripts/`：esbuild 构建 app bundle（`dist/app.js` + `dist/app.css`）与 shell+app 内联单文件（`.tmp/web-single.html`）。
 
 ## 依赖
