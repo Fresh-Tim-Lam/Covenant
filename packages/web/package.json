@@ -30,9 +30,11 @@
   "dependencies": {
     "@covenant/core": "workspace:*",
     "@covenant/layout": "workspace:*",
+    "@covenant/profile": "workspace:*",
     "@covenant/render": "workspace:*"
   },
   "devDependencies": {
+    "@covenant/patch": "workspace:*",
     "esbuild": "^0.28.2"
   }
 }

@@ -65,6 +65,11 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(d.querySelectorAll('#views .views-group-title').length).toBe(3);
     expect(d.getElementById("app-status")!.textContent).toContain("骨架就绪");
     expect(d.getElementById("app-status")!.textContent).toContain("27 张图");
+    expect(d.querySelector(".cvn-editor-bar")).not.toBeNull();
+    expect(d.querySelector(".cvn-new-btn")).not.toBeNull();
+    (d.querySelector(".cvn-new-btn") as HTMLButtonElement).click();
+    expect(d.querySelector(".cvn-editor-dialog")).not.toBeNull();
+    (d.querySelector(".cvn-dialog-close") as HTMLButtonElement).click();
     const buttons = d.querySelectorAll<HTMLButtonElement>("#views .views-doc");
     const sections = d.querySelectorAll<HTMLElement>("#app-main section.doc");
     const target = buttons[2]!;

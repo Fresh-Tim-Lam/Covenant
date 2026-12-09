@@ -1,10 +1,11 @@
 /**
- * 浏览器入口（M2）：骨架状态 + 27 图页面启用悬浮窗/引导线/跟随。
+ * 浏览器入口（M2/M3a）：骨架状态 + 27 图页面启用悬浮窗/跟随 + 声明驱动编辑器。
  *
  * 边界（架构 D1/D7）：运行时零第三方依赖、无外部请求；不 import node:fs、
- * @covenant/layout、@covenant/patch。数据只读 window.__DATA__，写操作留给后续 pending store。
+ * @covenant/layout、@covenant/patch。数据只读 window.__DATA__，编辑器只进 pending。
  */
 import { isViewerData, VIEWER_DATA_VERSION, type ViewerData } from "../contract/viewer-data";
+import { EditorController } from "./editor";
 import { WindowManager } from "./windows";
 
 declare global {
@@ -14,6 +15,7 @@ declare global {
 }
 
 let manager: WindowManager | null = null;
+let editor: EditorController | null = null;
 
 function cssEscape(s: string): string {
   return s.replace(/["\\]/g, "\\$&");
@@ -101,6 +103,21 @@ function initWindows(data: ViewerData): void {
   });
 }
 
+function initEditor(data: ViewerData): void {
+  editor?.destroy();
+  editor = null;
+  const current = activeDoc(data);
+  if (!current) return;
+  editor = new EditorController(current.doc);
+  document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-doc") ?? "";
+      const doc = data.docs.find((d) => d.key === key);
+      if (doc && editor) editor.setDoc(doc);
+    });
+  });
+}
+
 export function bootApp(): void {
   const data = window.__DATA__;
   const summary = isViewerData(data)
@@ -120,6 +137,7 @@ export function bootApp(): void {
     host.appendChild(p);
   }
   if (isViewerData(data)) initWindows(data);
+  if (isViewerData(data)) initEditor(data);
 }
 
 if (typeof document !== "undefined") {

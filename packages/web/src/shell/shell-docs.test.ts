@@ -34,6 +34,17 @@ describe("M1b-2 shell：27 图分组/切换", () => {
     expect(arch.closest(".views-group")!.querySelector(".views-group-title")!.textContent).toBe("自身架构");
   });
 
+  it("catalog 投影包含 shape/requiredProps/propEnums（M3a 表单来源）", () => {
+    const data = loadShellData(root);
+    const specs = data.docs.flatMap((d) => Object.values(d.catalog?.byKind ?? {}));
+    expect(specs.length).toBeGreaterThan(0);
+    expect(specs.every((s) => typeof s.shape === "string")).toBe(true);
+    const withRequired = specs.find((s) => (s.requiredProps ?? []).length > 0)!;
+    expect(withRequired.requiredProps!.length).toBeGreaterThan(0);
+    const withEnums = specs.find((s) => Object.keys(s.propEnums ?? {}).length > 0)!;
+    expect(Object.keys(withEnums.propEnums!).length).toBeGreaterThan(0);
+  });
+
   it("renderShell 输出 27 section + 27 svg，无外部请求", () => {
     const html = renderShell(loadShellData(root), { appScript: "void 0;" });
     const dom = new JSDOM(html, { runScripts: "dangerously", url: "https://example.test/" });

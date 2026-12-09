@@ -164,17 +164,23 @@ export interface ViewerCdv {
 export interface ViewerCatalogSpec {
   shape?: string;
   required?: string[];
+  /** 与 required 同义，声明驱动表单的必填 props */
+  requiredProps?: string[];
+  /** kind -> prop -> 允许值（声明驱动下拉） */
+  propEnums?: Record<string, string[]>;
+  /** 向后兼容别名 */
   enums?: Record<string, unknown>;
   defaults?: Record<string, unknown>;
   constraints?: string[];
   layer?: string | null;
-  projection?: { intent?: string[]; impl?: string[] };
+  projection?: { intent?: string[]; impl?: string[] } | null;
 }
 
 export interface ViewerCatalog {
   profileRef: string;
   namespaces?: string[];
   kinds: string[];
+  relationKinds?: string[];
   byKind: Record<string, ViewerCatalogSpec>;
 }
 

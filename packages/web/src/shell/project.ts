@@ -1,11 +1,12 @@
 /**
  * M1b-1 Node 侧投影：DocView 输入 → viewer-data/v2（静态 SVG 复用现有 layout/render）。
  *
- * 边界：只 import @covenant/core|layout|render；不修改这三个包，也不读文件系统。
+ * 边界：只 import @covenant/core|layout|profile|render；不修改这些包，也不读文件系统。
  * 浏览器 bundle 不 import 本文件（app 只消费 shell 内联的 DATA）。
  */
 import type { CovenantDoc } from "@covenant/core";
 import { layout, selectView } from "@covenant/layout";
+import { buildCatalog, getProfile } from "@covenant/profile";
 import { renderSvg } from "@covenant/render";
 import {
   VIEWER_DATA_VERSION,
@@ -52,6 +53,32 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
     const label = view?.title ? `${docTitle} · ${view.title}` : docTitle;
     const elementKinds = unique((d.elements ?? []).map((e) => e.kind)).sort();
     const relationKinds = unique((d.relations ?? []).map((r) => r.kind)).sort();
+    const profileDef = getProfile(d.profile);
+    const built = buildCatalog(d.profile);
+    const catalogKinds = built.kinds.length > 0 ? built.kinds : elementKinds;
+    const byKind = Object.fromEntries(
+      catalogKinds.map((kind) => {
+        const spec = built.byKind[kind];
+        const propEnums = profileDef?.propEnums[kind] ?? {};
+        return [
+          kind,
+          {
+            shape: spec?.shape ?? "box",
+            required: spec?.required ?? [],
+            requiredProps: spec?.required ?? [],
+            propEnums,
+            enums: propEnums,
+            defaults: spec?.defaults ?? {},
+            constraints: spec?.constraints ?? [],
+            layer: spec?.layer ?? null,
+            projection: spec?.projection ?? null,
+          },
+        ];
+      }),
+    );
+    const catalogRelationKinds = profileDef
+      ? Object.keys(profileDef.relations).sort()
+      : relationKinds;
     const legend: ViewerLegendEntry[] = [
       ...elementKinds.map((kind) => ({ kind, type: "element" as const, label: kind })),
       ...relationKinds.map((kind) => ({ kind, type: "relation" as const, label: kind })),
@@ -141,7 +168,12 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
         status: a.status,
         author: a.author,
       })),
-      catalog: { profileRef: d.profile, kinds: elementKinds, byKind: {} },
+      catalog: {
+        profileRef: d.profile,
+        kinds: catalogKinds,
+        relationKinds: catalogRelationKinds,
+        byKind,
+      },
     };
   });
   return {

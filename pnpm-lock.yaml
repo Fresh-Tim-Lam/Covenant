@@ -223,10 +223,16 @@ importers:
       '@covenant/layout':
         specifier: workspace:*
         version: link:../layout
+      '@covenant/profile':
+        specifier: workspace:*
+        version: link:../profile
       '@covenant/render':
         specifier: workspace:*
         version: link:../render
     devDependencies:
+      '@covenant/patch':
+        specifier: workspace:*
+        version: link:../patch
       esbuild:
         specifier: ^0.28.2
         version: 0.28.2
