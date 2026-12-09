@@ -473,9 +473,9 @@
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const w=document.querySelector('.cvn-win[data-target=\"e.gateway\"][data-kind=\"element\"]');const intent=w?.querySelector('.cdv-intent');const impl=w?.querySelector('.cdv-impl');return !!intent&&!!impl&&intent.querySelectorAll('li').length>=1&&impl.querySelectorAll('li').length>=1&&intent.textContent.includes('设计意图')&&impl.textContent.includes('实现投影');})()",
+      "fn": "(()=>!document.querySelector('.cvn-win[data-kind=\"element\"]') && !document.querySelector('#cvn-guides line'))()",
       "expect": true,
-      "desc": "⑧ 双区两行数据仍在（设计意图 + 实现投影；DOM 保留）"
+      "desc": "⑧ 元素窗与引导线不再生成（D4 修复生效）"
     },
     {
       "action": "click",
@@ -487,6 +487,12 @@
       "selector": "#cvn-popover",
       "state": "visible",
       "desc": "⑧ 信息 popover 出现"
+    },
+    {
+      "action": "assertEval",
+      "fn": "(()=>{const t=document.getElementById('cvn-popover')?.textContent||'';return t.includes('设计意图')&&t.includes('实现投影');})()",
+      "expect": true,
+      "desc": "⑧ 信息 popover 承载设计意图/实现投影双区（D3 修复生效）"
     },
     {
       "action": "assertText",

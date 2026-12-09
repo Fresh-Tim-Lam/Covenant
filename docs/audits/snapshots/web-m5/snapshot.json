@@ -1,22 +1,22 @@
 {
   "schema": "covenant-snapshot/v1",
   "name": "web-m5",
-  "createdAt": "2026-12-09T06:17:34.381Z",
+  "createdAt": "2026-12-09T08:04:03.889Z",
   "scenario": {
     "name": "feature12-web",
     "file": "scripts/interaction/feature12-web.json",
     "desc": "剧本 F12（新版飞书画板壳）：27 图/侧栏视图·元素 tabs/图例/悬浮工具栏（悬停·钉住·批注·属性面板）/放置新建/双区/区域窗/段窗/切图刷新"
   },
   "env": {
-    "commit": "dbfb5ac",
-    "distSha256": "df6f9821969f9e2e52a71539f6b0a981ce71c9b70d78231ca7229de62541c326",
+    "commit": "7c2b8fd",
+    "distSha256": "7f886b3a0e37d1474c7d8a753dda7ba641a1a5de0106156b0177dd820c4b69e2",
     "browser": "158.0.4370.61",
     "node": "v24.19.0",
     "platform": "win32"
   },
   "counts": {
-    "total": 133,
-    "passed": 133,
+    "total": 134,
+    "passed": 134,
     "failed": 0
   },
   "consoleErrors": 0,

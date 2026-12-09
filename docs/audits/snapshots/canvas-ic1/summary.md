@@ -3,9 +3,9 @@
 > 由 scripts/interaction/snapshot.mjs 生成；除人工 `--accept` 外不可变。
 
 - 场景：`feature13-canvas`（scripts/interaction/feature13-canvas.json）
-- 创建时间：2026-12-09T06:17:41.385Z
-- commit：dbfb5ac
-- dist sha256：df6f9821969f9e2e52a71539f6b0a981ce71c9b70d78231ca7229de62541c326
+- 创建时间：2026-12-09T08:04:11.050Z
+- commit：7c2b8fd
+- dist sha256：7f886b3a0e37d1474c7d8a753dda7ba641a1a5de0106156b0177dd820c4b69e2
 - 通过率：**99/99**（failed 0）
 - 浏览器：158.0.4370.61
 
@@ -77,7 +77,7 @@
 | 62 | assertText | ⑩ 复位后 100% | pass | "100%" |
 | 63 | click | ⑩ 点元素 → 悬浮工具栏钉住（新浮层） | pass |  |
 | 64 | assertEval | ⑩ 工具栏可见（6 按钮）+ 元素悬浮窗停用 + 角标仍在 | pass | true |
-| 64 | evalStore | ⑩ 工具栏几何 + 隐藏元素窗遗留引导线诊断（缺陷 D4 证据） | pass | {"toolbarRect":[683,305,162,32],"hiddenWins":["element/e.gateway/display=none"],"guides":1,"pinnedMore":"true"} |
+| 64 | evalStore | ⑩ 工具栏几何 + 隐藏元素窗遗留引导线诊断（缺陷 D4 证据） | pass | {"toolbarRect":[709,305,110,32],"hiddenWins":[],"guides":0,"pinnedMore":"true"} |
 | 66 | assertEval | ⑩ 工具栏位于元素上方（bottom≈元素上边-8px，水平居中 ±容差） | pass | true |
 | 67 | wheelAt | ⑩ 工具栏钉住时滚轮缩放 | pass |  |
 | 68 | assertText | ⑩ 比例 100%→110% | pass | "110%" |
@@ -86,14 +86,14 @@
 | 71 | mouseDrag | ⑩ 空格+拖拽平移画布 | pass |  |
 | 72 | keyUp | ⑩ 松开空格 | pass |  |
 | 73 | assertEval | ⑩ 等 rAF 让工具栏跟随平移后的视口 | pass | true |
-| 73 | evalStore | ⑩ 平移后工具栏位置诊断 | pass | {"toolbarRect":[763,341,162,32],"nodeTopCenter":[844,381],"gap":0,"cx":0,"hidden":true,"transform":"translate(106.7px, 216.5px) scale(1.1)","pct":"110%"} |
+| 73 | evalStore | ⑩ 平移后工具栏位置诊断 | pass | {"toolbarRect":[0,0,0,0],"nodeTopCenter":[844,381],"gap":-373.3,"cx":-844,"hidden":true,"transform":"translate(106.7px, 216.5px) scale(1.1)","pct":"110%"} |
 | 75 | assertEval | ⑩ 平移手势末的空白点击关闭钉住工具栏（点别处消失） | pass | true |
 | 76 | click | ⑩ 平移后重新点元素钉住工具栏 | pass |  |
 | 77 | assertEval | ⑩ 平移后工具栏重新出现并仍锚在元素上方（浮层不错位） | pass | true |
 | 78 | screenshot | ⑩ 工具栏缩放+平移截图 | pass |  |
 | 79 | press | ⑩ Esc 关闭工具栏 | pass |  |
 | 80 | assertEval | ⑩ Esc 后工具栏状态机消失 | pass | true |
-| 80 | evalStore | ⑩ 缺陷诊断：hidden 后 CSS display 仍为 flex（真实缺陷 D1） | pass | {"hiddenAttr":true,"computedDisplay":"flex","stillHitTestable":true,"rect":[763,341,162,32]} |
+| 80 | evalStore | ⑩ 缺陷诊断：hidden 后 CSS display 仍为 flex（真实缺陷 D1） | pass | {"hiddenAttr":true,"computedDisplay":"none","stillHitTestable":false,"rect":[0,0,0,0]} |
 | 82 | click | ⑪ 切到从未访问的图验证视口/比例复位（quickstart 已缩放+平移） | pass |  |
 | 83 | assertEval | ⑪ 切图后比例重置为该图适合值（<=100%） | pass | true |
 | 84 | assertEval | ⑪ 切图后：视口已初始化/选中清空/窗口引导线 pending 无残留 | pass | true |
@@ -110,7 +110,7 @@
 | 95 | waitFor | 导出弹窗出现 | pass |  |
 | 96 | assertEval | ⑧ 导出含 remove /elements/e.pg（patch 格式） | pass | true |
 | 97 | click | 关闭导出弹窗 | pass |  |
-| 97 | evalStore | 终态诊断 | pass | {"activeDoc":"payments/deployment#v.main","pct":"100%","pending":"pending 1","windows":1,"guides":1,"selectionHidden":true} |
+| 97 | evalStore | 终态诊断 | pass | {"activeDoc":"payments/deployment#v.main","pct":"100%","pending":"pending 1","windows":0,"guides":0,"selectionHidden":true} |
 | 99 | screenshot | 最终截图 | pass |  |
 
 ## 已知差异
@@ -127,94 +127,94 @@
 - `screenshots/06-assertEval.png`（7d8841f05450）
 - `screenshots/07-initial.png`（7d8841f05450）
 - `screenshots/07-08-eval.png`（7d8841f05450）
-- `screenshots/09-click.png`（55bf2f5c24c0）
-- `screenshots/09-10-eval.png`（55bf2f5c24c0）
-- `screenshots/11-mouseDrag.png`（175271f158d3）
-- `screenshots/11-12-eval.png`（175271f158d3）
-- `screenshots/13-press.png`（141d622fc20d）
-- `screenshots/14-press.png`（141d622fc20d）
-- `screenshots/14-15-eval.png`（141d622fc20d）
-- `screenshots/16-click.png`（265836da3270）
-- `screenshots/17-assertEval.png`（265836da3270）
-- `screenshots/17-18-eval.png`（265836da3270）
-- `screenshots/19-wheelAt.png`（224a991a3d9a）
-- `screenshots/20-assertText.png`（224a991a3d9a）
-- `screenshots/21-assertEval.png`（661b0299c2f4）
-- `screenshots/22-press.png`（88db279798cf）
-- `screenshots/23-assertText.png`（88db279798cf）
-- `screenshots/24-assertEval.png`（88db279798cf）
-- `screenshots/25-press.png`（88db279798cf）
-- `screenshots/26-assertEval.png`（88db279798cf）
-- `screenshots/26-27-eval.png`（88db279798cf）
-- `screenshots/27-28-eval.png`（88db279798cf）
-- `screenshots/29-keyDown.png`（3bb82b41f1fe）
-- `screenshots/30-mouseDrag.png`（d4b46f028c23）
-- `screenshots/31-keyUp.png`（d4b46f028c23）
-- `screenshots/32-assertEval.png`（291c1916c1dd）
-- `screenshots/33-press.png`（1060a19dce11）
-- `screenshots/34-assertEval.png`（1060a19dce11）
-- `screenshots/35-click.png`（90a9660a9c2e）
-- `screenshots/36-assertEval.png`（90a9660a9c2e）
-- `screenshots/36-37-eval.png`（90a9660a9c2e）
-- `screenshots/38-mouseDrag.png`（fa924fc8a8a0）
-- `screenshots/39-assertText.png`（fa924fc8a8a0）
-- `screenshots/40-assertEval.png`（fa924fc8a8a0）
-- `screenshots/40-41-eval.png`（fa924fc8a8a0）
-- `screenshots/42-click.png`（8fea71121ef5）
-- `screenshots/43-waitFor.png`（8fea71121ef5）
-- `screenshots/44-assertEval.png`（8fea71121ef5）
-- `screenshots/44-45-eval.png`（8fea71121ef5）
-- `screenshots/46-export-pins.png`（8fea71121ef5）
-- `screenshots/47-click.png`（fa924fc8a8a0）
-- `screenshots/48-press.png`（4c2644b20cf4）
+- `screenshots/09-click.png`（0736a24404b4）
+- `screenshots/09-10-eval.png`（43beb7c288a0）
+- `screenshots/11-mouseDrag.png`（cf6498f99885）
+- `screenshots/11-12-eval.png`（cf6498f99885）
+- `screenshots/13-press.png`（78251bc3ec24）
+- `screenshots/14-press.png`（78251bc3ec24）
+- `screenshots/14-15-eval.png`（78251bc3ec24）
+- `screenshots/16-click.png`（b523f49cb821）
+- `screenshots/17-assertEval.png`（b523f49cb821）
+- `screenshots/17-18-eval.png`（b523f49cb821）
+- `screenshots/19-wheelAt.png`（af38c1b34e9f）
+- `screenshots/20-assertText.png`（af38c1b34e9f）
+- `screenshots/21-assertEval.png`（bf11936d6b89）
+- `screenshots/22-press.png`（08120f980fd4）
+- `screenshots/23-assertText.png`（5e4283d49dba）
+- `screenshots/24-assertEval.png`（ee61a26590d9）
+- `screenshots/25-press.png`（ee61a26590d9）
+- `screenshots/26-assertEval.png`（ee61a26590d9）
+- `screenshots/26-27-eval.png`（ee61a26590d9）
+- `screenshots/27-28-eval.png`（ee61a26590d9）
+- `screenshots/29-keyDown.png`（09d3271bb84e）
+- `screenshots/30-mouseDrag.png`（67c3587e188a）
+- `screenshots/31-keyUp.png`（67c3587e188a）
+- `screenshots/32-assertEval.png`（67c3587e188a）
+- `screenshots/33-press.png`（b523f49cb821）
+- `screenshots/34-assertEval.png`（b523f49cb821）
+- `screenshots/35-click.png`（f30624c9f051）
+- `screenshots/36-assertEval.png`（1c365c393078）
+- `screenshots/36-37-eval.png`（f5910120d64d）
+- `screenshots/38-mouseDrag.png`（1444a28fbd81）
+- `screenshots/39-assertText.png`（1444a28fbd81）
+- `screenshots/40-assertEval.png`（1444a28fbd81）
+- `screenshots/40-41-eval.png`（1444a28fbd81）
+- `screenshots/42-click.png`（d5c39a1a8846）
+- `screenshots/43-waitFor.png`（d5c39a1a8846）
+- `screenshots/44-assertEval.png`（d5c39a1a8846）
+- `screenshots/44-45-eval.png`（d5c39a1a8846）
+- `screenshots/46-export-pins.png`（d5c39a1a8846）
+- `screenshots/47-click.png`（1444a28fbd81）
+- `screenshots/48-press.png`（228a2931c15d）
 - `screenshots/49-goto.png`（7d8841f05450）
 - `screenshots/50-waitFor.png`（7d8841f05450）
-- `screenshots/51-click.png`（ec3845a84155）
-- `screenshots/52-assertEval.png`（ec3845a84155）
-- `screenshots/53-mouseClickAtPathMid.png`（b5a662372fc7）
-- `screenshots/54-waitFor.png`（b5a662372fc7）
-- `screenshots/55-assertText.png`（b5a662372fc7）
-- `screenshots/56-wheelAt.png`（3bfd802722b1）
-- `screenshots/57-assertText.png`（3bfd802722b1）
-- `screenshots/58-assertEval.png`（7cd5a9074e59）
-- `screenshots/59-overlay-window-zoom.png`（7cd5a9074e59）
-- `screenshots/60-click.png`（5d7049cedfc3）
-- `screenshots/61-press.png`（e8aa33ec5df0）
-- `screenshots/62-assertText.png`（e8aa33ec5df0）
-- `screenshots/63-click.png`（eeed32a6075d）
-- `screenshots/64-assertEval.png`（eeed32a6075d）
-- `screenshots/64-65-eval.png`（eeed32a6075d）
-- `screenshots/66-assertEval.png`（eeed32a6075d）
-- `screenshots/67-wheelAt.png`（0d7fce410d76）
-- `screenshots/68-assertText.png`（0d7fce410d76）
-- `screenshots/69-assertEval.png`（0d7fce410d76）
-- `screenshots/70-keyDown.png`（8608a89437ed）
-- `screenshots/71-mouseDrag.png`（32f66489d560）
-- `screenshots/72-keyUp.png`（32f66489d560）
-- `screenshots/73-assertEval.png`（32f66489d560）
-- `screenshots/73-74-eval.png`（32f66489d560）
-- `screenshots/75-assertEval.png`（32f66489d560）
-- `screenshots/76-click.png`（b477fd457ceb）
-- `screenshots/77-assertEval.png`（b477fd457ceb）
-- `screenshots/78-overlay-toolbar-zoom-pan.png`（b477fd457ceb）
-- `screenshots/79-press.png`（59a066d53b95）
-- `screenshots/80-assertEval.png`（59a066d53b95）
-- `screenshots/80-81-eval.png`（59a066d53b95）
-- `screenshots/82-click.png`（fc0858e74a75）
-- `screenshots/83-assertEval.png`（fc0858e74a75）
-- `screenshots/84-assertEval.png`（fc0858e74a75）
-- `screenshots/85-click.png`（b90ab9de5c82）
-- `screenshots/85-86-eval.png`（b90ab9de5c82）
-- `screenshots/87-press.png`（b90ab9de5c82）
-- `screenshots/88-assertText.png`（b90ab9de5c82）
-- `screenshots/89-click.png`（24ffddb098c7）
-- `screenshots/90-assertEval.png`（24ffddb098c7）
-- `screenshots/91-press.png`（1021dd4b7545）
-- `screenshots/92-assertText.png`（1021dd4b7545）
-- `screenshots/93-assertEval.png`（1021dd4b7545）
-- `screenshots/94-click.png`（95b4cfe8459b）
-- `screenshots/95-waitFor.png`（95b4cfe8459b）
-- `screenshots/96-assertEval.png`（95b4cfe8459b）
-- `screenshots/97-click.png`（318b6da822da）
-- `screenshots/97-98-eval.png`（318b6da822da）
-- `screenshots/99-final-deployment.png`（318b6da822da）
+- `screenshots/51-click.png`（56d0272e56d9）
+- `screenshots/52-assertEval.png`（56d0272e56d9）
+- `screenshots/53-mouseClickAtPathMid.png`（62e169878633）
+- `screenshots/54-waitFor.png`（62e169878633）
+- `screenshots/55-assertText.png`（62e169878633）
+- `screenshots/56-wheelAt.png`（f5048041ac8e）
+- `screenshots/57-assertText.png`（f5048041ac8e）
+- `screenshots/58-assertEval.png`（300d1b3f7a33）
+- `screenshots/59-overlay-window-zoom.png`（8ca93b800539）
+- `screenshots/60-click.png`（82c3e4e96648）
+- `screenshots/61-press.png`（cece33b0f5bf）
+- `screenshots/62-assertText.png`（cece33b0f5bf）
+- `screenshots/63-click.png`（a7fcbbc91c27）
+- `screenshots/64-assertEval.png`（a7fcbbc91c27）
+- `screenshots/64-65-eval.png`（a7fcbbc91c27）
+- `screenshots/66-assertEval.png`（a7fcbbc91c27）
+- `screenshots/67-wheelAt.png`（e955c69d18d0）
+- `screenshots/68-assertText.png`（e955c69d18d0）
+- `screenshots/69-assertEval.png`（e955c69d18d0）
+- `screenshots/70-keyDown.png`（66b4165beab7）
+- `screenshots/71-mouseDrag.png`（39cfa398296c）
+- `screenshots/72-keyUp.png`（39cfa398296c）
+- `screenshots/73-assertEval.png`（39cfa398296c）
+- `screenshots/73-74-eval.png`（39cfa398296c）
+- `screenshots/75-assertEval.png`（39cfa398296c）
+- `screenshots/76-click.png`（94609ff2cb43）
+- `screenshots/77-assertEval.png`（84988829add8）
+- `screenshots/78-overlay-toolbar-zoom-pan.png`（59f273b14dc7）
+- `screenshots/79-press.png`（42ba9f7de81d）
+- `screenshots/80-assertEval.png`（42ba9f7de81d）
+- `screenshots/80-81-eval.png`（42ba9f7de81d）
+- `screenshots/82-click.png`（9cbb471d3128）
+- `screenshots/83-assertEval.png`（9cbb471d3128）
+- `screenshots/84-assertEval.png`（9cbb471d3128）
+- `screenshots/85-click.png`（b523f49cb821）
+- `screenshots/85-86-eval.png`（b523f49cb821）
+- `screenshots/87-press.png`（b523f49cb821）
+- `screenshots/88-assertText.png`（b523f49cb821）
+- `screenshots/89-click.png`（d6e11ee633b7）
+- `screenshots/90-assertEval.png`（648efea01342）
+- `screenshots/91-press.png`（f2ced9f876ac）
+- `screenshots/92-assertText.png`（6a8f74b2a485）
+- `screenshots/93-assertEval.png`（6a8f74b2a485）
+- `screenshots/94-click.png`（92b9af980f18）
+- `screenshots/95-waitFor.png`（92b9af980f18）
+- `screenshots/96-assertEval.png`（92b9af980f18）
+- `screenshots/97-click.png`（6dc2421736c9）
+- `screenshots/97-98-eval.png`（6dc2421736c9）
+- `screenshots/99-final-deployment.png`（6dc2421736c9）

@@ -1,6 +1,6 @@
 {
   "scenario": "feature13-canvas",
-  "date": "2026-12-09T06:18:00.564Z",
+  "date": "2026-12-09T08:04:27.627Z",
   "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html",
   "total": 99,
   "passed": 99,
@@ -12,7 +12,7 @@
       "action": "goto",
       "desc": "① 打开新前端页面（IC-1 自由画布）",
       "pass": true,
-      "ms": 503,
+      "ms": 508,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\01-goto.png"
     },
     {
@@ -28,7 +28,7 @@
       "action": "assertEval",
       "desc": "① 初始比例合法（大图自动适合内容 <=100%）",
       "pass": true,
-      "ms": 33,
+      "ms": 40,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\03-assertEval.png",
       "value": true
     },
@@ -37,7 +37,7 @@
       "action": "assertEval",
       "desc": "① 27 图全部自由画布模式 + 比例/复位/适合控件齐全",
       "pass": true,
-      "ms": 33,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\04-assertEval.png",
       "value": true
     },
@@ -55,7 +55,7 @@
       "action": "assertEval",
       "desc": "① 仍无外部请求（单文件）",
       "pass": true,
-      "ms": 31,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\06-assertEval.png",
       "value": true
     },
@@ -64,7 +64,7 @@
       "action": "screenshot",
       "desc": "① 首屏截图",
       "pass": true,
-      "ms": 31,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\07-initial.png"
     },
     {
@@ -85,7 +85,7 @@
       "action": "click",
       "desc": "诊断：在大图（首图）上单击第一个元素",
       "pass": true,
-      "ms": 56,
+      "ms": 86,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\09-click.png"
     },
     {
@@ -115,7 +115,7 @@
       "action": "mouseDrag",
       "desc": "诊断：大图上拖拽元素 +100px",
       "pass": true,
-      "ms": 127,
+      "ms": 116,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\11-mouseDrag.png"
     },
     {
@@ -205,7 +205,7 @@
       "action": "assertText",
       "desc": "② 比例 100%→110%",
       "pass": true,
-      "ms": 35,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\20-assertText.png",
       "value": "110%"
     },
@@ -223,7 +223,7 @@
       "action": "press",
       "desc": "③ Ctrl+0 复位到 100%",
       "pass": true,
-      "ms": 29,
+      "ms": 62,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\22-press.png"
     },
     {
@@ -231,7 +231,7 @@
       "action": "assertText",
       "desc": "③ 复位后比例 = 100%",
       "pass": true,
-      "ms": 30,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\23-assertText.png",
       "value": "100%"
     },
@@ -240,7 +240,7 @@
       "action": "assertEval",
       "desc": "③ 复位后 scale=1",
       "pass": true,
-      "ms": 30,
+      "ms": 32,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\24-assertEval.png",
       "value": true
     },
@@ -257,7 +257,7 @@
       "action": "assertEval",
       "desc": "④ 适合后比例合法且内容基本填满视口",
       "pass": true,
-      "ms": 30,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\26-assertEval.png",
       "value": true
     },
@@ -291,7 +291,7 @@
       "action": "keyDown",
       "desc": "⑤ 按住空格",
       "pass": true,
-      "ms": 33,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\29-keyDown.png"
     },
     {
@@ -299,7 +299,7 @@
       "action": "mouseDrag",
       "desc": "⑤ 空格+左键拖拽平移画布",
       "pass": true,
-      "ms": 101,
+      "ms": 99,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\30-mouseDrag.png"
     },
     {
@@ -315,7 +315,7 @@
       "action": "assertEval",
       "desc": "⑤ 平移位移 tx/ty = +120/+60 且 scale 不变",
       "pass": true,
-      "ms": 44,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\32-assertEval.png",
       "value": true
     },
@@ -324,7 +324,7 @@
       "action": "press",
       "desc": "⑤ 平移后重新适合，保证节点在视口内",
       "pass": true,
-      "ms": 29,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\33-press.png"
     },
     {
@@ -332,7 +332,7 @@
       "action": "assertEval",
       "desc": "等待指针封印冷却（260ms）",
       "pass": true,
-      "ms": 391,
+      "ms": 390,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\34-assertEval.png",
       "value": true
     },
@@ -341,7 +341,7 @@
       "action": "click",
       "desc": "⑥ 单击元素（自由画布独立选中）",
       "pass": true,
-      "ms": 66,
+      "ms": 43,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\35-click.png"
     },
     {
@@ -349,7 +349,7 @@
       "action": "assertEval",
       "desc": "⑥ 独立选中框可见 + 节点选中态",
       "pass": true,
-      "ms": 31,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\36-assertEval.png",
       "value": true
     },
@@ -380,7 +380,7 @@
       "action": "mouseDrag",
       "desc": "⑦ 真实拖拽元素 +100px（屏幕像素）",
       "pass": true,
-      "ms": 101,
+      "ms": 109,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\38-mouseDrag.png"
     },
     {
@@ -388,7 +388,7 @@
       "action": "assertText",
       "desc": "⑦ 拖拽生成 pending（pins 变更）",
       "pass": true,
-      "ms": 34,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\39-assertText.png",
       "value": "pending 1"
     },
@@ -397,7 +397,7 @@
       "action": "assertEval",
       "desc": "⑦ 元素位移 + 选中框跟随",
       "pass": true,
-      "ms": 33,
+      "ms": 28,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\40-assertEval.png",
       "value": true
     },
@@ -420,7 +420,7 @@
       "action": "click",
       "desc": "⑨ 打开导出补丁 JSON",
       "pass": true,
-      "ms": 59,
+      "ms": 61,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\42-click.png"
     },
     {
@@ -428,7 +428,7 @@
       "action": "waitFor",
       "desc": "⑨ 导出 textarea 出现",
       "pass": true,
-      "ms": 34,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\43-waitFor.png"
     },
     {
@@ -469,7 +469,7 @@
       "action": "click",
       "desc": "关闭导出弹窗",
       "pass": true,
-      "ms": 54,
+      "ms": 56,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\47-click.png"
     },
     {
@@ -485,7 +485,7 @@
       "action": "goto",
       "desc": "⑩ 重载页面（重置工具栏/窗口 DOM，避免上个文档残留干扰浮层用例）",
       "pass": true,
-      "ms": 113,
+      "ms": 105,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\49-goto.png"
     },
     {
@@ -493,7 +493,7 @@
       "action": "waitFor",
       "desc": "⑩ 工作条可见",
       "pass": true,
-      "ms": 56,
+      "ms": 66,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\50-waitFor.png"
     },
     {
@@ -501,7 +501,7 @@
       "action": "click",
       "desc": "⑩ 切到含批注角标的图（quickstart/mini）",
       "pass": true,
-      "ms": 89,
+      "ms": 75,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\51-click.png"
     },
     {
@@ -509,7 +509,7 @@
       "action": "assertEval",
       "desc": "⑩ 批注角标可见（e.gateway ×1）",
       "pass": true,
-      "ms": 42,
+      "ms": 44,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\52-assertEval.png",
       "value": true
     },
@@ -518,7 +518,7 @@
       "action": "mouseClickAtPathMid",
       "desc": "⑩ 先验证悬浮窗（关系/段窗）：点边路径中点",
       "pass": true,
-      "ms": 98,
+      "ms": 102,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\53-mouseClickAtPathMid.png"
     },
     {
@@ -526,7 +526,7 @@
       "action": "waitFor",
       "desc": "⑩ 段窗（悬浮窗）可见",
       "pass": true,
-      "ms": 54,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\54-waitFor.png"
     },
     {
@@ -543,7 +543,7 @@
       "action": "wheelAt",
       "desc": "⑩ 窗口打开时滚轮缩放",
       "pass": true,
-      "ms": 76,
+      "ms": 75,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\56-wheelAt.png"
     },
     {
@@ -551,7 +551,7 @@
       "action": "assertText",
       "desc": "⑩ 比例 100%→110%",
       "pass": true,
-      "ms": 50,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\57-assertText.png",
       "value": "110%"
     },
@@ -569,7 +569,7 @@
       "action": "screenshot",
       "desc": "⑩ 悬浮窗缩放截图",
       "pass": true,
-      "ms": 37,
+      "ms": 43,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\59-overlay-window-zoom.png"
     },
     {
@@ -577,7 +577,7 @@
       "action": "click",
       "desc": "⑩ 关闭段窗",
       "pass": true,
-      "ms": 70,
+      "ms": 64,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\60-click.png"
     },
     {
@@ -585,7 +585,7 @@
       "action": "press",
       "desc": "⑩ Ctrl+0 复位到 100%",
       "pass": true,
-      "ms": 39,
+      "ms": 43,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\61-press.png"
     },
     {
@@ -593,7 +593,7 @@
       "action": "assertText",
       "desc": "⑩ 复位后 100%",
       "pass": true,
-      "ms": 46,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\62-assertText.png",
       "value": "100%"
     },
@@ -602,7 +602,7 @@
       "action": "click",
       "desc": "⑩ 点元素 → 悬浮工具栏钉住（新浮层）",
       "pass": true,
-      "ms": 63,
+      "ms": 66,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\63-click.png"
     },
     {
@@ -610,7 +610,7 @@
       "action": "assertEval",
       "desc": "⑩ 工具栏可见（6 按钮）+ 元素悬浮窗停用 + 角标仍在",
       "pass": true,
-      "ms": 45,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\64-assertEval.png",
       "value": true
     },
@@ -620,15 +620,13 @@
       "desc": "⑩ 工具栏几何 + 隐藏元素窗遗留引导线诊断（缺陷 D4 证据）",
       "value": {
         "toolbarRect": [
-          683,
+          709,
           305,
-          162,
+          110,
           32
         ],
-        "hiddenWins": [
-          "element/e.gateway/display=none"
-        ],
-        "guides": 1,
+        "hiddenWins": [],
+        "guides": 0,
         "pinnedMore": "true"
       },
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\65-eval.png",
@@ -639,7 +637,7 @@
       "action": "assertEval",
       "desc": "⑩ 工具栏位于元素上方（bottom≈元素上边-8px，水平居中 ±容差）",
       "pass": true,
-      "ms": 41,
+      "ms": 44,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\66-assertEval.png",
       "value": true
     },
@@ -648,7 +646,7 @@
       "action": "wheelAt",
       "desc": "⑩ 工具栏钉住时滚轮缩放",
       "pass": true,
-      "ms": 71,
+      "ms": 75,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\67-wheelAt.png"
     },
     {
@@ -656,7 +654,7 @@
       "action": "assertText",
       "desc": "⑩ 比例 100%→110%",
       "pass": true,
-      "ms": 46,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\68-assertText.png",
       "value": "110%"
     },
@@ -665,7 +663,7 @@
       "action": "assertEval",
       "desc": "⑩ 缩放后工具栏仍锚在元素上方（跟随 IC-1 视口）",
       "pass": true,
-      "ms": 41,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\69-assertEval.png",
       "value": true
     },
@@ -674,7 +672,7 @@
       "action": "keyDown",
       "desc": "⑩ 按住空格",
       "pass": true,
-      "ms": 39,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\70-keyDown.png"
     },
     {
@@ -682,7 +680,7 @@
       "action": "mouseDrag",
       "desc": "⑩ 空格+拖拽平移画布",
       "pass": true,
-      "ms": 136,
+      "ms": 126,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\71-mouseDrag.png"
     },
     {
@@ -690,7 +688,7 @@
       "action": "keyUp",
       "desc": "⑩ 松开空格",
       "pass": true,
-      "ms": 42,
+      "ms": 38,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\72-keyUp.png"
     },
     {
@@ -698,7 +696,7 @@
       "action": "assertEval",
       "desc": "⑩ 等 rAF 让工具栏跟随平移后的视口",
       "pass": true,
-      "ms": 267,
+      "ms": 266,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\73-assertEval.png",
       "value": true
     },
@@ -708,17 +706,17 @@
       "desc": "⑩ 平移后工具栏位置诊断",
       "value": {
         "toolbarRect": [
-          763,
-          341,
-          162,
-          32
+          0,
+          0,
+          0,
+          0
         ],
         "nodeTopCenter": [
           844,
           381
         ],
-        "gap": 0,
-        "cx": 0,
+        "gap": -373.3,
+        "cx": -844,
         "hidden": true,
         "transform": "translate(106.7px, 216.5px) scale(1.1)",
         "pct": "110%"
@@ -731,7 +729,7 @@
       "action": "assertEval",
       "desc": "⑩ 平移手势末的空白点击关闭钉住工具栏（点别处消失）",
       "pass": true,
-      "ms": 42,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\75-assertEval.png",
       "value": true
     },
@@ -740,7 +738,7 @@
       "action": "click",
       "desc": "⑩ 平移后重新点元素钉住工具栏",
       "pass": true,
-      "ms": 66,
+      "ms": 67,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\76-click.png"
     },
     {
@@ -748,7 +746,7 @@
       "action": "assertEval",
       "desc": "⑩ 平移后工具栏重新出现并仍锚在元素上方（浮层不错位）",
       "pass": true,
-      "ms": 37,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\77-assertEval.png",
       "value": true
     },
@@ -757,7 +755,7 @@
       "action": "screenshot",
       "desc": "⑩ 工具栏缩放+平移截图",
       "pass": true,
-      "ms": 38,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\78-overlay-toolbar-zoom-pan.png"
     },
     {
@@ -765,7 +763,7 @@
       "action": "press",
       "desc": "⑩ Esc 关闭工具栏",
       "pass": true,
-      "ms": 36,
+      "ms": 40,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\79-press.png"
     },
     {
@@ -773,7 +771,7 @@
       "action": "assertEval",
       "desc": "⑩ Esc 后工具栏状态机消失",
       "pass": true,
-      "ms": 46,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\80-assertEval.png",
       "value": true
     },
@@ -783,13 +781,13 @@
       "desc": "⑩ 缺陷诊断：hidden 后 CSS display 仍为 flex（真实缺陷 D1）",
       "value": {
         "hiddenAttr": true,
-        "computedDisplay": "flex",
-        "stillHitTestable": true,
+        "computedDisplay": "none",
+        "stillHitTestable": false,
         "rect": [
-          763,
-          341,
-          162,
-          32
+          0,
+          0,
+          0,
+          0
         ]
       },
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\81-eval.png",
@@ -808,7 +806,7 @@
       "action": "assertEval",
       "desc": "⑪ 切图后比例重置为该图适合值（<=100%）",
       "pass": true,
-      "ms": 41,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\83-assertEval.png",
       "value": true
     },
@@ -817,7 +815,7 @@
       "action": "assertEval",
       "desc": "⑪ 切图后：视口已初始化/选中清空/窗口引导线 pending 无残留",
       "pass": true,
-      "ms": 41,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\84-assertEval.png",
       "value": true
     },
@@ -845,7 +843,7 @@
       "action": "press",
       "desc": "⑪ 回访后按 Ctrl+0 复位，继续删除用例",
       "pass": true,
-      "ms": 42,
+      "ms": 45,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\87-press.png"
     },
     {
@@ -853,7 +851,7 @@
       "action": "assertText",
       "desc": "⑪ Ctrl+0 后 100%（删除用例前置）",
       "pass": true,
-      "ms": 40,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\88-assertText.png",
       "value": "100%"
     },
@@ -862,7 +860,7 @@
       "action": "click",
       "desc": "⑧ 选中无引用元素 e.pg",
       "pass": true,
-      "ms": 68,
+      "ms": 67,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\89-click.png"
     },
     {
@@ -870,7 +868,7 @@
       "action": "assertEval",
       "desc": "⑥ 切图后选中框仍可用",
       "pass": true,
-      "ms": 39,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\90-assertEval.png",
       "value": true
     },
@@ -879,7 +877,7 @@
       "action": "press",
       "desc": "⑧ DELETE 删除选中元素",
       "pass": true,
-      "ms": 44,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\91-press.png"
     },
     {
@@ -887,7 +885,7 @@
       "action": "assertText",
       "desc": "⑧ DELETE 后 pending 增加",
       "pass": true,
-      "ms": 42,
+      "ms": 39,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\92-assertText.png",
       "value": "pending 1"
     },
@@ -896,7 +894,7 @@
       "action": "assertEval",
       "desc": "⑧ 被删元素隐藏 + 选中框清空",
       "pass": true,
-      "ms": 37,
+      "ms": 44,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\93-assertEval.png",
       "value": true
     },
@@ -905,7 +903,7 @@
       "action": "click",
       "desc": "⑧ 导出删除 pending 验证",
       "pass": true,
-      "ms": 74,
+      "ms": 68,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\94-click.png"
     },
     {
@@ -913,7 +911,7 @@
       "action": "waitFor",
       "desc": "导出弹窗出现",
       "pass": true,
-      "ms": 50,
+      "ms": 52,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\95-waitFor.png"
     },
     {
@@ -921,7 +919,7 @@
       "action": "assertEval",
       "desc": "⑧ 导出含 remove /elements/e.pg（patch 格式）",
       "pass": true,
-      "ms": 46,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\96-assertEval.png",
       "value": true
     },
@@ -930,7 +928,7 @@
       "action": "click",
       "desc": "关闭导出弹窗",
       "pass": true,
-      "ms": 68,
+      "ms": 63,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\97-click.png"
     },
     {
@@ -941,8 +939,8 @@
         "activeDoc": "payments/deployment#v.main",
         "pct": "100%",
         "pending": "pending 1",
-        "windows": 1,
-        "guides": 1,
+        "windows": 0,
+        "guides": 0,
         "selectionHidden": true
       },
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\98-eval.png",
@@ -953,7 +951,7 @@
       "action": "screenshot",
       "desc": "最终截图",
       "pass": true,
-      "ms": 38,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature13-canvas\\99-final-deployment.png"
     }
   ]

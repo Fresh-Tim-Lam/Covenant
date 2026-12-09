@@ -1,15 +1,15 @@
 {
   "schema": "covenant-snapshot/v1",
   "name": "canvas-ic1",
-  "createdAt": "2026-12-09T06:17:41.385Z",
+  "createdAt": "2026-12-09T08:04:11.050Z",
   "scenario": {
     "name": "feature13-canvas",
     "file": "scripts/interaction/feature13-canvas.json",
     "desc": "剧本 F13：IC-1 无限画布——自由模式/指针中心缩放/Ctrl+0·Ctrl+1/空格平移/选中框/拖拽 pins/DELETE/导出 replace pins/浮层不错位/切图复位"
   },
   "env": {
-    "commit": "dbfb5ac",
-    "distSha256": "df6f9821969f9e2e52a71539f6b0a981ce71c9b70d78231ca7229de62541c326",
+    "commit": "7c2b8fd",
+    "distSha256": "7f886b3a0e37d1474c7d8a753dda7ba641a1a5de0106156b0177dd820c4b69e2",
     "browser": "158.0.4370.61",
     "node": "v24.19.0",
     "platform": "win32"
