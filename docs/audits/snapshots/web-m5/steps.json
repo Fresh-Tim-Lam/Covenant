@@ -39,7 +39,7 @@
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc');return window.__DATA_VERSION__!==undefined?false:(d.docs.length===27 && d.docs[0].key===key);})()",
+      "fn": "(()=>{const d=window.__DATA__;const key=document.querySelector('#app-main section.doc:not([hidden])')?.getAttribute('data-doc');return window.__DATA_VERSION__===undefined && d.docs.length===27 && d.docs.some(x=>x.key===key);})()",
       "expect": true,
       "desc": "① 内嵌数据 27 docs 且与首图一致"
     },

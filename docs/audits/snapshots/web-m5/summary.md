@@ -3,9 +3,9 @@
 > 由 scripts/interaction/snapshot.mjs 生成；除人工 `--accept` 外不可变。
 
 - 场景：`feature12-web`（scripts/interaction/feature12-web.json）
-- 创建时间：2026-12-09T03:28:11.069Z
-- commit：6000178
-- dist sha256：7efe07560718dc04525bd7c5f3dcc09e0d563686ef9dc056dc7fe8ed028e52a0
+- 创建时间：2026-12-09T03:39:15.539Z
+- commit：63f4aca
+- dist sha256：95570e9bdc01b82fe6a620da00dd4c0b1aca8c10fad1f8bc1ef38edf6ee7f43e
 - 通过率：**105/105**（failed 0）
 - 浏览器：158.0.4370.61
 
@@ -22,7 +22,7 @@
 | 7 | assertEval | ① 内嵌数据 27 docs 且与首图一致 | pass | true |
 | 8 | assertEval | ③ 无外链脚本/样式/图片 + CSP default-src 'none' | pass | true |
 | 9 | assertEval | ③ 无任何 http(s) 资源请求 | pass | true |
-| 9 | evalStore | ① 侧栏分组诊断（记录现状） | pass | {"groups":["其他"],"buttons":27} |
+| 9 | evalStore | ① 侧栏分组诊断（记录现状） | pass | {"groups":["自身架构","系统契约","示例演示","其他"],"buttons":27} |
 | 10 | evalStore | ⑧ 双区声明/标签数据诊断（记录现状） | pass | {"docsWithProjection":0,"docsWithLabels":0,"totalDocs":27} |
 | 12 | screenshot | 首屏截图 | pass |  |
 | 13 | click | ② 切换到 orders/dfd | pass |  |
@@ -51,7 +51,7 @@
 | 36 | assertEval | ④ 两窗并存：目标/颜色/引导线各自独立，钉住窗保留 | pass | true |
 | 37 | screenshot | ④ 多窗并存截图 | pass |  |
 | 38 | clickAt | ④ 画布空白点击（当前缺陷：不会关窗，见诊断记录） | pass |  |
-| 38 | evalStore | ④ 缺陷诊断：画布空白点击后窗数（应为 1，实测 2=W4 回归） | pass | {"afterCanvasBlankClick":2,"expectedIfW4Ok":1} |
+| 38 | evalStore | ④ 缺陷诊断：画布空白点击后窗数（应为 1，实测 2=W4 回归） | pass | {"afterCanvasBlankClick":1,"expectedIfW4Ok":1} |
 | 40 | assertEval | 等待指针封印冷却（260ms）+缓冲 | pass | true |
 | 41 | press | ④ Esc 只关闭未钉住窗 | pass |  |
 | 42 | assertEval | ④ Esc 后钉住窗保留（未钉住窗关闭） | pass | true |
@@ -60,7 +60,7 @@
 | 45 | assertEval | ④ 关窗后窗口与引导线零残留 | pass | true |
 | 46 | mouseClickAtSelectorEdge | ④ 点区域边界打开 frame 窗（M4c frame hit） | pass |  |
 | 47 | waitFor | ④ frame 窗出现 | pass |  |
-| 47 | evalStore | ④ 缺陷诊断：点区域边界后窗口状态（应为 clicked；实测 hover=点击被封印吞掉） | pass | {"state":"hover"} |
+| 47 | evalStore | ④ 缺陷诊断：点区域边界后窗口状态（应为 clicked；实测 hover=点击被封印吞掉） | pass | {"state":"clicked"} |
 | 49 | assertText | ④ frame 窗标题为“区域 · …” | pass | "区域 · 可信区" |
 | 50 | assertText | ④ frame 窗含 crossings 行（被穿越：N 条关系） | pass | "被穿越：2 条关系" |
 | 51 | click | 关闭 frame 窗 | pass |  |
@@ -125,108 +125,108 @@
 
 ## 截图
 
-- `screenshots/01-goto.png`（a8bce95d5327）
-- `screenshots/02-waitFor.png`（a8bce95d5327）
-- `screenshots/03-assertText.png`（a8bce95d5327）
-- `screenshots/04-assertCount.png`（a8bce95d5327）
-- `screenshots/05-assertCount.png`（a8bce95d5327）
-- `screenshots/06-assertEval.png`（a8bce95d5327）
-- `screenshots/07-assertEval.png`（a8bce95d5327）
-- `screenshots/08-assertEval.png`（a8bce95d5327）
-- `screenshots/09-assertEval.png`（a8bce95d5327）
-- `screenshots/09-10-eval.png`（a8bce95d5327）
-- `screenshots/10-11-eval.png`（a8bce95d5327）
-- `screenshots/12-initial.png`（a8bce95d5327）
-- `screenshots/13-click.png`（e6636afdfbba）
-- `screenshots/14-assertEval.png`（e6636afdfbba）
-- `screenshots/15-assertExists.png`（e6636afdfbba）
-- `screenshots/16-assertEval.png`（e6636afdfbba）
-- `screenshots/17-assertEval.png`（e6636afdfbba）
-- `screenshots/18-click.png`（1efe870f8147）
-- `screenshots/19-assertClass.png`（1efe870f8147）
-- `screenshots/20-click.png`（e6636afdfbba）
-- `screenshots/21-assertClass.png`（e6636afdfbba）
-- `screenshots/22-mouseMoveToSelector.png`（ba19c5a1485a）
-- `screenshots/23-waitFor.png`（ba19c5a1485a）
-- `screenshots/24-assertEval.png`（ba19c5a1485a）
-- `screenshots/25-assertText.png`（ba19c5a1485a）
-- `screenshots/26-hover-window.png`（ba19c5a1485a）
-- `screenshots/27-mouseMoveToSelector.png`（ba19c5a1485a）
-- `screenshots/28-waitFor.png`（e6636afdfbba）
-- `screenshots/29-click.png`（d00d23d9ff1d）
-- `screenshots/30-waitFor.png`（d00d23d9ff1d）
-- `screenshots/31-assertEval.png`（d00d23d9ff1d）
-- `screenshots/32-click.png`（0946f9bed671）
-- `screenshots/33-assertEval.png`（0946f9bed671）
-- `screenshots/34-click.png`（4eb797af7bb0）
-- `screenshots/35-waitFor.png`（4eb797af7bb0）
-- `screenshots/36-assertEval.png`（4eb797af7bb0）
-- `screenshots/37-multi-window.png`（4eb797af7bb0）
-- `screenshots/38-clickAt.png`（4eb797af7bb0）
-- `screenshots/38-39-eval.png`（4eb797af7bb0）
-- `screenshots/40-assertEval.png`（4eb797af7bb0）
-- `screenshots/41-press.png`（0946f9bed671）
-- `screenshots/42-assertEval.png`（0946f9bed671）
-- `screenshots/43-click.png`（d00d23d9ff1d）
-- `screenshots/44-press.png`（e6636afdfbba）
-- `screenshots/45-assertEval.png`（e6636afdfbba）
-- `screenshots/46-mouseClickAtSelectorEdge.png`（545af34787c7）
-- `screenshots/47-waitFor.png`（545af34787c7）
-- `screenshots/47-48-eval.png`（545af34787c7）
-- `screenshots/49-assertText.png`（545af34787c7）
-- `screenshots/50-assertText.png`（545af34787c7）
-- `screenshots/51-click.png`（e6636afdfbba）
-- `screenshots/52-assertEval.png`（e6636afdfbba）
-- `screenshots/53-mouseClickAtPathMid.png`（38d4a4599876）
-- `screenshots/54-waitFor.png`（38d4a4599876）
-- `screenshots/55-assertText.png`（38d4a4599876）
-- `screenshots/55-56-eval.png`（38d4a4599876）
-- `screenshots/57-click.png`（e6636afdfbba）
-- `screenshots/58-click.png`（e053ef765ec9）
-- `screenshots/59-click.png`（7d50c1123341）
-- `screenshots/60-waitFor.png`（7d50c1123341）
-- `screenshots/61-assertEval.png`（7d50c1123341）
-- `screenshots/62-dual-zone.png`（7d50c1123341）
-- `screenshots/63-click.png`（e053ef765ec9）
-- `screenshots/64-click.png`（a8bce95d5327）
-- `screenshots/65-assertEval.png`（a8bce95d5327）
-- `screenshots/66-dispatchClick.png`（85a53f589d0f）
-- `screenshots/67-waitFor.png`（85a53f589d0f）
-- `screenshots/68-assertCount.png`（85a53f589d0f）
-- `screenshots/69-assertText.png`（85a53f589d0f）
-- `screenshots/70-annotation-view.png`（85a53f589d0f）
-- `screenshots/71-click.png`（a8bce95d5327）
-- `screenshots/72-click.png`（b2954d476621）
-- `screenshots/73-waitFor.png`（b2954d476621）
-- `screenshots/74-fill.png`（1a8ccabaaf0b）
-- `screenshots/75-click.png`（d1f2d20ce46d）
-- `screenshots/76-assertEval.png`（d1f2d20ce46d）
-- `screenshots/77-click.png`（e6636afdfbba）
-- `screenshots/78-assertText.png`（e6636afdfbba）
-- `screenshots/79-click.png`（2aca9350c4f5）
-- `screenshots/80-assertClass.png`（2aca9350c4f5）
-- `screenshots/81-click.png`（bde3c175f0ba）
-- `screenshots/82-waitFor.png`（bde3c175f0ba）
-- `screenshots/83-fill.png`（d9b4b619761b）
-- `screenshots/84-fill.png`（cf623ea9c782）
-- `screenshots/85-editor-form.png`（730733a2d5a1）
-- `screenshots/86-click.png`（f22bc40bc3be）
-- `screenshots/87-assertEval.png`（f22bc40bc3be）
-- `screenshots/88-click.png`（2aca9350c4f5）
-- `screenshots/89-assertText.png`（2aca9350c4f5）
-- `screenshots/90-click.png`（f22bc40bc3be）
-- `screenshots/91-assertText.png`（f22bc40bc3be）
-- `screenshots/92-click.png`（9df919696fb2）
-- `screenshots/93-waitFor.png`（9df919696fb2）
-- `screenshots/94-assertEval.png`（9df919696fb2）
-- `screenshots/95-editor-export.png`（9df919696fb2）
-- `screenshots/96-click.png`（f22bc40bc3be）
-- `screenshots/97-click.png`（de0881d13d96）
-- `screenshots/98-assertClass.png`（de0881d13d96）
-- `screenshots/99-click.png`（95804604ba40）
-- `screenshots/100-assertEval.png`（95804604ba40）
-- `screenshots/101-assertEval.png`（95804604ba40）
-- `screenshots/102-assertEval.png`（95804604ba40）
-- `screenshots/103-assertEval.png`（95804604ba40）
-- `screenshots/103-104-eval.png`（95804604ba40）
-- `screenshots/105-final.png`（95804604ba40）
+- `screenshots/01-goto.png`（4ef4e3631197）
+- `screenshots/02-waitFor.png`（4ef4e3631197）
+- `screenshots/03-assertText.png`（4ef4e3631197）
+- `screenshots/04-assertCount.png`（4ef4e3631197）
+- `screenshots/05-assertCount.png`（4ef4e3631197）
+- `screenshots/06-assertEval.png`（4ef4e3631197）
+- `screenshots/07-assertEval.png`（4ef4e3631197）
+- `screenshots/08-assertEval.png`（4ef4e3631197）
+- `screenshots/09-assertEval.png`（4ef4e3631197）
+- `screenshots/09-10-eval.png`（4ef4e3631197）
+- `screenshots/10-11-eval.png`（4ef4e3631197）
+- `screenshots/12-initial.png`（4ef4e3631197）
+- `screenshots/13-click.png`（70a502503e09）
+- `screenshots/14-assertEval.png`（70a502503e09）
+- `screenshots/15-assertExists.png`（70a502503e09）
+- `screenshots/16-assertEval.png`（70a502503e09）
+- `screenshots/17-assertEval.png`（70a502503e09）
+- `screenshots/18-click.png`（535633f510a4）
+- `screenshots/19-assertClass.png`（535633f510a4）
+- `screenshots/20-click.png`（70a502503e09）
+- `screenshots/21-assertClass.png`（70a502503e09）
+- `screenshots/22-mouseMoveToSelector.png`（3612bf318e98）
+- `screenshots/23-waitFor.png`（3612bf318e98）
+- `screenshots/24-assertEval.png`（3612bf318e98）
+- `screenshots/25-assertText.png`（3612bf318e98）
+- `screenshots/26-hover-window.png`（3612bf318e98）
+- `screenshots/27-mouseMoveToSelector.png`（3612bf318e98）
+- `screenshots/28-waitFor.png`（70a502503e09）
+- `screenshots/29-click.png`（c4b1c6eaf4ed）
+- `screenshots/30-waitFor.png`（c4b1c6eaf4ed）
+- `screenshots/31-assertEval.png`（c4b1c6eaf4ed）
+- `screenshots/32-click.png`（11609cbd387e）
+- `screenshots/33-assertEval.png`（11609cbd387e）
+- `screenshots/34-click.png`（caa77e4fa0da）
+- `screenshots/35-waitFor.png`（caa77e4fa0da）
+- `screenshots/36-assertEval.png`（caa77e4fa0da）
+- `screenshots/37-multi-window.png`（caa77e4fa0da）
+- `screenshots/38-clickAt.png`（11609cbd387e）
+- `screenshots/38-39-eval.png`（11609cbd387e）
+- `screenshots/40-assertEval.png`（11609cbd387e）
+- `screenshots/41-press.png`（11609cbd387e）
+- `screenshots/42-assertEval.png`（11609cbd387e）
+- `screenshots/43-click.png`（c4b1c6eaf4ed）
+- `screenshots/44-press.png`（70a502503e09）
+- `screenshots/45-assertEval.png`（70a502503e09）
+- `screenshots/46-mouseClickAtSelectorEdge.png`（491119f2e33d）
+- `screenshots/47-waitFor.png`（491119f2e33d）
+- `screenshots/47-48-eval.png`（491119f2e33d）
+- `screenshots/49-assertText.png`（491119f2e33d）
+- `screenshots/50-assertText.png`（491119f2e33d）
+- `screenshots/51-click.png`（70a502503e09）
+- `screenshots/52-assertEval.png`（70a502503e09）
+- `screenshots/53-mouseClickAtPathMid.png`（82d633930f89）
+- `screenshots/54-waitFor.png`（82d633930f89）
+- `screenshots/55-assertText.png`（82d633930f89）
+- `screenshots/55-56-eval.png`（82d633930f89）
+- `screenshots/57-click.png`（70a502503e09）
+- `screenshots/58-click.png`（cdc2e614ab88）
+- `screenshots/59-click.png`（f5746f2a059a）
+- `screenshots/60-waitFor.png`（f5746f2a059a）
+- `screenshots/61-assertEval.png`（f5746f2a059a）
+- `screenshots/62-dual-zone.png`（f5746f2a059a）
+- `screenshots/63-click.png`（cdc2e614ab88）
+- `screenshots/64-click.png`（bff5092ce131）
+- `screenshots/65-assertEval.png`（bff5092ce131）
+- `screenshots/66-dispatchClick.png`（e7e76429f125）
+- `screenshots/67-waitFor.png`（e7e76429f125）
+- `screenshots/68-assertCount.png`（e7e76429f125）
+- `screenshots/69-assertText.png`（e7e76429f125）
+- `screenshots/70-annotation-view.png`（e7e76429f125）
+- `screenshots/71-click.png`（bff5092ce131）
+- `screenshots/72-click.png`（213368115a79）
+- `screenshots/73-waitFor.png`（213368115a79）
+- `screenshots/74-fill.png`（eba3fc85164b）
+- `screenshots/75-click.png`（1f2c901bf42b）
+- `screenshots/76-assertEval.png`（1f2c901bf42b）
+- `screenshots/77-click.png`（70a502503e09）
+- `screenshots/78-assertText.png`（70a502503e09）
+- `screenshots/79-click.png`（7b3d11557562）
+- `screenshots/80-assertClass.png`（7b3d11557562）
+- `screenshots/81-click.png`（f62ac2a1a023）
+- `screenshots/82-waitFor.png`（f62ac2a1a023）
+- `screenshots/83-fill.png`（7bd679a6b139）
+- `screenshots/84-fill.png`（a7b9570313ea）
+- `screenshots/85-editor-form.png`（f012c51667c1）
+- `screenshots/86-click.png`（cd32af9863a5）
+- `screenshots/87-assertEval.png`（cd32af9863a5）
+- `screenshots/88-click.png`（7b3d11557562）
+- `screenshots/89-assertText.png`（7b3d11557562）
+- `screenshots/90-click.png`（cd32af9863a5）
+- `screenshots/91-assertText.png`（cd32af9863a5）
+- `screenshots/92-click.png`（8a1c1a9d39d9）
+- `screenshots/93-waitFor.png`（8a1c1a9d39d9）
+- `screenshots/94-assertEval.png`（8a1c1a9d39d9）
+- `screenshots/95-editor-export.png`（8a1c1a9d39d9）
+- `screenshots/96-click.png`（cd32af9863a5）
+- `screenshots/97-click.png`（232380002357）
+- `screenshots/98-assertClass.png`（232380002357）
+- `screenshots/99-click.png`（5df9b5bdf72a）
+- `screenshots/100-assertEval.png`（5df9b5bdf72a）
+- `screenshots/101-assertEval.png`（5df9b5bdf72a）
+- `screenshots/102-assertEval.png`（5df9b5bdf72a）
+- `screenshots/103-assertEval.png`（5df9b5bdf72a）
+- `screenshots/103-104-eval.png`（5df9b5bdf72a）
+- `screenshots/105-final.png`（5df9b5bdf72a）

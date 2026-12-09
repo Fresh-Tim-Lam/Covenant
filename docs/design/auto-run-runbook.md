@@ -90,6 +90,9 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 23 | M4a 新前端图例 | ✅ 已合并 | legend.ts 157 行 + 6 测试；728 全仓 |
 | 24 | M4b 新前端批注 | ✅ 已合并 | annotations.ts 258 行 + 7 测试；735 全仓；新增批注并入导出 |
 | 25 | M4c+d 双区/跨边界/邻接 | ✅ 已合并 | cdv.ts 222 行 + 7 测试；742 全仓；单文件 1.16MB |
+| 26 | M5 缺陷修复（web 3 项 + cli 分组） | ✅ 已合并 | 53c163d / 63f4aca；746 全仓 |
+| 27 | M5 真实浏览器验收 + 快照 | ✅ 完成 | F12 剧本 105/105；快照 web-m5 replay identical（差异 0）；新页面 dist/covenant-web.html |
+| 28 | **L6 用户点检** | ⏳ 待用户 | 新页面 8 项点检清单见 docs/audits/interaction/m5-web-f12-report.md §4 |
 
 ## 7. 上下文压缩/中断恢复
 
