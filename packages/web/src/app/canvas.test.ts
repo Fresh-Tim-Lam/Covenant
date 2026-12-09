@@ -112,7 +112,7 @@ describe("IC-1 无限画布", () => {
     expect(canvas.view.scale).toBeGreaterThanOrEqual(0.05);
   });
 
-  it("单击选中显示独立选中框；拖拽更新 pins 并生成 set op", () => {
+  it("单击选中显示独立选中框；拖拽更新 pins 并生成 replace op", () => {
     fire(node("n0"), "pointerdown", { clientX: 30, clientY: 30, button: 0 });
     fire(node("n0"), "pointerup", { clientX: 30, clientY: 30 });
     expect(canvas.selected).toBe("n0");
@@ -124,7 +124,7 @@ describe("IC-1 无限画布", () => {
     fire(document, "pointerup");
     expect(staged).toHaveLength(1);
     const op = (staged[0] as { op: string; path: string; value: number[] }[])[0]!;
-    expect(op.op).toBe("set");
+    expect(op.op).toBe("replace");
     expect(op.path).toBe("/views/v.main/layout/pins/n0");
     expect(op.value).toEqual([60, 40]);
     expect(canvas.view.scale).toBe(1);

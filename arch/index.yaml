@@ -529,7 +529,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 默认 mode=free；浮层跟随 onChange refreshFollow；0.05-8 缩放
-    source_sha256: 8a094d78710d174b0d9ee2575357eacb7d6c82229746075ade79207ebac1edf3
+    source_sha256: 85f51848b5115978fe372bc0bd52505c22fae41054b4c9d4a30ecb9f3ad4da46
   - file: packages/web/src/app/canvas-utils.ts
     f: canvas 共用常量与小工具
     r: []
@@ -1147,7 +1147,7 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 只解析不写盘；路径必须是受支持的 annotations 操作
-    source_sha256: 6255846b59b00a0da7a43c11736d7268a0c4f96ed12c8d616305ba0af78a365e
+    source_sha256: e7b3ac22e8b19b0b54360e6b13e438dce080f708de0c237c2068243c30fd8aee
   - file: packages/patch/src/gate-shape.ts
     f: gate 共用字段形状判定（label/frame 的 id/enum/结构）
     r:
@@ -1169,7 +1169,7 @@ entries:
       - packages/patch/src/gate-pipeline.ts
     s:
       - 形状非法不进 working doc
-    source_sha256: be0baa6982e40df7b58fa88250ca75018cac26bd654af0657553221d0a5e617a
+    source_sha256: 56ac8dda0a6ed8fc94acd3a20e96dcf97f31fc77cd1d55eab7f9ae06e4dd7b78
   - file: packages/patch/src/gate-pipeline.ts
     f: 合成 post-patch doc 后 validateL2/L3 差集镜像 gate/*
     r:
@@ -1190,7 +1190,7 @@ entries:
       - packages/patch/src/apply.ts
     s:
       - 返回 null 必须拒绝补丁不得静默跳过
-    source_sha256: 19da7750128f0434dec868a6d9d71a7fa37c080ea6034390b8622fb5e6b609ad
+    source_sha256: b5ebb44a66d837fffb3534876d28d57a4ec279247e2a48ce22463462d200ed5c
   - file: packages/patch/src/gate.ts
     f: 补丁门禁：AI 信任边界 + labels/frame/relation 原子字段
     r:
@@ -1241,7 +1241,7 @@ entries:
       - packages/patch/src/index.ts
     s:
       - 文本级编辑保注释；幂等性由 base_rev 与调用方校验
-    source_sha256: b33eb45babcfa45da6e3592bf83e32e59943955193cd51f89449183f16d18a1b
+    source_sha256: a7db5c5e51efc52be2e35146bb0e937ba6b49ec941aebdfae7b2ad76647e7f71
   - file: packages/patch/src/audit.ts
     f: 写前审计（intent → rename → commit）
     r: []

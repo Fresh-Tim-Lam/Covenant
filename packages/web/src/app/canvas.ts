@@ -227,7 +227,7 @@ export class CanvasController {
           c.y = wy + n.h / 2;
         }
         const path = `/views/${pointerToken(this.doc?.viewId ?? "v.main")}/layout/pins/${pointerToken(d.id)}`;
-        this.stage?.(`拖动元素 ${d.id}`, [{ op: "set", path, value: [wx, wy] }]);
+        this.stage?.(`拖动元素 ${d.id}`, [{ op: "replace", path, value: [wx, wy] }]);
       }
       this.draggingNode = null;
       this.updateSelection();

@@ -93,7 +93,8 @@ node scripts/interaction/run.mjs scripts/interaction/<剧本>.json   # L5.5（�
 | 26 | M5 缺陷修复（web 3 项 + cli 分组） | ✅ 已合并 | 53c163d / 63f4aca；746 全仓 |
 | 27 | M5 真实浏览器验收 + 快照 | ✅ 完成 | F12 剧本 105/105；快照 web-m5 replay identical（差异 0）；新页面 dist/covenant-web.html |
 | 28 | **L6 用户点检** | ⏳ 待用户 | 新页面 8 项点检清单见 docs/audits/interaction/m5-web-f12-report.md §4 |
-| 29 | IC-1 无限画布视口+拖拽（默认自由画布） | ✅ 已合并 | canvas.ts 300 行 + 4 辅助 + 7 测试；753 全仓；待补 CLI set pins op |
+| 29 | IC-1 无限画布视口+拖拽（默认自由画布） | ✅ 已合并 | canvas.ts 300 行 + 4 辅助 + 7 测试；753 全仓 |
+| 30 | IC-1 补丁闭环：CLI 支持 view pins + web 导出 replace op | ✅ Lead 亲自收口 | gate-viewpin.test.ts 6 测试；759 全仓；拖拽导出可被 CLI 接受 |
 
 ## 7. 上下文压缩/中断恢复
 
