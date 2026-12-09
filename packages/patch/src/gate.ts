@@ -12,7 +12,7 @@
 import type { CovenantDoc, Finding } from "@covenant/core";
 import { finding, ELEMENT_PATH, RELATION_PATH, REMOVE_PATH, STATUS_PATH } from "./parse";
 import type { Patch } from "./parse";
-import { gateAtomOps, isAtomOp } from "./gate-atoms";
+import { gateOps, isGateOp } from "./gate-pipeline";
 import { validateTypedObjectFields } from "./gate-fields";
 
 export { validateTypedObjectFields };
@@ -85,8 +85,8 @@ export function gatePatch(doc: CovenantDoc, patch: Patch, options: GateOptions):
   const existingIds = new Set((doc.annotations ?? []).map((a) => a.id));
   const seenIds = new Set<string>();
 
-  // 原子模型 A 批字段（labels / relation.representation·role / frame 结构）
-  out.push(...gateAtomOps(doc, patch.ops ?? []));
+  // 原子模型 A 批字段 + 完整编辑器扩展字段（labels/relation/frame/props/frame-members）
+  out.push(...gateOps(doc, patch.ops ?? []));
 
   for (const op of patch.ops ?? []) {
     if (op.op !== "add" || op.path !== "/annotations/-") {
@@ -207,12 +207,12 @@ export function gatePatch(doc: CovenantDoc, patch: Patch, options: GateOptions):
         out.push(...validateTypedObjectFields("relation", rv));
         continue;
       }
-      if (isAtomOp(op)) continue;
+      if (isGateOp(op)) continue;
       out.push(
         finding(
           "gate/op",
           `不允许的操作 ${op.op} ${op.path}`,
-          "v0 门禁放行 annotations + elements/relations 增删 + labels/frame/relation 字段；改语义必须走人工评审",
+          "v0 门禁放行 annotations + elements/relations/frames 增删 + labels/frame/relation/props 字段；改语义必须走人工评审",
         ),
       );
       continue;

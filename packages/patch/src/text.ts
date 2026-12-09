@@ -251,11 +251,18 @@ export function appendRelations(text: string, values: Record<string, unknown>[])
   return insertUnderSection(text, "relations", block);
 }
 
-/** 在顶层 `section:` 段内插入预序列化的块（保留段尾空行风格） */
-function insertUnderSection(text: string, section: string, block: string): string {
+/** 在顶层 `section:` 段内插入预序列化的块（保留段尾空行风格）；段缺失时在文件末尾新建 */
+export function insertUnderSection(text: string, section: string, block: string): string {
   const lines = text.split(/\r?\n/);
-  const idx = lines.findIndex((l) => new RegExp("^" + section + ":\\s*$").test(l));
-  if (idx < 0) return text;
+  let idx = lines.findIndex((l) => new RegExp("^" + section + ":\\s*$").test(l));
+  if (idx < 0) {
+    const inline = lines.findIndex((l) => new RegExp("^" + section + ":\\s*\\[\\]\\s*$").test(l));
+    if (inline >= 0) {
+      lines[inline] = `${section}:`;
+      idx = inline;
+    }
+  }
+  if (idx < 0) return `${text.replace(/\s+$/, "")}\n\n${section}:\n${block}\n`;
   let end = idx + 1;
   while (end < lines.length && (lines[end] === "" || /^\s/.test(lines[end]!) || /^\s*#/.test(lines[end]!))) end++;
   let insertAt = end;

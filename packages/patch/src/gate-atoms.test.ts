@@ -351,12 +351,12 @@ describe("A 批 8/9：frame.set axis / order", () => {
   });
 });
 
-describe("兼容：未支持的结构 op 仍被 gate/op 拒绝", () => {
-  it("frame add / elements 字段 set 不在本批范围", () => {
+describe("兼容：未支持的 op 仍被 gate/op 拒绝", () => {
+  it("views add / elements kind set 不在本批范围", () => {
     expect(
-      codes([{ op: "add", path: "/frames/-", value: { id: "f.x", kind: "region", name: "X", members: [] } }]),
+      codes([{ op: "add", path: "/views/-", value: { id: "v.x", views: [] } }]),
     ).toContain("gate/op");
-    expect(codes([set("/elements/e.a/name", "X")])).toContain("gate/op");
+    expect(codes([set("/elements/e.a/kind", "datastore")])).toContain("gate/op");
   });
 
   it("无 A 批 op 的补丁不触发新校验（批注补丁沿用原语义）", () => {

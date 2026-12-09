@@ -44,10 +44,38 @@ export const LABEL_PATH = /^\/labels\/([^/]+)$/;
 export const RELATION_FIELD_PATH = /^\/relations\/([^/]+)\/(representation|role)$/;
 export const FRAME_FIELD_PATH = /^\/frames\/([^/]+)\/(parent|overlap|axis|order)$/;
 
+/* 完整编辑器扩展路径（task-54；gate 语义见 gate-edit.ts，落盘见 text-edit.ts） */
+export const FRAMES_ADD_PATH = "/frames/-";
+export const ELEMENT_PROPS_PATH = /^\/elements\/([^/]+)\/props\/([^/]*)$/;
+export const FRAME_MEMBERS_PATH = /^\/frames\/([^/]+)\/members$/;
+export const LABEL_FIELD_PATH = /^\/labels\/([^/]+)\/(text|attach|anchor|offset|x|y)$/;
+
+/** JSON Pointer token 解码（~1 → /，~0 → ~） */
+export const decodePointerToken = (token: string): string =>
+  token.replace(/~1/g, "/").replace(/~0/g, "~");
+
 /** 把补丁操作分成：新增批注 / 状态流转 / 未知 */
 export interface AnnotationEdit {
   id: string;
   value: Record<string, unknown>;
+}
+
+/** task-54 扩展 op 的解析结果 */
+export interface ElementPropSet {
+  id: string;
+  key: string;
+  value: unknown;
+}
+
+export interface FrameMemberSet {
+  id: string;
+  members: unknown;
+}
+
+export interface LabelFieldSet {
+  id: string;
+  field: string;
+  value: unknown;
 }
 
 export function classifyOps(ops: PatchOp[]): {
@@ -59,6 +87,13 @@ export function classifyOps(ops: PatchOp[]): {
   elementRemoves: string[];
   relationAdds: PatchOp[];
   relationRemoves: string[];
+  labelAdds: PatchOp[];
+  labelRemoves: string[];
+  labelEdits: AnnotationEdit[];
+  elementProps: ElementPropSet[];
+  frameAdds: PatchOp[];
+  frameMemberSets: FrameMemberSet[];
+  labelFieldSets: LabelFieldSet[];
   unknown: PatchOp[];
 } {
   const adds: PatchOp[] = [];
@@ -69,6 +104,13 @@ export function classifyOps(ops: PatchOp[]): {
   const elementRemoves: string[] = [];
   const relationAdds: PatchOp[] = [];
   const relationRemoves: string[] = [];
+  const labelAdds: PatchOp[] = [];
+  const labelRemoves: string[] = [];
+  const labelEdits: AnnotationEdit[] = [];
+  const elementProps: ElementPropSet[] = [];
+  const frameAdds: PatchOp[] = [];
+  const frameMemberSets: FrameMemberSet[] = [];
+  const labelFieldSets: LabelFieldSet[] = [];
   const unknown: PatchOp[] = [];
   for (const op of ops ?? []) {
     if (op.op === "add" && op.path === "/annotations/-") {
@@ -81,6 +123,38 @@ export function classifyOps(ops: PatchOp[]): {
     }
     if (op.op === "add" && op.path === "/relations/-") {
       relationAdds.push(op);
+      continue;
+    }
+    if (op.op === "add" && op.path === LABELS_ADD_PATH) {
+      labelAdds.push(op);
+      continue;
+    }
+    if (op.op === "add" && op.path === FRAMES_ADD_PATH) {
+      frameAdds.push(op);
+      continue;
+    }
+    const pm = ELEMENT_PROPS_PATH.exec(op.path ?? "");
+    if (op.op === "replace" && pm) {
+      elementProps.push({ id: pm[1]!, key: decodePointerToken(pm[2] ?? ""), value: op.value });
+      continue;
+    }
+    const fm = FRAME_MEMBERS_PATH.exec(op.path ?? "");
+    if (op.op === "replace" && fm) {
+      frameMemberSets.push({ id: fm[1]!, members: op.value });
+      continue;
+    }
+    const lf = LABEL_FIELD_PATH.exec(op.path ?? "");
+    if (op.op === "replace" && lf) {
+      labelFieldSets.push({ id: lf[1]!, field: lf[2]!, value: op.value });
+      continue;
+    }
+    const lb = LABEL_PATH.exec(op.path ?? "");
+    if (op.op === "remove" && lb) {
+      labelRemoves.push(lb[1]!);
+      continue;
+    }
+    if (op.op === "replace" && lb) {
+      labelEdits.push({ id: lb[1]!, value: (op.value ?? {}) as Record<string, unknown> });
       continue;
     }
     const em = ELEMENT_PATH.exec(op.path ?? "");
@@ -109,7 +183,24 @@ export function classifyOps(ops: PatchOp[]): {
     }
     unknown.push(op);
   }
-  return { adds, statuses, removes, edits, elementAdds, elementRemoves, relationAdds, relationRemoves, unknown };
+  return {
+    adds,
+    statuses,
+    removes,
+    edits,
+    elementAdds,
+    elementRemoves,
+    relationAdds,
+    relationRemoves,
+    labelAdds,
+    labelRemoves,
+    labelEdits,
+    elementProps,
+    frameAdds,
+    frameMemberSets,
+    labelFieldSets,
+    unknown,
+  };
 }
 
 export function parsePatch(text: string, file = "patch.json"): { patch?: Patch; findings: Finding[] } {
