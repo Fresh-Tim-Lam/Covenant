@@ -144,6 +144,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 .dialog-actions button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .help ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; color: #344054; }
 .help .hint { color: var(--muted); font-size: 11px; }
+.conn-handle { pointer-events: all; cursor: move; }
+#cvn-temp { pointer-events: none; }
+#cvn-section-preview { pointer-events: none; }
 #canvas-wrap.cvn-no-grid { background-image: none; }
 #cvn-context, #cvn-context-sub {
   position: absolute; z-index: 40; min-width: 176px; padding: 4px; background: var(--surface);

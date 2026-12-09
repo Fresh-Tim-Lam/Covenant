@@ -1,0 +1,23 @@
+{
+  "id": "S13",
+  "name": "连线拖拽实时正交路由与吸附高亮",
+  "actor": "绘制流程连线的架构师",
+  "goal": "从元素拖出连线时，虚线预览实时按直角折线跟随鼠标，目标元素连接点高亮，释放后生成独立连线",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__c0=BR.data.board.nodes.filter(n=>n.type==='connector').length" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "click", "selector": "#node-toolbar [data-action=connect]" },
+    { "action": "assertEval", "name": "工具栏连线进入连线模式", "script": "BR.canvas.state.mode==='connector' && BR.canvas.state.connectorTool===true", "equals": true },
+    { "action": "connectorDrag", "fromWorld": { "x": 195, "y": 206 }, "toWorld": { "x": 480, "y": 200 }, "duringMessage": "拖拽中应显示实时正交路由", "assertDuring": "(()=>{const p=document.querySelector('#cvn-temp path.route-preview');if(!p)return false;const d=p.getAttribute('d')||'';return (d.match(/L/g)||[]).length>=2;})()", "shotName": "live-route-mid", "assertBeforeUp": "!!document.querySelector('#cvn-temp .snap-halo') && !!document.querySelector('#cvn-temp .snap-mark')", "beforeUpMessage": "目标元素应有吸附高亮", "beforeUpShot": "snap-highlight" },
+    { "action": "assertEval", "name": "释放后新增一条连线", "script": "BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0+1", "equals": true },
+    { "action": "assertEval", "name": "连线两端吸附到 shape_a/shape_b", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const n=cs[cs.length-1];return n.connector.start.attached_object.id==='shape_a' && n.connector.end.attached_object.id==='shape_b';})()", "equals": true },
+    { "action": "assertEval", "name": "释放后退出连线模式", "script": "BR.canvas.state.connectorTool===false", "equals": true },
+    { "action": "screenshot", "name": "connector-created" }
+  ],
+  "expected": ["选中元素工具栏出现连线按钮，点击后进入连线模式", "拖到一半可见直角折线实时路由（非单虚线）", "拖到目标元素时目标边框与连接点绿色高亮", "释放后新增 attached_object 连线并退出连线模式"],
+  "passCriteria": "拖拽中 route-preview 路径至少 2 个 L 折点；释放前 snap-halo/snap-mark 存在；释放后新增连线且两端 id 正确",
+  "evidence": ["evidence/S13/"]
+}

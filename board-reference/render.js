@@ -153,7 +153,8 @@
       `<polyline points="${pts}" fill="none" stroke="${esc(color)}" stroke-width="${p.width || 12}" stroke-linecap="round" stroke-linejoin="round" opacity="${p.type === "highlight" ? ".45" : ".85"}"/>` +
       `<rect x="${n.x - 4}" y="${n.y - 4}" width="${nw(n) + 8}" height="${nh(n) + 8}" fill="transparent" stroke="${sel ? "#2563eb" : "transparent"}" stroke-dasharray="4 3"/></g>`;
   }
-  function portPoint(n, side) {
+  function portPoint(n, side, position) {
+    if (BR.anchor) return BR.anchor.point(n, side, position);
     const x = n.x, y = n.y, w = nw(n), h = nh(n);
     if (side === "top") return { x: x + w / 2, y };
     if (side === "right") return { x: x + w, y: y + h / 2 };
@@ -164,7 +165,7 @@
     if (!rec) return { x: 0, y: 0 };
     if (rec.attached_object && rec.attached_object.id) {
       const n = doc.get(rec.attached_object.id);
-      if (n) return portPoint(BR.data.worldOf(n), rec.attached_object.snap_to || "right");
+      if (n) return portPoint(BR.data.worldOf(n), rec.attached_object.snap_to || "right", rec.attached_object.position);
     }
     if (rec.position) return { x: Number(rec.position.x) || 0, y: Number(rec.position.y) || 0 };
     return { x: 0, y: 0 };
@@ -206,7 +207,6 @@
     return `<g class="node connector${sel}" data-node-id="${esc(n.id)}" data-type="connector" tabindex="0" role="button" aria-label="连线">` +
       `<path d="${g.d}" fill="none" stroke="transparent" stroke-width="18"/>` +
       `<path class="connector-line" d="${g.d}" fill="none" stroke="${esc(color)}" stroke-width="${width}"${marker}${markerStart} stroke-linecap="round" stroke-linejoin="round"/>` +
-      (sel ? `<circle cx="${g.s.x}" cy="${g.s.y}" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle cx="${g.e.x}" cy="${g.e.y}" r="5" fill="#fff" stroke="#2563eb" stroke-width="2"/>` : "") +
       "</g>";
   }
 
@@ -245,7 +245,12 @@
     let out = "";
     for (const id of st.selection) {
       const n = nodes.find((x) => x.id === id);
-      if (!n || n.type === "connector" || n.type === "paint") continue;
+      if (!n || n.type === "paint") continue;
+      if (n.type === "connector" && st.selection.size === 1) {
+        const g = connectorGeometry(n, BR.data.board || { nodes: [] });
+        out += `<circle class="conn-handle" data-owner="${esc(n.id)}" data-end="start" cx="${g.s.x}" cy="${g.s.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle class="conn-handle" data-owner="${esc(n.id)}" data-end="end" cx="${g.e.x}" cy="${g.e.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
+      }
+      if (n.type === "connector") continue;
       if (st.selection.size === 1) out += portsSvg(n, scale);
       if (st.selection.size > 1) continue;
       const hs = 8 / scale;

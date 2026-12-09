@@ -70,6 +70,20 @@ async function runAction(page, step, shot) {
       const target = step.toSelector || step.toWorld ? b : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
       await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(target.x, target.y, { steps: 14 }); await page.mouse.up(); break;
     }
+    case "connectorDrag": {
+      const a = await worldToClient(page, step.fromWorld);
+      const b = await worldToClient(page, step.toWorld);
+      await page.mouse.move(a.x, a.y); await page.mouse.down();
+      await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 8 });
+      await page.waitForTimeout(120);
+      const ok = await page.evaluate(step.assertDuring);
+      if (!ok) throw new Error(step.duringMessage || "拖拽中实时路由断言失败");
+      if (shot) await shot(step.shotName || "live-route");
+      await page.mouse.move(b.x, b.y, { steps: 12 }); await page.waitForTimeout(100);
+      if (step.assertBeforeUp) { const done = await page.evaluate(step.assertBeforeUp); if (!done) throw new Error(step.beforeUpMessage || "释放前吸附断言失败"); if (shot) await shot(step.beforeUpShot || "snap-target"); }
+      await page.mouse.up();
+      break;
+    }
     case "wheel": {
       const p = await screenPoint(page, step.x, step.y);
       await page.mouse.move(p.x, p.y); await page.mouse.wheel(0, step.deltaY); break;

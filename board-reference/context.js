@@ -14,6 +14,7 @@
   }
   function onContext(ev) {
     ev.preventDefault();
+    if (BR.sectionTool && BR.sectionTool.cancel()) return;
     const r = wrap.getBoundingClientRect();
     point = { x: ev.clientX - r.left, y: ev.clientY - r.top };
     const el = ev.target.closest && ev.target.closest("[data-node-id]");

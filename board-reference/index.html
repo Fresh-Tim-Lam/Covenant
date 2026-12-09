@@ -45,10 +45,11 @@
     <div id="ghost-hint" class="ghost-hint" hidden></div>
     <div id="node-toolbar" class="node-toolbar" role="toolbar" aria-label="元素工具栏" hidden>
       <button data-action="edit" title="编辑文字" aria-label="编辑文字">✎</button>
+      <button data-action="connect" title="从该元素连线" aria-label="连线">↗</button>
+      <button data-action="duplicate" title="复制" aria-label="复制">⧉</button>
       <button data-action="lock" title="锁定/解锁" aria-label="锁定">🔒</button>
       <button data-action="front" title="置顶" aria-label="置顶">⬆</button>
       <button data-action="back" title="置底" aria-label="置底">⬇</button>
-      <button data-action="duplicate" title="复制" aria-label="复制">⧉</button>
       <button data-action="delete" title="删除" aria-label="删除" class="danger">🗑</button>
     </div>
   </main>
@@ -88,8 +89,13 @@
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script src="./data.js"></script>
+  <script src="./anchor.js"></script>
+  <script src="./route.js"></script>
+  <script src="./preview.js"></script>
   <script src="./render.js"></script>
   <script src="./canvas.js"></script>
+  <script src="./connector-tool.js"></script>
+  <script src="./section-tool.js"></script>
   <script src="./context.js"></script>
   <script src="./ui.js"></script>
   <script src="./app.js"></script>

@@ -27,13 +27,14 @@
     { "action": "click", "selector": ".type-row[data-type=sticky_note]" },
     { "action": "mouseClick", "x": 850, "y": 300 },
     { "action": "click", "selector": ".type-row[data-type=section]" },
-    { "action": "mouseClick", "x": 760, "y": 410 },
+    { "action": "mouseClick", "x": 760, "y": 330 },
+    { "action": "mouseClick", "x": 900, "y": 500 },
     { "action": "assertEval", "name": "新增 10 个节点", "script": "BR.data.board.nodes.filter(n=>!window.__beforeIds.includes(n.id)).length>=10", "equals": true },
     { "action": "assertEval", "name": "10 个新节点都在视口内可见", "script": "(()=>{const w=document.querySelector('#stage').clientWidth,h=document.querySelector('#stage').clientHeight;const ids=BR.data.board.nodes.filter(n=>!window.__beforeIds.includes(n.id)).map(n=>n.id);return ids.length>=10&&ids.every(id=>{const n=BR.data.get(id),a=BR.canvas.view.project(n.x,n.y),b=BR.canvas.view.project(n.x+n.width,n.y+n.height);return a.x>=0&&a.y>=0&&b.x<=w&&b.y<=h;});})()", "equals": true },
     { "action": "assertCount", "selector": ".element-item", "min": 20 },
     { "action": "screenshot", "name": "core-nodes-visible" }
   ],
-  "expected": ["每次点类型后再点画布，节点出现在落点并选中", "7 种基础图形 + 文字 + 便签 + 分区共 10 个新节点均完整落在视口内、肉眼可见", "左侧元素列表同步增加"],
+  "expected": ["每次点类型后再点画布，节点出现在落点并选中（分区为两次点定角）", "7 种基础图形 + 文字 + 便签 + 分区共 10 个新节点均完整落在视口内、肉眼可见", "左侧元素列表同步增加"],
   "passCriteria": "新增 10 个节点且每个节点的屏幕包围盒都在 stage 内；截图可见全部新节点",
   "evidence": ["evidence/S2/"]
 }

@@ -108,7 +108,7 @@
 
 ### 3.5 连接线 `connector`
 
-端点二选一：`attached_object`（吸附节点，需 `snap_to`）或 `position`（自由坐标）。
+端点二选一：`attached_object`（吸附节点）或 `position`（自由坐标）。
 
 ```json
 {
@@ -117,8 +117,8 @@
   "z_index": 20,
   "style": { "border_color": "#64748b" },
   "connector": {
-    "start": { "attached_object": { "id": "shape_a", "snap_to": "right" } },
-    "end":   { "attached_object": { "id": "shape_b", "snap_to": "left" } },
+    "start": { "attached_object": { "id": "shape_a", "snap_to": "right", "position": 0.35 } },
+    "end":   { "attached_object": { "id": "shape_b", "snap_to": "left", "position": 0.5 } },
     "shape": "right_angled_polyline",
     "arrow_style": "triangle_arrow",
     "turning_point": []
@@ -129,7 +129,8 @@
 - `shape`：`straight`（默认）/ `right_angled_polyline` / `polyline` / `curve`。
 - `arrow_style`：board-v1 的 14 种之一：`none/line_arrow/triangle_arrow/empty_triangle_arrow/circle_arrow/empty_circle_arrow/diamond_arrow/empty_diamond_arrow/single_arrow/multi_arrow/exact_single_arrow/zero_or_multi_arrow/zero_or_single_arrow/single_or_multi_arrow/x_arrow`（部分为近似 SVG marker）。
 - `turning_point`：`[{x,y}]`，文档定义为相对起点偏移；本实现用于 `polyline`，`right_angled_polyline` 可留空自动走中点直角。
-- `snap_to`：`top/right/bottom/left`。
+- `snap_to`：`top/right/bottom/left`；`position`：0–1，沿该边从左上/顶端的比例位置，缺省 0.5。每条线独立保存自己的 `position`；同元素同边多条线由 `BR.anchor.spread(nodeId)` 按最小 12px 错开，端点手柄可沿边拖动。
+- 拖拽连线时实时按 `shape` 路由；拖到目标元素时目标边框与锚点高亮。
 
 ### 3.6 画笔 `paint`
 

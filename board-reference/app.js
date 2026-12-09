@@ -32,6 +32,8 @@
     BR.render.mount(document.getElementById("stage"));
     BR.ui.mount();
     BR.canvas.mount(document.getElementById("stage"), document.getElementById("canvas-wrap"), document.getElementById("marquee"));
+    BR.connectorTool.mount(document.getElementById("stage"), document.getElementById("canvas-wrap"));
+    BR.sectionTool.mount(document.getElementById("stage"));
     BR.context.mount(document.getElementById("canvas-wrap"));
     const board = BR.data.board;
     document.getElementById("doc-title").textContent = board.whiteboard.title || "画板";

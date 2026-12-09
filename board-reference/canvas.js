@@ -22,13 +22,14 @@
   }
   function resizeTemp() { updateGhost(); }
   function clearSelection() { state.selection.clear(); redraw(); if (BR.ui) BR.ui.hideToolbar(); }
-  function selectOnly(id) { state.selection.clear(); state.selection.add(id); state.mode = "select"; redraw(); }
+  function selectOnly(id) { state.selection.clear(); state.selection.add(id); state.mode = "select"; state.connectorTool = false; redraw(); }
   function toggleSelect(id) { if (state.selection.has(id)) state.selection.delete(id); else state.selection.add(id); redraw(); }
   function selectedNodes() { return BR.data.board.nodes.filter((n) => state.selection.has(n.id)); }
   function setMode(mode, extra) {
     state.mode = mode; state.placement = mode === "place" ? extra || null : null; state.paintTool = mode === "paint" ? extra || "highlight" : null; state.connectorTool = mode === "connector";
     if (BR.ui) BR.ui.setModeHint(state);
     stage.style.cursor = mode === "select" ? "default" : "crosshair";
+    if (BR.sectionTool) { if (mode === "place" && extra && extra.type === "section") BR.sectionTool.arm(); else BR.sectionTool.cancel(); }
     if (mode === "select") clearTemp();
   }
   function toWorld(ev) { const r = wrap.getBoundingClientRect(); return view.unproject(ev.clientX - r.left, ev.clientY - r.top); }
@@ -44,18 +45,21 @@
     if (ev.button !== 0 && ev.button !== 1) return;
     const target = ev.target;
     const port = target.closest && target.closest(".port");
+    const connEnd = target.closest && target.closest(".conn-handle");
     const handle = target.closest && target.closest(".handle");
     const nodeEl = target.closest && target.closest("[data-node-id]");
     const node = nodeEl ? BR.data.get(nodeEl.getAttribute("data-node-id")) : null;
     const p = toWorld(ev);
     if (ev.button === 1 || state.space) { state.pan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
-    if (state.mode === "paint") { state.paint = { type: state.paintTool, points: [p] }; renderTempPaint(); ev.preventDefault(); return; }
+    if (state.mode === "paint") { state.paint = { type: state.paintTool, points: [p] }; BR.preview.paint(stage, state.paint.points, state.paint.type, view.state.scale); ev.preventDefault(); return; }
     if (state.mode === "place" && state.placement) {
+      if (state.placement.type === "section" && BR.sectionTool.down(p)) { ev.preventDefault(); return; }
       placeNode(state.placement, p);
       ev.preventDefault(); return;
     }
-    if (port) { startPortDrag(port, BR.data.get(port.getAttribute("data-owner")), ev); return; }
-    if (state.connectorTool) { state.connectorDrag = { start: p, sx: ev.clientX, sy: ev.clientY, startNode: node }; renderTempConnector(p, p); return; }
+    if (connEnd) { BR.connectorTool.startEnd(connEnd, ev); return; }
+    if (port) { BR.connectorTool.startPort(port, BR.data.get(port.getAttribute("data-owner")), ev); return; }
+    if (state.connectorTool && node) { BR.connectorTool.startFrom(node, p, ev); return; }
     if (handle && state.selection.size === 1) { startResize(handle, BR.data.get(handle.getAttribute("data-owner")), p, ev); return; }
     if (node) {
       if (!ev.shiftKey && !state.selection.has(node.id)) selectOnly(node.id);
@@ -71,14 +75,6 @@
     updateMarquee(ev);
     ev.preventDefault();
   }
-  function startPortDrag(port, source, ev) {
-    if (!source) return;
-    const w = BR.data.worldOf(source);
-    state.portDrag = { owner: source.id, side: port.getAttribute("data-port"), start: BR.render.portPoint(w, port.getAttribute("data-port")), cur: toWorld(ev) };
-    renderTempConnector(state.portDrag.start, state.portDrag.cur);
-    stage.setPointerCapture(ev.pointerId);
-    ev.preventDefault(); ev.stopPropagation();
-  }
   function startResize(handle, node, p, ev) {
     if (!node || node.locked) return;
     const w = BR.data.worldOf(node), off = BR.data.parentOffset(node.id);
@@ -89,6 +85,7 @@
   function onMove(ev) {
     const p = toWorld(ev);
     if (state.pan) { view.state.tx = state.pan.tx + ev.clientX - state.pan.sx; view.state.ty = state.pan.ty + ev.clientY - state.pan.sy; redraw(); return; }
+    if (BR.connectorTool.move(p, ev)) return;
     if (state.drag) {
       const dx = (ev.clientX - state.drag.sx) / view.state.scale, dy = (ev.clientY - state.drag.sy) / view.state.scale;
       if (Math.abs(dx) + Math.abs(dy) > 1) state.drag.moved = true;
@@ -111,22 +108,19 @@
       redraw(); return;
     }
     if (state.marquee) { state.marquee.x = ev.clientX; state.marquee.y = ev.clientY; updateMarquee(ev); return; }
-    if (state.portDrag) { state.portDrag.cur = p; renderTempConnector(state.portDrag.start, p); return; }
-    if (state.connectorDrag) { renderTempConnector(state.connectorDrag.start, p); return; }
-    if (state.paint) { const last = state.paint.points[state.paint.points.length - 1]; if (Math.hypot(p.x - last.x, p.y - last.y) > 2 / view.state.scale) { state.paint.points.push(p); renderTempPaint(); } return; }
-    if (state.mode === "place") { updateGhost(p); return; }
+    if (state.paint) { const last = state.paint.points[state.paint.points.length - 1]; if (Math.hypot(p.x - last.x, p.y - last.y) > 2 / view.state.scale) { state.paint.points.push(p); BR.preview.paint(stage, state.paint.points, state.paint.type, view.state.scale); } return; }
+    if (state.mode === "place") { if (state.placement.type === "section" && BR.sectionTool.move(p)) return; updateGhost(p); return; }
     const hover = ev.target.closest && ev.target.closest("[data-node-id]");
     const hid = hover ? hover.getAttribute("data-node-id") : null;
     if (hid !== state.hoverId) { state.hoverId = hid; if (BR.ui) BR.ui.onHover(hid); }
   }
   function onUp(ev) {
     if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
+    if (BR.connectorTool.finish(toWorld(ev), ev)) return;
     if (state.drag) { const moved = state.drag.moved; state.drag = null; if (moved) { save(); if (BR.ui) BR.ui.refreshProperties(); } }
     if (state.resize) { state.resize = null; save(); if (BR.ui) BR.ui.refreshProperties(); }
     if (state.marquee) { finishMarquee(); }
     if (state.paint) { finishPaint(); }
-    if (state.portDrag) { finishPortDrag(toWorld(ev)); }
-    if (state.connectorDrag) { finishConnectorDrag(toWorld(ev), ev); }
   }
   function finishMarquee() {
     const m = state.marquee; state.marquee = null; marqueeEl.style.display = "none";
@@ -185,38 +179,6 @@
     const node = BR.data.createNode("paint", { paintType: p.type, lines: p.points, x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), color: p.type === "marker" ? "#2563eb" : "#fbbf24" });
     BR.data.add(node); save(); selectOnly(node.id); redraw();
   }
-  function finishPortDrag(p) {
-    const d = state.portDrag; state.portDrag = null; clearTemp();
-    if (!d) return;
-    const targetEl = document.elementFromPoint(lastClientX, lastClientY);
-    const targetNodeEl = targetEl && targetEl.closest && targetEl.closest("[data-node-id]");
-    const target = targetNodeEl ? BR.data.get(targetNodeEl.getAttribute("data-node-id")) : null;
-    if (target && target.id === d.owner) { redraw(); return; }
-    const end = target ? { attached_object: { id: target.id, snap_to: nearestSide(target, p) } } : { position: { x: Math.round(p.x), y: Math.round(p.y) } };
-    createConnector({ attached_object: { id: d.owner, snap_to: d.side } }, end);
-  }
-  function finishConnectorDrag(p, ev) {
-    const d = state.connectorDrag; state.connectorDrag = null; clearTemp();
-    if (!d) return;
-    const targetEl = document.elementFromPoint(ev.clientX, ev.clientY);
-    const targetNodeEl = targetEl && targetEl.closest && targetEl.closest("[data-node-id]");
-    const target = targetNodeEl ? BR.data.get(targetNodeEl.getAttribute("data-node-id")) : null;
-    const start = d.startNode ? { attached_object: { id: d.startNode.id, snap_to: nearestSide(d.startNode, d.start) } } : { position: { x: Math.round(d.start.x), y: Math.round(d.start.y) } };
-    const end = target ? { attached_object: { id: target.id, snap_to: nearestSide(target, p) } } : { position: { x: Math.round(p.x), y: Math.round(p.y) } };
-    if (d.startNode && target && d.startNode.id === target.id) return;
-    createConnector(start, end);
-  }
-  let lastClientX = 0, lastClientY = 0;
-  document.addEventListener("pointermove", (e) => { lastClientX = e.clientX; lastClientY = e.clientY; }, true);
-  function nearestSide(n, p) {
-    const w = BR.data.worldOf(n);
-    const ds = [["left", Math.abs(p.x - w.x)], ["right", Math.abs(p.x - (w.x + n.width))], ["top", Math.abs(p.y - w.y)], ["bottom", Math.abs(p.y - (w.y + n.height))]];
-    ds.sort((a, b) => a[1] - b[1]); return ds[0][0];
-  }
-  function createConnector(start, end) {
-    const n = BR.data.createNode("connector", { start, end, flow: "right_angled_polyline", arrow: "triangle_arrow" });
-    BR.data.add(n); save(); selectOnly(n.id); redraw(); if (BR.ui) BR.ui.onCreated(n);
-  }
   function onDbl(ev) {
     const el = ev.target.closest && ev.target.closest("[data-node-id]");
     let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
@@ -232,6 +194,7 @@
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
     if (document.getElementById("cvn-context")) return;
     if (ev.key === "Escape") {
+      if (BR.sectionTool && BR.sectionTool.cancel()) { ev.preventDefault(); return; }
       if (state.mode !== "select") setMode("select");
       else clearSelection();
       clearTemp(); if (BR.ui) BR.ui.hideToolbar(); return;
@@ -259,32 +222,13 @@
     selectedNodes().forEach((n) => { const c = JSON.parse(JSON.stringify(n)); c.id = BR.data.uid(n.type); c.x += 24; c.y += 24; c.z_index = BR.data.maxZ() + 1; if (c.connector) { c.connector.start = { position: { x: c.x, y: c.y } }; c.connector.end = { position: { x: c.x + 160, y: c.y + 80 } }; } BR.data.add(c); newIds.push(c.id); });
     state.selection = new Set(newIds); save(); redraw();
   }
-  function tempGroup() { return document.getElementById("cvn-temp"); }
-  function ensureTemp() {
-    const g = tempGroup();
-    if (g) return g;
-    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    el.id = "cvn-temp"; stage.querySelector("#world").appendChild(el); return el;
-  }
-  function clearTemp() { const g = tempGroup(); if (g) g.innerHTML = ""; }
-  function renderTempConnector(a, b) {
-    const g = ensureTemp();
-    g.innerHTML = `<path d="M${a.x},${a.y} L${b.x},${b.y}" fill="none" stroke="#2563eb" stroke-width="${2 / view.state.scale}" stroke-dasharray="${6 / view.state.scale} ${4 / view.state.scale}" marker-end="url(#arrow-triangle_arrow)"/>`;
-  }
-  function renderTempPaint() {
-    const p = state.paint; if (!p) return;
-    const g = ensureTemp();
-    const pts = p.points.map((q) => `${q.x},${q.y}`).join(" ");
-    g.innerHTML = `<polyline points="${pts}" fill="none" stroke="${p.type === "marker" ? "#2563eb" : "#fbbf24"}" stroke-width="${p.type === "marker" ? 6 : 18}" opacity=".45" stroke-linecap="round" stroke-linejoin="round"/>`;
-  }
+  function clearTemp() { const g = document.getElementById("cvn-temp"); if (g) g.innerHTML = ""; }
   function updateGhost(p) {
     if (state.mode !== "place" || !state.placement) return;
     if (p) state.ghost = p;
     const q = state.ghost; if (!q) return;
     const spec = state.placement; const [w, h] = defaultBox(spec.shape, spec.type);
-    const g = ensureTemp();
-    const rect = `<rect x="${q.x - w / 2}" y="${q.y - h / 2}" width="${w}" height="${h}" rx="8" fill="#e8f1ff" fill-opacity=".55" stroke="#2563eb" stroke-dasharray="${6 / view.state.scale} ${4 / view.state.scale}"/>`;
-    g.innerHTML = rect + `<text x="${q.x}" y="${q.y + 4}" text-anchor="middle" font-size="12" fill="#2563eb">${spec.label || ""}</text>`;
+    BR.preview.ghost(stage, q, spec, w, h, view.state.scale);
   }
   function fit(padding = 80) {
     const b = BR.render.bounds(BR.data.board, new Set(BR.data.board.nodes.filter((n) => n.type !== "paint").map((n) => n.id)));

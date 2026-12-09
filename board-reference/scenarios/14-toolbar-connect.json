@@ -1,0 +1,23 @@
+{
+  "id": "S14",
+  "name": "工具栏连线按钮与顺序",
+  "actor": "习惯从元素工具栏操作的设计师",
+  "goal": "元素工具栏按编辑/连线/复制/锁定/层级/删除排列，点击连线可从当前元素拖出连线",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertVisible", "selector": "#node-toolbar [data-action=connect]" },
+    { "action": "assertEval", "name": "工具栏动作顺序", "script": "[...document.querySelectorAll('#node-toolbar button')].filter(b=>!b.hidden).map(b=>b.dataset.action).join(',')==='edit,connect,duplicate,lock,front,back,delete'", "equals": true },
+    { "action": "click", "selector": "#node-toolbar [data-action=connect]" },
+    { "action": "assertEval", "name": "连线按钮进入连线模式", "script": "BR.canvas.state.connectorTool===true", "equals": true },
+    { "action": "eval", "script": "window.__c0=BR.data.board.nodes.filter(n=>n.type==='connector').length" },
+    { "action": "connectorDrag", "fromWorld": { "x": 195, "y": 206 }, "toWorld": { "x": 735, "y": 206 }, "assertDuring": "!!document.querySelector('#cvn-temp path.route-preview')", "shotName": "toolbar-route" },
+    { "action": "assertEval", "name": "从工具栏完成一条连线", "script": "BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0+1", "equals": true },
+    { "action": "screenshot", "name": "toolbar-connect" }
+  ],
+  "expected": ["工具栏含连线按钮，顺序为编辑/连线/复制/锁定/置顶/置底/删除", "点击连线后从当前元素拖出连线", "释放后新增连线且退出连线模式"],
+  "passCriteria": "动作顺序字符串精确匹配；连线模式为 true；新增连线数量 +1",
+  "evidence": ["evidence/S14/"]
+}

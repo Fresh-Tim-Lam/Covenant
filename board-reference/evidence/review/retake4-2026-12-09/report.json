@@ -1,0 +1,1765 @@
+{
+  "runner": "board-reference/run-scenarios.mjs",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "startedAt": "2026-12-09T12:30:49.760Z",
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "铺满视口的画板外壳",
+      "actor": "第一次打开参照实现的产品经理",
+      "goal": "确认页面不是小块白卡片，画布占满工作区且能看到类型列表与示例节点",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开 board-reference/index.html",
+          "action": "goto",
+          "ms": 473,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "assertCount",
+          "action": "assertCount",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "assertCount",
+          "action": "assertCount",
+          "ms": 24,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 26,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S2",
+      "name": "从类型列表放置第一批核心节点",
+      "actor": "搭建流程草图的方案设计师",
+      "goal": "连续创建 7 种基础图形 + 文字 + 便签 + 分区，并确认它们在视口内可见",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 419,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 58,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 51,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 40,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 45,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 38,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 47,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 44,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 49,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 75,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "assertCount",
+          "action": "assertCount",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 23,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "name": "拖动与四角缩放节点",
+      "actor": "调整流程布局的设计师",
+      "goal": "选中节点后拖到新位置，再用东南角手柄放大",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 406,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 58,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 167,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 145,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 26,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S4",
+      "name": "从连接点拖拽吸附连线",
+      "actor": "画流程连线的业务分析师",
+      "goal": "从 shape_a 右侧连接点拖到 shape_c，生成带箭头且两端吸附的连线",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 407,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 58,
+          "ok": true
+        },
+        {
+          "desc": "assertCount",
+          "action": "assertCount",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 166,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 24,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S5",
+      "name": "双击编辑文字与便签内容",
+      "actor": "补充标题和备注的评审人",
+      "goal": "直接双击文字/便签节点弹出编辑框，保存后文字完整可读",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 414,
+          "ok": true
+        },
+        {
+          "desc": "dblclick",
+          "action": "dblclick",
+          "ms": 145,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 43,
+          "ok": true
+        },
+        {
+          "desc": "fill",
+          "action": "fill",
+          "ms": 48,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 55,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "dblclick",
+          "action": "dblclick",
+          "ms": 52,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 40,
+          "ok": true
+        },
+        {
+          "desc": "fill",
+          "action": "fill",
+          "ms": 37,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 47,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 24,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S6",
+      "name": "马克笔手绘批注",
+      "actor": "在方案上圈重点的设计师",
+      "goal": "选择马克笔后在画布上拖出一笔，生成 paint 节点",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 395,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 47,
+          "ok": true
+        },
+        {
+          "desc": "mouseDrag",
+          "action": "mouseDrag",
+          "ms": 157,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 26,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S7",
+      "name": "锁定节点阻止删除与拖动（异常流）",
+      "actor": "防止误改的发布负责人",
+      "goal": "锁定节点后拖拽和删除都被阻止并给出反馈；解锁后可以删除",
+      "flowType": "异常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 395,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 55,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 224,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 49,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 166,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 45,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 37,
+          "ok": true
+        },
+        {
+          "desc": "assertText",
+          "action": "assertText",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 57,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 27,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S8",
+      "name": "缩放、框选与刷新持久化（边界流）",
+      "actor": "长期维护画板的负责人",
+      "goal": "滚轮指针缩放后框选多个节点，追加节点并刷新仍保留",
+      "flowType": "边界流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 407,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "wheel",
+          "action": "wheel",
+          "ms": 58,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 22,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "marqueeWorld",
+          "action": "marqueeWorld",
+          "ms": 164,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 23,
+          "ok": true
+        },
+        {
+          "desc": "wait",
+          "action": "wait",
+          "ms": 227,
+          "ok": true
+        },
+        {
+          "desc": "reload",
+          "action": "reload",
+          "ms": 392,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 24,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S9",
+      "name": "分区真容器：拖动跟随与删除级联",
+      "actor": "维护方案分区的架构负责人",
+      "goal": "拖动分区时内部元素跟随移动；删除分区时子元素一并删除",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 399,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 23,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 159,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 37,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 35,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "name": "选中元素后 hover 容器不抢工具栏 + 画笔包围框移动笔迹跟随",
+      "actor": "在分区里标注重点的设计师",
+      "goal": "选中元素后鼠标扫过容器空白不换工具栏目标；拖动画笔时画迹同步平移",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 417,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 50,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 230,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "mouseMoveWorld",
+          "action": "mouseMoveWorld",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "wait",
+          "action": "wait",
+          "ms": 259,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 151,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 25,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S11",
+      "name": "右键菜单：空白 / 元素 / 连线",
+      "actor": "熟练使用右键菜单的高级用户",
+      "goal": "通过右键完成网格开关、复制粘贴、连线箭头/走线切换与删除，并可用 Esc 关闭",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 403,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 53,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 54,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 43,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 48,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 21,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 47,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 40,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 24,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 43,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 39,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 36,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 25,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "name": "元素/连线右键菜单键盘导航",
+      "actor": "只用键盘操作画板的键盘用户",
+      "goal": "元素/连线右键后 ↑↓ 只移动菜单焦点不移动节点，Enter 执行动作，← 返回父菜单，Esc 关闭",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 401,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 59,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 39,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 36,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 38,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 36,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 26,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "name": "连线拖拽实时正交路由与吸附高亮",
+      "actor": "绘制流程连线的架构师",
+      "goal": "从元素拖出连线时，虚线预览实时按直角折线跟随鼠标，目标元素连接点高亮，释放后生成独立连线",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 406,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 52,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 203,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "connectorDrag",
+          "action": "connectorDrag",
+          "ms": 487,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 19,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 26,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "name": "工具栏连线按钮与顺序",
+      "actor": "习惯从元素工具栏操作的设计师",
+      "goal": "元素工具栏按编辑/连线/复制/锁定/层级/删除排列，点击连线可从当前元素拖出连线",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 412,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 51,
+          "ok": true
+        },
+        {
+          "desc": "assertVisible",
+          "action": "assertVisible",
+          "ms": 227,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 45,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "connectorDrag",
+          "action": "connectorDrag",
+          "ms": 472,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 29,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "name": "两点式分区绘制状态机",
+      "actor": "先定角再定对角的方案设计师",
+      "goal": "选择分区工具后第一次点定角、预览框跟随、第二次点定对角完成；Esc/右键可取消",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 404,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 50,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 53,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "mouseMove",
+          "action": "mouseMove",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 23,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 45,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "mouseClick",
+          "action": "mouseClick",
+          "ms": 35,
+          "ok": true
+        },
+        {
+          "desc": "rightClick",
+          "action": "rightClick",
+          "ms": 31,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 22,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 29,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "id": "S16",
+      "name": "连线独立锚点、错开与端点拖动",
+      "actor": "需要精细控制连线落点的流程作者",
+      "goal": "同元素多线锚点独立并沿边错开；拖端点可沿边移动；锚点随元素移动/缩放按比例跟随",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 401,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 50,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 202,
+          "ok": true
+        },
+        {
+          "desc": "connectorDrag",
+          "action": "connectorDrag",
+          "ms": 473,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 200,
+          "ok": true
+        },
+        {
+          "desc": "connectorDrag",
+          "action": "connectorDrag",
+          "ms": 457,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 21,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "dragSelector",
+          "action": "dragSelector",
+          "ms": 158,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 26,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 21,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 22,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 30,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 16,
+    "passed": 16,
+    "failed": 0
+  },
+  "finishedAt": "2026-12-09T12:31:11.927Z"
+}
