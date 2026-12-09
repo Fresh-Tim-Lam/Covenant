@@ -380,7 +380,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - 运行时生成，不引外部资源
-    source_sha256: f2f74627811d426654650f137bdfbd91ed5ae171db517b077f6d318cffc983a6
+    source_sha256: f0ae37b1bc184ef355ee13ac0159b2a4c61b0ecfe0afab264e052cd931c24962
   - file: packages/web/src/app/windows/geometry.ts
     f: 窗口几何（锚点屏幕位置/夹取/避让/跟随位移）
     r:
@@ -397,7 +397,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - 复用旧版段热区语义（seg-hit）
-    source_sha256: 1e53fb51fd79413274957d750165bd6d8637798bb267d3f29e2d21565f6204df
+    source_sha256: ea7a2ef5c6c62b4316bc7aa699624ab5f2c50dc22abb39bfb2dab52048012dc2
   - file: packages/web/src/app/windows/manager.ts
     f: 窗口状态机（悬停/钉住/多窗/拖拽/跟随/清理）
     r:
@@ -409,7 +409,7 @@ entries:
       - packages/web/src/app/windows.ts
     s:
       - W1-W12 逐条保持；不钳制画布拖拽
-    source_sha256: a6509b161eb216f469569fca82daaa88b4576b701c48ccc590e53ee7622937be
+    source_sha256: fce6f8deda909a486b37e910274fb1a46e3b8152d5fbd214184f9f2ea2537c22
   - file: packages/web/src/app/windows/view.ts
     f: 窗口内容渲染（M2 占位：kind/summary）
     r:
@@ -418,7 +418,7 @@ entries:
       - packages/web/src/app/windows/manager.ts
     s:
       - M4 替换为完整 inspector 内容
-    source_sha256: 5046dde8fd61f5cd05d9114af4750b18901b738494ba9a25acf34a7c8aede968
+    source_sha256: 7e9bbe154dbfabec15ecc7f31f9072b4e090bafb25820f79325d201b273c59c8
   - file: packages/web/src/app/editor.ts
     f: 编辑器入口（装配 schema/validate/commands/form/ui）
     r:
@@ -528,7 +528,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: c8bd39df7c025bae6767b05844e3edf0fb9a8531999182a3624a28e298a6f4a7
+    source_sha256: 7617678cd3a6c074c701018557ce7e0091265dde6f6b11d0a92c877d8581b5f9
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:
@@ -802,7 +802,7 @@ entries:
       - packages/cli/src/build.ts
     s:
       - 默认 build 不经过这里；产物自包含无外部请求
-    source_sha256: 1dc8c270796067c6bd4818e344b3b3710e4c75018835c6b8b9c28b355e9cd41b
+    source_sha256: 381367c41455728f28690dc2a035aeed38fc4cf730b86f778c02311d63c92b60
   - file: packages/cli/src/apply-bundle.ts
     f: apply-bundle 命令（bundle 应用）
     r:
@@ -828,7 +828,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 无 use/projection 不传=字节级现状；projection 冲突仅 warning
-    source_sha256: 81777a6e22471b604d813bef5ba6e0677aabd64147fae944b2a3b741bf2179cd
+    source_sha256: be519fdc63d24541583bf1faeefd05b043e67dd9642cd12c42917f5664c8c11b
   - file: packages/cli/src/usage.ts
     f: covenant --help 唯一帮助文本
     r: []

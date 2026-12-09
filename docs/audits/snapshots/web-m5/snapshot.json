@@ -1,0 +1,24 @@
+{
+  "schema": "covenant-snapshot/v1",
+  "name": "web-m5",
+  "createdAt": "2026-12-09T03:28:11.069Z",
+  "scenario": {
+    "name": "feature12-web",
+    "file": "scripts/interaction/feature12-web.json",
+    "desc": "剧本 F12：新前端单文件（dist/covenant-web.html）——27 图/切图/悬停窗/钉住/多窗/图例/编辑器/批注/双区/切图刷新"
+  },
+  "env": {
+    "commit": "6000178",
+    "distSha256": "7efe07560718dc04525bd7c5f3dcc09e0d563686ef9dc056dc7fe8ed028e52a0",
+    "browser": "158.0.4370.61",
+    "node": "v24.19.0",
+    "platform": "win32"
+  },
+  "counts": {
+    "total": 105,
+    "passed": 105,
+    "failed": 0
+  },
+  "consoleErrors": 0,
+  "knownDifferences": []
+}

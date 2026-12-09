@@ -1,9 +1,7 @@
 /**
- * `covenant build` 命令（从 index.ts 移出，task-44 接入 namespace projection，task-58 接入 --web）。
- *
- * 职责：扫描 .cvn.yaml → 校验 → 逐视图布局/渲染 SVG → 汇总为自包含 HTML。
- * 默认输出走旧 `renderHtml`（含 namespace projection，字节级不变）；
- * `--web` 走新前端 `@covenant/web`（viewer-data/v2 + shell，见 web-build.ts）。
+ * `covenant build` 命令（task-44 projection、task-58 --web、task-67 侧栏分组）。
+ * 扫描 .cvn.yaml → 校验 → 逐视图布局/渲染 SVG → 自包含 HTML：默认旧 `renderHtml`（字节级不变），
+ * `--web` 走新前端 `@covenant/web`（viewer-data/v2 + shell + 与旧版同源的侧栏分组，见 web-build.ts）。
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
@@ -36,6 +34,7 @@ export function cmdBuild(args: string[], out?: string, web = false): number {
   }
 
   const views: DocView[] = [];
+  const viewSources: string[] = [];
   for (const file of files) {
     const display = relative(process.cwd(), file) || file;
     let loaded: { doc?: CovenantDoc; findings: Finding[] };
@@ -74,6 +73,7 @@ export function cmdBuild(args: string[], out?: string, web = false): number {
         }),
         layout: result,
       });
+      viewSources.push(display.split("\\").join("/"));
     }
   }
 
@@ -81,7 +81,7 @@ export function cmdBuild(args: string[], out?: string, web = false): number {
   let html: string;
   let webNote = "";
   if (web) {
-    const built = buildWebHtml(views);
+    const built = buildWebHtml(views, undefined, viewSources);
     if (built.warning) console.error(`build --web: ${built.warning}`);
     html = built.html;
     webNote = built.appInlined ? ", web-shell+app" : ", web-shell";

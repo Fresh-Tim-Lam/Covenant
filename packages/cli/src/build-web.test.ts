@@ -69,6 +69,9 @@ describe("covenant build --web（M1b-3）", () => {
     expect(data.version).toBe("covenant/viewer-data/v2");
     expect(data.meta?.docs).toBe(2);
     expect(data.docs).toHaveLength(2);
+    // task-67：侧栏分组随 DocView 传到 shell（不再全落「其他」）
+    expect(data.docs.map((d) => d.group)).toEqual(["示例演示", "示例演示"]);
+    expect(html).toContain('<div class="views-group-title">示例演示</div>');
     assertSelfContained(html);
   });
 
@@ -119,5 +122,33 @@ describe("covenant build --web（M1b-3）", () => {
     expect(sections(html)).toBe(data.meta?.docs);
     expect(html).toContain("covenant/viewer-data/v2");
     assertSelfContained(html);
+  }, 120_000);
+
+  it("侧栏分组（task-67）：--web 分组与旧 build 同源、≥3 组、不再全落「其他」", () => {
+    mkdirSync(TMP, { recursive: true });
+    const webOut = join(TMP, "covenant-web.html");
+    const oldOut = join(TMP, "covenant-default.html");
+    if (!existsSync(webOut)) {
+      execFileSync(
+        process.execPath,
+        ["--import", "tsx", "packages/cli/src/index.ts", "build", "--web", "examples", "arch", "-o", webOut],
+        { cwd: ROOT, stdio: "pipe", timeout: 120_000 },
+      );
+    }
+    execFileSync(
+      process.execPath,
+      ["--import", "tsx", "packages/cli/src/index.ts", "build", "examples", "arch", "-o", oldOut],
+      { cwd: ROOT, stdio: "pipe", timeout: 120_000 },
+    );
+    const webDocs = dataOf(readFileSync(webOut, "utf8")).docs as Array<Record<string, unknown>>;
+    const oldDocs = dataOf(readFileSync(oldOut, "utf8")).docs as Array<Record<string, unknown>>;
+    const groupMap = (docs: Array<Record<string, unknown>>): Record<string, unknown> =>
+      Object.fromEntries(docs.map((d) => [`${String(d.docId)}#${String(d.viewId ?? "")}`, d.group]));
+    // 逐图同组：--web 与旧 renderSiteHtml 侧栏一致（27 图基线，按 docId#viewId 对齐）
+    expect(groupMap(webDocs)).toEqual(groupMap(oldDocs));
+    const groups = new Set(webDocs.map((d) => String(d.group)));
+    expect(groups.size).toBeGreaterThanOrEqual(3);
+    for (const g of ["自身架构", "系统契约", "示例演示"]) expect(groups.has(g)).toBe(true);
+    expect(groups.size).toBeGreaterThan(1); // 不再全部落入「其他」
   }, 120_000);
 });
