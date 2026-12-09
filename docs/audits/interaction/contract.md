@@ -24,7 +24,7 @@
 
 - **运行**：`node scripts/interaction/run.mjs scripts/interaction/<剧本>.json`（真实 Edge，headless；每次逐步截图）。
 - **产物**：`docs/audits/interaction/<剧本名>/report.json` + `NN-<tag>.png`。
-- **支持动作**：`goto` / `click` / `fill` / `press` / `waitFor` / `assertExists` / `assertCount` / `assertText` / `assertClass` / `assertEval` / `download` / `mouseClickAtSelector` / `dispatchClick` / `mouseClickAtPathMid` / `mouseClickAtSelectorEdge` / `dblclickAtSelector` / `mouseMoveToSelector` / `inspectPoint*` / `evalStore` / `screenshot`（完整清单以 `run.mjs` 的 `switch` 为准）。
+- **支持动作**：`goto` / `click` / `fill` / `press` / `waitFor` / `assertExists` / `assertCount` / `assertText` / `assertClass` / `assertEval` / `download` / `mouseClickAtSelector` / `dispatchClick` / `mouseClickAtPathMid` / `mouseClickAtSelectorEdge` / `dblclickAtSelector` / `mouseMoveToSelector` / `inspectPoint*` / `evalStore` / `screenshot` / `wheelAt` / `keyDown` / `keyUp` / `mouseDrag`（F13/IC-1 新增真实输入原语；完整清单以 `run.mjs` 的 `switch` 为准）。
 - **退出码**：全部步骤通过 0；任一失败 1。
 - **铁律**：jsdom 不等价浏览器；交互改动必须 L5.5 绿 + L6 用户点检（Agent 不得替代）。剧本只证明"当时通过"，要**沉淀结果**用下一节快照。
 

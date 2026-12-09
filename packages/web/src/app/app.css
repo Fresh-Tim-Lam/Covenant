@@ -60,7 +60,8 @@ section.doc[hidden] {
   display: none;
 }
 section.doc svg {
-  max-width: 100%;
+  max-width: none;
+  width: auto;
   height: auto;
 }
 #app-status {

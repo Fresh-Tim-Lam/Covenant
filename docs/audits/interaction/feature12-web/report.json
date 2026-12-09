@@ -1,6 +1,6 @@
 {
   "scenario": "feature12-web",
-  "date": "2026-12-09T03:39:23.022Z",
+  "date": "2026-12-09T05:28:09.457Z",
   "url": "file:///D:/AAA_Project/Covenant/dist/covenant-web.html",
   "total": 105,
   "passed": 105,
@@ -12,7 +12,7 @@
       "action": "goto",
       "desc": "① 打开新前端页面（file:// 单文件）",
       "pass": true,
-      "ms": 395,
+      "ms": 448,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\01-goto.png"
     },
     {
@@ -20,7 +20,7 @@
       "action": "waitFor",
       "desc": "状态条可见",
       "pass": true,
-      "ms": 46,
+      "ms": 53,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\02-waitFor.png"
     },
     {
@@ -28,7 +28,7 @@
       "action": "assertText",
       "desc": "① 状态条：viewer-data/v2 · 27 张图",
       "pass": true,
-      "ms": 33,
+      "ms": 36,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\03-assertText.png",
       "value": "骨架就绪 · covenant/viewer-data/v2 · 27 张图"
     },
@@ -37,7 +37,7 @@
       "action": "assertCount",
       "desc": "① 侧栏 27 个图按钮",
       "pass": true,
-      "ms": 33,
+      "ms": 38,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\04-assertCount.png",
       "value": 27
     },
@@ -46,7 +46,7 @@
       "action": "assertCount",
       "desc": "① 页面内联 27 个 section",
       "pass": true,
-      "ms": 34,
+      "ms": 35,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\05-assertCount.png",
       "value": 27
     },
@@ -55,7 +55,7 @@
       "action": "assertEval",
       "desc": "① 初始仅 1 图可见且唯一高亮",
       "pass": true,
-      "ms": 43,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\06-assertEval.png",
       "value": true
     },
@@ -64,7 +64,7 @@
       "action": "assertEval",
       "desc": "① 内嵌数据 27 docs 且与首图一致",
       "pass": true,
-      "ms": 34,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\07-assertEval.png",
       "value": true
     },
@@ -73,7 +73,7 @@
       "action": "assertEval",
       "desc": "③ 无外链脚本/样式/图片 + CSP default-src 'none'",
       "pass": true,
-      "ms": 31,
+      "ms": 32,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\08-assertEval.png",
       "value": true
     },
@@ -82,7 +82,7 @@
       "action": "assertEval",
       "desc": "③ 无任何 http(s) 资源请求",
       "pass": true,
-      "ms": 33,
+      "ms": 35,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\09-assertEval.png",
       "value": true
     },
@@ -119,7 +119,7 @@
       "action": "screenshot",
       "desc": "首屏截图",
       "pass": true,
-      "ms": 33,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\12-initial.png"
     },
     {
@@ -127,7 +127,7 @@
       "action": "click",
       "desc": "② 切换到 orders/dfd",
       "pass": true,
-      "ms": 46,
+      "ms": 65,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\13-click.png"
     },
     {
@@ -135,7 +135,7 @@
       "action": "assertEval",
       "desc": "② 切换后：唯一可见 section + 高亮/aria-current",
       "pass": true,
-      "ms": 33,
+      "ms": 35,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\14-assertEval.png",
       "value": true
     },
@@ -144,7 +144,7 @@
       "action": "assertExists",
       "desc": "⑤ 图例容器存在（右下角浮层）",
       "pass": true,
-      "ms": 35,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\15-assertExists.png",
       "value": 1
     },
@@ -153,7 +153,7 @@
       "action": "assertEval",
       "desc": "⑤ 图例位于右下角（fixed, right/bottom≈14px）",
       "pass": true,
-      "ms": 32,
+      "ms": 29,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\16-assertEval.png",
       "value": true
     },
@@ -162,7 +162,7 @@
       "action": "assertEval",
       "desc": "⑤ 图例条目=当前文档 legend，且含形状/线型图标",
       "pass": true,
-      "ms": 33,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\17-assertEval.png",
       "value": true
     },
@@ -171,7 +171,7 @@
       "action": "click",
       "desc": "⑤ 折叠图例",
       "pass": true,
-      "ms": 42,
+      "ms": 46,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\18-click.png"
     },
     {
@@ -179,7 +179,7 @@
       "action": "assertClass",
       "desc": "⑤ 折叠状态生效",
       "pass": true,
-      "ms": 33,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\19-assertClass.png",
       "value": "cvn-legend-collapsed"
     },
@@ -188,7 +188,7 @@
       "action": "click",
       "desc": "⑤ 展开图例",
       "pass": true,
-      "ms": 43,
+      "ms": 44,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\20-click.png"
     },
     {
@@ -196,7 +196,7 @@
       "action": "assertClass",
       "desc": "⑤ 展开状态生效",
       "pass": true,
-      "ms": 34,
+      "ms": 37,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\21-assertClass.png",
       "value": ""
     },
@@ -205,7 +205,7 @@
       "action": "mouseMoveToSelector",
       "desc": "③ 真实鼠标悬停节点 e.gateway",
       "pass": true,
-      "ms": 109,
+      "ms": 108,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\22-mouseMoveToSelector.png"
     },
     {
@@ -213,7 +213,7 @@
       "action": "waitFor",
       "desc": "③ 悬停预览窗出现",
       "pass": true,
-      "ms": 32,
+      "ms": 28,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\23-waitFor.png"
     },
     {
@@ -221,7 +221,7 @@
       "action": "assertEval",
       "desc": "③ 悬停窗锚定 e.gateway + 同色引导线（有限坐标）",
       "pass": true,
-      "ms": 34,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\24-assertEval.png",
       "value": true
     },
@@ -230,7 +230,7 @@
       "action": "assertText",
       "desc": "③ 悬停窗含元素 kind",
       "pass": true,
-      "ms": 33,
+      "ms": 40,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\25-assertText.png",
       "value": "process"
     },
@@ -239,7 +239,7 @@
       "action": "screenshot",
       "desc": "③ 悬停窗截图",
       "pass": true,
-      "ms": 34,
+      "ms": 32,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\26-hover-window.png"
     },
     {
@@ -247,7 +247,7 @@
       "action": "mouseMoveToSelector",
       "desc": "③ 鼠标移开到图例（不点击）",
       "pass": true,
-      "ms": 58,
+      "ms": 66,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\27-mouseMoveToSelector.png"
     },
     {
@@ -255,7 +255,7 @@
       "action": "waitFor",
       "desc": "③ 移开后 hover 窗自动关闭（120ms 延时）",
       "pass": true,
-      "ms": 124,
+      "ms": 131,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\28-waitFor.png"
     },
     {
@@ -263,7 +263,7 @@
       "action": "click",
       "desc": "④ 点击节点打开保留窗",
       "pass": true,
-      "ms": 43,
+      "ms": 126,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\29-click.png"
     },
     {
@@ -271,7 +271,7 @@
       "action": "waitFor",
       "desc": "④ 点击窗（clicked 态）出现",
       "pass": true,
-      "ms": 33,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\30-waitFor.png"
     },
     {
@@ -279,7 +279,7 @@
       "action": "assertEval",
       "desc": "④ 单窗 + 单引导线",
       "pass": true,
-      "ms": 38,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\31-assertEval.png",
       "value": true
     },
@@ -288,7 +288,7 @@
       "action": "click",
       "desc": "④ 📌 钉住",
       "pass": true,
-      "ms": 38,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\32-click.png"
     },
     {
@@ -296,7 +296,7 @@
       "action": "assertEval",
       "desc": "④ 钉住两态：data-pinned/aria-pressed/.on",
       "pass": true,
-      "ms": 32,
+      "ms": 36,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\33-assertEval.png",
       "value": true
     },
@@ -305,7 +305,7 @@
       "action": "click",
       "desc": "④ 再点另一节点 → 多窗并存",
       "pass": true,
-      "ms": 51,
+      "ms": 71,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\34-click.png"
     },
     {
@@ -313,7 +313,7 @@
       "action": "waitFor",
       "desc": "④ 第二窗出现",
       "pass": true,
-      "ms": 33,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\35-waitFor.png"
     },
     {
@@ -321,7 +321,7 @@
       "action": "assertEval",
       "desc": "④ 两窗并存：目标/颜色/引导线各自独立，钉住窗保留",
       "pass": true,
-      "ms": 31,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\36-assertEval.png",
       "value": true
     },
@@ -330,7 +330,7 @@
       "action": "screenshot",
       "desc": "④ 多窗并存截图",
       "pass": true,
-      "ms": 28,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\37-multi-window.png"
     },
     {
@@ -338,7 +338,7 @@
       "action": "clickAt",
       "desc": "④ 画布空白点击（当前缺陷：不会关窗，见诊断记录）",
       "pass": true,
-      "ms": 32,
+      "ms": 37,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\38-clickAt.png"
     },
     {
@@ -357,7 +357,7 @@
       "action": "assertEval",
       "desc": "等待指针封印冷却（260ms）+缓冲",
       "pass": true,
-      "ms": 426,
+      "ms": 441,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\40-assertEval.png",
       "value": true
     },
@@ -366,7 +366,7 @@
       "action": "press",
       "desc": "④ Esc 只关闭未钉住窗",
       "pass": true,
-      "ms": 35,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\41-press.png"
     },
     {
@@ -383,7 +383,7 @@
       "action": "click",
       "desc": "④ 取消钉住",
       "pass": true,
-      "ms": 41,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\43-click.png"
     },
     {
@@ -391,7 +391,7 @@
       "action": "press",
       "desc": "④ 再按 Esc 关闭全部",
       "pass": true,
-      "ms": 32,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\44-press.png"
     },
     {
@@ -399,7 +399,7 @@
       "action": "assertEval",
       "desc": "④ 关窗后窗口与引导线零残留",
       "pass": true,
-      "ms": 33,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\45-assertEval.png",
       "value": true
     },
@@ -408,7 +408,7 @@
       "action": "mouseClickAtSelectorEdge",
       "desc": "④ 点区域边界打开 frame 窗（M4c frame hit）",
       "pass": true,
-      "ms": 44,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\46-mouseClickAtSelectorEdge.png"
     },
     {
@@ -416,7 +416,7 @@
       "action": "waitFor",
       "desc": "④ frame 窗出现",
       "pass": true,
-      "ms": 32,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\47-waitFor.png"
     },
     {
@@ -434,7 +434,7 @@
       "action": "assertText",
       "desc": "④ frame 窗标题为“区域 · …”",
       "pass": true,
-      "ms": 43,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\49-assertText.png",
       "value": "区域 · 可信区"
     },
@@ -443,7 +443,7 @@
       "action": "assertText",
       "desc": "④ frame 窗含 crossings 行（被穿越：N 条关系）",
       "pass": true,
-      "ms": 42,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\50-assertText.png",
       "value": "被穿越：2 条关系"
     },
@@ -452,7 +452,7 @@
       "action": "click",
       "desc": "关闭 frame 窗",
       "pass": true,
-      "ms": 48,
+      "ms": 44,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\51-click.png"
     },
     {
@@ -460,7 +460,7 @@
       "action": "assertEval",
       "desc": "等待 frame-hit 点击的指针封印冷却（260ms）+缓冲",
       "pass": true,
-      "ms": 451,
+      "ms": 434,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\52-assertEval.png",
       "value": true
     },
@@ -469,7 +469,7 @@
       "action": "mouseClickAtPathMid",
       "desc": "④ 点关系边路径中点打开关系窗（真实鼠标）",
       "pass": true,
-      "ms": 60,
+      "ms": 42,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\53-mouseClickAtPathMid.png"
     },
     {
@@ -477,7 +477,7 @@
       "action": "waitFor",
       "desc": "④ 点边路径中点打开段窗（新前端 W11：一律先进段窗）",
       "pass": true,
-      "ms": 49,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\54-waitFor.png"
     },
     {
@@ -485,7 +485,7 @@
       "action": "assertText",
       "desc": "④ 段窗标题为“关系段 · kind · 段 k/n”",
       "pass": true,
-      "ms": 38,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\55-assertText.png",
       "value": "关系段 · bidir-flow · 段 2/5"
     },
@@ -506,7 +506,7 @@
       "action": "click",
       "desc": "关闭段窗",
       "pass": true,
-      "ms": 57,
+      "ms": 49,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\57-click.png"
     },
     {
@@ -514,7 +514,7 @@
       "action": "click",
       "desc": "⑧ 切换到 impl-status-demo（有 implStatus/evidence）",
       "pass": true,
-      "ms": 84,
+      "ms": 70,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\58-click.png"
     },
     {
@@ -522,7 +522,7 @@
       "action": "click",
       "desc": "⑧ 点击元素打开窗",
       "pass": true,
-      "ms": 61,
+      "ms": 58,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\59-click.png"
     },
     {
@@ -530,7 +530,7 @@
       "action": "waitFor",
       "desc": "⑧ 双区容器出现",
       "pass": true,
-      "ms": 50,
+      "ms": 29,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\60-waitFor.png"
     },
     {
@@ -538,7 +538,7 @@
       "action": "assertEval",
       "desc": "⑧ 双区两行：设计意图 + 实现投影（含行数据）",
       "pass": true,
-      "ms": 41,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\61-assertEval.png",
       "value": true
     },
@@ -547,7 +547,7 @@
       "action": "screenshot",
       "desc": "⑧ 双区窗口截图",
       "pass": true,
-      "ms": 42,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\62-dual-zone.png"
     },
     {
@@ -555,7 +555,7 @@
       "action": "click",
       "desc": "关闭双区窗",
       "pass": true,
-      "ms": 64,
+      "ms": 47,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\63-click.png"
     },
     {
@@ -563,7 +563,7 @@
       "action": "click",
       "desc": "⑦ 切换到有批注的 covenant/self",
       "pass": true,
-      "ms": 104,
+      "ms": 71,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\64-click.png"
     },
     {
@@ -571,7 +571,7 @@
       "action": "assertEval",
       "desc": "⑦ 批注角标可见（e.html ×3 聚合为 1 个角标）",
       "pass": true,
-      "ms": 46,
+      "ms": 32,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\65-assertEval.png",
       "value": true
     },
@@ -580,7 +580,7 @@
       "action": "dispatchClick",
       "desc": "⑦ 点角标打开批注查看窗",
       "pass": true,
-      "ms": 204,
+      "ms": 127,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\66-dispatchClick.png"
     },
     {
@@ -588,7 +588,7 @@
       "action": "waitFor",
       "desc": "⑦ 批注弹窗出现",
       "pass": true,
-      "ms": 48,
+      "ms": 38,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\67-waitFor.png"
     },
     {
@@ -596,7 +596,7 @@
       "action": "assertCount",
       "desc": "⑦ 批注弹窗列出 3 条批注卡片",
       "pass": true,
-      "ms": 56,
+      "ms": 36,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\68-assertCount.png",
       "value": 3
     },
@@ -605,7 +605,7 @@
       "action": "assertText",
       "desc": "⑦ 弹窗标题含“批注”",
       "pass": true,
-      "ms": 49,
+      "ms": 43,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\69-assertText.png",
       "value": "批注 · element e.html×真实浏览器尚未验收交互只在 jsdom 验证；CSS 布局与手感需要人工双击确认。状态 open · 作者 human:team · 2026-11-03T00:00:00+08:00没看到打勾按钮；新增批注与编辑态交互冲突；钉到图上未改为右上角保存没看到打勾的按钮给我交互，小窗的新增批注交互逻辑有问题，\"新增批注\"按钮在进入批注编辑页面后还是没有消失，而且\"钉到图上\"按钮没有改成编辑区域右上角的\"保存\"按钮状态 open · 作者 human:you · 2026-11-04T16:28:25+08:00Ã§Âªâ€”Ã¥ÂÂ£Ã§â€ºâ€˜Ã¥ÂÂ¬Ã¥â€°ÂÃ§Â«Â¯Ã¥â€ â„¢Ã¥â€ºÅ¾Ã¦â€°Â¹Ã¦Â³Â¨Ã¥Â¤Â±Ã¨Â´Â¥状态 open · 作者 human:you · 2026-11-04T16:28:52+08:00"
     },
@@ -614,7 +614,7 @@
       "action": "screenshot",
       "desc": "⑦ 批注查看窗截图",
       "pass": true,
-      "ms": 47,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\70-annotation-view.png"
     },
     {
@@ -622,7 +622,7 @@
       "action": "click",
       "desc": "关闭批注查看窗",
       "pass": true,
-      "ms": 65,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\71-click.png"
     },
     {
@@ -630,7 +630,7 @@
       "action": "click",
       "desc": "⑦ 打开“新增批注”表单",
       "pass": true,
-      "ms": 71,
+      "ms": 52,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\72-click.png"
     },
     {
@@ -638,7 +638,7 @@
       "action": "waitFor",
       "desc": "⑦ 新增批注表单出现",
       "pass": true,
-      "ms": 47,
+      "ms": 38,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\73-waitFor.png"
     },
     {
@@ -646,7 +646,7 @@
       "action": "fill",
       "desc": "⑦ 填写批注标题",
       "pass": true,
-      "ms": 56,
+      "ms": 41,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\74-fill.png"
     },
     {
@@ -654,7 +654,7 @@
       "action": "click",
       "desc": "⑦ 保存批注（进 pending 补丁）",
       "pass": true,
-      "ms": 71,
+      "ms": 51,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\75-click.png"
     },
     {
@@ -662,7 +662,7 @@
       "action": "assertEval",
       "desc": "⑦ 批注保存后弹窗关闭且 pending=1",
       "pass": true,
-      "ms": 46,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\76-assertEval.png",
       "value": true
     },
@@ -671,7 +671,7 @@
       "action": "click",
       "desc": "⑥ 切图（清空 pending）进入编辑器验证",
       "pass": true,
-      "ms": 65,
+      "ms": 45,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\77-click.png"
     },
     {
@@ -679,7 +679,7 @@
       "action": "assertText",
       "desc": "⑨ 切图后编辑器 pending 归零",
       "pass": true,
-      "ms": 41,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\78-assertText.png",
       "value": "pending 0"
     },
@@ -688,7 +688,7 @@
       "action": "click",
       "desc": "⑥ 进入编辑模式",
       "pass": true,
-      "ms": 50,
+      "ms": 48,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\79-click.png"
     },
     {
@@ -696,7 +696,7 @@
       "action": "assertClass",
       "desc": "⑥ 编辑模式高亮",
       "pass": true,
-      "ms": 41,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\80-assertClass.png",
       "value": "cvn-edit-toggle on"
     },
@@ -705,7 +705,7 @@
       "action": "click",
       "desc": "⑥ 打开新建元素表单",
       "pass": true,
-      "ms": 111,
+      "ms": 96,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\81-click.png"
     },
     {
@@ -713,7 +713,7 @@
       "action": "waitFor",
       "desc": "⑥ 声明驱动表单弹窗出现",
       "pass": true,
-      "ms": 45,
+      "ms": 28,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\82-waitFor.png"
     },
     {
@@ -721,7 +721,7 @@
       "action": "fill",
       "desc": "⑥ 填 id",
       "pass": true,
-      "ms": 56,
+      "ms": 39,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\83-fill.png"
     },
     {
@@ -729,7 +729,7 @@
       "action": "fill",
       "desc": "⑥ 填 name",
       "pass": true,
-      "ms": 49,
+      "ms": 39,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\84-fill.png"
     },
     {
@@ -737,7 +737,7 @@
       "action": "screenshot",
       "desc": "⑥ 编辑器表单截图",
       "pass": true,
-      "ms": 42,
+      "ms": 37,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\85-editor-form.png"
     },
     {
@@ -745,7 +745,7 @@
       "action": "click",
       "desc": "⑥ 保存（进 pending）",
       "pass": true,
-      "ms": 63,
+      "ms": 47,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\86-click.png"
     },
     {
@@ -753,7 +753,7 @@
       "action": "assertEval",
       "desc": "⑥ 保存后 pending=1",
       "pass": true,
-      "ms": 38,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\87-assertEval.png",
       "value": true
     },
@@ -762,7 +762,7 @@
       "action": "click",
       "desc": "⑥ 撤销",
       "pass": true,
-      "ms": 53,
+      "ms": 50,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\88-click.png"
     },
     {
@@ -770,7 +770,7 @@
       "action": "assertText",
       "desc": "⑥ 撤销后 pending=0",
       "pass": true,
-      "ms": 40,
+      "ms": 32,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\89-assertText.png",
       "value": "pending 0"
     },
@@ -787,7 +787,7 @@
       "action": "assertText",
       "desc": "⑥ 重做后 pending=1",
       "pass": true,
-      "ms": 41,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\91-assertText.png",
       "value": "pending 1"
     },
@@ -796,7 +796,7 @@
       "action": "click",
       "desc": "⑥ 打开导出补丁 JSON",
       "pass": true,
-      "ms": 62,
+      "ms": 61,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\92-click.png"
     },
     {
@@ -804,7 +804,7 @@
       "action": "waitFor",
       "desc": "⑥ 导出 textarea 出现",
       "pass": true,
-      "ms": 47,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\93-waitFor.png"
     },
     {
@@ -812,7 +812,7 @@
       "action": "assertEval",
       "desc": "⑥ 导出 JSON：doc/op/path/value 正确",
       "pass": true,
-      "ms": 46,
+      "ms": 31,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\94-assertEval.png",
       "value": true
     },
@@ -821,7 +821,7 @@
       "action": "screenshot",
       "desc": "⑥ 导出补丁截图",
       "pass": true,
-      "ms": 48,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\95-editor-export.png"
     },
     {
@@ -829,7 +829,7 @@
       "action": "click",
       "desc": "关闭导出弹窗",
       "pass": true,
-      "ms": 56,
+      "ms": 47,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\96-click.png"
     },
     {
@@ -837,7 +837,7 @@
       "action": "click",
       "desc": "⑥ 退出编辑模式",
       "pass": true,
-      "ms": 65,
+      "ms": 46,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\97-click.png"
     },
     {
@@ -845,7 +845,7 @@
       "action": "assertClass",
       "desc": "⑥ 退出编辑模式",
       "pass": true,
-      "ms": 43,
+      "ms": 30,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\98-assertClass.png",
       "value": "cvn-edit-toggle"
     },
@@ -862,7 +862,7 @@
       "action": "assertEval",
       "desc": "⑨ 切图后：窗口/引导线/旧角标/区域热区/contact 标记/pending 均无残留",
       "pass": true,
-      "ms": 38,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\100-assertEval.png",
       "value": true
     },
@@ -871,7 +871,7 @@
       "action": "assertEval",
       "desc": "⑨ 切图后图例按新文档刷新",
       "pass": true,
-      "ms": 45,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\101-assertEval.png",
       "value": true
     },
@@ -880,7 +880,7 @@
       "action": "assertEval",
       "desc": "⑨ 隐藏文档上不残留角标",
       "pass": true,
-      "ms": 42,
+      "ms": 34,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\102-assertEval.png",
       "value": true
     },
@@ -889,7 +889,7 @@
       "action": "assertEval",
       "desc": "③ 全流程结束仍无任何 http(s) 资源请求",
       "pass": true,
-      "ms": 43,
+      "ms": 33,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\103-assertEval.png",
       "value": true
     },
@@ -911,7 +911,7 @@
       "action": "screenshot",
       "desc": "最终截图",
       "pass": true,
-      "ms": 41,
+      "ms": 28,
       "screenshot": "D:\\AAA_Project\\Covenant\\docs\\audits\\interaction\\feature12-web\\105-final.png"
     }
   ]

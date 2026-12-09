@@ -58,14 +58,12 @@ export class CanvasController {
       const r = svg.getBoundingClientRect(), rr = this.root.getBoundingClientRect();
       this.offset = { x: r.left - rr.left, y: r.top - rr.top };
       svg.style.transform = prev;
-    }
-    const pos = doc?.view.positions ?? {};
+    }    const pos = doc?.view.positions ?? {};
     this.positions = Object.fromEntries(Object.entries(pos).map(([id, p]) => [id, [p[0], p[1]]] as [string, [number, number]])); this.origin = Object.fromEntries(Object.entries(this.positions).map(([id, p]) => [id, [p[0], p[1]]]));
-    const vp = doc?.view.viewport, saved = doc ? this.saved.get(doc.key) : undefined;
-    const v = saved ?? (vp ? { tx: vp.x, ty: vp.y, scale: vp.zoom } : { tx: 0, ty: 0, scale: 1 });
-    this.view.tx = v.tx; this.view.ty = v.ty; this.view.scale = clampScale(v.scale);
-    this.select(null);
-    this.applyNow();
+    const saved = doc ? this.saved.get(doc.key) : undefined;
+    if (saved) this.view.tx = saved.tx, this.view.ty = saved.ty, this.view.scale = clampScale(saved.scale);
+    else { this.view.scale = 1; this.fit(); this.flush(); }
+    this.select(null); this.applyNow();
   }
 
   screenToWorld(sx: number, sy: number): { x: number; y: number } {
@@ -95,7 +93,7 @@ export class CanvasController {
     const b = contentBounds(this.doc);
     const w = this.root.clientWidth || 800;
     const h = this.root.clientHeight || 600;
-    const s = clampScale(Math.min((w - 48) / Math.max(1, b.w), (h - 48) / Math.max(1, b.h)));
+    const s = clampScale(Math.min(1, Math.min((w - 48) / Math.max(1, b.w), (h - 48) / Math.max(1, b.h))));
     this.view.scale = s;
     this.view.tx = (w - b.w * s) / 2 - b.x * s - this.base().x;
     this.view.ty = (h - b.h * s) / 2 - b.y * s - this.base().y;

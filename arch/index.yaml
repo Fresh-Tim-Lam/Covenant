@@ -348,7 +348,7 @@ entries:
       - packages/cli/src/index.ts
     s:
       - 不读文件系统；无外部请求
-    source_sha256: 860bdc4384cfb68c79e088cbdcd3b2532e8b25561070a93507e44d423e2dea99
+    source_sha256: 07d67dce15a2c2923ca5a9121e459b12d10a8abfa729ce297d2dcd3f60ffcc71
   - file: packages/web/src/app/windows.ts
     f: 悬浮窗入口（装配 manager/geometry/view/dom/color/hit）
     r:
@@ -529,7 +529,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 默认 mode=free；浮层跟随 onChange refreshFollow；0.05-8 缩放
-    source_sha256: 85f51848b5115978fe372bc0bd52505c22fae41054b4c9d4a30ecb9f3ad4da46
+    source_sha256: 1e5847c187781357977399e596aa0355c9f35b7a42f70543868f91801e4a43b4
   - file: packages/web/src/app/canvas-utils.ts
     f: canvas 共用常量与小工具
     r: []

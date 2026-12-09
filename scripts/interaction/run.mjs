@@ -15,6 +15,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { finalizeRun } from "./snapshot.mjs";
+import { keyDown, keyUp, mouseDrag, wheelAt } from "./run-actions.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const argv = process.argv.slice(2);
@@ -170,6 +171,10 @@ async function runStep(step) {
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
         break;
       }
+      case "wheelAt": { await wheelAt(page, step); break; }
+      case "keyDown": { await keyDown(page, step); break; }
+      case "keyUp": { await keyUp(page, step); break; }
+      case "mouseDrag": { await mouseDrag(page, step); break; }
       case "inspectPointAtSelectorCenter": {
         const b2 = await page.locator(step.selector).first().boundingBox({ timeout: 8000 });
         if (!b2) throw new Error("无法取得元素位置: " + step.selector);
