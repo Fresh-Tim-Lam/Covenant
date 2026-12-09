@@ -3,11 +3,17 @@
   "use strict";
   const BR = (window.BR = window.BR || {});
   const SHAPE = "right_angled_polyline";
-  let stage, pending = null, endDrag = null;
+  let stage, pending = null, endDrag = null, last = null;
   const scale = () => BR.canvas.view.state.scale;
   const world = (id) => BR.data.worldOf(BR.data.get(id));
   const valid = (n) => n && n.type !== "connector" && n.type !== "paint" && n.type !== "section";
-  function mount(stageEl) { stage = stageEl; }
+  function mount(stageEl) {
+    stage = stageEl;
+    stage.addEventListener("pointermove", (ev) => {
+      const r = stage.getBoundingClientRect();
+      last = BR.canvas.view.unproject(ev.clientX - r.left, ev.clientY - r.top);
+    });
+  }
   function findTarget(cx, cy, exclude) {
     const el = document.elementFromPoint(cx, cy);
     const nodeEl = el && el.closest && el.closest("[data-node-id]");
@@ -21,10 +27,13 @@
   function start(nodeId, at) {
     const n = BR.data.get(nodeId); if (!valid(n)) return false;
     const w = BR.data.worldOf(n);
-    const p = at || { x: w.x + w.width, y: w.y + w.height / 2 };
+    const inside = last && last.x >= w.x && last.x <= w.x + w.width && last.y >= w.y && last.y <= w.y + w.height;
+    const p = at || (inside ? { x: w.x + w.width + 80, y: w.y + w.height / 2 } : last) || { x: w.x + w.width + 80, y: w.y + w.height / 2 };
     const a = BR.anchor.nearest(w, p);
     pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), startSide: a.side, target: null };
-    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null, a.side, null);
+    const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, p, SHAPE, a.side, null) : 0;
+    pending.offset = off;
+    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null, a.side, null, off);
     return true;
   }
   function startSelected() {
@@ -60,7 +69,9 @@
     const w = world(pending.id), a = BR.anchor.nearest(w, end);
     pending.start = BR.anchor.point(w, a.side, a.position); pending.startSide = a.side;
     pending.target = target; pending.end = end; pending.snap = snap;
-    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap, a.side, snap ? snap.side : null);
+    const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, end, SHAPE, a.side, snap ? snap.side : null) : 0;
+    pending.offset = off;
+    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap, a.side, snap ? snap.side : null, off);
     return true;
   }
   function complete(target, p) {

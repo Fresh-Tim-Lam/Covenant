@@ -130,9 +130,9 @@
 - `arrow_style`：board-v1 的 14 种之一：`none/line_arrow/triangle_arrow/empty_triangle_arrow/circle_arrow/empty_circle_arrow/diamond_arrow/empty_diamond_arrow/single_arrow/multi_arrow/exact_single_arrow/zero_or_multi_arrow/zero_or_single_arrow/single_or_multi_arrow/x_arrow`（部分为近似 SVG marker）。
 - `turning_point`：`[{x,y}]`，文档定义为相对起点偏移；本实现用于 `polyline`，`right_angled_polyline` 可留空自动走中点直角。
 - `snap_to`：`top/right/bottom/left`；`position`：0–1，沿该边从左上/顶端的比例位置，缺省 0.5。每条线独立保存自己的 `position`；同元素同边多条线由 `BR.anchor.spread(nodeId)` 按最小 12px 错开，端点手柄可沿边拖动。非矩形形状由 `BR.anchor.point` 从中心向 bbox 目标点射线与真实形状边界求交（ellipse/diamond/triangle/hexagon/star），rect/round_rect 保持 bbox 边点。
-- 连线交互为**点击-点击**：点起点元素进入 pending（线随鼠标实时按 `shape` 路由），点目标元素完成；点空白/Esc/起点自身取消，取消会**彻底退出连线状态**（`connectorTool=false`）。连接点仅作锚点显示，不再直接拖出。
+- 连线交互为**点击-点击**：选中元素后点左侧“连线”工具即从该元素直接 pending；无选中时点第一次元素作为起点。点目标元素完成；点空白/Esc/起点自身取消，取消会**彻底退出连线状态**（`connectorTool=false`）。连接点仅作锚点显示，不再直接拖出。
 - 拖到目标元素时目标边框与锚点高亮；工具栏“连线”按钮等价于对当前元素执行第一次点击。
-- 路由：`attached_object.snap_to` 决定插入方向（top/bottom 末段竖直、left/right 末段水平），从锚点沿法线外走 20px stub；`straight/right_angled_polyline/polyline/curve` 均保留 stub。同一对元素的多条线由 `BR.route.pairOffset` 按 10px 递增偏移内部路由，任意两条 path points 不完全相同。
+- 路由：`attached_object.snap_to` 决定插入方向（top/bottom 末段竖直、left/right 末段水平），从锚点沿法线外走 20px stub；所有 `shape` 最终只输出 M/L 正交段（curve 字段保留兼容，渲染改为正交）。`BR.route.layout` 做全局段冲突检测并按 10px 轨道递增偏移，任意两条线任意段不共线重叠；`BR.route.pairOffset` 保留同对元素偏移。
 
 ### 3.6 画笔 `paint`
 

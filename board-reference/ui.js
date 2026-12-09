@@ -53,9 +53,9 @@
   function chooseTool(btn) { const spec = specOf(btn);
     els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b === btn));
     if (spec.type === "paint") BR.canvas.setMode("paint", spec.paintType);
-    else if (spec.type === "connector") { BR.canvas.setMode("connector"); status("连线模式：点起点元素，再点目标完成；点空白/Esc 取消"); }
-    else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：点击画布落点，Esc 退出`); }
-    BR.canvas.redraw();
+    else if (spec.type === "connector") { BR.canvas.setMode("connector"); const ids = [...BR.canvas.state.selection], n = ids.length === 1 ? BR.data.get(ids[0]) : null;
+      const started = n && n.type !== "connector" && n.type !== "paint" && n.type !== "section" && BR.connectorTool.start(ids[0]); status(started ? "连线：已从所选元素开始，点目标完成；点空白/Esc 取消" : "连线：点击起点元素，再点目标完成；点空白/Esc 取消");
+    } else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：点击画布落点，Esc 退出`); BR.canvas.redraw(); }
   }
   function bindCanvasUI() {
     els.wrap.addEventListener("dragover", (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = "copy"; });

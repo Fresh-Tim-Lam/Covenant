@@ -1,0 +1,22 @@
+{
+  "id": "S23",
+  "name": "所有连线横平竖直（无曲线命令）",
+  "actor": "要求流程线横平竖直的架构师",
+  "goal": "straight/直角/折线/curve 四种走线最终都只输出 M/L 正交段；预览线同样只正交",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});const nodes=[mk('a23',200,300,160,100,'source'),mk('b23',800,300,160,100,'target')];BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s23',title:'S23 横平竖直'},nodes});window.__c=[0.2,0.4,0.6,0.8].map((p,idx)=>BoardReference.addConnector({attached_object:{id:'a23',snap_to:'right',position:p}},{attached_object:{id:'b23',snap_to:'left',position:p}},{flow:['straight','right_angled_polyline','polyline','curve'][idx]}));BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "四条连线均为正交 M/L 路径", "script": "(()=>{return window.__c.every(id=>{const g=BR.render.connectorGeometry(BR.data.get(id),BR.data.board);const clean=!/[CQ]/i.test(g.d);const ortho=g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<0.1||Math.abs(p.y-g.points[i-1].y)<0.1);return clean&&ortho;});})()", "equals": true },
+    { "action": "assertEval", "name": "四种 flow 都覆盖且无 C/Q", "script": "(()=>{const shapes=window.__c.map(id=>BR.data.get(id).connector.shape);return ['straight','right_angled_polyline','polyline','curve'].every(s=>shapes.includes(s)) && window.__c.every(id=>!/[CQ]/i.test(BR.render.connectorGeometry(BR.data.get(id),BR.data.board).d));})()", "equals": true },
+    { "action": "click", "selector": ".node[data-node-id=a23]" },
+    { "action": "click", "selector": ".type-row[data-type=connector]" },
+    { "action": "mouseMoveWorld", "world": { "x": 500, "y": 200 } },
+    { "action": "assertEval", "name": "预览线也只含 M/L 正交段", "script": "(()=>{const p=document.querySelector('#cvn-temp path.route-preview');if(!p)return false;const d=p.getAttribute('d')||'';return !/[CQ]/i.test(d)&&/^M[\\d.,\\-L ]+$/.test(d);})()", "equals": true },
+    { "action": "screenshot", "name": "orthogonal-only" }
+  ],
+  "expected": ["四条已建连线 path 无 C/Q 命令，相邻点仅水平或垂直", "四种 flow 均被覆盖", "pending 预览同样只输出 M/L 正交段"],
+  "passCriteria": "每条 d 无 C/Q；每个相邻点 dx<0.1 或 dy<0.1；四条 flow 齐全；预览正交",
+  "evidence": ["evidence/S23/"]
+}

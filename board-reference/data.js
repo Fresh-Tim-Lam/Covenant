@@ -177,7 +177,7 @@
 
   let board = null;
   let listeners = [];
-  function emit() { listeners.forEach((fn) => { try { fn(board); } catch (e) { console.error(e); } }); }
+  function emit() { if (board) board.__routeOffsets = null; listeners.forEach((fn) => { try { fn(board); } catch (e) { console.error(e); } }); }
   function maxZ() { return board ? board.nodes.reduce((m, n) => Math.max(m, Number(n.z_index) || 0), 0) : 0; }
   function get(id) { return board && board.nodes.find((n) => n.id === id); }
   function worldOf(node) {

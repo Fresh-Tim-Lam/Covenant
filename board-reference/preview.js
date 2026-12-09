@@ -8,8 +8,8 @@
     if (!g) { g = document.createElementNS(NS, "g"); g.id = "cvn-temp"; (stage.querySelector("#world") || stage).appendChild(g); }
     return g;
   }
-  function connector(stage, a, b, shape, scale, snap, sideA, sideB) {
-    const d = BR.route.d(a, b, shape || "right_angled_polyline", [], sideA, sideB, 20, 0);
+  function connector(stage, a, b, shape, scale, snap, sideA, sideB, offset) {
+    const d = BR.route.d(a, b, shape || "right_angled_polyline", [], sideA, sideB, 20, offset || 0);
     const halo = snap ? `<rect class="snap-halo" x="${snap.node.x - 3}" y="${snap.node.y - 3}" width="${snap.node.width + 6}" height="${snap.node.height + 6}" rx="8" fill="none" stroke="#16a34a" stroke-width="${2 / scale}" stroke-dasharray="${5 / scale} ${3 / scale}"/><circle class="snap-mark" cx="${snap.point.x}" cy="${snap.point.y}" r="${6 / scale}" fill="#16a34a" stroke="#fff" stroke-width="${2 / scale}"/>` : "";
     temp(stage).innerHTML = `<path class="route-preview" d="${d}" fill="none" stroke="#2563eb" stroke-width="${2 / scale}" stroke-dasharray="${7 / scale} ${4 / scale}" marker-end="url(#arrow-triangle_arrow)"/>` + halo;
   }

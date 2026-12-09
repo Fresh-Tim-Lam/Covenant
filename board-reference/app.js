@@ -39,6 +39,7 @@
     document.getElementById("doc-title").textContent = board.whiteboard.title || "画板";
     document.title = `${board.whiteboard.title || "画板"} · Board Reference`;
     BR.data.subscribe(schedule);
+    BR.anchor.spreadAll(); BR.data.save();
     pushNow();
     BR.canvas.fit();
     BR.render.draw();
@@ -82,7 +83,11 @@
   function updateNode(id, patch) { const n = BR.data.update(id, patch); if (n) { BR.data.save(); BR.history.pushNow(); BR.render.draw(); } return n; }
   function removeNode(id) { BR.data.remove(id); BR.data.save(); BR.history.pushNow(); BR.render.draw(); return true; }
   function addConnector(start, end, opts) {
-    return addNode(Object.assign({ type: "connector", start, end, flow: "right_angled_polyline", arrow: "triangle_arrow" }, opts || {}));
+    const id = addNode(Object.assign({ type: "connector", start, end, flow: "right_angled_polyline", arrow: "triangle_arrow" }, opts || {}));
+    const n = BR.data.get(id);
+    if (n) ["start", "end"].forEach((k) => { const at = n.connector && n.connector[k] && n.connector[k].attached_object; if (at && at.id) BR.anchor.spread(at.id); });
+    BR.data.save(); BR.render.draw();
+    return id;
   }
   function exportJSON() { return BR.data.exportJSON(); }
   function importJSON(text) { const b = setBoard(JSON.parse(text)); return b; }

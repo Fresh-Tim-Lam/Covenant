@@ -22,7 +22,6 @@
     { "action": "click", "selector": ".node[data-node-id=shape_a]" },
     { "action": "assertEval", "name": "取消后再点元素只选中不进入连线", "script": "BR.canvas.state.selection.has('shape_a') && BR.connectorTool.isPending()===false && BR.canvas.state.connectorTool===false && !document.querySelector('#cvn-temp path.route-preview')", "equals": true },
     { "action": "click", "selector": ".type-row[data-type=connector]" },
-    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
     { "action": "mouseMoveWorld", "world": { "x": 480, "y": 200 } },
     { "action": "assertEval", "name": "再次进入 pending 并高亮目标", "script": "BR.connectorTool.isPending()===true && !!document.querySelector('#cvn-temp .snap-halo')", "equals": true },
     { "action": "click", "selector": ".node[data-node-id=shape_b]" },
@@ -31,8 +30,8 @@
     { "action": "click", "selector": ".node[data-node-id=shape_a]" },
     { "action": "key", "key": "Escape" },
     { "action": "assertEval", "name": "pending Esc 取消且完全退出", "script": "BR.connectorTool.isPending()===false && BR.canvas.state.connectorTool===false && BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0+1", "equals": true },
-    { "action": "click", "selector": ".type-row[data-type=connector]" },
     { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "click", "selector": ".type-row[data-type=connector]" },
     { "action": "click", "selector": ".node[data-node-id=shape_a]" },
     { "action": "assertEval", "name": "点自身元素取消 pending 且完全退出", "script": "BR.connectorTool.isPending()===false && BR.canvas.state.connectorTool===false && BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0+1", "equals": true },
     { "action": "screenshot", "name": "click-click-complete" }

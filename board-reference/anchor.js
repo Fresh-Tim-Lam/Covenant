@@ -66,7 +66,9 @@
       });
     });
     Object.keys(groups).forEach((side) => {
-      const list = groups[side].filter((x) => Number.isFinite(Number(x.position))).sort((a, b) => Number(a.position) - Number(b.position));
+      const list = groups[side];
+      list.forEach((x) => { if (!Number.isFinite(Number(x.position))) x.position = 0.5; });
+      list.sort((a, b) => Number(a.position) - Number(b.position));
       if (!list.length) return;
       const len = side === "left" || side === "right" ? n.height : n.width;
       const gap = 12 / Math.max(1, len);
@@ -77,6 +79,12 @@
       if (over > 0) list.forEach((x) => { x.position = Math.max(0.04, Number(x.position) - over); });
       list.forEach((x) => { x.position = Math.round(clamp(Number(x.position)) * 1000) / 1000; });
     });
+  }
+  function spreadAll() {
+    if (!BR.data.board) return;
+    const ids = new Set();
+    BR.data.board.nodes.filter((x) => x.type === "connector").forEach((c) => ["start", "end"].forEach((k) => { const at = c.connector && c.connector[k] && c.connector[k].attached_object; if (at && at.id) ids.add(at.id); }));
+    ids.forEach((id) => spread(id));
   }
   function segmentDist(p, a, b) {
     const dx = b.x - a.x, dy = b.y - a.y, len = dx * dx + dy * dy;
@@ -92,5 +100,5 @@
     }
     return Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h));
   }
-  BR.anchor = { point, nearest, spread, boundary, distanceToBoundary };
+  BR.anchor = { point, nearest, spread, spreadAll, boundary, distanceToBoundary };
 })();
