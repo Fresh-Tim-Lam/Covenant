@@ -53,7 +53,7 @@
   function chooseTool(btn) { const spec = specOf(btn);
     els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b === btn));
     if (spec.type === "paint") BR.canvas.setMode("paint", spec.paintType);
-    else if (spec.type === "connector") { BR.canvas.setMode("connector"); status("连线模式：从起点拖到终点（可吸附元素）"); }
+    else if (spec.type === "connector") { BR.canvas.setMode("connector"); status("连线模式：点起点元素，再点目标完成；点空白/Esc 取消"); }
     else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：点击画布落点，Esc 退出`); }
     BR.canvas.redraw();
   }
@@ -89,10 +89,11 @@
       hideTimer = window.setTimeout(() => { if (!pinned) hideToolbar(); }, 180);
     });
     els.stage.addEventListener("click", (ev) => {
+      if (BR.canvas.state.connectorTool || (BR.connectorTool && BR.connectorTool.isPending())) return;
+      if (BR.canvas.state.suppressClick) { BR.canvas.state.suppressClick = false; return; }
       const el = ev.target.closest && ev.target.closest("[data-node-id]");
       if (el) {
-        const id = el.getAttribute("data-node-id");
-        clearTimeout(hoverTimer);
+        const id = el.getAttribute("data-node-id"); clearTimeout(hoverTimer);
         showToolbar(id, true);
       } else if (!ev.shiftKey) hideToolbar();
     });
@@ -119,8 +120,7 @@
   function showToolbar(id, pin) {
     const n = BR.data.get(id); if (!n) return;
     toolbarTarget = id;
-    pinned = !!pin;
-    els.toolbar.hidden = false;
+    pinned = !!pin; els.toolbar.hidden = false;
     els.toolbar.dataset.target = id;
     els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint" || n.type === "connector";
     els.toolbar.querySelector('[data-action="connect"]').hidden = n.type === "paint" || n.type === "connector";
@@ -170,7 +170,7 @@
     const ids = BR.state.selection.size ? [...BR.state.selection] : toolbarTarget ? [toolbarTarget] : [];
     if (!ids.length) return;
     if (action === "edit") { editText(ids[0]); return; }
-    if (action === "connect") { BR.canvas.selectOnly(ids[0]); BR.canvas.setMode("connector"); hideToolbar(); status("从元素拖出连线"); return; }
+    if (action === "connect") { BR.canvas.selectOnly(ids[0]); BR.canvas.setMode("connector"); BR.connectorTool.startSelected(); hideToolbar(); status("已选起点：点击目标元素完成；点空白/Esc 取消"); return; }
     if (action === "delete") {
       const locked = ids.map(BR.data.get).filter((n) => n && n.locked);
       if (locked.length) { status(`已锁定 ${locked.length} 个节点，无法删除`); toast("锁定节点不能删除"); return; }

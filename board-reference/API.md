@@ -130,7 +130,8 @@
 - `arrow_style`：board-v1 的 14 种之一：`none/line_arrow/triangle_arrow/empty_triangle_arrow/circle_arrow/empty_circle_arrow/diamond_arrow/empty_diamond_arrow/single_arrow/multi_arrow/exact_single_arrow/zero_or_multi_arrow/zero_or_single_arrow/single_or_multi_arrow/x_arrow`（部分为近似 SVG marker）。
 - `turning_point`：`[{x,y}]`，文档定义为相对起点偏移；本实现用于 `polyline`，`right_angled_polyline` 可留空自动走中点直角。
 - `snap_to`：`top/right/bottom/left`；`position`：0–1，沿该边从左上/顶端的比例位置，缺省 0.5。每条线独立保存自己的 `position`；同元素同边多条线由 `BR.anchor.spread(nodeId)` 按最小 12px 错开，端点手柄可沿边拖动。
-- 拖拽连线时实时按 `shape` 路由；拖到目标元素时目标边框与锚点高亮。
+- 连线交互为**点击-点击**：点起点元素进入 pending（线随鼠标实时按 `shape` 路由），点目标元素完成；点空白/Esc/起点自身取消。连接点仅作锚点显示，不再直接拖出。
+- 拖到目标元素时目标边框与锚点高亮；工具栏“连线”按钮等价于对当前元素执行第一次点击。
 
 ### 3.6 画笔 `paint`
 

@@ -44,7 +44,6 @@
   function onDown(ev) {
     if (ev.button !== 0 && ev.button !== 1) return;
     const target = ev.target;
-    const port = target.closest && target.closest(".port");
     const connEnd = target.closest && target.closest(".conn-handle");
     const handle = target.closest && target.closest(".handle");
     const nodeEl = target.closest && target.closest("[data-node-id]");
@@ -57,9 +56,8 @@
       placeNode(state.placement, p);
       ev.preventDefault(); return;
     }
+    if (state.connectorTool) { if (node) BR.connectorTool.clickNode(node, p); else BR.connectorTool.clickBlank(); ev.preventDefault(); return; }
     if (connEnd) { BR.connectorTool.startEnd(connEnd, ev); return; }
-    if (port) { BR.connectorTool.startPort(port, BR.data.get(port.getAttribute("data-owner")), ev); return; }
-    if (state.connectorTool && node) { BR.connectorTool.startFrom(node, p, ev); return; }
     if (handle && state.selection.size === 1) { startResize(handle, BR.data.get(handle.getAttribute("data-owner")), p, ev); return; }
     if (node) {
       if (!ev.shiftKey && !state.selection.has(node.id)) selectOnly(node.id);
@@ -195,6 +193,7 @@
     if (document.getElementById("cvn-context")) return;
     if (ev.key === "Escape") {
       if (BR.sectionTool && BR.sectionTool.cancel()) { ev.preventDefault(); return; }
+      if (BR.connectorTool && BR.connectorTool.cancel()) { ev.preventDefault(); return; }
       if (state.mode !== "select") setMode("select");
       else clearSelection();
       clearTemp(); if (BR.ui) BR.ui.hideToolbar(); return;

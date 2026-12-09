@@ -1,90 +1,97 @@
-/* 连线工具：连接点/工具栏拖线、实时路由、吸附高亮、独立锚点拖拽。 */
+/* 连线工具：点击-点击模式（idle → pending），实时路由/吸附；端点手柄可拖拽。 */
 (function () {
   "use strict";
   const BR = (window.BR = window.BR || {});
-  let stage, wrap, drag = null;
+  const SHAPE = "right_angled_polyline";
+  let stage, pending = null, endDrag = null;
   const scale = () => BR.canvas.view.state.scale;
   const world = (id) => BR.data.worldOf(BR.data.get(id));
-  function mount(stageEl, wrapEl) { stage = stageEl; wrap = wrapEl; }
-  function record(id, a) { return { attached_object: { id, snap_to: a.side, position: a.position } }; }
+  const valid = (n) => n && n.type !== "connector" && n.type !== "paint" && n.type !== "section";
+  function mount(stageEl) { stage = stageEl; }
   function findTarget(cx, cy, exclude) {
     const el = document.elementFromPoint(cx, cy);
     const nodeEl = el && el.closest && el.closest("[data-node-id]");
     const n = nodeEl ? BR.data.get(nodeEl.getAttribute("data-node-id")) : null;
-    return n && n.id !== exclude && n.type !== "connector" && n.type !== "paint" && n.type !== "section" ? n : null;
+    return valid(n) && n.id !== exclude ? n : null;
   }
   function snapFor(n, p) {
     const w = BR.data.worldOf(n), a = BR.anchor.nearest(w, p);
     return { node: w, side: a.side, position: a.position, point: BR.anchor.point(w, a.side, a.position) };
   }
-  function startPort(port, source, ev) {
-    if (!source) return;
-    const side = port.getAttribute("data-port"), w = BR.data.worldOf(source);
-    drag = { kind: "port", source: source.id, side, start: BR.anchor.point(w, side, 0.5), shape: "right_angled_polyline" };
-    BR.preview.connector(stage, drag.start, drag.start, drag.shape, scale(), null);
-    stage.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation();
+  function start(nodeId, at) {
+    const n = BR.data.get(nodeId); if (!valid(n)) return false;
+    const w = BR.data.worldOf(n);
+    const p = at || { x: w.x + w.width, y: w.y + w.height / 2 };
+    const a = BR.anchor.nearest(w, p);
+    pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), target: null };
+    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null);
+    return true;
   }
-  function startFrom(node, p, ev) {
-    if (!node) return;
-    const w = BR.data.worldOf(node), a = BR.anchor.nearest(w, p);
-    drag = { kind: "connector", source: node.id, start: BR.anchor.point(w, a.side, a.position), startAnchor: a, shape: "right_angled_polyline" };
-    BR.preview.connector(stage, drag.start, p, drag.shape, scale(), null);
-    stage.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation();
+  function startSelected() {
+    const id = BR.state.selection.size ? [...BR.state.selection][0] : null;
+    return id ? start(id) : false;
   }
+  function clickNode(node, p) {
+    if (!valid(node)) return true;
+    if (!pending) { start(node.id, p); return true; }
+    if (node.id === pending.id) { cancel(); return true; }
+    complete(node, p); return true;
+  }
+  function clickBlank() { if (pending) cancel(); return true; }
   function move(p, ev) {
-    if (!drag) return false;
-    if (drag.kind === "end") {
-      const c = BR.data.get(drag.id); if (!c) return false;
-      const attached = drag.attachedId ? BR.data.get(drag.attachedId) : null;
+    if (endDrag) {
+      const c = BR.data.get(endDrag.id); if (!c) return false;
+      const attached = endDrag.attachedId ? BR.data.get(endDrag.attachedId) : null;
       const target = attached || findTarget(ev.clientX, ev.clientY, null);
       if (target) {
         const s = snapFor(target, p);
-        c.connector[drag.end] = record(target.id, s);
+        c.connector[endDrag.end] = { attached_object: { id: target.id, snap_to: s.side, position: s.position } };
         BR.preview.snap(stage, s, scale());
       } else {
-        c.connector[drag.end] = { position: { x: Math.round(p.x), y: Math.round(p.y) } };
+        c.connector[endDrag.end] = { position: { x: Math.round(p.x), y: Math.round(p.y) } };
         BR.preview.clear(stage);
       }
       BR.render.draw(); return true;
     }
-    const target = findTarget(ev.clientX, ev.clientY, drag.source);
+    if (!pending) return false;
+    const target = findTarget(ev.clientX, ev.clientY, pending.id);
     let end = p, snap = null;
     if (target) { snap = snapFor(target, p); end = snap.point; }
-    let start = drag.start;
-    if (drag.kind === "connector") {
-      const w = world(drag.source), a = BR.anchor.nearest(w, end);
-      drag.startAnchor = a; start = BR.anchor.point(w, a.side, a.position);
-    }
-    drag.end = end; drag.target = target; drag.endAnchor = snap;
-    BR.preview.connector(stage, start, end, drag.shape, scale(), snap);
+    const w = world(pending.id), a = BR.anchor.nearest(w, end);
+    pending.start = BR.anchor.point(w, a.side, a.position);
+    pending.target = target; pending.end = end; pending.snap = snap;
+    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap);
     return true;
   }
-  function finish(p, ev) {
-    if (!drag) return false;
-    const d = drag; drag = null; BR.preview.clear(stage);
-    if (d.kind === "end") {
-      const c = BR.data.get(d.id);
-      if (c) { BR.anchor.spread(c.connector.start?.attached_object?.id); BR.anchor.spread(c.connector.end?.attached_object?.id); BR.data.save(); BR.render.draw(); }
-      return true;
-    }
-    const source = d.source;
-    const start = d.kind === "port" ? record(source, { side: d.side, position: 0.5 }) : record(source, d.startAnchor || { side: "right", position: 0.5 });
-    const target = d.target;
-    const end = target ? record(target.id, { side: d.endAnchor?.side, position: d.endAnchor?.position }) : { position: { x: Math.round(d.end.x), y: Math.round(d.end.y) } };
-    if (target && target.id === source) { BR.render.draw(); return true; }
-    if (d.kind === "port" && !target) { BR.render.draw(); return true; }
-    const n = BR.data.createNode("connector", { start, end, flow: "right_angled_polyline", arrow: "triangle_arrow" });
-    BR.data.add(n);
-    BR.anchor.spread(source); if (target) BR.anchor.spread(target.id);
-    BR.data.save(); BR.canvas.selectOnly(n.id); BR.render.draw(); if (BR.ui) BR.ui.onCreated(n);
+  function complete(target, p) {
+    const startId = pending.id, source = BR.data.get(startId), to = BR.data.get(target.id);
+    if (!source || !to) return;
+    const tw = BR.data.worldOf(to), ta = pending.snap && pending.snap.node.id === to.id ? pending.snap : snapFor(to, p);
+    const sw = BR.data.worldOf(source), sa = BR.anchor.nearest(sw, ta.point);
+    const startRec = { attached_object: { id: startId, snap_to: sa.side, position: sa.position } };
+    const endRec = { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
+    pending = null; BR.preview.clear(stage);
+    const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
+    BR.data.add(n); BR.anchor.spread(startId); BR.anchor.spread(to.id); BR.data.save();
+    BR.canvas.state.suppressClick = true;
+    BR.canvas.setMode("select"); BR.canvas.selectOnly(n.id); BR.render.draw(); if (BR.ui) BR.ui.onCreated(n);
+  }
+  function cancel() {
+    if (!pending) return false;
+    pending = null; BR.preview.clear(stage); return true;
+  }
+  function finish() {
+    if (!endDrag) return false;
+    const d = endDrag; endDrag = null; BR.preview.clear(stage);
+    const c = BR.data.get(d.id);
+    if (c) { BR.anchor.spread(c.connector.start?.attached_object?.id); BR.anchor.spread(c.connector.end?.attached_object?.id); BR.data.save(); BR.render.draw(); }
     return true;
   }
   function startEnd(handle, ev) {
     const id = handle.getAttribute("data-owner"), end = handle.getAttribute("data-end");
-    const c = BR.data.get(id);
-    const rec = c && c.connector ? c.connector[end] : null;
-    drag = { kind: "end", id, end, attachedId: rec && rec.attached_object ? rec.attached_object.id : null };
+    const c = BR.data.get(id), rec = c && c.connector ? c.connector[end] : null;
+    endDrag = { id, end, attachedId: rec && rec.attached_object ? rec.attached_object.id : null };
     stage.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation();
   }
-  BR.connectorTool = { mount, startPort, startFrom, startEnd, move, finish, findTarget };
+  BR.connectorTool = { mount, start, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, findTarget, isPending: () => !!pending, state: () => (pending ? "pending" : "idle") };
 })();

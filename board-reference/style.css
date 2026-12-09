@@ -145,6 +145,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 .help ul { margin: 0; padding-left: 18px; display: grid; gap: 5px; color: #344054; }
 .help .hint { color: var(--muted); font-size: 11px; }
 .conn-handle { pointer-events: all; cursor: move; }
+.ports { pointer-events: none; }
 #cvn-temp { pointer-events: none; }
 #cvn-section-preview { pointer-events: none; }
 #canvas-wrap.cvn-no-grid { background-image: none; }

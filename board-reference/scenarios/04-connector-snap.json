@@ -1,19 +1,21 @@
 {
   "id": "S4",
-  "name": "从连接点拖拽吸附连线",
-  "actor": "画流程连线的业务分析师",
-  "goal": "从 shape_a 右侧连接点拖到 shape_c，生成带箭头且两端吸附的连线",
+  "name": "连接点拖拽不再直接建线（旧路径禁用）",
+  "actor": "从旧版拖拽习惯迁移的业务分析师",
+  "goal": "连接点仍显示锚点位置，但拖拽连接点不再触发连线；连线改由点击-点击（S13/S17）完成",
   "preconditions": "示例画板已加载",
-  "flowType": "正常流",
+  "flowType": "异常流",
   "steps": [
     { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__c0=BR.data.board.nodes.filter(n=>n.type==='connector').length" },
     { "action": "click", "selector": ".node[data-node-id=shape_a]" },
     { "action": "assertCount", "selector": ".port", "equals": 4 },
     { "action": "dragSelector", "selector": ".port[data-port=right]", "toSelector": ".node[data-node-id=shape_c]" },
-    { "action": "assertEval", "name": "新增吸附连线", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const c=cs[cs.length-1];return cs.length===3&&c.connector.start.attached_object.id==='shape_a'&&c.connector.end.attached_object.id==='shape_c'&&c.connector.arrow_style==='triangle_arrow';})()", "equals": true },
-    { "action": "screenshot", "name": "connector-snap" }
+    { "action": "assertEval", "name": "拖拽连接点不新增连线", "script": "BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0", "equals": true },
+    { "action": "assertEval", "name": "未停留在连线 pending 状态", "script": "BR.connectorTool.isPending()===false && BR.canvas.state.connectorTool===false", "equals": true },
+    { "action": "screenshot", "name": "port-drag-disabled" }
   ],
-  "expected": ["选中节点显示四个连接点", "拖动连接点时显示预览线", "落到目标节点后生成两端吸附的直角折线，带三角箭头"],
-  "passCriteria": "连线数=3 且两端 attached_object 正确，截图可见连线",
+  "expected": ["选中元素仍显示四个连接点作为锚点提示", "拖拽连接点不会新增连线，也不会进入 pending", "连线统一走点击-点击模式（S13/S17）"],
+  "passCriteria": "连线数量不变；connectorTool=false；pending=false",
   "evidence": ["evidence/S4/"]
 }

@@ -27,7 +27,7 @@ node board-reference/build-single.mjs
 | 选择 | 左键空白拖拽蓝色框选；Shift 加选；Esc 取消选中/退出放置；点空白取消 |
 | 基础图形 7 种 | `rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`（`composite_shape.type`） |
 | 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：parent_id + 相对坐标，移动跟随、删除级联；分区工具两次点定角，实时预览，Esc/右键取消） |
-| 连线 | 工具栏/连接点拖出，拖拽时实时正交折线跟随鼠标并高亮目标锚点；`straight` / `right_angled_polyline` / `polyline` / `curve`；每条线独立 `position` 0–1 锚点，同边多线 12px 错开，端点可沿边拖动，随元素移动/缩放跟随；14 种 `arrow_style` |
+| 连线 | 点击-点击：点起点元素进入 pending，线随鼠标实时正交路由；点目标元素完成、点空白/Esc/自身取消；工具栏连线按钮等价第一次点元素；连接点仅作锚点提示不再直接拖出。每条线独立 `position` 0–1 锚点，同边多线 12px 错开，端点手柄可沿边拖动，随元素移动/缩放跟随；14 种 `arrow_style` |
 | 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点；移动/缩放时 lines 同步 |
 | 节点编辑 | 拖动、四角缩放、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
 | 元素列表 | 按基础图形 / 文字便签 / 连线分区 / 画笔分组；搜索；点击选中；从类型列表点击后落点放置，或拖拽到画布 |
@@ -52,22 +52,22 @@ node board-reference/build-single.mjs
 
 ## 场景剧本（真实 Edge）
 
-`scenarios/*.json` 是 16 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
+`scenarios/*.json` 是 17 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
 
 ```bash
-node board-reference/run-scenarios.mjs            # 16/16 pass
+node board-reference/run-scenarios.mjs            # 17/17 pass
 node board-reference/run-scenarios.mjs --only S4  # 单场景
 node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临时证据，不覆盖 evidence/
 ```
 
-结果：**16/16 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+结果：**17/17 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
 
 | ID | 场景 | 流类型 |
 |---|---|---|
 | S1 | 铺满视口的画板外壳 | 正常 |
 | S2 | 从类型列表放置 7 图形+文字+便签+分区 | 正常 |
 | S3 | 拖动与四角缩放节点 | 正常 |
-| S4 | 从连接点拖拽吸附连线 | 正常 |
+| S4 | 连接点拖拽不再直接建线（旧路径禁用） | 异常 |
 | S5 | 编辑文字与便签内容 | 正常 |
 | S6 | 马克笔手绘批注 | 正常 |
 | S7 | 锁定节点阻止删除/拖动 | 异常 |
@@ -76,10 +76,11 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 | S10 | 选中元素后 hover 容器不抢工具栏 + 画笔 lines 跟随 | 正常 |
 | S11 | 右键菜单：空白/元素/连线 + 子菜单 + Esc | 正常 |
 | S12 | 元素/连线右键菜单键盘导航（箭头键/Enter/Esc/←） | 正常 |
-| S13 | 连线拖拽实时正交路由 + 目标吸附高亮 | 正常 |
+| S13 | 点击-点击连线：实时正交路由 + 目标吸附高亮 | 正常 |
 | S14 | 元素工具栏连线按钮与动作顺序 | 正常 |
 | S15 | 两点式分区绘制状态机（armed→firstCorner→done） | 正常 |
 | S16 | 独立锚点、12px 错开、端点拖动、随元素移动/缩放 | 正常 |
+| S17 | 点击-点击连线状态机（空白无视/取消/完成） | 正常 |
 
 > 真实浏览器剧本已绿，但**手感/视觉审美仍需用户 L6 人验**；jsdom 不参与本参照实现。
 
@@ -97,13 +98,13 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 - `data.js`：board-v1 节点模型、示例、localStorage、导入导出
 - `anchor.js`：连线独立锚点（边 0–1、最近边、12px 错开）
 - `route.js` / `preview.js`：正交/折线/直线路由与拖拽预览
-- `connector-tool.js`：连接点/工具栏拖线、实时吸附、端点拖动
+- `connector-tool.js`：点击-点击连线状态机、实时吸附、端点拖动
 - `section-tool.js`：两点式分区状态机与预览
 - `render.js`：SVG 渲染（形状/文字/便签/分区/连线/画笔/选中框/连接点）
 - `canvas.js`：视口、缩放平移、框选、拖拽、缩放、画笔、快捷键
 - `ui.js`：类型/元素列表、悬浮工具栏（编辑/连线/复制/锁定/层级/删除）、文字编辑、导入导出
 - `app.js`：启动、全局 API、撤销/重做
 - `API.md`：节点 JSON + `window.BoardReference` 写入接口
-- `scenarios/` + `run-scenarios.mjs`：16 条真实浏览器场景
+- `scenarios/` + `run-scenarios.mjs`：17 条真实浏览器场景
 - `evidence/`：截图与 `report.json`
 - `build-single.mjs`：一键内联单文件
