@@ -5,6 +5,7 @@ import type { CanvasController } from "./canvas";
 import type { ChromeController } from "./chrome";
 import type { EditorController } from "./editor";
 import { removeElement } from "./canvas-actions";
+import { dualZones } from "./cdv";
 
 export interface ToolbarOptions {
   root: HTMLElement;
@@ -158,7 +159,7 @@ export class NodeToolbar {
     this.el.hidden = false;
     this.updateMode();
     this.reposition();
-    this.el.querySelector<HTMLButtonElement>('[data-action="info"]')?.focus({ preventScroll: true });
+    if (pin) this.el.querySelector<HTMLButtonElement>('[data-action="info"]')?.focus({ preventScroll: true });
   }
   private updateMode(): void {
     const edit = this.editor.editMode;
@@ -205,10 +206,15 @@ export class NodeToolbar {
   private popInfo(doc: ViewerDoc, id: string): void {
     const e = (doc.elements ?? []).find((x) => x.id === id);
     if (!e) return;
+    const zones = dualZones(doc, "element", id);
+    const rows = (xs: [string, string][]): string =>
+      xs.length ? `<ul>${xs.map(([k, v]) => `<li><b>${esc(k)}</b> ${esc(v)}</li>`).join("")}</ul>` : `<p class="cnv-work-sub">（无）</p>`;
     this.openPop(
       `<h3>${esc(e.name ?? id)}</h3><div class="kv"><b>kind</b>${esc(e.kind)}</div><div class="kv"><b>summary</b>${esc(e.summary ?? "—")}</div>` +
         `<div class="kv"><b>tech</b>${esc(e.tech ?? "—")}</div><div class="kv"><b>impl_status</b>${esc(e.implStatus ?? "—")}</div>` +
-        `<div class="kv"><b>evidence</b>${esc((e.evidence ?? []).map((x) => x.path).join("、") || "—")}</div>`,
+        `<div class="kv"><b>evidence</b>${esc((e.evidence ?? []).map((x) => x.path).join("、") || "—")}</div>` +
+        `<div class="cvn-cdv"><section class="cdv-sec cdv-intent" data-zone="intent"><h4>设计意图 Design Intent</h4>${rows(zones.intent)}</section>` +
+        `<section class="cdv-sec cdv-impl" data-zone="impl"><h4>实现投影 Implementation Projection</h4>${rows(zones.impl)}</section></div>`,
     );
   }
   private popDelete(id: string): void {

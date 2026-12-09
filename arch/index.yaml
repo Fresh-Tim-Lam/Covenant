@@ -409,7 +409,7 @@ entries:
       - packages/web/src/app/windows.ts
     s:
       - W1-W12 逐条保持；不钳制画布拖拽
-    source_sha256: fce6f8deda909a486b37e910274fb1a46e3b8152d5fbd214184f9f2ea2537c22
+    source_sha256: 93cd8dbe102e53b7811536e5a0ad96eb1a71dba1fb267ffdbb08605993d81a40
   - file: packages/web/src/app/windows/view.ts
     f: 窗口内容渲染（M2 占位：kind/summary）
     r:
@@ -478,7 +478,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 导出为 JSON textarea（下载留 M4）
-    source_sha256: be92d38091f54b36fd3b81c241fde64a8049efbc6fbce5d7253f5972c0219976
+    source_sha256: 0abfdb0955e804d92b69cd919cc1212f4d2f78f7c2d864262ec5c66f3b8d0166
   - file: packages/web/src/app/editor/fixture.ts
     f: 编辑器测试 fixture（catalog/文档）
     r:
@@ -595,7 +595,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - role=toolbar/真 button/24px/焦点环；批注/编辑/定义/删除入口
-    source_sha256: da05c78dcb46701162e256ce56a05734c740e0ae972e558cafffb68836c76fca
+    source_sha256: bac8cc8db41a5269b3ca6478d23b39cd285f81cc1814aaefc18f4251ca065f4c
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -604,7 +604,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: 29b6e50f8338cbb773e139a49b4c1808f15e9feb0f5077812a0b168ea19ac8ed
+    source_sha256: 0fd439555e1a754fd2d6987c8bd22615d448509a59f73ec2e20a7564cdbd98c2
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

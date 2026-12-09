@@ -99,7 +99,7 @@ export class EditorController {
 
   toggleEdit(): void {
     this.editMode = !this.editMode;
-    this.bar.querySelector(".cvn-edit-toggle")!.classList.toggle("on", this.editMode);
+    this.bar.querySelector(".cvn-edit-toggle")?.classList.toggle("on", this.editMode);
     if (!this.editMode) this.closeDialog();
   }
 

@@ -98,16 +98,22 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(Array.from(sections).filter((s) => !s.hidden)).toHaveLength(1);
     const node = targetSection.querySelector(".node[data-id]");
     expect(node).not.toBeNull();
+    const tb0 = d.querySelector<HTMLElement>("#cvn-node-toolbar")!;
+    expect(tb0.hidden).toBe(true);
+    expect(dom.window.getComputedStyle(tb0).display).toBe("none");
     node!.dispatchEvent(new dom.window.MouseEvent("pointerover", { bubbles: true, clientX: 40, clientY: 40 }));
-    expect(d.querySelectorAll(".cvn-win")).toHaveLength(1);
-    expect(d.querySelectorAll("#cvn-guides line")).toHaveLength(1);
-    expect(d.querySelector(".cvn-win .cdv-sec")).not.toBeNull();
+    expect(d.querySelectorAll(".cvn-win")).toHaveLength(0);
+    expect(d.querySelectorAll("#cvn-guides line")).toHaveLength(0);
     await new Promise((r) => setTimeout(r, 100));
     const tb = d.querySelector<HTMLElement>("#cvn-node-toolbar")!;
+    expect(tb.hidden).toBe(false);
+    expect(dom.window.getComputedStyle(tb).display).toBe("flex");
     expect(tb.hidden).toBe(false);
     expect(tb.querySelectorAll("button").length).toBe(6);
     (tb.querySelector('[data-action="info"]') as HTMLButtonElement).click();
     expect(d.querySelector("#cvn-popover")).not.toBeNull();
+    expect(d.querySelector("#cvn-popover .cdv-intent")).not.toBeNull();
+    expect(d.querySelector("#cvn-popover .cdv-impl")).not.toBeNull();
     d.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
     // P0-1 纯点击不启动 260ms 指针封印：点空白关闭未钉住窗
     const blank = targetSection.querySelector("svg")!;
@@ -127,6 +133,11 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     frameHit.dispatchEvent(new dom.window.MouseEvent("pointerup", { bubbles: true }));
     frameHit.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
     expect(d.querySelector('.cvn-win[data-kind="frame"][data-state="clicked"]')).not.toBeNull();
+    blank.dispatchEvent(new dom.window.MouseEvent("pointerdown", { bubbles: true, clientX: 5, clientY: 5 }));
+    blank.dispatchEvent(new dom.window.MouseEvent("pointerup", { bubbles: true, clientX: 5, clientY: 5 }));
+    blank.dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true, clientX: 5, clientY: 5 }));
+    expect(d.querySelectorAll(".cvn-win")).toHaveLength(0);
+    expect(d.querySelectorAll("#cvn-guides line")).toHaveLength(0);
     // P1-3 Alt+点段热区 → 整边窗
     const seg = p1Sec.querySelector(".seg-hit[data-id]")!;
     expect(seg).not.toBeNull();

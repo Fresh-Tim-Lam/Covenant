@@ -90,6 +90,7 @@ describe("飞书画板壳/元素列表/放置/工具栏", () => {
     expect(css).toContain("--space-4");
     expect(css).toContain("--radius-md");
     expect(css).toContain("--color-focus-ring");
+    expect(css).toContain("#cvn-node-toolbar[hidden]");
     const env = setup();
     const d = env.dom.window.document;
     expect(d.querySelector("#cvn-workbar")).not.toBeNull();
@@ -97,6 +98,23 @@ describe("飞书画板壳/元素列表/放置/工具栏", () => {
     expect(d.querySelectorAll("#cnv-elements .cnv-el-row").length).toBeGreaterThan(0);
     expect(d.querySelector("#cvn-ann-add")).toBeNull();
     expect(d.querySelector(".cvn-new-btn")).toBeNull();
+    env.chrome.destroy();
+    env.canvas.destroy();
+    env.editor.destroy();
+    env.annotations.destroy();
+    env.dom.window.close();
+  });
+
+  it("P1-D2 工作条「编辑」首次点击生效且无 TypeError", () => {
+    const env = setup();
+    const d = env.dom.window.document;
+    const edit = d.querySelector<HTMLButtonElement>(".cnv-mode-edit")!;
+    expect(() => edit.click()).not.toThrow();
+    expect(env.editor.editMode).toBe(true);
+    expect(edit.getAttribute("aria-pressed")).toBe("true");
+    expect(d.querySelector('#views .cnv-tab[data-tab="elements"]')!.getAttribute("aria-selected")).toBe("true");
+    d.querySelector<HTMLButtonElement>(".cnv-mode-browse")!.click();
+    expect(env.editor.editMode).toBe(false);
     env.chrome.destroy();
     env.canvas.destroy();
     env.editor.destroy();
@@ -164,6 +182,7 @@ describe("飞书画板壳/元素列表/放置/工具栏", () => {
     expect(toolbar.visible).toBe(false);
     vi.advanceTimersByTime(1);
     expect(toolbar.visible).toBe(true);
+    expect(env.dom.window.document.activeElement?.getAttribute("data-action")).not.toBe("info");
     expect(env.dom.window.document.querySelectorAll("#cvn-node-toolbar button")).toHaveLength(6);
     fire(node, "pointerout");
     vi.advanceTimersByTime(199);
@@ -177,6 +196,8 @@ describe("飞书画板壳/元素列表/放置/工具栏", () => {
     fire(node, "click");
     (env.dom.window.document.querySelector('#cvn-node-toolbar [data-action="info"]') as HTMLButtonElement).click();
     expect(env.dom.window.document.getElementById("cvn-popover")!.textContent).toContain("A");
+    expect(env.dom.window.document.querySelector("#cvn-popover .cdv-intent")).not.toBeNull();
+    expect(env.dom.window.document.querySelector("#cvn-popover .cdv-impl")).not.toBeNull();
     toolbar.destroy();
     env.chrome.destroy();
     env.canvas.destroy();

@@ -100,6 +100,7 @@ function initWindows(data: ViewerData): void {
     doc: current.doc,
     svg: current.svg,
     decorate: (kind, id, segment, el) => cdv?.decorateWindow(kind, id, segment, el),
+    elementWindows: false,
   });
   document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
     btn.addEventListener("click", () => {

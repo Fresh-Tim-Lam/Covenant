@@ -279,4 +279,14 @@ describe("M2 悬浮窗 W1–W12", () => {
     fire(btn!, "click");
     expect(manager.getWindow("relation", "r1")).toBeDefined();
   });
+
+  it("P2-D4 elementWindows=false 不生成元素窗/引导线", () => {
+    manager.destroy();
+    const local = new WindowManager({ root: env.root, doc: makeDoc(), svg: env.svg, elementWindows: false });
+    fire(node("n1"), "pointerover", { clientX: 40, clientY: 40 });
+    fire(node("n1"), "click", { clientX: 40, clientY: 40 });
+    expect(local.windowCount).toBe(0);
+    expect(env.root.querySelectorAll("#cvn-guides line")).toHaveLength(0);
+    local.destroy();
+  });
 });

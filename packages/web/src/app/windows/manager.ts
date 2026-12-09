@@ -15,7 +15,7 @@ import { createWindowElement, ensureGuide, ensureStyle, guideLine, injectSegment
 interface WinRec extends WinLike {
   el: HTMLElement; line: SVGLineElement; anchor: Point; anchorScreen: Point; closeTimer: number | null;
 }
-export interface WindowManagerOptions { root: HTMLElement; doc: ViewerDoc; svg: SVGSVGElement; now?: () => number; decorate?: (kind: string, targetId: string, segment: number | null, el: HTMLElement) => void }
+export interface WindowManagerOptions { root: HTMLElement; doc: ViewerDoc; svg: SVGSVGElement; now?: () => number; decorate?: (kind: string, targetId: string, segment: number | null, el: HTMLElement) => void; elementWindows?: boolean }
 const keyOf = (t: HitTarget): string => `${t.kind}|${t.id}|${t.segment ?? ""}`;
 
 export class WindowManager {
@@ -31,14 +31,13 @@ export class WindowManager {
   private suppressUntil = 0;
   private zTop = 20;
   private seq = 0;
-  private decorate?: WindowManagerOptions["decorate"];
+  private decorate?: WindowManagerOptions["decorate"]; private elementWindows = true;
 
   constructor(opts: WindowManagerOptions) {
     this.root = opts.root;
     this.doc = opts.doc;
     this.svg = opts.svg;
-    this.now = opts.now ?? (() => Date.now());
-    this.decorate = opts.decorate;
+    this.now = opts.now ?? (() => Date.now()); this.decorate = opts.decorate; this.elementWindows = opts.elementWindows !== false;
     if (getComputedStyle(this.root).position === "static") this.root.style.position = "relative";
     ensureStyle();
     this.guide = ensureGuide(this.root);
@@ -159,7 +158,7 @@ export class WindowManager {
   };
 
   private open(t: HitTarget, state: "hover" | "clicked"): WinRec | null {
-    if (this.suppressed()) return null;
+    if (this.suppressed() || (t.kind === "element" && !this.elementWindows)) return null;
     const key = keyOf(t);
     const existing = this.wins.get(key);
     if (existing) {

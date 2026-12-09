@@ -99,6 +99,7 @@ section.doc svg { max-width: none; width: auto; height: auto; display: block; }
 #cvn-canvas-bar .canvas-zoom { width: 96px; accent-color: var(--color-accent); }
 #cvn-node-toolbar { position: absolute; z-index: var(--z-popover); display: flex; gap: 2px; padding: 3px; background: var(--color-bg-surface); border: 1px solid var(--color-border-subtle); border-radius: var(--radius-md); box-shadow: var(--elev-2); transform-origin: bottom center; animation: cvn-tb-in var(--motion-fast) var(--ease-standard); }
 #app-main .cvn-win[data-kind="element"] { display: none !important; }
+#cvn-node-toolbar[hidden], .cvn-tool-btn[hidden] { display: none !important; }
 @keyframes cvn-tb-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
 .cvn-tool-btn { width: 24px; height: 24px; padding: 0; border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-text-secondary); display: grid; place-items: center; cursor: pointer; position: relative; font-size: 13px; }
 .cvn-tool-btn:hover { background: var(--color-bg-subtle); color: var(--color-text); }
@@ -110,6 +111,10 @@ section.doc svg { max-width: none; width: auto; height: auto; display: block; }
 #cvn-popover h3, #cvn-defs h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
 #cvn-popover .kv, #cvn-defs .kv { display: flex; gap: var(--space-2); padding: 2px 0; color: var(--color-text-secondary); }
 #cvn-popover .kv b, #cvn-defs .kv b { color: var(--color-text); min-width: 78px; }
+.cvn-cdv { display: grid; gap: var(--space-2); margin-top: var(--space-2); border-top: 1px solid var(--color-border-subtle); padding-top: var(--space-2); }
+.cvn-cdv h4 { margin: 0 0 var(--space-1); font-size: var(--text-xs); color: var(--color-text-tertiary); }
+.cvn-cdv ul { margin: 0; padding-left: var(--space-4); }
+.cvn-cdv li { margin: 2px 0; }
 #cvn-defs table { width: 100%; border-collapse: collapse; }
 #cvn-defs th, #cvn-defs td { text-align: left; padding: 3px 6px; border-bottom: 1px solid var(--color-border-subtle); vertical-align: top; font-size: var(--text-xs); }
 #cvn-defs th { color: var(--color-text-tertiary); font-weight: 600; }
