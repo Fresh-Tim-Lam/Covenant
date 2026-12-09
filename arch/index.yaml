@@ -300,7 +300,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: 7a122228d935546897e2de9c35632842afb1ae67ff7e9abd59769b810d28a344
+    source_sha256: eb03cf8b8d17b1358d88248d8b0eace4e8fd37d47ef013013ea42d0e607b22af
   - file: packages/web/src/shell/project.ts
     f: shell 投影：复用 layout/render 生成 viewer-data v2
     r:
@@ -311,7 +311,7 @@ entries:
       - packages/web/src/shell/renderShell.ts
     s:
       - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
-    source_sha256: 611768471fcc7fc09f6b3c2d1f7bedd5825ec89d328def6a68559608604b676c
+    source_sha256: 7bc420147301bf9ce13d38effa235a5b117d5ddf818223e8d77d02fe4df96d97
   - file: packages/web/src/shell/group.ts
     f: 侧栏分组规则（meta.group/来源路径/doc id）
     r:
@@ -478,6 +478,16 @@ entries:
     s:
       - 仅测试用
     source_sha256: 5012109e63a6ab87b959e246b6a0c111bce99a65af386da9b90663ca56b70b18
+  - file: packages/web/src/app/legend.ts
+    f: 新前端图例容器（形状/kind/线型，折叠持久化）
+    r:
+      - packages/web/src/contract/viewer-data.ts
+      - packages/web/src/shell/project.ts
+    a:
+      - packages/web/src/app/main.ts
+    s:
+      - 无 legend 时移除容器并清理 style；切图刷新
+    source_sha256: f654d0d8a0f335e17615aee5b1abdb1eed85e3587409a67d53fa0f3fdd94ab13
   - file: packages/web/src/app/main.ts
     f: 浏览器入口空壳（读 window.__DATA__ 显示骨架就绪）
     r:
@@ -486,7 +496,7 @@ entries:
       - packages/web/scripts/build-app.mjs
     s:
       - 无框架/无外部请求；禁 import node:fs/layout/patch
-    source_sha256: de02885a14b46f5da5035609b23db604dedfe1306853237de66709fb4185c67b
+    source_sha256: 58b3b18cf4be7d903eaf34de88c71842d37a4054cf0e0e4ee304d765924968e2
   - file: packages/render/src/index.ts
     f: SVG 渲染：节点/边/标签/frame/批注角标
     r:

@@ -34,6 +34,14 @@ describe("M1b-2 shell：27 图分组/切换", () => {
     expect(arch.closest(".views-group")!.querySelector(".views-group-title")!.textContent).toBe("自身架构");
   });
 
+  it("legend 投影含 element shape/dash 与 relation 线型（M4a）", () => {
+    const data = loadShellData(root);
+    const entries = data.docs.flatMap((d) => d.legend ?? []);
+    expect(entries.length).toBeGreaterThan(0);
+    expect(entries.some((e) => e.type === "element" && typeof e.shape === "string")).toBe(true);
+    expect(entries.some((e) => e.type === "relation")).toBe(true);
+  });
+
   it("catalog 投影包含 shape/requiredProps/propEnums（M3a 表单来源）", () => {
     const data = loadShellData(root);
     const specs = data.docs.flatMap((d) => Object.values(d.catalog?.byKind ?? {}));

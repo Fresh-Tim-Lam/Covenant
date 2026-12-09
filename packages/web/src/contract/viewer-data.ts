@@ -207,6 +207,8 @@ export interface ViewerDoc {
   capabilities?: string[];
   /** 构建期静态 SVG（M1b：shell 直接内嵌；浏览器不重新渲染） */
   svg?: string;
+  /** 图例条目（M4a；与 view.legend 双写兼容，空/缺省 = 不渲染容器） */
+  legend?: ViewerLegendEntry[];
   view: ViewerGeometry;
   elements: ViewerElement[];
   relations: ViewerRelation[];

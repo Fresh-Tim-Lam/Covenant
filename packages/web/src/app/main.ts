@@ -1,11 +1,12 @@
 /**
- * 浏览器入口（M2/M3a）：骨架状态 + 27 图页面启用悬浮窗/跟随 + 声明驱动编辑器。
+ * 浏览器入口（M2/M3a/M4a）：骨架状态 + 27 图页面启用悬浮窗/跟随 + 声明驱动编辑器 + 图例。
  *
  * 边界（架构 D1/D7）：运行时零第三方依赖、无外部请求；不 import node:fs、
  * @covenant/layout、@covenant/patch。数据只读 window.__DATA__，编辑器只进 pending。
  */
 import { isViewerData, VIEWER_DATA_VERSION, type ViewerData } from "../contract/viewer-data";
 import { EditorController } from "./editor";
+import { LegendController } from "./legend";
 import { WindowManager } from "./windows";
 
 declare global {
@@ -16,6 +17,7 @@ declare global {
 
 let manager: WindowManager | null = null;
 let editor: EditorController | null = null;
+let legend: LegendController | null = null;
 
 function cssEscape(s: string): string {
   return s.replace(/["\\]/g, "\\$&");
@@ -118,6 +120,21 @@ function initEditor(data: ViewerData): void {
   });
 }
 
+function initLegend(data: ViewerData): void {
+  legend?.destroy();
+  legend = new LegendController();
+  const current = activeDoc(data);
+  if (!current) return;
+  legend.setDoc(current.doc);
+  document.querySelectorAll<HTMLButtonElement>("#views .views-doc").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.getAttribute("data-doc") ?? "";
+      const doc = data.docs.find((d) => d.key === key);
+      if (doc && legend) legend.setDoc(doc);
+    });
+  });
+}
+
 export function bootApp(): void {
   const data = window.__DATA__;
   const summary = isViewerData(data)
@@ -138,6 +155,7 @@ export function bootApp(): void {
   }
   if (isViewerData(data)) initWindows(data);
   if (isViewerData(data)) initEditor(data);
+  if (isViewerData(data)) initLegend(data);
 }
 
 if (typeof document !== "undefined") {

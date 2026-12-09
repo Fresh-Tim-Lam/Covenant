@@ -28,6 +28,21 @@ function unique<T>(xs: T[]): T[] {
   return [...new Set(xs)];
 }
 
+const ELEMENT_DASH: Record<string, string> = {
+  datastore: "6 3",
+  "data-store": "6 3",
+  "external-system": "6 3",
+  "external-entity": "6 3",
+  "container-ref": "6 3",
+  external: "6 3",
+};
+const STATUS_DASH: Record<string, string> = {
+  partial: "7 4",
+  planned: "2 3",
+  not_connected: "5 5",
+  unknown: "2 3",
+};
+
 export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): ViewerData {
   const docs: ViewerDoc[] = inputs.map((input) => {
     const d = input.doc;
@@ -55,6 +70,30 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
     const relationKinds = unique((d.relations ?? []).map((r) => r.kind)).sort();
     const profileDef = getProfile(d.profile);
     const built = buildCatalog(d.profile);
+    const legend: ViewerLegendEntry[] = [];
+    if ((d.elements ?? []).length > 0) {
+      const known = built.kinds.length > 0;
+      for (const kind of elementKinds) {
+        legend.push({
+          kind,
+          type: "element",
+          label: kind,
+          ...(known ? { shape: built.byKind[kind]?.shape } : {}),
+          ...(known && ELEMENT_DASH[kind] ? { dash: ELEMENT_DASH[kind] } : {}),
+        });
+      }
+      for (const kind of relationKinds) {
+        const group = (d.relations ?? []).filter((r) => r.kind === kind);
+        const allContact = group.every((r) => r.representation === "contact");
+        let dash = "";
+        if (known && allContact) dash = "contact";
+        else if (known) {
+          const status = group.find((r) => (r.impl_status ?? "implemented") !== "implemented")?.impl_status;
+          dash = (status && STATUS_DASH[status]) || "";
+        }
+        legend.push({ kind, type: "relation", label: kind, dash });
+      }
+    }
     const catalogKinds = built.kinds.length > 0 ? built.kinds : elementKinds;
     const byKind = Object.fromEntries(
       catalogKinds.map((kind) => {
@@ -79,10 +118,6 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
     const catalogRelationKinds = profileDef
       ? Object.keys(profileDef.relations).sort()
       : relationKinds;
-    const legend: ViewerLegendEntry[] = [
-      ...elementKinds.map((kind) => ({ kind, type: "element" as const, label: kind })),
-      ...relationKinds.map((kind) => ({ kind, type: "relation" as const, label: kind })),
-    ];
     const segments = Object.fromEntries(
       result.edges.map((e) => [
         e.id,
@@ -105,6 +140,7 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
       profile: d.profile,
       sourcePath: input.source,
       capabilities: ["static-svg", "legend"],
+      legend,
       svg,
       view: {
         size: { width: result.width, height: result.height },

@@ -67,6 +67,8 @@ describe("web 构建产物", { timeout: 60_000 }, () => {
     expect(d.getElementById("app-status")!.textContent).toContain("27 张图");
     expect(d.querySelector(".cvn-editor-bar")).not.toBeNull();
     expect(d.querySelector(".cvn-new-btn")).not.toBeNull();
+    expect(d.querySelector("#cvn-legend")).not.toBeNull();
+    expect(d.querySelectorAll("#cvn-legend .cvn-legend-item").length).toBeGreaterThan(0);
     (d.querySelector(".cvn-new-btn") as HTMLButtonElement).click();
     expect(d.querySelector(".cvn-editor-dialog")).not.toBeNull();
     (d.querySelector(".cvn-dialog-close") as HTMLButtonElement).click();
