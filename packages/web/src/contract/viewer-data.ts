@@ -190,6 +190,8 @@ export interface ViewerDoc {
   docId: string;
   viewId: string | null;
   title: string;
+  /** 侧栏显示名（旧版口径：doc title + " · " + view title） */
+  label?: string;
   group?: string;
   purpose?: string;
   nonGoals?: string[];

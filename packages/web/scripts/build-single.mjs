@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * shell + app 内联单文件构建（M1b-1）：读取 examples/arch → viewer-data/v2 →
- * 26 张图 section + 侧栏 + 最小切换（.tmp/web-single.html）。
+ * shell + app 内联单文件构建（M1b-2）：读取 examples/arch → viewer-data/v2 →
+ * 27 张图分组侧栏 + section + 最小切换（.tmp/web-single.html）。
  * 不触碰根 dist；不调用 CLI。
  */
 import { build } from "esbuild";

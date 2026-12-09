@@ -19,6 +19,8 @@ export interface ShellDocInput {
   viewId?: string;
   viewTitle?: string;
   source?: string;
+  /** 侧栏分组（由 load-docs 按旧版 docGroup 规则计算） */
+  group?: string;
 }
 
 function unique<T>(xs: T[]): T[] {
@@ -46,6 +48,8 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
       showBadges: false,
     });
     const key = view?.id ? `${d.id}#${view.id}` : d.id;
+    const docTitle = d.meta?.title ?? d.id;
+    const label = view?.title ? `${docTitle} · ${view.title}` : docTitle;
     const elementKinds = unique((d.elements ?? []).map((e) => e.kind)).sort();
     const relationKinds = unique((d.relations ?? []).map((r) => r.kind)).sort();
     const legend: ViewerLegendEntry[] = [
@@ -66,6 +70,8 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
       docId: d.id,
       viewId: view?.id ?? null,
       title: view?.title ?? d.meta?.title ?? d.id,
+      label,
+      group: input.group,
       purpose: d.meta?.purpose,
       nonGoals: d.meta?.non_goals,
       rev: d.meta?.rev,

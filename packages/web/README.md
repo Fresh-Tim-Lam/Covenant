@@ -19,7 +19,7 @@
 ## 公共接口
 
 - `@covenant/web/shell`：`renderShell(data: unknown, options?: { appScript?: string; appCss?: string; title?: string }): string`
-- `@covenant/web/project`：`projectShellData(views)`（DocView → viewer-data/v2）与 `loadShellData(root)`（examples/arch，M1b-1 基线 26 图）。
+- `@covenant/web/project`：`projectShellData(views)`（DocView → viewer-data/v2）与 `loadShellData(root)`（examples/arch，M1b-2 基线 27 图）。
 - `@covenant/web/app`：浏览器入口（`bootApp()` + 自动 boot）。
 - `@covenant/web/contract`：`VIEWER_DATA_VERSION`、`ViewerData`/`ViewerDoc` 等类型、`isViewerData`、`emptyViewerData`。
 - 包脚本：`pnpm --filter @covenant/web build` / `pnpm --filter @covenant/web build:single`。

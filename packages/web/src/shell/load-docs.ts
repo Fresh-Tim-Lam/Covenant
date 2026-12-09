@@ -1,16 +1,14 @@
 /**
- * M1b-1 文档加载器（Node 侧 build 脚本用）：examples/arch → DocView 输入 → viewer-data/v2。
- *
- * 基线：当前根 dist 是 26 张图（最后一次 build:html 早于 atom-swimlane 新增）；
- * M1b-1 按该基线接入，新增示例留到 Lead 重新构建 dist 后的 M1b-2。不修改任何文档。
+ * M1b-2 文档加载器（Node 侧 build 脚本用）：examples/arch → DocView 输入 → viewer-data/v2。
+ * 基线：与 CLI `build:html` 一致，按目录实际 27 个 DocView 投影（M1b-2 移除 atom/swimlane 排除）。
+ * 不修改任何文档。
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { parseDocument } from "@covenant/core";
+import { docGroup } from "./group";
 import { projectShellData, type ShellDocInput } from "./project";
 import type { ViewerData } from "../contract/viewer-data";
-
-export const M1B1_BASELINE_EXCLUDED_IDS = new Set(["atom/swimlane"]);
 
 function collect(dir: string, out: string[] = []): string[] {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -42,14 +40,15 @@ export function loadShellInputs(root = process.cwd()): ShellDocInput[] {
   for (const file of files) {
     const text = readFileSync(file, "utf8");
     const parsed = parseDocument(text, file);
-    if (!parsed.doc || M1B1_BASELINE_EXCLUDED_IDS.has(parsed.doc.id)) continue;
+    if (!parsed.doc) continue;
     const views = parsed.doc.views ?? [];
     const source = relative(root, file).split("\\").join("/");
+    const group = docGroup(parsed.doc, source);
     if (views.length === 0) {
-      inputs.push({ doc: parsed.doc, source });
+      inputs.push({ doc: parsed.doc, source, group });
     } else {
       for (const view of views) {
-        inputs.push({ doc: parsed.doc, viewId: view.id, viewTitle: view.title, source });
+        inputs.push({ doc: parsed.doc, viewId: view.id, viewTitle: view.title, source, group });
       }
     }
   }
