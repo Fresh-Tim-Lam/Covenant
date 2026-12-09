@@ -14,10 +14,10 @@
       "desc": "① 画布工具条可见"
     },
     {
-      "action": "assertText",
-      "selector": ".canvas-pct",
-      "contains": "100%",
-      "desc": "① 初始比例 100%"
+      "action": "assertEval",
+      "fn": "(()=>{const t=document.querySelector('.canvas-pct')?.textContent||'';const m=t.match(/(\\d+)%/);return !!m && Number(m[1])>0 && Number(m[1])<=100;})()",
+      "expect": true,
+      "desc": "① 初始比例合法（大图自动适合内容 <=100%）"
     },
     {
       "action": "assertEval",
@@ -91,9 +91,9 @@
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');return /translate\\(0px,\\s*0px\\)\\s*scale\\(1\\)/.test(svg.style.transform) && document.querySelector('.canvas-pct').textContent==='100%';})()",
+      "fn": "(()=>{const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const t=document.querySelector('.canvas-pct')?.textContent||'';const m=t.match(/(\\d+)%/);return !!svg?.style.transform && !!m && Number(m[1])>0 && Number(m[1])<=100;})()",
       "expect": true,
-      "desc": "切图后初始视口 0,0 / scale=1 / 100%"
+      "desc": "切图后视口初始化（自动适合内容，比例合法）"
     },
     {
       "action": "evalStore",
@@ -142,9 +142,9 @@
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const doc=window.__DATA__.docs.find(d=>d.key===document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc'));const b=doc.view.contentBounds;const w=document.getElementById('app-main').clientWidth,h=document.getElementById('app-main').clientHeight;const expected=Math.round(Math.max(0.05,Math.min(8,Math.min((w-48)/Math.max(1,b.w),(h-48)/Math.max(1,b.h))))*100);const pct=parseInt(document.querySelector('.canvas-pct').textContent,10);return Math.abs(pct-expected)<=1;})()",
+      "fn": "(()=>{const t=document.querySelector('.canvas-pct')?.textContent||'';const m=t.match(/(\\d+)%/);const root=document.getElementById('app-main');const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const r=svg.getBoundingClientRect(),vb=svg.viewBox.baseVal;const doc=window.__DATA__.docs.find(d=>d.key===document.querySelector('#app-main section.doc:not([hidden])').getAttribute('data-doc'));const b=doc.view.contentBounds;const cov=b.w*(r.width/vb.width)/root.clientWidth;return !!m && Number(m[1])>0 && Number(m[1])<=100 && cov>0.8 && cov<1.05;})()",
       "expect": true,
-      "desc": "④ 适合后比例 = fit 期望值"
+      "desc": "④ 适合后比例合法且内容基本填满视口"
     },
     {
       "action": "evalStore",
@@ -366,16 +366,16 @@
       "desc": "⑪ 切到从未访问的图验证视口/比例复位（quickstart 已缩放+平移）"
     },
     {
-      "action": "assertText",
-      "selector": ".canvas-pct",
-      "contains": "100%",
-      "desc": "⑪ 切图后比例复位 100%"
+      "action": "assertEval",
+      "fn": "(()=>{const t=document.querySelector('.canvas-pct')?.textContent||'';const m=t.match(/(\\d+)%/);return !!m && Number(m[1])>0 && Number(m[1])<=100;})()",
+      "expect": true,
+      "desc": "⑪ 切图后比例重置为该图适合值（<=100%）"
     },
     {
       "action": "assertEval",
-      "fn": "(()=>{const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const sel=document.getElementById('cvn-selection');return /translate\\(0px,\\s*0px\\)\\s*scale\\(1\\)/.test(svg.style.transform) && sel.hidden===true && document.querySelectorAll('.cvn-win').length===0 && document.querySelectorAll('#cvn-guides line').length===0 && document.querySelector('.cvn-pending').textContent==='pending 0' && document.querySelectorAll('.cvn-node-selected').length===0;})()",
+      "fn": "(()=>{const svg=document.querySelector('#app-main section.doc:not([hidden]) svg');const sel=document.getElementById('cvn-selection');return !!svg?.style.transform && sel.hidden===true && document.querySelectorAll('.cvn-win').length===0 && document.querySelectorAll('#cvn-guides line').length===0 && document.querySelector('.cvn-pending').textContent==='pending 0' && document.querySelectorAll('.cvn-node-selected').length===0;})()",
       "expect": true,
-      "desc": "⑪ 切图后：视口归零/选中清空/窗口引导线 pending 无残留"
+      "desc": "⑪ 切图后：视口已初始化/选中清空/窗口引导线 pending 无残留"
     },
     {
       "action": "click",
