@@ -78,7 +78,9 @@
     if (endDrag) {
       const c = BR.data.get(endDrag.id); if (!c) return false;
       const attached = endDrag.attachedId ? BR.data.get(endDrag.attachedId) : null;
-      const target = attached || findTarget(ev.clientX, ev.clientY, null);
+      const w = attached ? BR.data.worldOf(attached) : null;
+      const overSource = !!(w && p.x >= w.x && p.x <= w.x + w.width && p.y >= w.y && p.y <= w.y + w.height);
+      const target = findTarget(ev.clientX, ev.clientY, null) || (overSource ? attached : null);
       if (target) {
         const s = snapFor(target, p);
         c.connector[endDrag.end] = { attached_object: { id: target.id, snap_to: s.side, position: s.position } };

@@ -1,0 +1,29 @@
+{
+  "id": "S77",
+  "name": "端点吸附元素框与吸附其它连线表现一致",
+  "actor": "把端点吸附到元素或另一条线上的设计师",
+  "goal": "拖 attached 端点可吸元素框也可吸其它连线线段；两种目标同款绿色高亮、落点<2px、线吸附形成实心 junction；空白自由放置；2x 按屏幕像素仍生效",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s77',title:'S77 端点吸附'},nodes:[mk('A',100),mk('B',600)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=start]", "toWorld": { "x": 640, "y": 250 }, "assertAtEnd": "(()=>{const m=document.querySelector('#cvn-temp .snap-mark'),h=document.querySelector('#cvn-temp .snap-halo');window.__hlElement=m?{fill:m.getAttribute('fill'),stroke:m.getAttribute('stroke'),halo:h?h.getAttribute('stroke'):null}:null;return !!(m&&h);})()", "endMessage": "吸附元素框应有高亮" },
+    { "action": "assertEval", "name": "attached 端点吸附到元素框", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return c.connector.start.attached_object&&c.connector.start.attached_object.id==='B'&&!!window.__hlElement&&window.__hlElement.fill==='#16a34a';})()", "equals": true },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s77b',title:'S77 线吸附'},nodes:[mk('A',100),mk('B',600),conn('c2',{position:{x:100,y:500}},{position:{x:700,y:500}})]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.filter(n=>n.type==='connector')[1].id);BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 500 }, "assertAtEnd": "(()=>{const m=document.querySelector('#cvn-temp .snap-mark'),h=document.querySelector('#cvn-temp .snap-halo');window.__hlLine=m?{fill:m.getAttribute('fill'),stroke:m.getAttribute('stroke'),halo:h?h.getAttribute('stroke'):null}:null;return !!(m&&h);})()", "endMessage": "吸附其它连线应有高亮" },
+    { "action": "assertEval", "name": "端点落在其它连线<2px 且目标线插折点", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const e=cs[1].connector.end.position;const t=cs[0].connector.turning_point||[];return Math.abs(e.x-400)<2&&Math.abs(e.y-500)<2&&t.some(p=>Math.hypot(p.x-400,p.y-500)<2);})()", "equals": true },
+    { "action": "assertEval", "name": "形成实心交点且 junction count2", "script": "(()=>{const j=document.querySelector('#stage .junction-mark.solid');const c=[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-500)<1);return !!j&&Number(j.dataset.count)>=2&&c;})()", "equals": true },
+    { "action": "assertEval", "name": "两种目标高亮样式一致", "script": "!!window.__hlElement&&!!window.__hlLine&&window.__hlElement.fill===window.__hlLine.fill&&window.__hlElement.stroke===window.__hlLine.stroke&&window.__hlElement.halo===window.__hlLine.halo", "equals": true },
+    { "action": "eval", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');cs[1].connector.end={attached_object:{id:'B',snap_to:'left',position:.5}};cs[0].connector.turning_point=[];BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=-500;BR.canvas.view.state.ty=-400;BR.canvas.selectOnly(cs[1].id);BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 498 }, "assertAtEnd": "!!document.querySelector('#cvn-temp .snap-mark')", "endMessage": "2x 吸附高亮" },
+    { "action": "assertEval", "name": "2x 按屏幕像素吸附成功", "script": "(()=>{const e=BR.data.board.nodes.filter(n=>n.type==='connector')[1].connector.end.position;return Math.abs(e.x-400)<2&&Math.abs(e.y-500)<2;})()", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly(BR.data.board.nodes.filter(n=>n.type==='connector')[1].id);BR.render.draw();" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 600 }, "assertAtEnd": "!document.querySelector('#cvn-temp .snap-mark')", "endMessage": "空白不应有吸附高亮" },
+    { "action": "assertEval", "name": "拖到空白自由放置", "script": "(()=>{const e=BR.data.board.nodes.filter(n=>n.type==='connector')[1].connector.end.position;return e.x===400&&e.y===600;})()", "equals": true },
+    { "action": "screenshot", "name": "endpoint-snap-consistency" }
+  ],
+  "expected": ["元素框吸附高亮", "线吸附高亮同款", "落点/折点/junction/实心", "2x 吸附", "空白不吸附"],
+  "passCriteria": "两目标高亮属性一致；线吸附<2px、turning_point、junction≥2、solid；2x/空白行为正确",
+  "evidence": ["evidence/S77/"]
+}

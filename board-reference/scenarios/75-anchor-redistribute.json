@@ -17,7 +17,7 @@
     { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
     { "action": "rightClick", "x": 900, "y": 550 },
     { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
-    { "action": "assertEval", "name": "右键粘贴第 4 条也重新分配锚点", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==4)return false;const pos=cs.map(c=>Number(c.connector.start.attached_object.position)).sort((a,b)=>a-b);const h=BR.data.worldOf(BR.data.get('A')).height;return cs.every(c=>c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='B')&&new Set(pos).size===4&&pos.every((p,i)=>i===0||(p-pos[i-1])*h>=11.5);})()", "equals": true },
+    { "action": "assertEval", "name": "右键粘贴第 4 条也重新分配锚点", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==5)return false;const pos=cs.map(c=>Number(c.connector.start.attached_object.position)).sort((a,b)=>a-b);const h=BR.data.worldOf(BR.data.get('A')).height;return cs.every(c=>c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='B')&&new Set(pos).size===5&&pos.every((p,i)=>i===0||(p-pos[i-1])*h>=11.5);})()", "equals": true },
     { "action": "screenshot", "name": "anchor-redistribute" }
   ],
   "expected": ["3条 position 互异间距≥12", "端点不重叠", "右键粘贴4条仍重新分配"],

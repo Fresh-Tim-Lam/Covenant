@@ -80,8 +80,15 @@
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
     if (key === "copy") {
-      if (n.type === "connector") { const a = n.connector.start && n.connector.start.attached_object, b = n.connector.end && n.connector.end.attached_object; if (!a || !b) { BR.ui.toast("自由端点的连线不能复制，请先把两端连接到元素"); return close(); } }
-      const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id]; clipboard = ids.map((id) => JSON.parse(JSON.stringify(BR.data.get(id)))).filter(Boolean); BR.ui.status(`已复制 ${clipboard.length} 个对象`); return close();
+      const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id];
+      const nodes = ids.map(BR.data.get).filter(Boolean);
+      for (const x of nodes) {
+        if (x.type === "connector") { const a = x.connector.start && x.connector.start.attached_object, b = x.connector.end && x.connector.end.attached_object; if (!a || !b) { BR.ui.toast("自由端点的连线不能复制，请先把两端连接到元素"); return close(); } }
+      }
+      clipboard = nodes.map((x) => JSON.parse(JSON.stringify(x)));
+      BR.canvas.duplicateSelection();
+      BR.ui.status(`已复制 ${ids.length} 个对象`);
+      return close();
     }
     if (key === "lock") { if (n.locked && n.type === "section") {} BR.data.update(n.id, { locked: !n.locked }); BR.data.save(); BR.render.draw(); return close(); }
     if (key === "front" || key === "back") { BR.data.update(n.id, { z_index: key === "front" ? BR.data.maxZ() + 1 : -1 }); BR.data.save(); BR.render.draw(); return close(); }

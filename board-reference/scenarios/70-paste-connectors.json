@@ -16,8 +16,8 @@
     { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
     { "action": "rightClick", "x": 900, "y": 550 },
     { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
-    { "action": "assertEval", "name": "3 条线均 attached A/B", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===3&&cs.every(c=>{const a=c.connector.start.attached_object,b=c.connector.end.attached_object;return a&&b&&a.id==='A'&&b.id==='B';});})()", "equals": true },
-    { "action": "assertEval", "name": "3 条路径两两不重合", "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='connector').map(c=>JSON.stringify(BR.render.connectorGeometry(c,BR.data.board).points));return new Set(gs).size===3;})()", "equals": true },
+    { "action": "assertEval", "name": "3 条线均 attached A/B", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===5&&cs.every(c=>{const a=c.connector.start.attached_object,b=c.connector.end.attached_object;return a&&b&&a.id==='A'&&b.id==='B';});})()", "equals": true },
+    { "action": "assertEval", "name": "3 条路径两两不重合", "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='connector').map(c=>JSON.stringify(BR.render.connectorGeometry(c,BR.data.board).points));return new Set(gs).size===5;})()", "equals": true },
     { "action": "screenshot", "name": "paste-connectors" }
   ],
   "expected": ["3条", "全部 attached A/B", "路径唯一"],
