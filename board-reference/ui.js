@@ -129,7 +129,7 @@
     toolbarTarget = id;
     pinned = !!pin; els.toolbar.hidden = false;
     els.toolbar.dataset.target = id;
-    els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint" || n.type === "connector";
+    els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint";
     els.toolbar.querySelector('[data-action="connect"]').hidden = n.type === "paint" || n.type === "connector";
     const lockBtn = els.toolbar.querySelector('[data-action="lock"]'); BR.icons.set(lockBtn, n.locked ? "unlock" : "lock");
     lockBtn.setAttribute("aria-label", n.locked ? "解锁" : "锁定");
@@ -176,7 +176,7 @@
     const action = b.dataset.action;
     const ids = BR.state.selection.size ? [...BR.state.selection] : toolbarTarget ? [toolbarTarget] : [];
     if (!ids.length) return;
-    if (action === "edit") { editText(ids[0]); return; }
+    if (action === "edit") { BR.ui.openProperty(ids[0]); return; }
     if (action === "connect") { BR.canvas.selectOnly(ids[0]); BR.canvas.setMode("connector"); BR.connectorTool.startSelected(); hideToolbar(); status("已选起点：点击目标元素完成；点空白/Esc 取消"); return; }
     if (action === "delete") {
       const locked = ids.map(BR.data.get).filter((n) => n && n.locked);

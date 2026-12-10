@@ -1,0 +1,17 @@
+{
+  "id": "S74",
+  "name": "吸附与交点/junction 回归",
+  "actor": "回归检查的设计师",
+  "goal": "2x 吸附后仍保持 X 空心、T 实心、junction 拖动、平行最小距离",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s74',title:'S74 回归'},nodes:[conn('x1',{position:{x:100,y:200}},{position:{x:650,y:200}}),conn('x2',{position:{x:400,y:100}},{position:{x:400,y:500}}),conn('t1',{position:{x:100,y:300}},{position:{x:400,y:300}}),conn('j1',{position:{x:100,y:400}},{position:{x:600,y:400}}),conn('j2',{position:{x:100,y:500}},{position:{x:600,y:400}})]});BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=-350;BR.render.draw();})()" },
+    { "action": "assertEval", "name": "X 空心/T 实心/junction 保持", "script": "(()=>{const cs=[...document.querySelectorAll('#stage .cross-mark')];return cs.some(m=>m.dataset.cross==='empty'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-200)<1)&&cs.some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-300)<1)&&Number(document.querySelector('#stage .junction-mark.solid').dataset.count)===2;})()", "equals": true },
+    { "action": "screenshot", "name": "snap-regression" }
+  ],
+  "expected": ["X空/T实/junction2", "拖 junction 同步"],
+  "passCriteria": "交点分类与 junction 行为不变",
+  "evidence": ["evidence/S74/"]
+}

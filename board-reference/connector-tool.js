@@ -47,9 +47,10 @@
     complete(node, p); return true;
   }
   function clickBlank() { if (pending) cancel(); return true; }
-  function nearestFreeSnap(excludeId, p) {
+  function nearestFreeSnap(excludeId, p, maxD) {
     let best = null;
-    const put = (x, y, kind, id) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= 10 && (!best || d < best.d)) best = { x, y, d, kind, id }; };
+    const limit = maxD == null ? 10 : maxD;
+    const put = (x, y, kind, id) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= limit && (!best || d < best.d)) best = { x, y, d, kind, id }; };
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
       ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) put(rec.position.x, rec.position.y, "endpoint", n.id); });
     });
@@ -83,7 +84,7 @@
         c.connector[endDrag.end] = { attached_object: { id: target.id, snap_to: s.side, position: s.position } };
         BR.preview.snap(stage, s, scale());
       } else {
-        const snap = nearestFreeSnap(c.id, p);
+        const snap = nearestFreeSnap(c.id, p, 10 / scale());
         const q = snap ? { x: Math.round(snap.x), y: Math.round(snap.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
         c.connector[endDrag.end] = { position: q };
         if (snap && snap.kind === "segment" && snap.id) {
@@ -93,7 +94,7 @@
             if (!turns.some((t) => Math.hypot(t.x - q.x, t.y - q.y) < 1.5)) host.connector.turning_point = turns.concat([{ x: q.x, y: q.y }]);
           }
         }
-        BR.preview.clear(stage);
+        if (snap) BR.preview.snapPoint(stage, q, scale()); else BR.preview.clear(stage);
       }
       BR.render.draw(); return true;
     }

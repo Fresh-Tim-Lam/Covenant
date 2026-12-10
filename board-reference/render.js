@@ -325,6 +325,11 @@
         const m = map.get(key) || { x: rec.position.x, y: rec.position.y, count: 0 };
         m.count += 1; map.set(key, m);
       });
+      (Array.isArray(n.connector.turning_point) ? n.connector.turning_point : []).forEach((t) => {
+        const key = `${Math.round(t.x * 10) / 10},${Math.round(t.y * 10) / 10}`;
+        const m = map.get(key) || { x: t.x, y: t.y, count: 0 };
+        m.count += 1; map.set(key, m);
+      });
     });
     const r = 5 / scale;
     return [...map.values()].filter((m) => m.count >= 2).map((m) => `<circle class="junction-mark solid" data-junction="solid" data-count="${m.count}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="#2563eb" stroke="#fff" stroke-width="${1.2 / scale}"/>`).join("");

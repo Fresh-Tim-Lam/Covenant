@@ -1,0 +1,85 @@
+{
+  "runner": "board-reference/run-scenarios.mjs",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "startedAt": "2026-12-10T14:08:44.942Z",
+  "scenarios": [
+    {
+      "id": "S73",
+      "name": "端点吸附到线（屏幕10px，2x缩放仍有效）",
+      "actor": "在放大画布上把端点汇入线段的设计师",
+      "goal": "2x 下拖自由端点靠近线段屏幕10px内出现高亮并吸附；落点在线段<2px、junction count2、目标线插折点；20px 外不吸附",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 405,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "dragSampled",
+          "action": "dragSampled",
+          "ms": 435,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 22,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 28,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "dragSampled",
+          "action": "dragSampled",
+          "ms": 415,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 20,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "finishedAt": "2026-12-10T14:08:46.927Z"
+}

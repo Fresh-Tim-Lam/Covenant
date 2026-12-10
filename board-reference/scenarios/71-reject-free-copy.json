@@ -1,0 +1,21 @@
+{
+  "id": "S71",
+  "name": "自由端点连线拒绝复制",
+  "actor": "尝试复制自由端点的设计师",
+  "goal": "工具栏与右键复制自由端点线均不新增对象并提示",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s71',title:'S71 拒绝复制'},nodes:[conn('c1',{position:{x:100,y:300}},{position:{x:400,y:300}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__n0=BR.data.board.nodes.length;BR.canvas.selectOnly('c1');BR.ui.showToolbarForSelection();BR.render.draw();})()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=duplicate]" },
+    { "action": "assertEval", "name": "工具栏复制自由端点不新增", "script": "BR.data.board.nodes.length===window.__n0", "equals": true },
+    { "action": "rightClick", "x": 250, "y": 300 },
+    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
+    { "action": "assertEval", "name": "右键复制自由端点不新增", "script": "BR.data.board.nodes.length===window.__n0", "equals": true },
+    { "action": "screenshot", "name": "reject-free-copy" }
+  ],
+  "expected": ["工具栏不新增", "右键不新增"],
+  "passCriteria": "节点数保持1",
+  "evidence": ["evidence/S71/"]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "S69",
+  "name": "工具栏复制连线：立即生成 A-B 副本并错开",
+  "actor": "复制已有连线的设计师",
+  "goal": "选中 A-B 连线点工具栏复制立即新增副本；两端仍 attached A/B、样式同款、路径错开",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s69',title:'S69 复制连线'},nodes:[mk('A',100),mk('B',600)]});window.__c=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(window.__c);BR.ui.showToolbarForSelection();BR.render.draw();window.__p0=BR.render.connectorGeometry(BR.data.get(window.__c),BR.data.board).points;})()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=duplicate]" },
+    { "action": "assertEval", "name": "立即出现第二条 A-B 线且选中新线", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const n=cs[cs.length-1];const a=n.connector.start.attached_object,b=n.connector.end.attached_object;return cs.length===2&&BR.state.selection.has(n.id)&&a&&b&&a.id==='A'&&b.id==='B';})()", "equals": true },
+    { "action": "assertEval", "name": "样式同款且路径不重合", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const a=cs[0],b=cs[1];const g0=BR.render.connectorGeometry(a,BR.data.board),g1=BR.render.connectorGeometry(b,BR.data.board);return a.connector.shape===b.connector.shape&&a.connector.arrow_style===b.connector.arrow_style&&JSON.stringify(g0.points)!==JSON.stringify(g1.points);})()", "equals": true },
+    { "action": "screenshot", "name": "toolbar-duplicate-connector" }
+  ],
+  "expected": ["复制后2条", "新线 attached A/B", "样式同款且路径不同"],
+  "passCriteria": "count2、selection新线、attached A/B、points 不同",
+  "evidence": ["evidence/S69/"]
+}

@@ -29,6 +29,9 @@
     const halo = `<rect class="snap-halo" x="${s.node.x - 3}" y="${s.node.y - 3}" width="${s.node.width + 6}" height="${s.node.height + 6}" rx="8" fill="none" stroke="#16a34a" stroke-width="${2 / scale}" stroke-dasharray="${5 / scale} ${3 / scale}"/><circle class="snap-mark" cx="${s.point.x}" cy="${s.point.y}" r="${6 / scale}" fill="#16a34a" stroke="#fff" stroke-width="${2 / scale}"/>`;
     temp(stage).innerHTML = halo;
   }
+  function snapPoint(stage, p, scale) {
+    temp(stage).innerHTML = `<circle class="snap-mark" cx="${p.x}" cy="${p.y}" r="${7 / scale}" fill="#16a34a" fill-opacity=".9" stroke="#fff" stroke-width="${2 / scale}"/><circle class="snap-halo" cx="${p.x}" cy="${p.y}" r="${12 / scale}" fill="none" stroke="#16a34a" stroke-width="${2 / scale}"/>`;
+  }
   function draw(stage, spec, x, y, w, h, scale) {
     const s = scale || 1, t = spec.type, label = spec.label || "";
     let body;
@@ -39,5 +42,5 @@
     temp(stage).innerHTML = body;
   }
   function clear(stage) { const g = stage && stage.querySelector("#cvn-temp"); if (g) g.innerHTML = ""; }
-  BR.preview = { connector, paint, ghost, section, draw, snap, clear, temp };
+  BR.preview = { connector, paint, ghost, section, draw, snap, snapPoint, clear, temp };
 })();

@@ -1,0 +1,29 @@
+{
+  "id": "S72",
+  "name": "工具栏编辑按钮：元素/连线/分区打开属性窗口",
+  "actor": "用工具栏修改属性的设计师",
+  "goal": "选中元素、连线、分区时工具栏都有编辑按钮，打开 #prop-dialog 并显示当前值",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,type,x,y,w,h,title)=>({id,type,x,y,width:w,height:h,z_index:1,title,text:{text:title||id},style:{fill_color:'#ffffff',border_color:'#2563eb',border_width:'2',border_style:'solid'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s72',title:'S72 编辑按钮'},nodes:[mk('A','composite_shape',100,200,100,80,'A'),mk('B','composite_shape',500,200,100,80,'B'),mk('S','section',100,400,300,200,'分区S')]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.data.get('S').section={title:'??S'};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "eval", "script": "BR.canvas.selectOnly('A');BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=edit]" },
+    { "action": "assertEval", "name": "元素编辑打开属性且当前值正确", "script": "document.querySelector('#prop-dialog').open&&document.querySelector('#prop-fill').value==='#ffffff'&&document.querySelector('#prop-stroke').value==='#2563eb'" , "equals": true },
+    { "action": "click", "selector": "#prop-cancel" },
+    { "action": "eval", "script": "window.__c=BR.data.board.nodes.find(n=>n.type==='connector').id;BR.canvas.selectOnly(window.__c);BR.ui.showToolbarForSelection()" },
+    { "action": "assertEval", "name": "连线编辑按钮可见", "script": "!document.querySelector('#node-toolbar button[data-action=edit]').hidden", "equals": true },
+    { "action": "click", "selector": "#node-toolbar button[data-action=edit]" },
+    { "action": "assertEval", "name": "连线编辑打开属性", "script": "document.querySelector('#prop-dialog').open&&document.querySelector('#prop-stroke').value.length===7", "equals": true },
+    { "action": "click", "selector": "#prop-cancel" },
+    { "action": "eval", "script": "BR.canvas.selectOnly('S');BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=edit]" },
+    { "action": "assertEval", "name": "分区编辑打开属性", "script": "document.querySelector('#prop-dialog').open&&document.querySelector('#prop-text').value.length>0", "equals": true },
+    { "action": "click", "selector": "#prop-cancel" },
+    { "action": "screenshot", "name": "toolbar-edit" }
+  ],
+  "expected": ["元素/连线/分区均有编辑按钮", "属性窗口显示当前值"],
+  "passCriteria": "三次 edit 均打开 prop-dialog 且字段匹配",
+  "evidence": ["evidence/S72/"]
+}
