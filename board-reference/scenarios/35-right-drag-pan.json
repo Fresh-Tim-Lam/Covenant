@@ -1,0 +1,30 @@
+{
+  "id": "S35",
+  "name": "右键拖拽平移画布 / 右键点击弹菜单",
+  "actor": "用鼠标右键拖动查看画板的方案设计师",
+  "goal": "右键按下超过阈值拖动平移画布且不弹菜单；未超阈值松手弹原有三上下文菜单；元素上右键拖也平移",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__tx=BR.canvas.view.state.tx;window.__ty=BR.canvas.view.state.ty;window.__w=BR.data.worldOf(BR.data.get('shape_a'))" },
+    { "action": "rightDrag", "from": [600, 590], "dx": 80, "dy": 40 },
+    { "action": "assertEval", "name": "空白右键拖拽平移且无菜单", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('shape_a'));return (BR.canvas.view.state.tx!==window.__tx||BR.canvas.view.state.ty!==window.__ty)&&document.querySelector('#cvn-context')===null&&Math.hypot(w.x-window.__w.x,w.y-window.__w.y)<1;})()", "equals": true },
+    { "action": "rightClick", "x": 600, "y": 590 },
+    { "action": "assertVisible", "selector": "#cvn-context[role=menu]" },
+    { "action": "key", "key": "Escape" },
+    { "action": "rightClick", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertEval", "name": "元素右键点击仍弹元素菜单", "script": "['edit','copy','lock','front','back','delete'].every(k=>document.querySelectorAll('#cvn-context button[data-key='+k+']').length===1)", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "rightClick", "selector": ".node[data-node-id=conn_1]" },
+    { "action": "assertEval", "name": "连线右键点击仍弹连线菜单", "script": "!!document.querySelector('#cvn-context[role=menu]') && document.querySelectorAll('#cvn-context button').length>0", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "eval", "script": "window.__tx2=BR.canvas.view.state.tx;window.__w2=BR.data.worldOf(BR.data.get('shape_a'))" },
+    { "action": "rightDrag", "fromSelector": ".node[data-node-id=shape_a]", "dx": 90, "dy": 50 },
+    { "action": "assertEval", "name": "元素上右键拖拽平移且不移动元素", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('shape_a'));return Math.abs(BR.canvas.view.state.tx-window.__tx2)>20&&document.querySelector('#cvn-context')===null&&Math.hypot(w.x-window.__w2.x,w.y-window.__w2.y)<1&&document.getElementById('stage').style.cursor==='default';})()", "equals": true },
+    { "action": "screenshot", "name": "right-drag-pan" }
+  ],
+  "expected": ["右键拖 80px 后 tx 变化、无菜单、元素世界坐标不变", "空白/元素/连线右键点击分别弹出对应菜单", "元素上右键拖拽也平移画布且元素不移动"],
+  "passCriteria": "右键拖拽 tx/ty 改变且菜单 null；右键点击三上下文菜单存在；元素右键拖后元素世界坐标<1px、光标 default",
+  "evidence": ["evidence/S35/"]
+}

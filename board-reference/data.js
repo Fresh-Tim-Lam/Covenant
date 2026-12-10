@@ -225,6 +225,10 @@
     n.x = Math.round(w.x - chosen.sw.x); n.y = Math.round(w.y - chosen.sw.y);
     return n;
   }
+  function settleAll() {
+    if (!board) return;
+    board.nodes.slice().forEach((n) => { if (n.type !== "section" && n.type !== "connector" && n.type !== "paint") settleContainer(n.id); });
+  }
   function add(node) { board.nodes.push(node); emit(); return node; }
   function update(id, patch) {
     const n = get(id); if (!n) return null;
@@ -269,7 +273,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

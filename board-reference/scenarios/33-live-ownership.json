@@ -1,0 +1,21 @@
+{
+  "id": "S33",
+  "name": "实时归属：拖拽过程中即解除/改归属",
+  "actor": "拖拽元素跨分区的方案设计师",
+  "goal": "元素拖出分区时未松手即解除 parent_id，拖入另一分区未松手即改归属，世界坐标不跳变，松手后保持",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,type,x,y,w,h,z,title)=>({id,type,x,y,width:w,height:h,z_index:z,title,text:{text:title,font_size:14},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s33',title:'S33 实时归属'},nodes:[mk('secA','section',100,150,300,300,1,'A'),mk('secB','section',600,150,300,300,2,'B'),mk('e33','composite_shape',150,250,100,80,3,'e33')]});BR.data.get('e33').composite_shape={type:'round_rect'};BR.canvas.fit();window.__w0=BR.data.worldOf(BR.data.get('e33'));})()" },
+    { "action": "assertEval", "name": "初始归属 A", "script": "BR.data.get('e33').parent_id==='secA'", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=e33]", "toWorld": { "x": 500, "y": 300 }, "assertDuring": "(()=>{const n=BR.data.get('e33'),w=BR.data.worldOf(n);return n.parent_id===undefined&&Math.hypot(w.x+w.width/2-500,w.y+w.height/2-300)<4;})()", "duringMessage": "拖到两分区之间未松手时应已解除归属且世界坐标正确" },
+    { "action": "assertEval", "name": "松手后仍解除归属", "script": "BR.data.get('e33').parent_id===undefined", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=e33]", "toWorld": { "x": 750, "y": 300 }, "assertDuring": "(()=>{const n=BR.data.get('e33'),w=BR.data.worldOf(n);return n.parent_id==='secB'&&Math.hypot(w.x+w.width/2-750,w.y+w.height/2-300)<4;})()", "duringMessage": "拖入 B 未松手时应已改归属且世界坐标正确" },
+    { "action": "assertEval", "name": "松手后仍归属 B 且无跳变", "script": "(()=>{const n=BR.data.get('e33'),w=BR.data.worldOf(n);return n.parent_id==='secB'&&Math.hypot(w.x+w.width/2-750,w.y+w.height/2-300)<4;})()", "equals": true },
+    { "action": "screenshot", "name": "live-ownership" }
+  ],
+  "expected": ["初始 e33 归属 A", "拖到两分区之间未松手 parent_id 已解除、中心到目标 <4px", "拖入 B 未松手 parent_id 已改 B、世界坐标正确", "两次松手后状态保持"],
+  "passCriteria": "拖拽中 assertDuring 通过（未松手 parent 已切换、世界坐标 <4px）；松手后 parent/世界坐标保持",
+  "evidence": ["evidence/S33/"]
+}

@@ -52,6 +52,14 @@ async function runAction(page, step, shot) {
     case "fill": await page.locator(step.selector).first().fill(step.value, { timeout: 5000 }); break;
     case "key": await page.keyboard.press(step.key); break;
     case "mouseClick": { const p = await screenPoint(page, step.x, step.y); await page.mouse.click(p.x, p.y); break; }
+    case "rightDrag": {
+      const a = step.fromSelector ? await centerOf(page, step.fromSelector) : await screenPoint(page, step.from[0], step.from[1]);
+      const b = step.toWorld ? await worldToClient(page, step.toWorld) : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
+      await page.mouse.move(a.x, a.y); await page.mouse.down({ button: "right" }); await page.mouse.move(b.x, b.y, { steps: 12 }); await page.waitForTimeout(60);
+      if (step.assertDuring) { const ok = await page.evaluate(step.assertDuring); if (!ok) throw new Error(step.duringMessage || "右键拖拽中实时断言失败"); }
+      await page.mouse.up({ button: "right" }); break;
+    }
+    case "mouseClickWorld": { const p = await worldToClient(page, step.world); await page.mouse.click(p.x, p.y); break; }
     case "mouseMove": { const p = await screenPoint(page, step.x, step.y); await page.mouse.move(p.x, p.y); break; }
     case "mouseMoveWorld": { const p = await worldToClient(page, step.world); await page.mouse.move(p.x, p.y); break; }
     case "rightClick": {
@@ -68,7 +76,9 @@ async function runAction(page, step, shot) {
       const a = step.fromWorld ? await worldToClient(page, step.fromWorld) : await centerOf(page, step.selector);
       const b = step.toSelector ? await centerOf(page, step.toSelector) : await worldToClient(page, step.toWorld || { x: 0, y: 0 });
       const target = step.toSelector || step.toWorld ? b : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
-      await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(target.x, target.y, { steps: 14 }); await page.mouse.up(); break;
+      await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(target.x, target.y, { steps: 14 }); await page.waitForTimeout(60);
+      if (step.assertDuring) { const ok = await page.evaluate(step.assertDuring); if (!ok) throw new Error(step.duringMessage || "拖拽中实时断言失败"); }
+      await page.mouse.up(); break;
     }
     case "connectorDrag": {
       const a = await worldToClient(page, step.fromWorld);

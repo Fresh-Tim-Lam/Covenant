@@ -14,7 +14,7 @@
     { "action": "assertEval", "name": "拖出分区后解除 parent_id 且坐标转绝对", "script": "(()=>{const n=BR.data.get('a28'),w=BR.data.worldOf(n);return n.parent_id===undefined && Math.hypot(w.x+w.width/2-700,w.y+w.height/2-620)<4;})()", "equals": true },
     { "action": "screenshot", "name": "detached" },
     { "action": "eval", "script": "window.__w0=BR.data.worldOf(BR.data.get('a28'))" },
-    { "action": "dragSelector", "fromWorld": { "x": 230, "y": 165 }, "dx": 120, "dy": 90 },
+    { "action": "dragSelector", "fromWorld": { "x": 230, "y": 165 }, "dx": -100, "dy": -80 },
     { "action": "assertEval", "name": "拖动分区时已脱离元素不跟随", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('a28')),s=BR.data.worldOf(BR.data.get('secA'));return Math.hypot(w.x-window.__w0.x,w.y-window.__w0.y)<1 && Math.abs(s.x-window.__s0.x)>50;})()", "equals": true },
     { "action": "assertEval", "name": "已脱离元素仍保留绝对坐标", "script": "(()=>{const n=BR.data.get('a28'),w=BR.data.worldOf(n);return n.parent_id===undefined && n.x===Math.round(w.x) && n.y===Math.round(w.y);})()", "equals": true },
     { "action": "dragSelector", "selector": ".node[data-node-id=a28]", "toWorld": { "x": 500, "y": 360 } },

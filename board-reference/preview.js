@@ -29,6 +29,15 @@
     const halo = `<rect class="snap-halo" x="${s.node.x - 3}" y="${s.node.y - 3}" width="${s.node.width + 6}" height="${s.node.height + 6}" rx="8" fill="none" stroke="#16a34a" stroke-width="${2 / scale}" stroke-dasharray="${5 / scale} ${3 / scale}"/><circle class="snap-mark" cx="${s.point.x}" cy="${s.point.y}" r="${6 / scale}" fill="#16a34a" stroke="#fff" stroke-width="${2 / scale}"/>`;
     temp(stage).innerHTML = halo;
   }
+  function draw(stage, spec, x, y, w, h, scale) {
+    const s = scale || 1, t = spec.type, label = spec.label || "";
+    let body;
+    if (t === "section") body = `<rect class="draw-preview" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#eef4ff" fill-opacity=".4" stroke="#2563eb" stroke-width="${1.5 / s}" stroke-dasharray="${7 / s} ${4 / s}"/><text x="${x + 10}" y="${y + 20}" font-size="12" fill="#2563eb">${label || "分区"}</text>`;
+    else if (t === "composite_shape") body = `<path class="draw-preview" d="${BR.render.shapePath(spec.shape || "rect", x, y, w, h)}" fill="#e8f1ff" fill-opacity=".45" stroke="#2563eb" stroke-width="${1.5 / s}" stroke-dasharray="${7 / s} ${4 / s}"/>`;
+    else if (t === "sticky_note") body = `<rect class="draw-preview" x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#fff6d6" fill-opacity=".8" stroke="#d6b656" stroke-width="${1.5 / s}" stroke-dasharray="${7 / s} ${4 / s}"/><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="12" fill="#8a6d1d">${label || "便签"}</text>`;
+    else body = `<rect class="draw-preview" x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff" fill-opacity=".35" stroke="#2563eb" stroke-width="${1.5 / s}" stroke-dasharray="${7 / s} ${4 / s}"/><text x="${x + w / 2}" y="${y + h / 2 + 4}" text-anchor="middle" font-size="12" fill="#2563eb">${label || "文字"}</text>`;
+    temp(stage).innerHTML = body;
+  }
   function clear(stage) { const g = stage && stage.querySelector("#cvn-temp"); if (g) g.innerHTML = ""; }
-  BR.preview = { connector, paint, ghost, section, snap, clear, temp };
+  BR.preview = { connector, paint, ghost, section, draw, snap, clear, temp };
 })();
