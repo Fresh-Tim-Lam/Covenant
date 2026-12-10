@@ -1,0 +1,26 @@
+{
+  "id": "S47",
+  "name": "分区点击显示工具栏并统一元素优先",
+  "actor": "点击分区调整其属性的设计师",
+  "goal": "点分区空白/标题选中并显示工具栏；分区内元素优先；可编辑分区标题；点空白取消",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,type,x,y,w,h,title)=>({id,type,x,y,width:w,height:h,z_index:1,title,text:{text:title},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s47',title:'S47 分区工具栏'},nodes:[mk('S','section',200,200,400,300,'S'),mk('E','composite_shape',300,300,100,80,'E')]});BR.data.get('E').composite_shape={type:'round_rect'};BR.canvas.fit();})()" },
+    { "action": "mouseClickWorld", "world": { "x": 250, "y": 450 } },
+    { "action": "assertEval", "name": "点击分区空白选中并显示工具栏", "script": "(()=>{const tb=document.querySelector('#node-toolbar');return [...BR.state.selection].includes('S')&&!tb.hidden&&tb.dataset.target==='S'&&!!tb.querySelector('button[data-action=connect]')&&!!tb.querySelector('button[data-action=front]');})()", "equals": true },
+    { "action": "click", "selector": "#node-toolbar button[data-action=edit]" },
+    { "action": "eval", "script": "document.getElementById('text-input').value='分区标题S47'" },
+    { "action": "click", "selector": "#text-save" },
+    { "action": "assertEval", "name": "分区标题可编辑", "script": "BR.data.get('S').section.title==='分区标题S47'", "equals": true },
+    { "action": "mouseClickWorld", "world": { "x": 350, "y": 340 } },
+    { "action": "assertEval", "name": "点分区内元素元素优先且工具栏切到元素", "script": "(()=>{const tb=document.querySelector('#node-toolbar');return [...BR.state.selection].includes('E')&&!BR.state.selection.has('S')&&tb.dataset.target==='E';})()", "equals": true },
+    { "action": "mouseClickWorld", "world": { "x": 650, "y": 250 } },
+    { "action": "assertEval", "name": "点空白取消选中并隐藏工具栏", "script": "BR.state.selection.size===0&&document.querySelector('#node-toolbar').hidden", "equals": true },
+    { "action": "screenshot", "name": "section-toolbar" }
+  ],
+  "expected": ["点分区选中且工具栏 target=S", "编辑可改分区标题", "点分区内 E 优先选中 E", "点空白取消并隐藏工具栏"],
+  "passCriteria": "selection/toolbar target 正确；section.title 更新；空白后 hidden",
+  "evidence": ["evidence/S47/"]
+}

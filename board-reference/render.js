@@ -229,7 +229,7 @@
     let out = "";
     for (const id of st.selection) {
       const n = nodes.find((x) => x.id === id);
-      if (!n || n.type === "paint") continue;
+      if (!n) continue;
       if (n.type === "connector" && st.selection.size === 1) {
         const g = connectorGeometry(n, BR.data.board || { nodes: [] });
         out += `<circle class="conn-handle" data-owner="${esc(n.id)}" data-end="start" cx="${g.s.x}" cy="${g.s.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle class="conn-handle" data-owner="${esc(n.id)}" data-end="end" cx="${g.e.x}" cy="${g.e.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
@@ -239,8 +239,10 @@
       if (st.selection.size > 1) continue;
       const hs = 8 / scale;
       const corners = [["nw", n.x, n.y], ["ne", n.x + nw(n), n.y], ["sw", n.x, n.y + nh(n)], ["se", n.x + nw(n), n.y + nh(n)]];
+      const edges = [["n", n.x + nw(n) / 2, n.y], ["s", n.x + nw(n) / 2, n.y + nh(n)], ["w", n.x, n.y + nh(n) / 2], ["e", n.x + nw(n), n.y + nh(n) / 2]];
       out += `<rect class="sel-outline" x="${n.x}" y="${n.y}" width="${nw(n)}" height="${nh(n)}" fill="none" stroke="#2563eb" stroke-width="${1.5 / scale}" stroke-dasharray="${4 / scale} ${3 / scale}"/>`;
       out += corners.map(([h, x, y]) => `<rect class="handle" data-handle="${h}" data-owner="${esc(n.id)}" x="${x - hs / 2}" y="${y - hs / 2}" width="${hs}" height="${hs}" fill="#fff" stroke="#2563eb" stroke-width="${1.2 / scale}" rx="${1.5 / scale}"/>`).join("");
+      out += edges.map(([h, x, y]) => `<circle class="handle edge-handle" data-handle="${h}" data-owner="${esc(n.id)}" cx="${x}" cy="${y}" r="${hs / 2}" fill="#fff" stroke="#2563eb" stroke-width="${1.2 / scale}"/>`).join("");
     }
     if (st.selection.size > 1) {
       const bs = bounds({ nodes }, st.selection);

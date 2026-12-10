@@ -27,12 +27,12 @@ node board-reference/build-single.mjs
 | 归属策略 | 顶栏「先占有 / 后来者」分段开关，当前项高亮；切换立即全量重算并重绘；`BR.data.settings.ownershipMode` / `setOwnershipMode()`，localStorage 持久化 |
 | 选择 | 左键空白拖拽蓝色框选；Shift 加选；Esc 取消选中/退出放置；点空白取消 |
 | 基础图形 7 种 | `rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`（`composite_shape.type`） |
-| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：parent_id + 相对坐标，移动跟随、删除级联；**归属策略可切换**：默认「先占有」时分区创建/移动/缩放只给无归属元素首次分配、已有归属不被抢；切「后来者」时对所有元素按面积占比重新判定、新分区可抢；两种模式下元素/画笔拖动缩放都实时改归属，未松手生效、无相交立即解除，坐标无跳变；首次分配占比差≥5% 归最大、<5% 可 z_index tie-break；分区可嵌套（最多 5 层，多级坐标递归、拖父全后代跟随、拖子只子级跟随、删父级联）；两点式绘制，首点后显示对应预览并跟随鼠标） |
-| 连线 | 点击-点击：选中元素/分区后点左侧连线工具即从该对象直接 pending（无选中则点第一次对象）；工具栏连线按钮同样等价第一次点击；点目标完成、点空白/Esc 取消且**彻底退出连线状态**；分区也可作起点/终点，端点落在分区边界；同一对象可建自环。每条线独立 `position` 0–1 锚点，端点落在形状/分区真实边界；四边锚点先沿法线外走 20px stub，末段与法线平行；所有走线只输出横平竖直 M/L；普通元素（形状/文字/便签/画笔）bbox 自动正交绕行（曾经连过线的元素同样避障），section 作为背景可穿；全局段冲突检测 + 10px 轨道偏移，任意两条线任意段不共线重叠；同边多线锚点 12px 错开；端点手柄可沿边拖动；14 种 `arrow_style` |
+| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：parent_id + 相对坐标，移动跟随、删除级联；**归属策略可切换**：默认「先占有」时分区创建/移动/缩放只给无归属对象首次分配、已有归属不被抢；切「后来者」时对所有对象按面积占比重新判定、新分区可抢；**嵌套子分区与元素/画笔走完全相同的 settleContainer/settleAll 管线**，两种模式下拖动/缩放都实时改归属，未松手生效、无相交立即解除，坐标无跳变；首次分配占比差≥5% 归最大、<5% 可 z_index tie-break；分区可嵌套（最多 5 层、循环防护，多级坐标递归、拖父全后代跟随、拖子只子级跟随、删父级联）；两点式绘制，首点后显示对应预览并跟随鼠标） |
+| 连线 | 点击-点击：选中元素/分区后点左侧连线工具即从该对象直接 pending（无选中则点第一次对象）；工具栏连线按钮同样等价第一次点击；点目标完成、点空白/Esc 取消且**彻底退出连线状态**；分区也可作起点/终点，端点落在分区边界；同一对象可建自环。每条线独立 `position` 0–1 锚点，端点落在形状/分区真实边界；四边锚点先沿法线外走 20px stub，末段与法线平行；所有走线只输出横平竖直 M/L，**禁止连续 180° 折返**；普通元素（形状/文字/便签/画笔）bbox 自动正交绕行（曾经连过线的元素同样避障），section 作为背景可穿；全局段冲突检测 + 10px 轨道偏移，任意两条线任意段**最小距离 ≥8px**；同边多线锚点按 ≥12px 像素间距分散；端点手柄可沿边拖动；14 种 `arrow_style` |
 | 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点；移动/缩放时线条相对坐标与包围框一致；与节点同层按 z_index 排序，可置顶/置底；可归属分区并随分区移动 |
-| 节点编辑 | 拖动、四角缩放、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
+| 节点编辑 | 拖动、四角 + 四边中点缩放（右/下改宽高、左/上改 x/y 且对边不动，最小 24px）、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
 | 元素列表 | 按基础图形 / 文字便签 / 连线分区 / 画笔分组；搜索；点击选中；从类型列表选工具后**两次点击定对角**绘制，或拖拽到画布 |
-| 悬浮工具栏 | hover 显示、点击固定、点空白/Esc 消失；选中元素后 hover 容器空白不抢工具栏；编辑/连线/复制/锁定/层级/删除（全部内联 SVG 图标） |
+| 悬浮工具栏 | hover 显示、点击固定、点空白/Esc 消失；分区点击空白/标题也选中并显示工具栏（编辑标题/连线/锁定/层级/复制/删除）；分区内元素优先；编辑/连线/复制/锁定/层级/删除（全部内联 SVG 图标） |
 | 图标 | `icons.js` 集中定义 24×24 内联 SVG（stroke=currentColor、1.8、圆头）；覆盖悬浮工具栏、右键菜单、左侧列表、顶部工作条、HUD；按钮均带 aria-label，装饰图标 aria-hidden |
 | 右键菜单 | 空白：粘贴/全选/适合视图/网格；元素：编辑/复制/锁定/置顶/置底/删除；连线：箭头样式/走线/删除；支持子菜单、Esc/点外关闭、方向键/Enter |
 | 数据 | localStorage 自动保存（`covenant.board-reference.v1`）；JSON 导入/导出；`window.BoardReference` 给 agent/人写入，见 [API.md](API.md) |
@@ -54,15 +54,15 @@ node board-reference/build-single.mjs
 
 ## 场景剧本（真实 Edge）
 
-`scenarios/*.json` 是 43 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
+`scenarios/*.json` 是 50 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
 
 ```bash
-node board-reference/run-scenarios.mjs            # 43/43 pass
+node board-reference/run-scenarios.mjs            # 50/50 pass
 node board-reference/run-scenarios.mjs --only S4  # 单场景
 node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临时证据，不覆盖 evidence/
 ```
 
-结果：**43/43 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+结果：**50/50 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
 
 | ID | 场景 | 流类型 |
 |---|---|---|
@@ -109,6 +109,13 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 | S41 | 归属策略开关：先占有 / 后来者，切换即时重算并持久化 | 正常 |
 | S42 | 连线避障：普通元素不可穿、section 可穿；拖拽/自环/预览都不穿 | 正常 |
 | S43 | 分区支持连线：分区→元素、元素→分区、分区→分区、移动跟随 | 正常 |
+| S44 | 不同连线任意段最小距离 ≥8px | 正常 |
+| S45 | 同元素 4 线密集锚点按像素间距分散 | 正常 |
+| S46 | 连线禁止 180° 折返（含预览） | 正常 |
+| S47 | 点分区选中显示工具栏、编辑标题、元素优先 | 正常 |
+| S48 | 嵌套子分区复用归属开关：first 不抢 / later 抢 / 刷新保持 | 正常 |
+| S49 | 拖子分区实时解除/改归、坐标不跳、拖父跟随、无环 | 正常 |
+| S50 | 选中框四边中点缩放手柄：8 手柄、单维缩放、最小 24、分区/画笔 | 正常 |
 
 > 真实浏览器剧本已绿，但**手感/视觉审美仍需用户 L6 人验**；jsdom 不参与本参照实现。
 
@@ -134,6 +141,6 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 - `ui.js`：类型/元素列表、悬浮工具栏（编辑/连线/复制/锁定/层级/删除）、文字编辑、导入导出
 - `app.js`：启动、全局 API、撤销/重做
 - `API.md`：节点 JSON + `window.BoardReference` 写入接口
-- `scenarios/` + `run-scenarios.mjs`：43 条真实浏览器场景
+- `scenarios/` + `run-scenarios.mjs`：50 条真实浏览器场景
 - `evidence/`：截图与 `report.json`
 - `build-single.mjs`：一键内联单文件

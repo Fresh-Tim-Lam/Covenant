@@ -104,7 +104,7 @@
 }
 ```
 
-在容器内放置新节点会自动写入 `parent_id` 并换算相对坐标。元素/画笔主动拖拽/缩放时实时调用 `BR.data.settleContainer(id)`，按世界 bbox 与所有分区交集占元素面积的比例改归属：完全包含（≥99.5%）直接归；否则占比最大且差 ≥5% 归最大；差 <5% 归 `z_index` 最上；无相交解除并转绝对坐标；切换时世界坐标不变。分区创建/移动/缩放调用 `BR.data.settleAll()`，只给**无归属**元素/画笔做上述首次分配，已有归属不抢（严格先占有）。所有可放置元素两点式创建，首点后显示对应预览并跟随鼠标，第二点完成。
+在容器内放置新节点会自动写入 `parent_id` 并换算相对坐标。元素/画笔/**嵌套分区**主动拖拽/缩放时实时调用 `BR.data.settleContainer(id)`，按世界 bbox 与所有分区交集占对象面积的比例改归属：完全包含（≥99.5%）直接归；否则占比最大且差 ≥5% 归最大；差 <5% 归 `z_index` 最上；无相交解除并转绝对坐标；切换时世界坐标不变。分区创建/移动/缩放调用 `BR.data.settleAll()`：`first` 模式只给**无归属**对象做首次分配、已有归属不抢；`later` 模式对所有对象重算、可抢。嵌套分区候选必须是完整包含、排除自身后代以防环，父链深度≥5 时不继续嵌套。选中框提供四角 + 四边中点共 8 个 `.handle`（`data-handle` = nw/ne/sw/se/n/s/e/w）；边中点只改单维，左/上保持对边不动，最小尺寸 24px；元素/分区/画笔适用。所有可放置元素两点式创建，首点后显示对应预览并跟随鼠标，第二点完成。
 
 ### 3.5 连接线 `connector`
 
@@ -132,7 +132,7 @@
 - `snap_to`：`top/right/bottom/left`；`position`：0–1，沿该边从左上/顶端的比例位置，缺省 0.5。每条线独立保存自己的 `position`；同元素同边多条线由 `BR.anchor.spread(nodeId)` 按最小 12px 错开，端点手柄可沿边拖动。非矩形形状由 `BR.anchor.point` 从中心向 bbox 目标点射线与真实形状边界求交（ellipse/diamond/triangle/hexagon/star），rect/round_rect 保持 bbox 边点。
 - 连线交互为**点击-点击**：选中元素后点左侧“连线”工具即从该元素直接 pending；无选中时点第一次元素作为起点。点目标元素完成；点空白/Esc/起点自身取消，取消会**彻底退出连线状态**（`connectorTool=false`）。连接点仅作锚点显示，不再直接拖出。
 - 拖到目标元素时目标边框与锚点高亮；工具栏“连线”按钮等价于对当前元素执行第一次点击。
-- 路由：`attached_object.snap_to` 决定插入方向（top/bottom 末段竖直、left/right 末段水平），从锚点沿法线外走 20px stub；所有 `shape` 最终只输出 M/L 正交段（curve 字段保留兼容，渲染改为正交）。起终点同一对象（含 section）时生成外扩 30px 自环；普通元素（composite_shape/text_shape/sticky_note/paint）均作为障碍绕行，section 可穿过；section 本身可作起点/终点，端点落在分区边界。`BR.route.layout` 做全局段冲突检测并按 10px 轨道递增偏移，任意两条线任意段不共线重叠；`BR.route.pairOffset` 保留同对元素偏移。
+- 路由：`attached_object.snap_to` 决定插入方向（top/bottom 末段竖直、left/right 末段水平），从锚点沿法线外走 20px stub；所有 `shape` 最终只输出 M/L 正交段（curve 字段保留兼容，渲染改为正交），并禁止连续 180° 折返。起终点同一对象（含 section）时生成外扩 30px 自环；普通元素（composite_shape/text_shape/sticky_note/paint）均作为障碍绕行，section 可穿过；section 本身可作起点/终点，端点落在分区边界。`BR.route.layout` 做全局段冲突检测（不同线任意段最小距离 ≥8px）并按 10px 轨道递增偏移；`BR.route.pairOffset` 保留同对元素偏移。
 
 ### 3.6 画笔 `paint`
 

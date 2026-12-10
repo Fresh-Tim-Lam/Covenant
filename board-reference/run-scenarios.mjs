@@ -72,6 +72,18 @@ async function runAction(page, step, shot) {
       const b = await screenPoint(page, step.to[0], step.to[1]);
       await page.mouse.move(a.x, a.y); await page.mouse.down(); await page.mouse.move(b.x, b.y, { steps: 12 }); await page.mouse.up(); break;
     }
+    case "dragSampled": {
+      const a = step.fromSelector ? await centerOf(page, step.fromSelector) : step.fromWorld ? await worldToClient(page, step.fromWorld) : await screenPoint(page, step.from[0], step.from[1]);
+      const b = step.toSelector ? await centerOf(page, step.toSelector) : step.toWorld ? await worldToClient(page, step.toWorld) : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
+      await page.mouse.move(a.x, a.y); await page.mouse.down();
+      for (let k = 1; k <= 12; k++) {
+        await page.mouse.move(a.x + (b.x - a.x) * k / 12, a.y + (b.y - a.y) * k / 12);
+        await page.waitForTimeout(20);
+        if (step.assertDuring) { const ok = await page.evaluate(step.assertDuring); if (!ok) throw new Error(`${step.duringMessage || "拖拽逐帧断言失败"} @ step ${k}/12`); }
+      }
+      if (step.assertAtEnd) { const ok = await page.evaluate(step.assertAtEnd); if (!ok) throw new Error(step.endMessage || "拖拽结束前断言失败"); }
+      await page.mouse.up(); break;
+    }
     case "dragSelector": {
       const a = step.fromWorld ? await worldToClient(page, step.fromWorld) : await centerOf(page, step.selector);
       const b = step.toSelector ? await centerOf(page, step.toSelector) : await worldToClient(page, step.toWorld || { x: 0, y: 0 });

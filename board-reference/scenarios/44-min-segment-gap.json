@@ -1,0 +1,17 @@
+{
+  "id": "S44",
+  "name": "不同连线任意段最小距离",
+  "actor": "检查连线间距的方案设计师",
+  "goal": "多条近平行连线任意两条不同线的任意段间距 ≥8px",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s44',title:'S44 最小距离'},nodes:[mk('A',100,280,160,120),mk('B',700,250,160,180)]});window.__c=[.2,.4,.6,.8].map(p=>BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:p}},{attached_object:{id:'B',snap_to:'left',position:p}},{flow:'right_angled_polyline'}));BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "任意两条不同线的段间距≥8px", "script": "(()=>{const segs=(g)=>g.points.slice(1).map((q,i)=>({a:g.points[i],b:q})).filter(s=>Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y)>.5);const pt=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};const sd=(a,b,c,d)=>{const cr=(o,p,q)=>(p.x-o.x)*(q.y-o.y)-(p.y-o.y)*(q.x-o.x);const d1=cr(c,d,a),d2=cr(c,d,b),d3=cr(a,b,c),d4=cr(a,b,d);if(((d1>0&&d2<0)||(d1<0&&d2>0))&&((d3>0&&d4<0)||(d3<0&&d4>0)))return 0;return Math.min(pt(a,c,d),pt(b,c,d),pt(c,a,b),pt(d,a,b));};const gs=window.__c.map(id=>segs(BR.render.connectorGeometry(BR.data.get(id),BR.data.board)));for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++)for(const a of gs[i])for(const b of gs[j])if(sd(a.a,a.b,b.a,b.b)<7.5)return false;return true;})()", "equals": true },
+    { "action": "screenshot", "name": "min-gap" }
+  ],
+  "expected": ["4 条连线任意不同线段距离 ≥8px"],
+  "passCriteria": "所有跨线线段最小距离 ≥7.5px（数值容差）",
+  "evidence": ["evidence/S44/"]
+}

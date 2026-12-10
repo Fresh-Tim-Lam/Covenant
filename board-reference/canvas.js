@@ -134,7 +134,7 @@
     }
     if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
     if (BR.connectorTool.finish(toWorld(ev), ev)) return;
-    if (state.drag) { const moved = state.drag.moved, ids = state.drag.nodes.map((s) => s.id); state.drag = null; if (moved) { if (ids.some((id) => BR.data.get(id) && BR.data.get(id).type === "section")) BR.data.settleAll(); else ids.forEach((id) => BR.data.settleContainer(id)); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); } }
+    if (state.drag) { const moved = state.drag.moved, ids = state.drag.nodes.map((s) => s.id); state.drag = null; if (moved) { if (ids.some((id) => BR.data.get(id) && BR.data.get(id).type === "section")) BR.data.settleAll(); else ids.forEach((id) => BR.data.settleContainer(id)); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); } else if (BR.ui && state.selection.size === 1) BR.ui.showToolbarForSelection(); }
     if (state.resize) { const id = state.resize.id, was = BR.data.get(id) && BR.data.get(id).type === "section"; state.resize = null; if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
     if (state.marquee) { finishMarquee(); }
     if (state.paint) { finishPaint(); }

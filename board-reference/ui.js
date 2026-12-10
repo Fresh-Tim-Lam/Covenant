@@ -76,7 +76,7 @@
       if (pinned) return;
       const id = el.getAttribute("data-node-id");
       const n = BR.data.get(id);
-      if (n && n.type === "section" && BR.state.selection.size) return;
+      if (n && n.type === "section" && BR.state.selection.size && !BR.state.selection.has(id)) return;
       clearTimeout(hideTimer);
       clearTimeout(hoverTimer);
       hoverTimer = window.setTimeout(() => showToolbar(id, false), 120);
@@ -107,6 +107,7 @@
         const n = id ? BR.data.get(id) : null;
         if (n) {
           const text = els.textInput.value;
+          if (n.type === "section") { BR.data.update(id, { section: Object.assign({}, n.section, { title: text || "分区" }) }); BR.data.save(); BR.render.draw(); return; }
           const fs = Number(n.text && n.text.font_size) || 14;
           const maxLine = Math.max(0, ...text.split(/\n/).map((line) => BR.render.textW(line, fs)));
           const width = Math.max(n.width, Math.min(620, Math.ceil(maxLine) + 24));
@@ -191,7 +192,8 @@
   }
   function editText(id) {
     const n = BR.data.get(id); if (!n) return; if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
-    els.dialog.dataset.nodeId = id; els.textInput.value = (n.text && n.text.text) || ""; els.dialog.showModal(); els.textInput.focus();
+    const value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
+    els.dialog.dataset.nodeId = id; els.textInput.value = value; els.dialog.showModal(); els.textInput.focus();
   }
   function bindControls() {
     $("#zoom-in").addEventListener("click", () => zoomBy(1.2));

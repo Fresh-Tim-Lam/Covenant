@@ -15,7 +15,7 @@
     { "action": "eval", "script": "window.__sec1=BR.data.board.nodes.filter(n=>n.type==='section'&&n.id!=='secA').slice(-1)[0].id" },
     { "action": "assertEval", "name": "新分区完全覆盖仍归先占 A", "script": "(()=>{const n=BR.data.get('e34'),w=BR.data.worldOf(n);return n.parent_id==='secA'&&Math.hypot(w.x-window.__w.x,w.y-window.__w.y)<2;})()", "equals": true },
     { "action": "eval", "script": "window.__b0=BR.data.worldOf(BR.data.get(window.__sec1));window.__e0=BR.data.worldOf(BR.data.get('e34'))" },
-    { "action": "dragSelector", "fromWorld": { "x": 140, "y": 135 }, "dx": 80, "dy": 60 },
+    { "action": "dragSelector", "fromWorld": { "x": 260, "y": 280 }, "dx": 80, "dy": 60 },
     { "action": "assertEval", "name": "拖新分区不抢元素也不移动它", "script": "(()=>{const b=BR.data.worldOf(BR.data.get(window.__sec1)),e=BR.data.worldOf(BR.data.get('e34'));return Math.hypot(e.x-window.__e0.x,e.y-window.__e0.y)<1&&Math.abs(b.x-window.__b0.x)>20&&BR.data.get('e34').parent_id==='secA';})()", "equals": true },
     { "action": "eval", "script": "window.__a0=BR.data.worldOf(BR.data.get('secA'));window.__e1=BR.data.worldOf(BR.data.get('e34'))" },
     { "action": "dragSelector", "fromWorld": { "x": 120, "y": 115 }, "dx": -60, "dy": -40 },

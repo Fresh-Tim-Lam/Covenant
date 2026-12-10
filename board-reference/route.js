@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   const BR = (window.BR = window.BR || {});
-  const STUB = 20, GAP = 10, LOOP = 30, DET = 24;
+  const STUB = 20, GAP = 10, LOOP = 30, DET = 24, MIN_GAP = 8;
   const OBSTACLE = { composite_shape: 1, text_shape: 1, sticky_note: 1, paint: 1 };
   function normal(side) {
     if (side === "top") return { x: 0, y: -1 };
@@ -25,7 +25,7 @@
     const dx = Math.abs(e.x - s.x), dy = Math.abs(e.y - s.y), mx = (s.x + e.x) / 2, my = (s.y + e.y) / 2;
     const horizontalFirst = dx >= dy;
     if (shape === "polyline") return horizontalFirst ? [s, { x: e.x, y: s.y }, e] : [s, { x: s.x, y: e.y }, e];
-    if (offset && horizontalFirst) return [s, { x: mx + offset, y: s.y }, { x: mx + offset, y: e.y + offset }, { x: e.x, y: e.y + offset }, e];
+    if (offset && horizontalFirst) return [s, { x: mx + offset, y: s.y }, { x: mx + offset, y: e.y }, e];
     if (offset) return [s, { x: s.x, y: my + offset }, { x: e.x + offset, y: my + offset }, { x: e.x + offset, y: e.y }, e];
     if (horizontalFirst) return [s, { x: mx, y: s.y }, { x: mx, y: e.y }, e];
     return [s, { x: s.x, y: my }, { x: e.x, y: my }, e];
@@ -83,7 +83,7 @@
     const e2 = ne ? { x: end.x + ne.x * STUB, y: end.y + ne.y * STUB } : end;
     const obs = boxes(board, ignore), ortho = shape === "curve" ? "right_angled_polyline" : shape;
     const base = assemble(start, end, startSide, endSide, core(s2, e2, ortho, offset || 0));
-    if (!obs.some((b) => hits(base.points, b))) return base;
+    if (!obs.some((b) => hits(base.points, b)) && !uturn(base.points)) return noUturn(base);
     const cores = [];
     const pref = [];
     if (offset) {
@@ -91,17 +91,20 @@
       if (endSide === "left" || endSide === "right") pref.push([s2, { x: endSide === "left" ? e2.x - d : e2.x + d, y: s2.y }, { x: endSide === "left" ? e2.x - d : e2.x + d, y: e2.y }, e2]);
       if (endSide === "top" || endSide === "bottom") pref.push([s2, { x: s2.x, y: endSide === "top" ? e2.y - d : e2.y + d }, { x: e2.x, y: endSide === "top" ? e2.y - d : e2.y + d }, e2]);
     }
+    const sh = offset || 0;
+    const ax = endSide === "left" ? e2.x - DET : endSide === "right" ? e2.x + DET : null;
+    const ay = endSide === "top" ? e2.y - DET : endSide === "bottom" ? e2.y + DET : null;
     obs.forEach((b) => {
-      [b.y - DET, b.y + b.h + DET].forEach((y) => cores.push([s2, { x: s2.x, y }, { x: e2.x, y }, e2]));
-      [b.x - DET, b.x + b.w + DET].forEach((x) => cores.push([s2, { x, y: s2.y }, { x, y: e2.y }, e2]));
+      [b.y - DET + sh, b.y + b.h + DET + sh].forEach((y) => { if (ax != null) cores.push([s2, { x: s2.x, y }, { x: ax, y }, { x: ax, y: e2.y }, e2]); else cores.push([s2, { x: s2.x, y }, { x: e2.x, y }, e2]); });
+      [b.x - DET + sh, b.x + b.w + DET + sh].forEach((x) => { if (ay != null) cores.push([s2, { x, y: s2.y }, { x, y: ay }, { x: e2.x, y: ay }, e2]); else cores.push([s2, { x, y: s2.y }, { x, y: e2.y }, e2]); });
     });
     const preferred = pref.map((pts) => assemble(start, end, startSide, endSide, pts));
-    const prefClear = preferred.find((p) => !obs.some((b) => hits(p.points, b)));
-    if (prefClear) return prefClear;
+    const prefClear = preferred.find((p) => !obs.some((b) => hits(p.points, b)) && !uturn(p.points));
+    if (prefClear) return noUturn(prefClear);
     const paths = cores.map((pts) => assemble(start, end, startSide, endSide, pts));
-    const clear = paths.filter((p) => !obs.some((b) => hits(p.points, b)));
+    const clear = paths.filter((p) => !obs.some((b) => hits(p.points, b)) && !uturn(p.points));
     clear.sort((a, b) => a.points.length - b.points.length || Math.hypot(b.e.x - b.s.x, b.e.y - b.s.y) - Math.hypot(a.e.x - a.s.x, a.e.y - a.s.y));
-    return clear[0] || preferred[0] || paths[0] || base;
+    return noUturn(clear[0] || preferred.find((p) => !uturn(p.points)) || paths.find((p) => !uturn(p.points)) || base);
   }
   function pairOffset(n, board) {
     const c = n.connector; if (!c || !c.start || !c.end) return 0;
@@ -121,7 +124,7 @@
     if (a.id && a.id === b.id && a.side && b.side) {
       const node = BR.data.worldOf(BR.data.get(a.id));
       let p = selfPath(node, a.p, b.p, a.side, b.side, offset);
-      for (let k = 0; k < 4 && boxes(board, [a.id]).some((box) => hits(p.points, box)); k++) p = selfPath(node, a.p, b.p, a.side, b.side, (offset || 0) + DET * (k + 1));
+      for (let k = 0; k < 4 && (boxes(board, [a.id]).some((box) => hits(p.points, box)) || uturn(p.points)); k++) p = selfPath(node, a.p, b.p, a.side, b.side, (offset || 0) + DET * (k + 1));
       return p;
     }
     return clearPath(a.p, b.p, c.shape || "straight", a.side, b.side, offset, board, [a.id, b.id].filter(Boolean));
@@ -139,16 +142,68 @@
     if (x.v && y.v && Math.abs(x.a.x - y.a.x) < 0.75) return Math.min(Math.max(x.a.y, x.b.y), Math.max(y.a.y, y.b.y)) - Math.max(Math.min(x.a.y, x.b.y), Math.min(y.a.y, y.b.y)) > 1;
     return false;
   }
-  function clash(p, q) { return segs(p.points).some((a) => segs(q.points).some((b) => overlap(a, b))); }
+  function fixUturn(points) {
+    const out = [];
+    for (const p of points) {
+      if (out.length >= 2) {
+        const a = out[out.length - 2], b = out[out.length - 1];
+        const ux = b.x - a.x, uy = b.y - a.y, vx = p.x - b.x, vy = p.y - b.y;
+        if ((ux || uy) && (vx || vy) && (ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy)) < -0.99) {
+          if (Math.abs(uy) < 0.75) { const ny = b.y + (b.x > a.x ? 24 : -24); out.push({ x: b.x, y: ny }, { x: p.x, y: ny }); }
+          else { const nx = b.x + (b.y > a.y ? 24 : -24); out.push({ x: nx, y: b.y }, { x: nx, y: p.y }); }
+        }
+      }
+      out.push(p);
+    }
+    return out;
+  }
+  function noUturn(p) { if (!uturn(p.points)) return p; const points = fixUturn(p.points); return Object.assign({}, p, { points, d: `M${points.map((q) => `${q.x},${q.y}`).join(" L")}` }); }
+  function ptSeg(p, a, b) {
+    const dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy;
+    const t = l ? Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l)) : 0;
+    return Math.hypot(p.x - (a.x + t * dx), p.y - (a.y + t * dy));
+  }
+  function segDistance(a, b, c, d) {
+    const cross = (o, p, q) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+    const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+    if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return 0;
+    return Math.min(ptSeg(a, c, d), ptSeg(b, c, d), ptSeg(c, a, b), ptSeg(d, a, b));
+  }
+  function uturn(points) {
+    for (let i = 2; i < points.length; i++) {
+      const a = points[i - 2], b = points[i - 1], c = points[i];
+      const ux = b.x - a.x, uy = b.y - a.y, vx = c.x - b.x, vy = c.y - b.y;
+      if ((ux || uy) && (vx || vy) && (ux * vx + uy * vy) / (Math.hypot(ux, uy) * Math.hypot(vx, vy)) < -0.99) return true;
+    }
+    return false;
+  }
+  function clash(p, q) { return segs(p.points).some((a) => segs(q.points).some((b) => segDistance(a.a, a.b, b.a, b.b) < MIN_GAP)); }
   function layout(board) {
     const cs = board.nodes.filter((n) => n.type === "connector");
     const offs = cs.map((n) => pairOffset(n, board));
-    for (let iter = 0; iter < 12; iter++) {
+    for (let iter = 0; iter < 24; iter++) {
       const ps = cs.map((n, i) => build(n, board, offs[i]));
-      let hit = -1;
-      for (let i = 0; i < ps.length && hit < 0; i++) for (let j = i + 1; j < ps.length; j++) if (clash(ps[i], ps[j])) { hit = j; break; }
+      let hit = -1, hitI = -1;
+      for (let i = 0; i < ps.length && hit < 0; i++) for (let j = i + 1; j < ps.length; j++) if (clash(ps[i], ps[j])) { hit = j; hitI = i; break; }
       if (hit < 0) break;
-      offs[hit] += GAP;
+      offs[hit] += GAP + 2;
+      if (iter >= 8 && hitI >= 0) offs[hitI] += GAP + 2;
+    }
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const ps = cs.map((n, i) => build(n, board, offs[i]));
+      let pi = -1, pj = -1;
+      for (let i = 0; i < ps.length && pi < 0; i++) for (let j = i + 1; j < ps.length; j++) if (clash(ps[i], ps[j])) { pi = i; pj = j; break; }
+      if (pi < 0) break;
+      let fixed = false;
+      for (const k of [pj, pi]) {
+        for (let step = 1; step <= 40 && !fixed; step++) {
+          const trial = offs[k] + step * (GAP + 2);
+          const p = build(cs[k], board, trial);
+          if (!ps.some((q, qi) => qi !== k && clash(p, q))) { offs[k] = trial; fixed = true; }
+        }
+        if (fixed) break;
+      }
+      if (!fixed) break;
     }
     return new Map(cs.map((n, i) => [n.id, offs[i]]));
   }
@@ -168,5 +223,5 @@
     }
     return 0;
   }
-  BR.route = { path, d, previewPath, build, pairOffset, offsetFor, layout, avoidOffset, STUB, GAP, LOOP };
+  BR.route = { path, d, previewPath, build, pairOffset, offsetFor, layout, avoidOffset, STUB, GAP, LOOP, MIN_GAP };
 })();

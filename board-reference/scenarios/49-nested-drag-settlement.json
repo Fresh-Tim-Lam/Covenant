@@ -1,0 +1,25 @@
+{
+  "id": "S49",
+  "name": "拖子分区实时解除/改归属，拖父跟随",
+  "actor": "拖拽嵌套分区的设计师",
+  "goal": "子分区拖出 A 未松手即解除；拖入 B 未松手改归 B；世界坐标不跳；拖 B 子跟随；无环",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{localStorage.removeItem('covenant.board-reference.settings.v1');BR.data.setOwnershipMode('first');const mk=(id,type,x,y,w,h,z,title)=>({id,type,x,y,width:w,height:h,z_index:z,title,text:{text:title},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s49',title:'S49 嵌套拖动'},nodes:[mk('secA','section',100,100,200,300,1,'A'),mk('secB','section',500,100,200,300,2,'B'),mk('secChild','section',50,50,100,100,3,'Child')]});BR.data.get('secChild').parent_id='secA';BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "初始 Child 归 A 且无环", "script": "(()=>{const chain=(id)=>{const s=new Set();let p=id;while(p){if(s.has(p))return false;s.add(p);p=BR.data.get(p)&&BR.data.get(p).parent_id;}return true;};return BR.data.get('secChild').parent_id==='secA'&&chain('secChild');})()", "equals": true },
+    { "action": "dragSampled", "fromSelector": ".node[data-node-id=secChild]", "toWorld": { "x": 400, "y": 200 }, "assertAtEnd": "!BR.data.get('secChild').parent_id", "endMessage": "拖出 A/B 松手前即解除归属" },
+    { "action": "assertEval", "name": "拖出后世界坐标落在指针中心且无归属", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('secChild'));return !BR.data.get('secChild').parent_id&&Math.hypot(w.x+w.width/2-400,w.y+w.height/2-200)<2;})()", "equals": true },
+    { "action": "dragSampled", "fromSelector": ".node[data-node-id=secChild]", "toWorld": { "x": 600, "y": 200 }, "assertAtEnd": "BR.data.get('secChild').parent_id==='secB'", "endMessage": "拖入 B 松手前即改归 B" },
+    { "action": "assertEval", "name": "拖入 B 后坐标不跳且归属 B", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('secChild'));return BR.data.get('secChild').parent_id==='secB'&&Math.hypot(w.x+w.width/2-600,w.y+w.height/2-200)<2;})()", "equals": true },
+    { "action": "eval", "script": "window.__c0=BR.data.worldOf(BR.data.get('secChild'));window.__b0=BR.data.worldOf(BR.data.get('secB'))" },
+    { "action": "dragSelector", "fromWorld": { "x": 520, "y": 115 }, "dx": 60, "dy": 40 },
+    { "action": "assertEval", "name": "拖父分区 B 时子分区跟随", "script": "(()=>{const b=BR.data.worldOf(BR.data.get('secB')),c=BR.data.worldOf(BR.data.get('secChild'));return Math.hypot((b.x-window.__b0.x)-(c.x-window.__c0.x),(b.y-window.__b0.y)-(c.y-window.__c0.y))<1&&Math.abs(b.x-window.__b0.x)>20&&BR.data.get('secChild').parent_id==='secB';})()", "equals": true },
+    { "action": "assertEval", "name": "深度与环仍安全", "script": "(()=>{const chain=(id)=>{const s=new Set();let p=id;while(p){if(s.has(p))return false;s.add(p);p=BR.data.get(p)&&BR.data.get(p).parent_id;}return true;};return chain('secChild')&&BR.data.depthOf('secChild')<=5;})()", "equals": true },
+    { "action": "screenshot", "name": "nested-drag" }
+  ],
+  "expected": ["拖出 A/B 中间态即解除", "拖入 B 中间态即改归", "世界坐标不跳", "拖 B 子跟随", "无环且深度≤5"],
+  "passCriteria": "parent 初始 A→undefined→B；world center 误差<2；B 位移与 Child 位移一致",
+  "evidence": ["evidence/S49/"]
+}

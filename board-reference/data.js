@@ -209,13 +209,14 @@
   }
   function settleContainer(id) {
     const n = get(id);
-    if (!n || n.type === "section" || n.type === "connector") return null;
+    if (!n || n.type === "connector") return null;
     const w = worldOf(n), area = Math.max(1, w.width * w.height);
     const cands = [];
     board.nodes.forEach((s, idx) => {
       if (s.type !== "section" || s.id === n.id) return;
+      if (n.type === "section") { let p = s.parent_id, seen = new Set([s.id]); while (p && !seen.has(p)) { if (p === n.id) return; seen.add(p); const ps = get(p); p = ps && ps.parent_id; } }
       const sw = worldOf(s), hit = overlapInfo(w, sw);
-      if (hit.area > 0) cands.push({ sec: s, sw, ratio: hit.area / area, z: Number(s.z_index) || 0, idx });
+      if (hit.area > 0 && (n.type !== "section" || hit.area / area >= 0.995)) cands.push({ sec: s, sw, ratio: hit.area / area, z: Number(s.z_index) || 0, idx });
     });
     if (!cands.length) {
       if (n.parent_id) { delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y); }
@@ -225,6 +226,10 @@
     const full = cands.filter((c) => c.ratio >= 0.995);
     const top = full.length ? full : cands.filter((c) => max - c.ratio < 0.05);
     const chosen = top.sort((a, b) => b.z - a.z || b.idx - a.idx)[0];
+    if (n.type === "section" && depthOf(chosen.sec.id) >= 5) {
+      if (n.parent_id) { delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y); }
+      return n;
+    }
     n.parent_id = chosen.sec.id;
     n.x = Math.round(w.x - chosen.sw.x); n.y = Math.round(w.y - chosen.sw.y);
     return n;
@@ -237,7 +242,7 @@
   function settleAll() {
     if (!board) return;
     const all = settings.ownershipMode === "later";
-    board.nodes.slice().forEach((n) => { if (n.type !== "section" && n.type !== "connector" && (all || !n.parent_id)) settleContainer(n.id); });
+    board.nodes.slice().forEach((n) => { if (n.type !== "connector" && (all || !n.parent_id)) settleContainer(n.id); });
   }
   function setOwnershipMode(mode) {
     if (mode !== "first" && mode !== "later") return settings.ownershipMode;

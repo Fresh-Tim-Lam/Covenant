@@ -1,0 +1,29 @@
+{
+  "id": "S48",
+  "name": "嵌套分区复用归属策略：先占有 / 后来者",
+  "actor": "调整嵌套分区归属的设计师",
+  "goal": "子分区与元素走同一归属管线；first 不被新分区抢，later 可抢且坐标不跳，刷新保持",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{localStorage.removeItem('covenant.board-reference.settings.v1');BR.data.setOwnershipMode('first');const mk=(id,type,x,y,w,h,z,title)=>({id,type,x,y,width:w,height:h,z_index:z,title,text:{text:title},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s48',title:'S48 嵌套归属'},nodes:[mk('secA','section',100,100,400,300,1,'A'),mk('secChild','section',50,50,200,200,2,'Child')]});BR.data.get('secChild').parent_id='secA';BR.canvas.fit();window.__w0=BR.data.worldOf(BR.data.get('secChild'));})()" },
+    { "action": "assertEval", "name": "初始子分区归 A", "script": "BR.data.get('secChild').parent_id==='secA'", "equals": true },
+    { "action": "click", "selector": ".type-row[data-type=section]" },
+    { "action": "mouseClickWorld", "world": { "x": 120, "y": 120 } },
+    { "action": "mouseClickWorld", "world": { "x": 380, "y": 380 } },
+    { "action": "eval", "script": "window.__b=BR.data.board.nodes.filter(n=>n.type==='section'&&!['secA','secChild'].includes(n.id)).slice(-1)[0].id" },
+    { "action": "assertEval", "name": "first 模式 B 完全包住子分区仍归 A", "script": "BR.data.get('secChild').parent_id==='secA'", "equals": true },
+    { "action": "click", "selector": "#ownership-toggle button[data-mode=later]" },
+    { "action": "assertEval", "name": "later 模式 B 抢走子分区且坐标不跳", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('secChild'));return BR.data.settings.ownershipMode==='later'&&BR.data.get('secChild').parent_id===window.__b&&Math.hypot(w.x-window.__w0.x,w.y-window.__w0.y)<2;})()", "equals": true },
+    { "action": "click", "selector": "#ownership-toggle button[data-mode=first]" },
+    { "action": "assertEval", "name": "切回 first 保持 B", "script": "BR.data.get('secChild').parent_id===window.__b", "equals": true },
+    { "action": "click", "selector": "#ownership-toggle button[data-mode=later]" },
+    { "action": "reload" },
+    { "action": "assertEval", "name": "刷新后 later 模式与子分区归属保持", "script": "(()=>{const b=BR.data.board.nodes.filter(n=>n.type==='section'&&!['secA','secChild'].includes(n.id)).slice(-1)[0];return BR.data.settings.ownershipMode==='later'&&b&&BR.data.get('secChild').parent_id===b.id;})()", "equals": true },
+    { "action": "screenshot", "name": "nested-ownership" }
+  ],
+  "expected": ["初始 Child→A", "first 下 B 不抢 Child", "later 下 B 抢且 world 不变", "first 保持 B", "reload later 与归属保持"],
+  "passCriteria": "parent 依次 A→A→B→B→B；world 坐标差<2；模式持久化",
+  "evidence": ["evidence/S48/"]
+}
