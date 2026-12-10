@@ -1,0 +1,33 @@
+{
+  "id": "S29",
+  "name": "分区创建首点无矩形预览",
+  "actor": "先点角再点对角创建分区的方案设计师",
+  "goal": "第一次点击只显示十字光标+角点标记，无矩形框跟随；第二次点击才创建分区；Esc/右键取消不弹菜单",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s29',title:'S29 分区预览'},nodes:[]});window.__s0=0" },
+    { "action": "click", "selector": ".type-row[data-type=section]" },
+    { "action": "assertEval", "name": "分区工具 armed 且十字光标", "script": "BR.sectionTool.state()==='armed' && document.getElementById('stage').style.cursor==='crosshair'", "equals": true },
+    { "action": "mouseClick", "x": 660, "y": 380 },
+    { "action": "assertEval", "name": "首点只有角点标记、无矩形预览", "script": "BR.sectionTool.state()==='firstCorner' && !document.querySelector('#cvn-section-preview rect') && !document.querySelector('#cvn-temp rect') && !!document.querySelector('#cvn-section-preview .section-corner') && document.getElementById('stage').style.cursor==='crosshair'", "equals": true },
+    { "action": "mouseMove", "x": 840, "y": 520 },
+    { "action": "assertEval", "name": "移动鼠标仍无矩形预览", "script": "!document.querySelector('#cvn-section-preview rect') && !document.querySelector('#cvn-temp rect') && document.querySelectorAll('#cvn-section-preview .section-corner').length===1", "equals": true },
+    { "action": "screenshot", "name": "first-corner-only" },
+    { "action": "mouseClick", "x": 840, "y": 520 },
+    { "action": "assertEval", "name": "第二次点击才创建分区", "script": "BR.sectionTool.state()==='done' && BR.data.board.nodes.filter(n=>n.type==='section').length===window.__s0+1 && !document.querySelector('#cvn-section-preview .section-corner')", "equals": true },
+    { "action": "click", "selector": ".type-row[data-type=section]" },
+    { "action": "mouseClick", "x": 660, "y": 300 },
+    { "action": "key", "key": "Escape" },
+    { "action": "assertEval", "name": "Esc 取消不生成且清空标记", "script": "BR.sectionTool.state()==='idle' && BR.data.board.nodes.filter(n=>n.type==='section').length===window.__s0+1 && !document.querySelector('#cvn-section-preview .section-corner')", "equals": true },
+    { "action": "click", "selector": ".type-row[data-type=section]" },
+    { "action": "mouseClick", "x": 660, "y": 300 },
+    { "action": "rightClick", "x": 820, "y": 480 },
+    { "action": "assertEval", "name": "右键取消不生成且不弹菜单", "script": "BR.sectionTool.state()==='idle' && document.querySelector('#cvn-context')===null && BR.data.board.nodes.filter(n=>n.type==='section').length===window.__s0+1", "equals": true },
+    { "action": "screenshot", "name": "section-no-preview" }
+  ],
+  "expected": ["armed 时十字光标", "第一次点击只出现角点标记，无矩形预览", "移动鼠标不出现矩形预览", "第二次点击才生成分区并清空标记", "Esc/右键取消不生成、不弹菜单"],
+  "passCriteria": "firstCorner 无 rect 且有 .section-corner；第二次点击 section +1；Esc/右键 idle 且不新增、无菜单",
+  "evidence": ["evidence/S29/"]
+}

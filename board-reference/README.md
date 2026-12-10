@@ -26,7 +26,7 @@ node board-reference/build-single.mjs
 | 视口 | 滚轮以指针为中心缩放 0.2–4；空格+拖拽 / 中键平移；100%/适合按钮 |
 | 选择 | 左键空白拖拽蓝色框选；Shift 加选；Esc 取消选中/退出放置；点空白取消 |
 | 基础图形 7 种 | `rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`（`composite_shape.type`） |
-| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：parent_id + 相对坐标，移动跟随、删除级联；分区工具两次点定角，实时预览，Esc/右键取消） |
+| 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：parent_id + 相对坐标，移动跟随、删除级联；拖拽/缩放后按中心或 50% 面积保留/改归属/解除父子，坐标无跳变；分区工具两次点定角，首点仅角点标记无矩形预览，Esc/右键取消） |
 | 连线 | 点击-点击：选中元素后点左侧连线工具即从该元素直接 pending（无选中则点第一次元素）；工具栏连线按钮同样等价第一次点击；点目标完成、点空白/Esc 取消且**彻底退出连线状态**；同一元素可建自环（法线 stub 外扩 30px 绕回另一锚点）。每条线独立 `position` 0–1 锚点，端点落在形状真实边界；四边锚点先沿法线外走 20px stub，末段与法线平行；所有走线只输出横平竖直 M/L；障碍元素 bbox 自动正交绕行（section 作为背景可穿过）；全局段冲突检测 + 10px 轨道偏移，任意两条线任意段不共线重叠；同边多线锚点 12px 错开；端点手柄可沿边拖动；14 种 `arrow_style` |
 | 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点；移动/缩放时 lines 同步 |
 | 节点编辑 | 拖动、四角缩放、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
@@ -53,15 +53,15 @@ node board-reference/build-single.mjs
 
 ## 场景剧本（真实 Edge）
 
-`scenarios/*.json` 是 27 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
+`scenarios/*.json` 是 29 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
 
 ```bash
-node board-reference/run-scenarios.mjs            # 27/27 pass
+node board-reference/run-scenarios.mjs            # 29/29 pass
 node board-reference/run-scenarios.mjs --only S4  # 单场景
 node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临时证据，不覆盖 evidence/
 ```
 
-结果：**27/27 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+结果：**29/29 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
 
 | ID | 场景 | 流类型 |
 |---|---|---|
@@ -92,6 +92,8 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 | S25 | 自环连线：同元素绕出环绕，不穿过自身 | 正常 |
 | S26 | 路由绕过障碍元素 bbox，保持横平竖直 | 正常 |
 | S27 | 置顶/置底图标：层叠方块+上/下箭头 | 正常 |
+| S28 | 元素拖出分区解除归属 / 拖回或拖入改归属 | 正常 |
+| S29 | 分区创建首点无矩形预览，仅角点标记 | 正常 |
 
 > 真实浏览器剧本已绿，但**手感/视觉审美仍需用户 L6 人验**；jsdom 不参与本参照实现。
 
@@ -111,12 +113,12 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 - `anchor.js`：连线独立锚点（边 0–1、最近边、12px 错开）
 - `route.js` / `preview.js`：法线 stub、纯正交路由、自环、绕障、全局段冲突偏移与拖拽预览
 - `connector-tool.js`：点击-点击连线状态机、实时吸附、端点拖动
-- `section-tool.js`：两点式分区状态机与预览
+- `section-tool.js`：两点式分区状态机、首点角点标记（无矩形跟随）
 - `render.js`：SVG 渲染（形状/文字/便签/分区/连线/画笔/选中框/连接点）
 - `canvas.js`：视口、缩放平移、框选、拖拽、缩放、画笔、快捷键
 - `ui.js`：类型/元素列表、悬浮工具栏（编辑/连线/复制/锁定/层级/删除）、文字编辑、导入导出
 - `app.js`：启动、全局 API、撤销/重做
 - `API.md`：节点 JSON + `window.BoardReference` 写入接口
-- `scenarios/` + `run-scenarios.mjs`：27 条真实浏览器场景
+- `scenarios/` + `run-scenarios.mjs`：29 条真实浏览器场景
 - `evidence/`：截图与 `report.json`
 - `build-single.mjs`：一键内联单文件

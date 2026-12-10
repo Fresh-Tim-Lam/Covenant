@@ -9,15 +9,14 @@
     preview.id = "cvn-section-preview";
     (stage.querySelector("#world") || stage).appendChild(preview);
   }
-  function arm() { stageState = "armed"; start = null; cur = null; if (preview) preview.innerHTML = ""; }
+  function arm() { stageState = "armed"; start = null; cur = null; if (preview) preview.innerHTML = ""; if (BR.preview && stage) BR.preview.clear(stage); }
   function draw() {
-    if (!start || !cur) return;
-    const x = Math.min(start.x, cur.x), y = Math.min(start.y, cur.y), w = Math.abs(cur.x - start.x), h = Math.abs(cur.y - start.y);
+    if (!start) return;
     const s = BR.canvas.view.state.scale;
-    preview.innerHTML = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#eef4ff" fill-opacity=".35" stroke="#2563eb" stroke-width="${1.5 / s}" stroke-dasharray="${7 / s} ${4 / s}"/><text x="${x + 10}" y="${y + 20}" font-size="12" fill="#2563eb">${Math.round(w)} × ${Math.round(h)}</text>`;
+    preview.innerHTML = `<path class="section-corner" d="M${start.x - 7},${start.y}H${start.x + 7}M${start.x},${start.y - 7}V${start.y + 7}" fill="none" stroke="#2563eb" stroke-width="${2 / s}" stroke-linecap="round"/>`;
   }
   function down(p) {
-    if (stageState === "armed") { start = p; cur = p; stageState = "firstCorner"; draw(); return true; }
+    if (stageState === "armed") { start = p; cur = p; stageState = "firstCorner"; if (BR.preview) BR.preview.clear(stage); draw(); return true; }
     if (stageState === "firstCorner") {
       const x = Math.min(start.x, p.x), y = Math.min(start.y, p.y), w = Math.abs(p.x - start.x), h = Math.abs(p.y - start.y);
       stageState = "done"; preview.innerHTML = "";
@@ -29,7 +28,7 @@
     }
     return false;
   }
-  function move(p) { if (stageState !== "firstCorner") return false; cur = p; draw(); return true; }
+  function move(p) { if (stageState !== "firstCorner") return false; cur = p; return true; }
   function cancel() {
     if (stageState !== "armed" && stageState !== "firstCorner") return false;
     stageState = "idle"; start = null; cur = null; if (preview) preview.innerHTML = "";

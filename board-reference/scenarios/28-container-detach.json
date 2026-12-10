@@ -1,0 +1,29 @@
+{
+  "id": "S28",
+  "name": "元素拖出分区自动脱离 / 拖回或拖入改归属",
+  "actor": "在分区容器中整理流程元素的架构师",
+  "goal": "元素大部分离开父分区时解除 parent_id 并转回绝对坐标；拖回或拖入另一分区时改归属；无坐标跳变",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,type,x,y,w,h,title)=>({id,type,x,y,width:w,height:h,z_index:1,title,text:{text:title,font_size:14},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s28',title:'S28 分区脱离'},nodes:[{...mk('secA','section',200,150,500,350,'A'),title:'A'},{...mk('secB','section',800,150,400,350,'B'),title:'B'},mk('a28','composite_shape',300,250,140,90,'a28')]});BR.data.get('a28').composite_shape={type:'round_rect'};BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "初始元素归属分区 A 且为相对坐标", "script": "BR.data.get('a28').parent_id==='secA' && BR.data.get('a28').x===100 && BR.data.get('a28').y===100", "equals": true },
+    { "action": "eval", "script": "window.__s0=BR.data.worldOf(BR.data.get('secA'))" },
+    { "action": "dragSelector", "selector": ".node[data-node-id=a28]", "toWorld": { "x": 700, "y": 620 } },
+    { "action": "assertEval", "name": "拖出分区后解除 parent_id 且坐标转绝对", "script": "(()=>{const n=BR.data.get('a28'),w=BR.data.worldOf(n);return n.parent_id===undefined && Math.hypot(w.x+w.width/2-700,w.y+w.height/2-620)<4;})()", "equals": true },
+    { "action": "screenshot", "name": "detached" },
+    { "action": "eval", "script": "window.__w0=BR.data.worldOf(BR.data.get('a28'))" },
+    { "action": "dragSelector", "fromWorld": { "x": 230, "y": 165 }, "dx": 120, "dy": 90 },
+    { "action": "assertEval", "name": "拖动分区时已脱离元素不跟随", "script": "(()=>{const w=BR.data.worldOf(BR.data.get('a28')),s=BR.data.worldOf(BR.data.get('secA'));return Math.hypot(w.x-window.__w0.x,w.y-window.__w0.y)<1 && Math.abs(s.x-window.__s0.x)>50;})()", "equals": true },
+    { "action": "assertEval", "name": "已脱离元素仍保留绝对坐标", "script": "(()=>{const n=BR.data.get('a28'),w=BR.data.worldOf(n);return n.parent_id===undefined && n.x===Math.round(w.x) && n.y===Math.round(w.y);})()", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=a28]", "toWorld": { "x": 500, "y": 360 } },
+    { "action": "assertEval", "name": "拖回分区 A 恢复归属无跳变", "script": "(()=>{const n=BR.data.get('a28'),w=BR.data.worldOf(n);return n.parent_id==='secA' && Math.hypot(w.x+w.width/2-500,w.y+w.height/2-360)<4;})()", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=a28]", "toWorld": { "x": 1000, "y": 360 } },
+    { "action": "assertEval", "name": "拖入分区 B 改归属且无跳变", "script": "(()=>{const n=BR.data.get('a28'),w=BR.data.worldOf(n);return n.parent_id==='secB' && Math.hypot(w.x+w.width/2-1000,w.y+w.height/2-360)<4;})()", "equals": true },
+    { "action": "screenshot", "name": "reparented" }
+  ],
+  "expected": ["拖出分区后 parent_id 解除、世界坐标保持落点", "拖动分区时已脱离元素不再跟随", "拖回分区 A 恢复 parent_id", "拖入分区 B 改归属且世界坐标不跳变"],
+  "passCriteria": "parent_id 解除/恢复/改归属正确；拖分区时脱离元素世界位移<1；重归属后中心与落点误差<4px",
+  "evidence": ["evidence/S28/"]
+}

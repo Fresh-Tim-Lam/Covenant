@@ -197,6 +197,34 @@
     if (!board) return null;
     return board.nodes.filter((n) => n.type === "section" && n.id !== excludeId && x >= worldOf(n).x && x <= worldOf(n).x + n.width && y >= worldOf(n).y && y <= worldOf(n).y + n.height).sort((a, b) => a.width * a.height - b.width * b.height)[0] || null;
   }
+  function overlapInfo(w, sw) {
+    const x1 = Math.max(w.x, sw.x), y1 = Math.max(w.y, sw.y), x2 = Math.min(w.x + w.width, sw.x + sw.width), y2 = Math.min(w.y + w.height, sw.y + sw.height);
+    const area = Math.max(0, x2 - x1) * Math.max(0, y2 - y1);
+    const cx = w.x + w.width / 2, cy = w.y + w.height / 2;
+    return { area, center: cx >= sw.x && cx <= sw.x + sw.width && cy >= sw.y && cy <= sw.y + sw.height };
+  }
+  function settleContainer(id) {
+    const n = get(id);
+    if (!n || n.type === "section" || n.type === "connector" || n.type === "paint") return null;
+    const w = worldOf(n), area = Math.max(1, w.width * w.height);
+    const parent = n.parent_id ? get(n.parent_id) : null;
+    let best = null;
+    board.nodes.filter((s) => s.type === "section" && s.id !== n.id).forEach((s) => {
+      const sw = worldOf(s), hit = overlapInfo(w, sw);
+      if (!hit.area) return;
+      if (!best || hit.area > best.area || (hit.center && !best.center)) best = { sec: s, sw, area: hit.area, center: hit.center };
+    });
+    const keep = parent && parent.type === "section" ? Object.assign({ sec: parent, sw: worldOf(parent) }, overlapInfo(w, worldOf(parent))) : null;
+    const attach = best && (best.center || best.area >= area * 0.5);
+    if (attach && (!keep || best.area > keep.area + 1)) {
+      n.parent_id = best.sec.id; n.x = Math.round(w.x - best.sw.x); n.y = Math.round(w.y - best.sw.y);
+    } else if (keep && (keep.center || keep.area >= area * 0.5)) {
+      n.x = Math.round(w.x - keep.sw.x); n.y = Math.round(w.y - keep.sw.y);
+    } else if (n.parent_id) {
+      delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y);
+    }
+    return n;
+  }
   function add(node) { board.nodes.push(node); emit(); return node; }
   function update(id, patch) {
     const n = get(id); if (!n) return null;
@@ -241,7 +269,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();
