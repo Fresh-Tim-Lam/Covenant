@@ -1,52 +1,51 @@
-# 独立评审报告：飞书画板参照实现（第十批复验：拖出分区脱离/分区创建无预览框）
+# 独立评审报告：飞书画板参照实现（第十一批复验：重叠分区按面积归属）
 
 > 评审人：scenario-tester｜依据 `docs/audits/interaction/scenario-testing-standard.md`
-> 历史：初评 FAIL → … → 八批 PASS(24/24) → 九批 PASS(27/27) → **本批 PASS(29/29)**。
+> 历史：初评 FAIL → … → 九批 PASS(27/27) → 十批 PASS(29/29) → **本批 PASS(30/30)**。
 > 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手，无并发写。
 
-## 一、结论：**PASS**（两项要求用真实事件验证通过，S1–S28 无回归，无阻塞缺陷）
+## 一、结论：**PASS**（面积归属规则用自写公式独立重算并全部吻合，S1–S29 无回归）
 
-- 独立取证（两次）：`board-reference/evidence/review/retake10-2026-12-10/report.json`、`retake10-2026-12-10-b/report.json`（各含 `S1..S29/`）。
-- 两次均 **29/29 passed / 435 步**，`pageErrors=0`，无 `-failure.png`。S1–S28 全过（重点 S9 容器、S15 分区状态机）。
+- 独立取证（两次）：`board-reference/evidence/review/retake11-2026-12-10/report.json`、`retake11-2026-12-10-b/report.json`（各含 `S1..S30/`）。
+- 两次均 **30/30 passed / 455 步**，`pageErrors=0`，无 `-failure.png`。S1–S29 全过（重点 S9 容器、S28 脱离）。
 
-## 二、两项真实事件验证（探针 `probe-batch9.mjs`，结果 `probe-batch9-result.json`）
+## 二、面积归属独立重算（探针 `probe-batch10.mjs`，结果 `probe-batch10-result.json`）
 
-### A. S28 拖出分区脱离 / 改归属（用数据状态 + 世界坐标 + 落点前后采样）
-| 步骤 | 实测 | 结论 |
-|---|---|---|
-| 初始 | a28 `parent=secA`，相对 (100,100)，世界 (300,250) | — |
-| 拖出到世界 (700,620) | `parent` 解除（undefined），`x/y` 变绝对 (630,575)，世界中心恰为 (700,620)，鼠标松开前后世界位移 **0px** | 脱离 + 无跳变 |
-| 拖分区 A（+120/+90） | secA.x 200→338（移动 138px），a28 世界仍 (630,575) 位移 **0px**，仍无 parent | 已脱离元素不跟随 |
-| 拖回 A 到 (500,360) | `parent=secA`，相对 (92,62)，世界中心 (500,360)，跳变 **0px** | 恢复归属 + 无跳变 |
-| 拖入 B 到 (1000,360) | `parent=secB`，相对 (130,165)，世界中心 (1000,360)，跳变 **0px** | 改归属 + 世界坐标不变 |
+探针**不调用** `settleContainer` / `overlapInfo` / 任何实现自带的面积计算；用落点中心与元素尺寸自算 bbox，再自写矩形交集面积公式与归属规则（交集/元素面积；≥0.995 视为全包含；否则与最大值差 <0.05 者进入候选；按 z_index 大、再按放入顺序取）。构造两个重叠分区 A(100,150,300×300,z=1)、B(250,150,300×300,z=2)，真实鼠标拖放元素：
 
-### B. S29 分区创建首点无矩形预览
-- armed：state=armed、光标 crosshair。
-- 第一次点击：state=firstCorner，**`#cvn-section-preview rect` 与 `#cvn-temp rect` 数量 = 0**，`.section-corner` 角点 = 1，光标仍 crosshair，分区数 0。
-- 鼠标移动到对角：矩形预览仍 0、角点仍 1。
-- 第二次点击：state=done、分区数 1、角点清空。
-- Esc 与右键取消：均回 idle、分区数仍 1（未新增）、角点清空、右键无上下文菜单。
+| 构造 | 我独立算的占比 | 预期归属 | 实际归属 | 落点误差 | 重归属跳变 |
+|---|---|---|---|---|---|
+| A 1.0 / B 0.5833 | A 100% / B 58% | secA | secA | 0px | 0px |
+| A 0.6667 / B 0.6222 | 差 4.45% <5% | secB（z 高） | secB | 0px | 0px |
+| 仅 B 相交（B 1.0） | B 100% | secB | secB | 0px | 0px |
+| 无相交 | 无候选 | 解除(parent=null) | null，且 x/y=round(world) 绝对坐标 | 0px | 0px |
+| A 1.0 / B 1.0（元素落在重叠区） | 两者全覆盖 | secB（full 集合按 z） | secB | 0px | 0px |
+| A 0.65 独占（非全覆盖） | A 65% | secA | secA | 0px | 0px |
+
+6/6 与独立计算一致，落点误差与归属切换跳变均为 0px（阈值 <4px）。
+
+**联动**：归属 secA 后拖 A（位移 +111/+67）元素等量跟随（+111/+67）；拖非归属 B（-78/-44）元素位移 0。
 
 ## 三、剧本与回归核对
 
-- S28（脱离/不跟随/拖回/拖入 B）与 S29（无矩形预览/角点/两种取消）actor/goal/steps/expected/passCriteria 齐全，断言基于状态与 DOM，目标与步骤一致。
-- S1–S28 两轮全过；重点 S9（分区真容器拖动跟随、删除级联）与 S15（两点式分区状态机）未回归。
+- S30 的 actor/goal/steps/expected/passCriteria 齐全，覆盖全包含、差<5% tie-break、仅与 B 相交、拖动联动；其剧本中用了实现自带的占比描述，我已在第二节独立重算复核。
+- S1–S29 两轮全过；重点 S9（分区真容器）与 S28（拖出脱离/改归属）未回归。
 
 ## 四、剩余提示（非阻塞）
 
-1. 当前 settle 规则为"中心在父内或覆盖 ≥50% 保留"，边界附近（恰好在分区边缘）的归属判定仅由剧本覆盖，未做穷举；极窄分区未测。
-2. 分区首点只显示角点（无矩形预览）是视觉取舍，仍需用户 L6 确认是否符合飞书手感。
-3. OPEN-QUESTIONS 六问未裁决影响下一批；本批 PASS 不替代用户点检。
+1. 边界附近（占比恰好 0.995 或差恰好 0.05）未做穷举；极窄/零面积元素未测。
+2. 多个（>2）分区相互重叠且三者占比相近的组合未覆盖；本批只验证两分区。
+3. OPEN-QUESTIONS 六问未裁决影响下一批；本批 PASS 不替代用户 L6 点检。
 
 ## 五、复现命令与证据路径
 
 ```
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake10-2026-12-10
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake10-2026-12-10-b
-node board-reference/evidence/review/probe-batch9.mjs
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake11-2026-12-10
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake11-2026-12-10-b
+node board-reference/evidence/review/probe-batch10.mjs
 ```
 
-- 探针输出：`board-reference/evidence/review/probe-batch9-result.json`
-- 新剧本：`board-reference/scenarios/28-container-detach.json`、`29-section-no-preview.json`
+- 探针输出：`board-reference/evidence/review/probe-batch10-result.json`
+- 新剧本：`board-reference/scenarios/30-overlap-sections.json`
 
 **放行建议：可以放行本批**（无阻塞缺陷）。

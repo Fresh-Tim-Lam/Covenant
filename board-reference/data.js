@@ -207,22 +207,22 @@
     const n = get(id);
     if (!n || n.type === "section" || n.type === "connector" || n.type === "paint") return null;
     const w = worldOf(n), area = Math.max(1, w.width * w.height);
-    const parent = n.parent_id ? get(n.parent_id) : null;
-    let best = null;
-    board.nodes.filter((s) => s.type === "section" && s.id !== n.id).forEach((s) => {
+    const cands = [];
+    board.nodes.forEach((s, idx) => {
+      if (s.type !== "section" || s.id === n.id) return;
       const sw = worldOf(s), hit = overlapInfo(w, sw);
-      if (!hit.area) return;
-      if (!best || hit.area > best.area || (hit.center && !best.center)) best = { sec: s, sw, area: hit.area, center: hit.center };
+      if (hit.area > 0) cands.push({ sec: s, sw, ratio: hit.area / area, z: Number(s.z_index) || 0, idx });
     });
-    const keep = parent && parent.type === "section" ? Object.assign({ sec: parent, sw: worldOf(parent) }, overlapInfo(w, worldOf(parent))) : null;
-    const attach = best && (best.center || best.area >= area * 0.5);
-    if (attach && (!keep || best.area > keep.area + 1)) {
-      n.parent_id = best.sec.id; n.x = Math.round(w.x - best.sw.x); n.y = Math.round(w.y - best.sw.y);
-    } else if (keep && (keep.center || keep.area >= area * 0.5)) {
-      n.x = Math.round(w.x - keep.sw.x); n.y = Math.round(w.y - keep.sw.y);
-    } else if (n.parent_id) {
-      delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y);
+    if (!cands.length) {
+      if (n.parent_id) { delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y); }
+      return n;
     }
+    const max = Math.max(...cands.map((c) => c.ratio));
+    const full = cands.filter((c) => c.ratio >= 0.995);
+    const top = full.length ? full : cands.filter((c) => max - c.ratio < 0.05);
+    const chosen = top.sort((a, b) => b.z - a.z || b.idx - a.idx)[0];
+    n.parent_id = chosen.sec.id;
+    n.x = Math.round(w.x - chosen.sw.x); n.y = Math.round(w.y - chosen.sw.y);
     return n;
   }
   function add(node) { board.nodes.push(node); emit(); return node; }
