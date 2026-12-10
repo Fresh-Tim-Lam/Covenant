@@ -31,9 +31,9 @@
     const p = at || (inside ? { x: w.x + w.width + 80, y: w.y + w.height / 2 } : last) || { x: w.x + w.width + 80, y: w.y + w.height / 2 };
     const a = BR.anchor.nearest(w, p);
     pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), startSide: a.side, target: null };
-    const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, p, SHAPE, a.side, null) : 0;
+    const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, p, SHAPE, a.side, null, [n.id]) : 0;
     pending.offset = off;
-    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null, a.side, null, off);
+    BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null, a.side, null, off, BR.data.board, [n.id]);
     return true;
   }
   function startSelected() {
@@ -43,7 +43,7 @@
   function clickNode(node, p) {
     if (!valid(node)) return true;
     if (!pending) { start(node.id, p); return true; }
-    if (node.id === pending.id) { cancel(); return true; }
+    if (node.id === pending.id) { complete(node, p); return true; }
     complete(node, p); return true;
   }
   function clickBlank() { if (pending) cancel(); return true; }
@@ -69,9 +69,10 @@
     const w = world(pending.id), a = BR.anchor.nearest(w, end);
     pending.start = BR.anchor.point(w, a.side, a.position); pending.startSide = a.side;
     pending.target = target; pending.end = end; pending.snap = snap;
-    const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, end, SHAPE, a.side, snap ? snap.side : null) : 0;
+    const ignore = [pending.id, snap ? snap.node.id : null].filter(Boolean);
+    const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, end, SHAPE, a.side, snap ? snap.side : null, ignore) : 0;
     pending.offset = off;
-    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap, a.side, snap ? snap.side : null, off);
+    BR.preview.connector(stage, pending.start, end, SHAPE, scale(), snap, a.side, snap ? snap.side : null, off, BR.data.board, ignore);
     return true;
   }
   function complete(target, p) {
@@ -79,6 +80,7 @@
     if (!source || !to) return;
     const tw = BR.data.worldOf(to), ta = pending.snap && pending.snap.node.id === to.id ? pending.snap : snapFor(to, p);
     const sw = BR.data.worldOf(source), sa = BR.anchor.nearest(sw, ta.point);
+    if (startId === to.id && sa.side === ta.side && Math.abs(sa.position - ta.position) < 0.16) { ta.side = { top: "bottom", bottom: "top", left: "right", right: "left" }[sa.side]; ta.position = 0.5; }
     const startRec = { attached_object: { id: startId, snap_to: sa.side, position: sa.position } };
     const endRec = { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
     pending = null; BR.preview.clear(stage);

@@ -1,0 +1,22 @@
+{
+  "id": "S27",
+  "name": "置顶/置底层级图标语义",
+  "actor": "用工具栏调整层级的用户",
+  "goal": "front/back 使用层叠方块+上/下箭头图标，title/aria-label 明确置顶/置底，右键菜单文字保持一致",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertVisible", "selector": "#node-toolbar [data-action=front]" },
+    { "action": "assertEval", "name": "front 图标为层叠+上箭头且 title/aria 正确", "script": "(()=>{const b=document.querySelector('#node-toolbar [data-action=front]');return b.title==='置顶' && b.getAttribute('aria-label')==='置顶' && b.querySelectorAll('svg path').length>=3;})()", "equals": true },
+    { "action": "assertEval", "name": "back 图标为层叠+下箭头且 title/aria 正确", "script": "(()=>{const b=document.querySelector('#node-toolbar [data-action=back]');return b.title==='置底' && b.getAttribute('aria-label')==='置底' && b.querySelectorAll('svg path').length>=3;})()", "equals": true },
+    { "action": "rightClick", "x": 456, "y": 268 },
+    { "action": "assertEval", "name": "右键菜单保留置顶/置底文字", "script": "(()=>{const t=[...document.querySelectorAll('#cvn-context button')].map(b=>b.textContent.trim());return t.includes('置顶')&&t.includes('置底');})()", "equals": true },
+    { "action": "screenshot", "name": "layer-icons" },
+    { "action": "key", "key": "Escape" }
+  ],
+  "expected": ["front 按钮 title/aria-label=置顶，SVG 含层叠方块+上箭头", "back 按钮 title/aria-label=置底，SVG 含层叠方块+下箭头", "右键菜单仍显示置顶/置底"],
+  "passCriteria": "title/aria 精确；front/back path 数≥3；右键菜单文字存在",
+  "evidence": ["evidence/S27/"]
+}

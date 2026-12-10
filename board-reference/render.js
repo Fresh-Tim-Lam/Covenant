@@ -178,7 +178,7 @@
     const sideS = c.start && c.start.attached_object ? c.start.attached_object.snap_to : null;
     const sideE = c.end && c.end.attached_object ? c.end.attached_object.snap_to : null;
     const offset = BR.route ? BR.route.offsetFor(n, board) : 0;
-    const r = BR.route ? BR.route.path(s, e, shape, c.turning_point, sideS, sideE, 20, offset) : { d: `M${s.x},${s.y} L${e.x},${e.y}`, points: [s, e] };
+    const r = BR.route ? BR.route.build(n, board, offset) : { d: `M${s.x},${s.y} L${e.x},${e.y}`, points: [s, e] };
     return { d: r.d, s, e, points: r.points, mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }, offset };
   }
   function connectorSvg(n, sel) {
