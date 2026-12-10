@@ -49,17 +49,17 @@
   function clickBlank() { if (pending) cancel(); return true; }
   function nearestFreeSnap(excludeId, p) {
     let best = null;
-    const put = (x, y, kind) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= 10 && (!best || d < best.d)) best = { x, y, d, kind }; };
+    const put = (x, y, kind, id) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= 10 && (!best || d < best.d)) best = { x, y, d, kind, id }; };
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
-      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) put(rec.position.x, rec.position.y, "endpoint"); });
+      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) put(rec.position.x, rec.position.y, "endpoint", n.id); });
     });
-    if (best && best.kind === "endpoint" && best.d <= 4) return best;
+    if (best && best.kind === "endpoint") return best;
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId).forEach((n) => {
       const g = BR.render.connectorGeometry(n, BR.data.board);
       for (let i = 1; i < g.points.length; i++) {
         const a = g.points[i - 1], b = g.points[i];
-        if (Math.abs(a.y - b.y) < 0.75) { const x = Math.max(Math.min(a.x, b.x), Math.min(Math.max(a.x, b.x), p.x)); put(x, a.y, "segment"); }
-        else if (Math.abs(a.x - b.x) < 0.75) { const y = Math.max(Math.min(a.y, b.y), Math.min(Math.max(a.y, b.y), p.y)); put(a.x, y, "segment"); }
+        if (Math.abs(a.y - b.y) < 0.75) { const x = Math.max(Math.min(a.x, b.x), Math.min(Math.max(a.x, b.x), p.x)); put(x, a.y, "segment", n.id); }
+        else if (Math.abs(a.x - b.x) < 0.75) { const y = Math.max(Math.min(a.y, b.y), Math.min(Math.max(a.y, b.y), p.y)); put(a.x, y, "segment", n.id); }
       }
     });
     return best;
@@ -83,10 +83,16 @@
         c.connector[endDrag.end] = { attached_object: { id: target.id, snap_to: s.side, position: s.position } };
         BR.preview.snap(stage, s, scale());
       } else {
-        const old = c.connector[endDrag.end] && c.connector[endDrag.end].position;
         const snap = nearestFreeSnap(c.id, p);
         const q = snap ? { x: Math.round(snap.x), y: Math.round(snap.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
         c.connector[endDrag.end] = { position: q };
+        if (snap && snap.kind === "segment" && snap.id) {
+          const host = BR.data.get(snap.id);
+          if (host && host.connector) {
+            const turns = Array.isArray(host.connector.turning_point) ? host.connector.turning_point : [];
+            if (!turns.some((t) => Math.hypot(t.x - q.x, t.y - q.y) < 1.5)) host.connector.turning_point = turns.concat([{ x: q.x, y: q.y }]);
+          }
+        }
         BR.preview.clear(stage);
       }
       BR.render.draw(); return true;

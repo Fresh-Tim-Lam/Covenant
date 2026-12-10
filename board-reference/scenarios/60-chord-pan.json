@@ -1,0 +1,24 @@
+{
+  "id": "S60",
+  "name": "左右键同时按下拖动画布；单独右键仍弹菜单",
+  "actor": "习惯双键平移的设计师",
+  "goal": "左右键同时拖动平移；单独右键点击弹菜单；单独左键仍选择/框选",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const n={id:'A',type:'composite_shape',composite_shape:{type:'round_rect'},x:200,y:150,width:120,height:100,z_index:1,text:{text:'A'},style:{}};BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s60',title:'S60 双键平移'},nodes:[n]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__v0={tx:BR.canvas.view.state.tx,ty:BR.canvas.view.state.ty};})()" },
+    { "action": "chordDrag", "fromWorld": { "x": 700, "y": 400 }, "toWorld": { "x": 780, "y": 460 } },
+    { "action": "assertEval", "name": "左右键同时拖动平移画布", "script": "Math.abs(BR.canvas.view.state.tx-window.__v0.tx-80)<2&&Math.abs(BR.canvas.view.state.ty-window.__v0.ty-60)<2", "equals": true },
+    { "action": "rightClick", "selector": ".node[data-node-id=A]" },
+    { "action": "assertVisible", "selector": "#cvn-context" },
+    { "action": "assertEval", "name": "单独右键仍弹菜单且不平移", "script": "!!document.querySelector('#cvn-context')&&Math.abs(BR.canvas.view.state.tx-window.__v0.tx-80)<2&&Math.abs(BR.canvas.view.state.ty-window.__v0.ty-60)<2", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "mouseClickWorld", "world": { "x": 250, "y": 200 } },
+    { "action": "assertEval", "name": "单独左键仍选中元素", "script": "BR.state.selection.has('A')", "equals": true },
+    { "action": "screenshot", "name": "chord-pan" }
+  ],
+  "expected": ["双键拖拽平移 +80/+60", "单独右键菜单弹出", "单独左键选中"],
+  "passCriteria": "tx/ty 变化；菜单存在；selection A",
+  "evidence": ["evidence/S60/"]
+}

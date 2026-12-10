@@ -84,6 +84,12 @@ async function runAction(page, step, shot) {
       if (step.assertAtEnd) { const ok = await page.evaluate(step.assertAtEnd); if (!ok) throw new Error(step.endMessage || "拖拽结束前断言失败"); }
       await page.mouse.up(); break;
     }
+    case "chordDrag": {
+      const a = step.fromWorld ? await worldToClient(page, step.fromWorld) : await screenPoint(page, step.from[0], step.from[1]);
+      const b = step.toWorld ? await worldToClient(page, step.toWorld) : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
+      await page.mouse.move(a.x, a.y); await page.mouse.down({ button: "right" }); await page.mouse.down({ button: "left" });
+      await page.mouse.move(b.x, b.y, { steps: 10 }); await page.mouse.up({ button: "left" }); await page.mouse.up({ button: "right" }); break;
+    }
     case "dragSelector": {
       const a = step.fromWorld ? await worldToClient(page, step.fromWorld) : await centerOf(page, step.selector);
       const b = step.toSelector ? await centerOf(page, step.toSelector) : await worldToClient(page, step.toWorld || { x: 0, y: 0 });

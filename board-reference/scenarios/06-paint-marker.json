@@ -8,7 +8,8 @@
   "steps": [
     { "action": "goto", "desc": "打开画板" },
     { "action": "click", "selector": ".type-row[data-paint=marker]" },
-    { "action": "mouseDrag", "from": [700, 500], "to": [900, 580] },
+    { "action": "mouseClick", "x": 700, "y": 500 },
+    { "action": "mouseClick", "x": 900, "y": 580 },
     { "action": "assertEval", "name": "新增马克笔节点", "script": "(()=>{const ps=BR.data.board.nodes.filter(n=>n.type==='paint');const p=ps[ps.length-1];return ps.length===2&&p.paint.type==='marker'&&p.paint.lines.length>=2;})()", "equals": true },
     { "action": "screenshot", "name": "marker-paint" }
   ],

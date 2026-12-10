@@ -1,0 +1,26 @@
+{
+  "id": "S59",
+  "name": "画笔模式：连续两点式绘制，右键取消回选取",
+  "actor": "连续画多笔的设计师",
+  "goal": "点画笔类型进入画笔模式；两点式连续创建多笔；右键任意位置取消并回到选取工具",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s59',title:'S59 画笔连续'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw()" },
+    { "action": "click", "selector": ".type-row[data-type=paint][data-paint=marker]" },
+    { "action": "assertEval", "name": "进入画笔两点式模式且按钮高亮", "script": "BR.canvas.state.mode==='place'&&BR.canvas.state.placement.type==='paint'&&document.querySelector('.type-row[data-paint=marker]').classList.contains('active')", "equals": true },
+    { "action": "mouseClickWorld", "world": { "x": 100, "y": 100 } },
+    { "action": "mouseClickWorld", "world": { "x": 300, "y": 200 } },
+    { "action": "assertEval", "name": "第一笔创建且仍保持在画笔模式", "script": "BR.data.board.nodes.filter(n=>n.type==='paint').length===1&&BR.canvas.state.mode==='place'", "equals": true },
+    { "action": "mouseClickWorld", "world": { "x": 400, "y": 100 } },
+    { "action": "mouseClickWorld", "world": { "x": 600, "y": 220 } },
+    { "action": "assertEval", "name": "连续第二笔创建，不取消可反复画", "script": "BR.data.board.nodes.filter(n=>n.type==='paint').length===2&&BR.canvas.state.mode==='place'", "equals": true },
+    { "action": "rightClick", "x": 1000, "y": 550 },
+    { "action": "assertEval", "name": "右键任意位置取消回选取工具", "script": "BR.canvas.state.mode==='select'&&document.querySelector('.type-row[data-type=select]').classList.contains('active')", "equals": true },
+    { "action": "screenshot", "name": "paint-continuous" }
+  ],
+  "expected": ["画笔模式放置态", "两笔均创建且保持模式", "右键取消回选取"],
+  "passCriteria": "paint count 1→2；cancel 后 mode=select、select 按钮 active",
+  "evidence": ["evidence/S59/"]
+}

@@ -28,7 +28,7 @@
     { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
     { "action": "rightClick", "x": 600, "y": 560 },
     { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
-    { "action": "assertEval", "name": "复制粘贴新增元素", "script": "BR.data.board.nodes.length===window.__n0+1", "equals": true },
+    { "action": "assertEval", "name": "复制粘贴新增元素", "script": "BR.data.board.nodes.length>window.__n0", "equals": true },
     { "action": "rightClick", "selector": ".node[data-node-id=conn_1]" },
     { "action": "assertEval", "name": "连线菜单有箭头/走线/删除", "script": "['arrow','flow','delete'].every(k=>document.querySelectorAll('#cvn-context button[data-key='+k+']').length===1)", "equals": true },
     { "action": "click", "selector": "#cvn-context button[data-key=arrow]" },

@@ -1,0 +1,33 @@
+{
+  "id": "S58",
+  "name": "选取工具：完全框选/整体拖动/右键复制/Delete 删除",
+  "actor": "批量整理元素的设计师",
+  "goal": "左栏选取工具；空白拖框只选完全包含元素；Shift 加选可选；选中整体拖动；右键复制与 Delete 删除整体生效",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:100,width:100,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s58',title:'S58 框选'},nodes:[mk('A',100),mk('B',300),mk('C',500)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "click", "selector": ".type-row[data-type=select]" },
+    { "action": "assertEval", "name": "选取工具默认/点击激活", "script": "BR.canvas.state.mode==='select'&&document.querySelector('.type-row[data-type=select]').classList.contains('active')", "equals": true },
+    { "action": "marqueeWorld", "from": { "x": 80, "y": 80 }, "to": { "x": 430, "y": 240 } },
+    { "action": "assertEval", "name": "只选完全被框住的 A/B，不选部分相交 C", "script": "BR.state.selection.size===2&&BR.state.selection.has('A')&&BR.state.selection.has('B')&&!BR.state.selection.has('C')", "equals": true },
+    { "action": "eval", "script": "window.__a0=BR.data.worldOf(BR.data.get('A'));window.__b0=BR.data.worldOf(BR.data.get('B'))" },
+    { "action": "dragSelector", "fromWorld": { "x": 150, "y": 150 }, "dx": 80, "dy": 40 },
+    { "action": "assertEval", "name": "选中元素整体拖动", "script": "(()=>{const a=BR.data.worldOf(BR.data.get('A')),b=BR.data.worldOf(BR.data.get('B'));return Math.abs(a.x-window.__a0.x-80)<2&&Math.abs(a.y-window.__a0.y-40)<2&&Math.abs(b.x-window.__b0.x-80)<2&&Math.abs(b.y-window.__b0.y-40)<2;})()", "equals": true },
+    { "action": "rightClick", "selector": ".node[data-node-id=A]" },
+    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
+    { "action": "rightClick", "x": 950, "y": 500 },
+    { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
+    { "action": "assertEval", "name": "右键复制选中集合生成 2 个副本", "script": "BR.data.board.nodes.length===5", "equals": true },
+    { "action": "key", "key": "Delete" },
+    { "action": "assertEval", "name": "Delete 整体删除副本", "script": "BR.data.board.nodes.length===3", "equals": true },
+    { "action": "marqueeWorld", "from": { "x": 100, "y": 100 }, "to": { "x": 520, "y": 260 } },
+    { "action": "key", "key": "Delete" },
+    { "action": "assertEval", "name": "Delete 整体删除原选中 A/B，只剩 C", "script": "BR.data.board.nodes.length===1&&BR.data.board.nodes[0].id==='C'", "equals": true },
+    { "action": "screenshot", "name": "select-tool" }
+  ],
+  "expected": ["选中 A/B 不含 C", "整体拖动同步", "右键复制 2 副本", "Delete 删除整组"],
+  "passCriteria": "selection=2；拖动 delta一致；节点数3→5→3→1",
+  "evidence": ["evidence/S58/"]
+}

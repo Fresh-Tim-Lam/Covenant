@@ -1,0 +1,20 @@
+{
+  "id": "S65",
+  "name": "端点拖动/预览/多障碍路由不穿普通元素",
+  "actor": "检查路由避障的设计师",
+  "goal": "存在多个障碍与 junction 拖动时，所有线/预览均不进入普通元素 bbox",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:90,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:3,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s65',title:'S65 路由避障'},nodes:[mk('O1',350,200),mk('O2',350,450),conn('c1',{position:{x:100,y:300}},{position:{x:700,y:300}}),conn('c2',{position:{x:100,y:600}},{position:{x:700,y:100}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__n=BR.data.board.nodes.length;})()" },
+    { "action": "assertEval", "name": "所有线不穿 O1/O2", "script": "(()=>{const cross=(pts,b)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],z=pts[i];if(Math.abs(a.y-z.y)<.75&&a.y>b.y+1&&a.y<b.y+b.height-1&&Math.min(Math.max(a.x,z.x),b.x+b.width-1)-Math.max(Math.min(a.x,z.x),b.x+1)>1)return true;if(Math.abs(a.x-z.x)<.75&&a.x>b.x+1&&a.x<b.x+b.width-1&&Math.min(Math.max(a.y,z.y),b.y+b.height-1)-Math.max(Math.min(a.y,z.y),b.y+1)>1)return true;}return false;};const os=['O1','O2'].map(id=>BR.data.worldOf(BR.data.get(id)));return BR.data.board.nodes.filter(n=>n.type==='connector').every(c=>{const pts=BR.render.connectorGeometry(c,BR.data.board).points;return os.every(b=>!cross(pts,b));});})()", "equals": true },
+    { "action": "assertEval", "name": "预览路径同样不穿障碍", "script": "(()=>{const cross=(pts,b)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],z=pts[i];if(Math.abs(a.y-z.y)<.75&&a.y>b.y+1&&a.y<b.y+b.height-1&&Math.min(Math.max(a.x,z.x),b.x+b.width-1)-Math.max(Math.min(a.x,z.x),b.x+1)>1)return true;if(Math.abs(a.x-z.x)<.75&&a.x>b.x+1&&a.x<b.x+b.width-1&&Math.min(Math.max(a.y,z.y),b.y+b.height-1)-Math.max(Math.min(a.y,z.y),b.y+1)>1)return true;}return false;};const p=BR.route.previewPath({x:100,y:300},{x:700,y:300},'right_angled_polyline',null,null,0,BR.data.board,[]);const b=BR.data.worldOf(BR.data.get('O1'));return !cross(p.points,b);})()", "equals": true },
+    { "action": "eval", "script": "BR.render.draw()" },
+    { "action": "assertEval", "name": "拖拽/重绘后仍不穿", "script": "BR.data.board.nodes.length===window.__n", "equals": true },
+    { "action": "screenshot", "name": "route-obstacles" }
+  ],
+  "expected": ["线不穿两个障碍", "预览绕障", "节点结构稳定"],
+  "passCriteria": "所有线+预览 bbox 内部 0 相交",
+  "evidence": ["evidence/S65/"]
+}

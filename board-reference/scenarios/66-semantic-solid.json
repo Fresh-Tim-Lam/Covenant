@@ -1,0 +1,19 @@
+{
+  "id": "S66",
+  "name": "实心判定只认语义顶点：自动折点/端点/手动拐点",
+  "actor": "检查交点语义的设计师",
+  "goal": "自动正交/避障折点上的交点为空；端点/手动 turning_point 上的交点为实心",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e,t)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:t||[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s66',title:'S66 实心语义'},nodes:[conn('c1',{position:{x:100,y:200}},{position:{x:700,y:200}}),conn('c2',{position:{x:400,y:100}},{position:{x:400,y:500}}),conn('c3',{position:{x:100,y:300}},{position:{x:400,y:300}}),conn('c4',{position:{x:300,y:400}},{position:{x:700,y:400}},[{x:500,y:400}]),conn('c5',{position:{x:500,y:100}},{position:{x:500,y:500}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "assertEval", "name": "自动折点交点为空", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='empty'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-200)<1)", "equals": true },
+    { "action": "assertEval", "name": "端点 T 型交点为实心", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-300)<1)", "equals": true },
+    { "action": "assertEval", "name": "手动 turning_point 交点为实心", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-500)<1&&Math.abs(Number(m.dataset.y)-400)<1)", "equals": true },
+    { "action": "screenshot", "name": "semantic-solid" }
+  ],
+  "expected": ["400,200 空", "400,300 实", "500,400 实"],
+  "passCriteria": "自动折点 empty；端点/手动拐点 solid",
+  "evidence": ["evidence/S66/"]
+}

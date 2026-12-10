@@ -1,0 +1,23 @@
+{
+  "id": "S61",
+  "name": "工具栏连线按钮一致：立即 pending + 预览 + 点目标完成",
+  "actor": "用工具栏给已连过线的元素再连线",
+  "goal": "点工具栏连线条目立即从当前元素 pending（即使已有连线），移动有预览，点目标完成新线",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s61',title:'S61 工具栏连线'},nodes:[mk('A',100),mk('B',500)]});const c=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();window.__c0=c;})()" },
+    { "action": "eval", "script": "BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "工具栏连线立即 pending（已有连线仍可）", "script": "BR.connectorTool.isPending()&&BR.canvas.state.mode==='connector'", "equals": true },
+    { "action": "mouseMoveWorld", "world": { "x": 350, "y": 260 } },
+    { "action": "assertEval", "name": "移动有连线预览", "script": "document.querySelectorAll('#stage .preview-line, #stage [data-preview], #stage path[stroke-dasharray]').length>0||!!document.querySelector('#stage .cvn-preview')", "equals": true },
+    { "action": "mouseClickWorld", "world": { "x": 560, "y": 250 } },
+    { "action": "assertEval", "name": "点目标完成新连线", "script": "BR.data.board.nodes.filter(n=>n.type==='connector').length===2&&BR.connectorTool.state()==='idle'", "equals": true },
+    { "action": "screenshot", "name": "toolbar-connect" }
+  ],
+  "expected": ["立即 pending", "移动有预览", "目标完成新线 count=2"],
+  "passCriteria": "isPending true；preview 存在；connector 2",
+  "evidence": ["evidence/S61/"]
+}

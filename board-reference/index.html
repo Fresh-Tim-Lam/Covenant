@@ -74,6 +74,22 @@
     </form>
   </dialog>
 
+  <dialog id="prop-dialog" class="dialog">
+    <h2>属性</h2>
+    <div class="prop-grid">
+      <label>文字<input id="prop-text" type="text"></label>
+      <label>填充色<input id="prop-fill" type="color"></label>
+      <label>描边色<input id="prop-stroke" type="color"></label>
+      <label>线宽<input id="prop-width" type="number" min="1" max="12" step="1"></label>
+      <label>线型<select id="prop-line"><option value="solid">实线</option><option value="dashed">虚线</option><option value="dotted">点线</option></select></label>
+      <label>X<input id="prop-x" type="number"></label>
+      <label>Y<input id="prop-y" type="number"></label>
+      <label>宽<input id="prop-w" type="number" min="24"></label>
+      <label>高<input id="prop-h" type="number" min="24"></label>
+    </div>
+    <div class="dialog-actions"><button type="button" id="prop-cancel">取消</button><button type="button" id="prop-ok" class="primary">确定</button></div>
+  </dialog>
+
   <dialog id="help-dialog" class="dialog help">
     <form method="dialog">
       <h2>快捷键 & 数据接口</h2>

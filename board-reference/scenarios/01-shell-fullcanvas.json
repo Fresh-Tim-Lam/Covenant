@@ -8,7 +8,7 @@
   "steps": [
     { "action": "goto", "desc": "打开 board-reference/index.html" },
     { "action": "assertEval", "name": "画布铺满工作区", "script": "(()=>{const r=document.querySelector('#stage').getBoundingClientRect();return r.width>900&&r.height>600&&r.left>=240&&r.top>=48;})()", "equals": true },
-    { "action": "assertCount", "selector": ".type-row", "equals": 13 },
+    { "action": "assertCount", "selector": ".type-row", "equals": 14 },
     { "action": "assertCount", "selector": ".element-item", "min": 10 },
     { "action": "assertEval", "name": "示例节点已渲染", "script": "BR.data.board.nodes.length>=10 && document.querySelectorAll('#stage [data-node-id]').length>=10", "equals": true },
     { "action": "screenshot", "name": "shell-fullcanvas" }

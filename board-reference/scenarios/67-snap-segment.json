@@ -1,0 +1,22 @@
+{
+  "id": "S67",
+  "name": "自由端点吸附到另一条线段",
+  "actor": "把线汇入另一条线中段的设计师",
+  "goal": "端点拖到线段 10px 内吸附到最近点并形成实心 T；拖出范围不吸附",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s67',title:'S67 吸附线段'},nodes:[conn('c1',{position:{x:100,y:300}},{position:{x:700,y:300}}),conn('c2',{position:{x:100,y:500}},{position:{x:400,y:450}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c2');BR.render.draw();})()" },
+    { "action": "dragSelector", "selector": ".conn-handle[data-end=end][data-owner=c2]", "toWorld": { "x": 400, "y": 306 } },
+    { "action": "assertEval", "name": "吸附到线段最近点 400,300", "script": "(()=>{const e=BR.data.get('c2').connector.end.position;return e.x===400&&e.y===300;})()", "equals": true },
+    { "action": "assertEval", "name": "形成实心 T 交点", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-300)<1)", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly('c2');BR.render.draw()" },
+    { "action": "dragSelector", "selector": ".conn-handle[data-end=end][data-owner=c2]", "toWorld": { "x": 400, "y": 600 } },
+    { "action": "assertEval", "name": "拖出吸附范围不吸附", "script": "(()=>{const e=BR.data.get('c2').connector.end.position;return e.x===400&&e.y===600;})()", "equals": true },
+    { "action": "screenshot", "name": "snap-segment" }
+  ],
+  "expected": ["404,306 吸附为400,300", "实心 T", "拖远不吸附"],
+  "passCriteria": "end 坐标 400,300；solid marker；拖远后 400,600",
+  "evidence": ["evidence/S67/"]
+}

@@ -112,7 +112,7 @@
     return {
       fill: s.fill_color || "#fff", fillOpacity: (s.fill_opacity == null ? 100 : s.fill_opacity) / 100,
       stroke: s.border_style === "none" ? "none" : (s.border_color || "#2563eb"),
-      strokeWidth: widths[s.border_width] || 1.5, dash: dashes[s.border_style] || "",
+      strokeWidth: Number(s.border_width) || widths[s.border_width] || 1.5, dash: dashes[s.border_style] || (s.border_style === "dashed" ? "8 5" : s.border_style === "dotted" ? "2 4" : ""),
       opacity: (s.border_opacity == null ? 100 : s.border_opacity) / 100,
     };
   }
@@ -179,7 +179,8 @@
     const sideE = c.end && c.end.attached_object ? c.end.attached_object.snap_to : null;
     const offset = BR.route ? BR.route.offsetFor(n, board) : 0;
     const r = BR.route ? BR.route.build(n, board, offset) : { d: `M${s.x},${s.y} L${e.x},${e.y}`, points: [s, e] };
-    return { d: r.d, s, e, points: r.points, mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }, offset };
+    const semantic = [s, e].concat((Array.isArray(c.turning_point) ? c.turning_point : []).map((t) => ({ x: Number(t.x) || 0, y: Number(t.y) || 0 })));
+    return { d: r.d, s, e, points: r.points, semantic, mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }, offset };
   }
   function connectorSvg(n, sel) {
     const g = connectorGeometry(n, BR.data.board || { nodes: [] });
@@ -188,10 +189,11 @@
     const marker = arrow !== "none" ? ` marker-end="url(#arrow-${arrow})"` : "";
     const markerStart = c.arrow_style_start ? ` marker-start="url(#arrow-${c.arrow_style_start})"` : "";
     const color = (n.style && n.style.border_color) || "#64748b";
-    const width = (n.style && n.style.border_width === "bold") ? 3 : 2;
+    const width = Number(n.style && n.style.border_width) || ((n.style && n.style.border_width === "bold") ? 3 : 2);
+    const dash = n.style && n.style.border_style === "dashed" ? ' stroke-dasharray="8 5"' : n.style && n.style.border_style === "dotted" ? ' stroke-dasharray="2 4"' : "";
     return `<g class="node connector${sel}" data-node-id="${esc(n.id)}" data-type="connector" tabindex="0" role="button" aria-label="连线">` +
       `<path d="${g.d}" fill="none" stroke="transparent" stroke-width="18"/>` +
-      `<path class="connector-line" d="${g.d}" fill="none" stroke="${esc(color)}" stroke-width="${width}"${marker}${markerStart} stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path class="connector-line" d="${g.d}" fill="none" stroke="${esc(color)}" stroke-width="${width}"${dash}${marker}${markerStart} stroke-linecap="round" stroke-linejoin="round"/>` +
       "</g>";
   }
 
@@ -268,7 +270,7 @@
     const marks = new Map();
     const geom = cs.map((c) => connectorGeometry(c, BR.data.board || { nodes: [] }));
     geom.forEach((g, ci) => {
-      const verts = g.points;
+      const verts = g.semantic || [g.s, g.e];
       for (let i = 1; i < g.points.length; i++) {
         const a = g.points[i - 1], b = g.points[i];
         const h = Math.abs(a.y - b.y) < 0.75, v = Math.abs(a.x - b.x) < 0.75;
@@ -284,13 +286,31 @@
             if (!(inSeg(a, b, x, "x") && inSeg(a, b, y, "y") && inSeg(c, d, x, "x") && inSeg(c, d, y, "y"))) continue;
             const key = `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
             const near = (pts) => pts.some((p) => Math.hypot(p.x - x, p.y - y) < 2);
-            const solid = near(verts) || near(g2.points);
+            const solid = near(verts) || near(g2.semantic || [g2.s, g2.e]);
             const prev = marks.get(key);
             if (!prev) marks.set(key, { x, y, solid });
             else if (solid) prev.solid = true;
           }
         }
       }
+    });
+    geom.forEach((g, ci) => {
+      [g.s, g.e].forEach((pt) => {
+        if (!pt) return;
+        geom.forEach((g2, cj) => {
+          if (ci === cj) return;
+          for (let i = 1; i < g2.points.length; i++) {
+            const a = g2.points[i - 1], b = g2.points[i];
+            const h = Math.abs(a.y - b.y) < 0.75, v = Math.abs(a.x - b.x) < 0.75;
+            if (!h && !v) continue;
+            const on = h ? (Math.abs(pt.y - a.y) < 1.5 && pt.x >= Math.min(a.x, b.x) - 0.6 && pt.x <= Math.max(a.x, b.x) + 0.6)
+              : (Math.abs(pt.x - a.x) < 1.5 && pt.y >= Math.min(a.y, b.y) - 0.6 && pt.y <= Math.max(a.y, b.y) + 0.6);
+            if (!on) continue;
+            const key = `${Math.round(pt.x * 10) / 10},${Math.round(pt.y * 10) / 10}`;
+            marks.set(key, { x: pt.x, y: pt.y, solid: true });
+          }
+        });
+      });
     });
     const r = 4 / scale;
     return [...marks.values()].map((m) => `<circle class="cross-mark${m.solid ? " solid" : " empty"}" data-cross="${m.solid ? "solid" : "empty"}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="${m.solid ? "#2563eb" : "none"}" stroke="#2563eb" stroke-width="${1.3 / scale}" pointer-events="none"/>`).join("");

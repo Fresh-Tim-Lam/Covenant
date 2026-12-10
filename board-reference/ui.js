@@ -13,14 +13,18 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
+    els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
     bindCanvasUI();
     bindControls();
+    bindProperty();
     BR.data.subscribe(() => { refreshList(); refreshProperties(); });
     refreshList(); refreshZoom(); refreshProperties();  }
   function buildTypes() {
     const groups = [
+      ["工具", [{ type: "select", label: "选取", icon: "cursor" }]],
       ["基础图形", BR.data.SHAPES.map((s) => ({ type: "composite_shape", shape: s.type, label: s.label, icon: s.icon }))],
       ["文字 / 便签", [
         { type: "text_shape", label: "文字", icon: "text" },
@@ -46,13 +50,15 @@
       });
     });
   }
+  function onToolCancel() { els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b.dataset.type === "select")); }
   function specOf(btn) {
     const type = btn.dataset.type, shape = btn.dataset.shape || undefined, paintType = btn.dataset.paint || undefined;
     return { type, shape, paintType, label: btn.dataset.label };
   }
   function chooseTool(btn) { const spec = specOf(btn);
     els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b === btn));
-    if (spec.type === "paint") BR.canvas.setMode("paint", spec.paintType);
+    if (spec.type === "select") { BR.canvas.setMode("select"); status("选取：左键拖框选中完全包含的元素；Shift 加选；右键拖拽平移"); BR.canvas.redraw(); return; }
+    if (spec.type === "paint") BR.canvas.setMode("place", spec);
     else if (spec.type === "connector") { BR.canvas.setMode("connector"); const ids = [...BR.canvas.state.selection], n = ids.length === 1 ? BR.data.get(ids[0]) : null;
       const started = n && n.type !== "connector" && n.type !== "paint" && BR.connectorTool.start(ids[0]); status(started ? "连线：已从所选元素开始，点目标完成；点空白/Esc 取消" : "连线：点击起点元素，再点目标完成；点空白/Esc 取消");
     } else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：两次点击确定对角，第一点后预览跟随鼠标；Esc 退出`); BR.canvas.redraw(); }
@@ -195,6 +201,41 @@
     const value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
     els.dialog.dataset.nodeId = id; els.textInput.value = value; els.dialog.showModal(); els.textInput.focus();
   }
+  let propId = null;
+  function openProperty(id) {
+    const n = BR.data.get(id); if (!n || n.type === "paint") return;
+    propId = id; const s = n.style || {}, w = BR.data.worldOf(n);
+    els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
+    els.propFill.value = s.fill_color || "#ffffff";
+    els.propStroke.value = s.border_color || "#2563eb";
+    els.propWidth.value = Number(s.border_width) || 2;
+    els.propLine.value = s.border_style === "dashed" || s.border_style === "dotted" ? s.border_style : "solid";
+    els.propX.value = Math.round(w.x); els.propY.value = Math.round(w.y);
+    els.propW.value = Math.round(n.width); els.propH.value = Math.round(n.height);
+    els.propDialog.showModal();
+  }
+  function applyProperty() {
+    const n = BR.data.get(propId); if (!n) return;
+    const style = Object.assign({}, n.style, { fill_color: els.propFill.value, border_color: els.propStroke.value, border_width: String(Math.max(1, Number(els.propWidth.value) || 2)), border_style: els.propLine.value });
+    const patch = { style };
+    if (n.type === "section") patch.section = Object.assign({}, n.section, { title: els.propText.value || "分区" });
+    else if (n.type !== "connector") patch.text = els.propText.value;
+    if (n.type !== "connector") {
+      const off = BR.data.parentOffset(n.id);
+      const x = Math.round(Number(els.propX.value) || 0), y = Math.round(Number(els.propY.value) || 0);
+      patch.x = x - off.x; patch.y = y - off.y;
+      patch.width = Math.max(24, Math.round(Number(els.propW.value) || n.width));
+      patch.height = Math.max(24, Math.round(Number(els.propH.value) || n.height));
+    }
+    BR.data.update(propId, patch);
+    if (n.type === "section") BR.data.settleAll();
+    BR.data.save(); BR.render.draw();
+  }
+  function bindProperty() {
+    els.propDialog.addEventListener("close", () => { if (els.propDialog.returnValue === "ok") applyProperty(); propId = null; });
+    $("#prop-cancel").addEventListener("click", () => els.propDialog.close("cancel"));
+    $("#prop-ok").addEventListener("click", () => els.propDialog.close("ok"));
+  }
   function bindControls() {
     $("#zoom-in").addEventListener("click", () => zoomBy(1.2));
     $("#zoom-out").addEventListener("click", () => zoomBy(1 / 1.2));
@@ -288,7 +329,7 @@
   }
   function setModeHint(state) {
     if (state.mode === "select") {
-      els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.remove("active"));
+      els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b.dataset.type === "select"));
       els.stage.style.cursor = "default";
     }
   }
@@ -297,6 +338,6 @@
   function status(text) { els.status.textContent = text; }
   let toastTimer = 0;
   function toast(text) { els.toast.textContent = text; els.toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800); }
-  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast };
+  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast, onToolCancel, openProperty };
   window.addEventListener("resize", () => { if (toolbarTarget) { const n = BR.data.get(toolbarTarget); if (n) positionToolbar(n); } });
 })();

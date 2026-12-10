@@ -1,0 +1,22 @@
+{
+  "id": "S63",
+  "name": "连线样式编辑：颜色/粗细/线型",
+  "actor": "突出连线的设计师",
+  "goal": "双击连线打开属性窗口；修改颜色/粗细/线型后立即重绘",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:100,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s63',title:'S63 连线样式'},nodes:[mk('A',100),mk('B',600)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__c=BR.data.board.nodes.find(n=>n.type==='connector').id;})()" },
+    { "action": "eval", "script": "BR.ui.openProperty(window.__c)" },
+    { "action": "fill", "selector": "#prop-stroke", "value": "#ff0000" },
+    { "action": "fill", "selector": "#prop-width", "value": "5" },
+    { "action": "eval", "script": "document.querySelector('#prop-line').value='dashed'" },
+    { "action": "click", "selector": "#prop-ok" },
+    { "action": "assertEval", "name": "连线样式保存并渲染", "script": "(()=>{const c=BR.data.get(window.__c),p=document.querySelector('.connector-line');return c.style.border_color==='#ff0000'&&c.style.border_width==='5'&&p.getAttribute('stroke')==='#ff0000'&&Number(p.getAttribute('stroke-width'))===5&&p.getAttribute('stroke-dasharray')==='8 5';})()", "equals": true },
+    { "action": "screenshot", "name": "connector-style" }
+  ],
+  "expected": ["双击连线打开属性", "颜色/粗细/线型生效到 SVG"],
+  "passCriteria": "style 更新；connector-line stroke/width/dash 匹配",
+  "evidence": ["evidence/S63/"]
+}

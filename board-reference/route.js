@@ -121,6 +121,11 @@
   }
   function build(n, board, offset) {
     const c = n.connector || {}, a = endpoint(c.start, board), b = endpoint(c.end, board);
+    const turns = Array.isArray(c.turning_point) ? c.turning_point : [];
+    if (turns.length) {
+      const pts = [a.p].concat(turns.map((t) => ({ x: Number(t.x) || 0, y: Number(t.y) || 0 })), [b.p]);
+      return { d: `M${pts.map((p) => `${p.x},${p.y}`).join(" L")}`, points: pts, s: a.p, e: b.p };
+    }
     if (a.id && a.id === b.id && a.side && b.side) {
       const node = BR.data.worldOf(BR.data.get(a.id));
       let p = selfPath(node, a.p, b.p, a.side, b.side, offset);

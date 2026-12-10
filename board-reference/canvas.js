@@ -64,6 +64,7 @@
       }));
       if (ends.length >= 2) { state.junctionDrag = { x: jx, y: jy, ends }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     }
+    if (state.rightPan && ev.button === 0) { state.rightPan.chord = true; state.pan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     if (ev.button === 1 || state.space) { state.pan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     if (state.mode === "paint") { state.paint = { type: state.paintTool, points: [p] }; BR.preview.paint(stage, state.paint.points, state.paint.type, view.state.scale); ev.preventDefault(); return; }
     if (state.mode === "place" && state.placement) {
@@ -144,7 +145,7 @@
       const g = state.rightPan;
       state.rightPan = null; stage.style.cursor = "default";
       if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId);
-      if (g.active) state.rightMenuSuppress = true;
+      if (g.active || g.chord) state.rightMenuSuppress = true;
       return;
     }
     if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
@@ -165,7 +166,7 @@
       const w = BR.data.worldOf(n);
       const a = toScreen({ x: w.x, y: w.y });
       const b = toScreen({ x: w.x + n.width, y: w.y + n.height });
-      if (a.x < x2 && b.x > x1 && a.y < y2 && b.y > y1) state.selection.add(n.id);
+      if (a.x >= x1 && b.x <= x2 && a.y >= y1 && b.y <= y2) state.selection.add(n.id);
     });
     redraw(); if (BR.ui) BR.ui.showToolbarForSelection();
   }
@@ -221,8 +222,8 @@
       n = [...BR.data.board.nodes].filter((x) => x.type !== "connector" && x.type !== "paint" && x.type !== "section").map((x) => BR.data.worldOf(x)).filter((x) => p.x >= x.x && p.x <= x.x + x.width && p.y >= x.y && p.y <= x.y + x.height).sort((a, b) => (b.z_index || 0) - (a.z_index || 0))[0] || null;
       const raw = n ? BR.data.get(n.id) : null; n = raw || n;
     }
-    if (!n || n.type === "connector" || n.type === "paint" || n.type === "section") return;
-    if (BR.ui) BR.ui.editText(n.id);
+    if (!n || n.type === "paint") return;
+    if (BR.ui) BR.ui.openProperty(n.id);
   }
   function onKeyDown(ev) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;

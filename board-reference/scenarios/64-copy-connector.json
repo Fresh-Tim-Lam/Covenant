@@ -1,0 +1,24 @@
+{
+  "id": "S64",
+  "name": "连线复制规则：仅两端连接可复制",
+  "actor": "复制已有连线的设计师",
+  "goal": "两端均连接的连线复制出同 A-B 新线且错开；自由端点连线拒绝复制",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:100,height:80,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:3,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s64',title:'S64 复制连线'},nodes:[mk('A',100),mk('B',600),conn('c1',{attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}}),conn('c2',{position:{x:100,y:500}},{position:{x:300,y:500}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__n0=BR.data.board.nodes.length;})()" },
+    { "action": "rightClick", "x": 200, "y": 500 },
+    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
+    { "action": "assertEval", "name": "自由端点连线拒绝复制", "script": "BR.data.board.nodes.length===window.__n0", "equals": true },
+    { "action": "rightClick", "x": 400, "y": 245 },
+    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
+    { "action": "rightClick", "x": 950, "y": 550 },
+    { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
+    { "action": "assertEval", "name": "复制出同 A-B 的新线且错开", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const n=cs[cs.length-1];const a=n.connector.start.attached_object,b=n.connector.end.attached_object;if(cs.length!==3||!a||!b||a.id!=='A'||b.id!=='B')return false;const gs=cs.map(c=>BR.render.connectorGeometry(c,BR.data.board).points);return new Set(gs.map(g=>JSON.stringify(g))).size===gs.length;})()", "equals": true },
+    { "action": "screenshot", "name": "copy-connector" }
+  ],
+  "expected": ["自由端点复制被拒", "A-B 连线复制成功且路径不同"],
+  "passCriteria": "c2 复制节点数不变；c1 粘贴后3条且新线 attached A/B，路径唯一",
+  "evidence": ["evidence/S64/"]
+}

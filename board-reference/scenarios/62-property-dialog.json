@@ -1,0 +1,29 @@
+{
+  "id": "S62",
+  "name": "元素双击属性窗口：取消不保存 / 确定保存样式与几何",
+  "actor": "调整元素样式的设计师",
+  "goal": "双击元素开属性窗口；取消按钮可点且不保存；确定保存文字/填充/描边/线宽/线型/位置尺寸并重绘",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const n={id:'A',type:'composite_shape',composite_shape:{type:'round_rect'},x:100,y:100,width:120,height:80,z_index:1,text:{text:'A'},style:{fill_color:'#ffffff',border_color:'#2563eb',border_width:'2',border_style:'solid'}};BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s62',title:'S62 属性'},nodes:[n]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "dblclick", "selector": ".node[data-node-id=A]" },
+    { "action": "assertVisible", "selector": "#prop-dialog" },
+    { "action": "fill", "selector": "#prop-fill", "value": "#ff0000" },
+    { "action": "click", "selector": "#prop-cancel" },
+    { "action": "assertEval", "name": "取消按钮可点且不保存", "script": "document.querySelector('#prop-dialog').open===false&&BR.data.get('A').style.fill_color==='#ffffff'", "equals": true },
+    { "action": "dblclick", "selector": ".node[data-node-id=A]" },
+    { "action": "fill", "selector": "#prop-text", "value": "新A" },
+    { "action": "fill", "selector": "#prop-fill", "value": "#00aa00" },
+    { "action": "fill", "selector": "#prop-stroke", "value": "#ff00ff" },
+    { "action": "fill", "selector": "#prop-width", "value": "4" },
+    { "action": "eval", "script": "document.querySelector('#prop-line').value='dashed';document.querySelector('#prop-x').value='300';document.querySelector('#prop-y').value='220';document.querySelector('#prop-w').value='200';document.querySelector('#prop-h').value='150'" },
+    { "action": "click", "selector": "#prop-ok" },
+    { "action": "assertEval", "name": "确定保存文字/样式/几何", "script": "(()=>{const n=BR.data.get('A');return n.text.text==='新A'&&n.style.fill_color==='#00aa00'&&n.style.border_color==='#ff00ff'&&n.style.border_width==='4'&&n.style.border_style==='dashed'&&n.x===300&&n.y===220&&n.width===200&&n.height===150&&document.querySelector('#prop-dialog').open===false;})()", "equals": true },
+    { "action": "screenshot", "name": "property-dialog" }
+  ],
+  "expected": ["双击打开", "取消不保存", "确定保存样式/几何"],
+  "passCriteria": "取消后原值；确定后 text/style/x/y/w/h 全更新且弹窗关闭",
+  "evidence": ["evidence/S62/"]
+}

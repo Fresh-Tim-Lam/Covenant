@@ -79,10 +79,18 @@
     if (key === "grid") { gridOn = !gridOn; wrap.classList.toggle("cvn-no-grid", !gridOn); return close(); }
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
-    if (key === "copy") { clipboard = JSON.parse(JSON.stringify(n)); BR.ui.status(`已复制 ${n.id}`); return close(); }
+    if (key === "copy") {
+      if (n.type === "connector") { const a = n.connector.start && n.connector.start.attached_object, b = n.connector.end && n.connector.end.attached_object; if (!a || !b) { BR.ui.toast("自由端点的连线不能复制，请先把两端连接到元素"); return close(); } }
+      const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id]; clipboard = ids.map((id) => JSON.parse(JSON.stringify(BR.data.get(id)))).filter(Boolean); BR.ui.status(`已复制 ${clipboard.length} 个对象`); return close();
+    }
     if (key === "lock") { if (n.locked && n.type === "section") {} BR.data.update(n.id, { locked: !n.locked }); BR.data.save(); BR.render.draw(); return close(); }
     if (key === "front" || key === "back") { BR.data.update(n.id, { z_index: key === "front" ? BR.data.maxZ() + 1 : -1 }); BR.data.save(); BR.render.draw(); return close(); }
-    if (key === "delete") { if (n.locked) { BR.ui.toast("锁定节点不能删除"); return close(); } BR.data.remove(n.id); BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); return close(); }
+    if (key === "delete") {
+      const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id];
+      const locked = ids.map(BR.data.get).filter((x) => x && x.locked);
+      if (locked.length) { BR.ui.toast("锁定节点不能删除"); return close(); }
+      ids.forEach((id) => BR.data.remove(id)); BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); return close();
+    }
     if (key === "arrow" || key === "flow") { openSub(key); return; }
   }
   function openSub(kind) {
@@ -147,14 +155,23 @@
   }
   function paste() {
     if (!clipboard) { BR.ui.toast("剪贴板为空"); return; }
-    const n = JSON.parse(JSON.stringify(clipboard));
+    const list = Array.isArray(clipboard) ? clipboard : [clipboard];
     const wx = (point.x - BR.view.state.tx) / BR.view.state.scale, wy = (point.y - BR.view.state.ty) / BR.view.state.scale;
-    n.id = BR.data.uid(n.type); n.x = Math.round(wx); n.y = Math.round(wy);
-    if (n.connector) { n.connector.start = { position: { x: n.x, y: n.y } }; n.connector.end = { position: { x: n.x + 160, y: n.y + 80 } }; }
-    const sec = BR.data.sectionAt(wx, wy);
-    if (sec) { const sw = BR.data.worldOf(sec); n.parent_id = sec.id; n.x -= sw.x; n.y -= sw.y; } else delete n.parent_id;
-    n.z_index = BR.data.maxZ() + 1;
-    BR.data.add(n); BR.data.save(); BR.canvas.selectOnly(n.id); BR.render.draw(); BR.ui.status("已粘贴");
+    const ids = [];
+    list.forEach((src, i) => {
+      const n = JSON.parse(JSON.stringify(src));
+      n.id = BR.data.uid(n.type); n.x = Math.round(wx + i * 24); n.y = Math.round(wy + i * 24);
+      if (n.connector) {
+        const a = n.connector.start && n.connector.start.attached_object, b = n.connector.end && n.connector.end.attached_object;
+        if (a && b) { n.connector.start = JSON.parse(JSON.stringify(src.connector.start)); n.connector.end = JSON.parse(JSON.stringify(src.connector.end)); }
+        else { n.connector.start = { position: { x: n.x, y: n.y } }; n.connector.end = { position: { x: n.x + 160, y: n.y + 80 } }; }
+      }
+      const sec = BR.data.sectionAt(n.x, n.y);
+      if (sec) { const sw = BR.data.worldOf(sec); n.parent_id = sec.id; n.x -= sw.x; n.y -= sw.y; } else delete n.parent_id;
+      n.z_index = BR.data.maxZ() + 1;
+      BR.data.add(n); ids.push(n.id);
+    });
+    BR.data.save(); BR.canvas.state.selection = new Set(ids); BR.render.draw(); BR.ui.status(`已粘贴 ${ids.length} 个对象`);
   }
   BR.context = { mount, close };
 })();
