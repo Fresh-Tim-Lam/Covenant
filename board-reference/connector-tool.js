@@ -47,6 +47,32 @@
     complete(node, p); return true;
   }
   function clickBlank() { if (pending) cancel(); return true; }
+  function nearestFreeSnap(excludeId, p) {
+    let best = null;
+    const put = (x, y, kind) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= 10 && (!best || d < best.d)) best = { x, y, d, kind }; };
+    BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
+      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) put(rec.position.x, rec.position.y, "endpoint"); });
+    });
+    if (best && best.kind === "endpoint" && best.d <= 4) return best;
+    BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId).forEach((n) => {
+      const g = BR.render.connectorGeometry(n, BR.data.board);
+      for (let i = 1; i < g.points.length; i++) {
+        const a = g.points[i - 1], b = g.points[i];
+        if (Math.abs(a.y - b.y) < 0.75) { const x = Math.max(Math.min(a.x, b.x), Math.min(Math.max(a.x, b.x), p.x)); put(x, a.y, "segment"); }
+        else if (Math.abs(a.x - b.x) < 0.75) { const y = Math.max(Math.min(a.y, b.y), Math.min(Math.max(a.y, b.y), p.y)); put(a.x, y, "segment"); }
+      }
+    });
+    return best;
+  }
+  function moveShared(id, end, old, next) {
+    BR.data.board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
+      ["start", "end"].forEach((k) => {
+        if (n.id === id && k === end) return;
+        const rec = n.connector[k];
+        if (rec && rec.position && !rec.attached_object && Math.hypot(rec.position.x - old.x, rec.position.y - old.y) < 1.5) rec.position = { x: next.x, y: next.y };
+      });
+    });
+  }
   function move(p, ev) {
     if (endDrag) {
       const c = BR.data.get(endDrag.id); if (!c) return false;
@@ -57,7 +83,10 @@
         c.connector[endDrag.end] = { attached_object: { id: target.id, snap_to: s.side, position: s.position } };
         BR.preview.snap(stage, s, scale());
       } else {
-        c.connector[endDrag.end] = { position: { x: Math.round(p.x), y: Math.round(p.y) } };
+        const old = c.connector[endDrag.end] && c.connector[endDrag.end].position;
+        const snap = nearestFreeSnap(c.id, p);
+        const q = snap ? { x: Math.round(snap.x), y: Math.round(snap.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
+        c.connector[endDrag.end] = { position: q };
         BR.preview.clear(stage);
       }
       BR.render.draw(); return true;

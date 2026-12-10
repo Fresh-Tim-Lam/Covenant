@@ -1,0 +1,19 @@
+{
+  "id": "S55",
+  "name": "拖动汇聚点所有汇入端点跟随",
+  "actor": "移动汇聚点的设计师",
+  "goal": "拖 junction 标记时共享该点的所有自由端点一起移动，仍保持实心 junction",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s55',title:'S55 拖汇聚点'},nodes:[conn('c1',{position:{x:100,y:300}},{position:{x:400,y:300}}),conn('c2',{position:{x:100,y:500}},{position:{x:400,y:300}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "assertEval", "name": "初始汇聚点 count=2", "script": "Number(document.querySelector('#stage .junction-mark.solid').dataset.count)===2", "equals": true },
+    { "action": "dragSelector", "selector": "#stage .junction-mark.solid", "toWorld": { "x": 600, "y": 400 } },
+    { "action": "assertEval", "name": "拖动汇聚点后两条线端点都跟随", "script": "(()=>{const a=BR.data.get('c1').connector.end.position,b=BR.data.get('c2').connector.end.position,m=document.querySelector('#stage .junction-mark.solid');return a.x===600&&a.y===400&&b.x===600&&b.y===400&&m&&Math.abs(Number(m.dataset.x)-600)<1&&Math.abs(Number(m.dataset.y)-400)<1;})()", "equals": true },
+    { "action": "screenshot", "name": "junction-drag" }
+  ],
+  "expected": ["初始 count=2", "拖动后两个端点均到600,400", "junction 仍实心"],
+  "passCriteria": "两个 end 坐标一致；marker 更新",
+  "evidence": ["evidence/S55/"]
+}

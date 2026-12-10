@@ -28,7 +28,7 @@ node board-reference/build-single.mjs
 | 选择 | 左键空白拖拽蓝色框选；Shift 加选；Esc 取消选中/退出放置；点空白取消 |
 | 基础图形 7 种 | `rect` / `round_rect` / `ellipse` / `diamond` / `triangle` / `hexagon` / `star`（`composite_shape.type`） |
 | 文字 / 便签 / 分区 | `text_shape`、`sticky_note`、`section`（真容器：parent_id + 相对坐标，移动跟随、删除级联；**归属策略可切换**：默认「先占有」时分区创建/移动/缩放只给无归属对象首次分配、已有归属不被抢；切「后来者」时对所有对象按面积占比重新判定、新分区可抢；**嵌套子分区与元素/画笔走完全相同的 settleContainer/settleAll 管线**，两种模式下拖动/缩放都实时改归属，未松手生效、无相交立即解除，坐标无跳变；首次分配占比差≥5% 归最大、<5% 可 z_index tie-break；分区可嵌套（最多 5 层、循环防护，多级坐标递归、拖父全后代跟随、拖子只子级跟随、删父级联）；两点式绘制，首点后显示对应预览并跟随鼠标） |
-| 连线 | 点击-点击：选中元素/分区后点左侧连线工具即从该对象直接 pending（无选中则点第一次对象）；工具栏连线按钮同样等价第一次点击；点目标完成、点空白/Esc 取消且**彻底退出连线状态**；分区也可作起点/终点，端点落在分区边界；同一对象可建自环。每条线独立 `position` 0–1 锚点，端点落在形状/分区真实边界；四边锚点先沿法线外走 20px stub，末段与法线平行；所有走线只输出横平竖直 M/L，**禁止连续 180° 折返**；普通元素（形状/文字/便签/画笔）bbox 自动正交绕行（曾经连过线的元素同样避障），section 作为背景可穿；**允许水平×垂直交叉**（仅同向平行/共线受最小距离约束）；交叉点实时渲染：与任一线端点/拐点重合 → 实心圆点，纯路由穿越 → 空心圆点（屏幕固定 8px、pointer-events:none）；全局段冲突检测 + 10px 轨道偏移，任意两条线同向段**最小距离 ≥8px**；同边多线锚点按 ≥12px 像素间距分散；端点手柄可沿边拖动；14 种 `arrow_style` |
+| 连线 | 点击-点击：选中元素/分区后点左侧连线工具即从该对象直接 pending（无选中则点第一次对象）；工具栏连线按钮同样等价第一次点击；点目标完成、点空白/Esc 取消且**彻底退出连线状态**；分区也可作起点/终点，端点落在分区边界；同一对象可建自环。每条线独立 `position` 0–1 锚点，端点落在形状/分区真实边界；四边锚点先沿法线外走 20px stub，末段与法线平行；所有走线只输出横平竖直 M/L，**禁止连续 180° 折返**；普通元素（形状/文字/便签/画笔）bbox 自动正交绕行（曾经连过线的元素同样避障），section 作为背景可穿；**允许水平×垂直交叉**（仅同向平行/共线受最小距离约束）；交叉点实时渲染：与任一线端点/拐点重合 → 实心圆点，纯路由穿越 → 空心圆点（屏幕固定 8px、pointer-events:none）；**汇聚 junction**：拖自由端点 10px 内吸附到另一线端点/线段形成共享点（实心点 count≥2），拖 junction 所有汇入端点跟随，拖走端点脱离、少于 2 条降级；全局段冲突检测 + 10px 轨道偏移，任意两条线同向段**最小距离 ≥8px**；同边多线锚点按 ≥12px 像素间距分散；端点手柄可沿边拖动；14 种 `arrow_style` |
 | 画笔 | 高亮笔 / 马克笔，拖拽生成 `paint.lines`；颜色/宽度写入节点；移动/缩放时线条相对坐标与包围框一致；与节点同层按 z_index 排序，可置顶/置底；可归属分区并随分区移动 |
 | 节点编辑 | 拖动、四角 + 四边中点缩放（右/下改宽高、左/上改 x/y 且对边不动，最小 24px）、Delete 删除、锁定/解锁、置顶/置底、复制、双击或工具栏编辑文字 |
 | 元素列表 | 按基础图形 / 文字便签 / 连线分区 / 画笔分组；搜索；点击选中；从类型列表选工具后**两次点击定对角**绘制，或拖拽到画布 |
@@ -54,15 +54,15 @@ node board-reference/build-single.mjs
 
 ## 场景剧本（真实 Edge）
 
-`scenarios/*.json` 是 53 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
+`scenarios/*.json` 是 57 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
 
 ```bash
-node board-reference/run-scenarios.mjs            # 53/53 pass
+node board-reference/run-scenarios.mjs            # 57/57 pass
 node board-reference/run-scenarios.mjs --only S4  # 单场景
 node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临时证据，不覆盖 evidence/
 ```
 
-结果：**53/53 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+结果：**57/57 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
 
 | ID | 场景 | 流类型 |
 |---|---|---|
@@ -119,6 +119,10 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 | S51 | 允许 X 型交叉，纯穿过的交点画空心圆点 | 正常 |
 | S52 | T 型/端点相接交点画实心圆点 | 正常 |
 | S53 | 交叉仍不穿元素/不共线/无折返，缩放后标记跟随 | 正常 |
+| S54 | 端点 10px 内吸附目标端点，形成实心 junction | 正常 |
+| S55 | 拖 junction 标记所有汇入端点跟随 | 正常 |
+| S56 | 汇聚分流 count=3；拖走端点 3→2→<2 降级 | 正常 |
+| S57 | 纯穿过不吸附，交点保持空心、无 junction | 正常 |
 
 > 真实浏览器剧本已绿，但**手感/视觉审美仍需用户 L6 人验**；jsdom 不参与本参照实现。
 
@@ -144,6 +148,6 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 - `ui.js`：类型/元素列表、悬浮工具栏（编辑/连线/复制/锁定/层级/删除）、文字编辑、导入导出
 - `app.js`：启动、全局 API、撤销/重做
 - `API.md`：节点 JSON + `window.BoardReference` 写入接口
-- `scenarios/` + `run-scenarios.mjs`：53 条真实浏览器场景
+- `scenarios/` + `run-scenarios.mjs`：57 条真实浏览器场景
 - `evidence/`：截图与 `report.json`
 - `build-single.mjs`：一键内联单文件

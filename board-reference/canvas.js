@@ -55,6 +55,15 @@
     const nodeEl = target.closest && target.closest("[data-node-id]");
     const node = nodeEl ? BR.data.get(nodeEl.getAttribute("data-node-id")) : null;
     const p = toWorld(ev);
+    const jm = target.closest && target.closest(".junction-mark");
+    if (jm && ev.button === 0) {
+      const jx = Number(jm.dataset.x), jy = Number(jm.dataset.y), ends = [];
+      BR.data.board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => ["start", "end"].forEach((k) => {
+        const rec = n.connector[k];
+        if (rec && rec.position && !rec.attached_object && Math.hypot(rec.position.x - jx, rec.position.y - jy) < 1.5) ends.push({ id: n.id, key: k, ox: rec.position.x - jx, oy: rec.position.y - jy });
+      }));
+      if (ends.length >= 2) { state.junctionDrag = { x: jx, y: jy, ends }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
+    }
     if (ev.button === 1 || state.space) { state.pan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     if (state.mode === "paint") { state.paint = { type: state.paintTool, points: [p] }; BR.preview.paint(stage, state.paint.points, state.paint.type, view.state.scale); ev.preventDefault(); return; }
     if (state.mode === "place" && state.placement) {
@@ -86,6 +95,11 @@
   }
   function onMove(ev) {
     const p = toWorld(ev);
+    if (state.junctionDrag) {
+      const j = state.junctionDrag, dx = p.x - j.x, dy = p.y - j.y;
+      j.ends.forEach((e) => { const n = BR.data.get(e.id); if (n && n.connector && n.connector[e.key]) n.connector[e.key].position = { x: Math.round(j.x + e.ox + dx), y: Math.round(j.y + e.oy + dy) }; });
+      redraw(); return;
+    }
     if (state.rightPan) {
       const g = state.rightPan, dx = ev.clientX - g.sx, dy = ev.clientY - g.sy;
       if (!g.active && Math.hypot(dx, dy) > 4) { g.active = true; stage.style.cursor = "grabbing"; }
@@ -125,6 +139,7 @@
     if (hid !== state.hoverId) { state.hoverId = hid; if (BR.ui) BR.ui.onHover(hid); }
   }
   function onUp(ev) {
+    if (state.junctionDrag) { state.junctionDrag = null; save(); redraw(); if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); return; }
     if (state.rightPan) {
       const g = state.rightPan;
       state.rightPan = null; stage.style.cursor = "default";

@@ -132,7 +132,7 @@
 - `snap_to`：`top/right/bottom/left`；`position`：0–1，沿该边从左上/顶端的比例位置，缺省 0.5。每条线独立保存自己的 `position`；同元素同边多条线由 `BR.anchor.spread(nodeId)` 按最小 12px 错开，端点手柄可沿边拖动。非矩形形状由 `BR.anchor.point` 从中心向 bbox 目标点射线与真实形状边界求交（ellipse/diamond/triangle/hexagon/star），rect/round_rect 保持 bbox 边点。
 - 连线交互为**点击-点击**：选中元素后点左侧“连线”工具即从该元素直接 pending；无选中时点第一次元素作为起点。点目标元素完成；点空白/Esc/起点自身取消，取消会**彻底退出连线状态**（`connectorTool=false`）。连接点仅作锚点显示，不再直接拖出。
 - 拖到目标元素时目标边框与锚点高亮；工具栏“连线”按钮等价于对当前元素执行第一次点击。
-- 路由：`attached_object.snap_to` 决定插入方向（top/bottom 末段竖直、left/right 末段水平），从锚点沿法线外走 20px stub；所有 `shape` 最终只输出 M/L 正交段（curve 字段保留兼容，渲染改为正交），并禁止连续 180° 折返。起终点同一对象（含 section）时生成外扩 30px 自环；普通元素（composite_shape/text_shape/sticky_note/paint）均作为障碍绕行，section 可穿过；section 本身可作起点/终点，端点落在分区边界。允许水平×垂直交叉，仅同向平行段受最小距离约束；交叉点由渲染层输出 `.cross-mark`：与任一线端点/拐点重合为 `solid`（实心），纯路由穿越为 `empty`（空心），屏幕固定 8px。`BR.route.layout` 做全局同向段冲突检测（最小距离 ≥8px）并按 10px 轨道递增偏移；`BR.route.pairOffset` 保留同对元素偏移。
+- 路由：`attached_object.snap_to` 决定插入方向（top/bottom 末段竖直、left/right 末段水平），从锚点沿法线外走 20px stub；所有 `shape` 最终只输出 M/L 正交段（curve 字段保留兼容，渲染改为正交），并禁止连续 180° 折返。起终点同一对象（含 section）时生成外扩 30px 自环；普通元素（composite_shape/text_shape/sticky_note/paint）均作为障碍绕行，section 可穿过；section 本身可作起点/终点，端点落在分区边界。允许水平×垂直交叉，仅同向平行段受最小距离约束；交叉点由渲染层输出 `.cross-mark`：与任一线端点/拐点重合为 `solid`（实心），纯路由穿越为 `empty`（空心），屏幕固定 8px。自由端点拖拽 10px 内会吸附到其它连线的端点/线段；≥2 个自由端点共享同一世界坐标时输出 `.junction-mark`（屏幕固定 10px），拖动该标记会同步移动所有共享端点。`BR.route.layout` 做全局同向段冲突检测（最小距离 ≥8px）并按 10px 轨道递增偏移；`BR.route.pairOffset` 保留同对元素偏移。
 
 ### 3.6 画笔 `paint`
 

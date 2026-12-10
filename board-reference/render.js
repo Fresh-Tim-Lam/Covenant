@@ -219,7 +219,7 @@
     stage.querySelector("#layer-sections").innerHTML = sort(groups.section).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-connectors").innerHTML = sort(groups.connector).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-nodes").innerHTML = sort(groups.main).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
-    stage.querySelector("#layer-overlay").innerHTML = selectionOverlay(nodes, st, scale) + intersectionMarks(nodes, scale);
+    stage.querySelector("#layer-overlay").innerHTML = junctionMarks(nodes, scale) + intersectionMarks(nodes, scale) + selectionOverlay(nodes, st, scale);
     applyView();
     if (BR.ui) { BR.ui.refreshList(); BR.ui.refreshProperties(); }
   }
@@ -294,6 +294,20 @@
     });
     const r = 4 / scale;
     return [...marks.values()].map((m) => `<circle class="cross-mark${m.solid ? " solid" : " empty"}" data-cross="${m.solid ? "solid" : "empty"}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="${m.solid ? "#2563eb" : "none"}" stroke="#2563eb" stroke-width="${1.3 / scale}" pointer-events="none"/>`).join("");
+  }
+  function junctionMarks(nodes, scale) {
+    const map = new Map();
+    nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
+      ["start", "end"].forEach((k) => {
+        const rec = n.connector[k];
+        if (!rec || !rec.position || rec.attached_object) return;
+        const key = `${Math.round(rec.position.x * 10) / 10},${Math.round(rec.position.y * 10) / 10}`;
+        const m = map.get(key) || { x: rec.position.x, y: rec.position.y, count: 0 };
+        m.count += 1; map.set(key, m);
+      });
+    });
+    const r = 5 / scale;
+    return [...map.values()].filter((m) => m.count >= 2).map((m) => `<circle class="junction-mark solid" data-junction="solid" data-count="${m.count}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="#2563eb" stroke="#fff" stroke-width="${1.2 / scale}"/>`).join("");
   }
   function refresh() { draw(); }
 

@@ -1,0 +1,19 @@
+{
+  "id": "S54",
+  "name": "端点拖近另一条线吸附形成实心 junction",
+  "actor": "把一条线汇入另一条线的设计师",
+  "goal": "自由端点在 10px 内吸附到目标线端点，两端点共享坐标，渲染实心 junction",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s54',title:'S54 吸附'},nodes:[conn('c1',{position:{x:100,y:300}},{position:{x:700,y:300}}),conn('c2',{position:{x:100,y:500}},{position:{x:400,y:450}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c2');BR.render.draw();})()" },
+    { "action": "dragSelector", "selector": ".conn-handle[data-end=end][data-owner=c2]", "toWorld": { "x": 704, "y": 300 } },
+    { "action": "assertEval", "name": "拖近 10px 自动吸附到目标端点", "script": "(()=>{const e=BR.data.get('c2').connector.end.position;return e.x===700&&e.y===300&&BR.data.get('c1').connector.end.position.x===700&&BR.data.get('c1').connector.end.position.y===300;})()", "equals": true },
+    { "action": "assertEval", "name": "汇聚点渲染实心 junction(count=2)", "script": "(()=>{const m=document.querySelector('#stage .junction-mark.solid');return m&&Number(m.dataset.count)===2&&Math.abs(Number(m.dataset.x)-700)<1&&Math.abs(Number(m.dataset.y)-300)<1;})()", "equals": true },
+    { "action": "screenshot", "name": "junction-snap" }
+  ],
+  "expected": ["端点吸附到700,300", "两条线端点共享该坐标", "实心 junction count=2"],
+  "passCriteria": "c2.end=c1.end=(700,300)；junction marker 存在",
+  "evidence": ["evidence/S54/"]
+}
