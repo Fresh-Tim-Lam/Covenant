@@ -1,0 +1,18 @@
+{
+  "id": "S51",
+  "name": "允许连线交叉：纯路由穿越用空心交点",
+  "actor": "检查交叉标记的设计师",
+  "goal": "X 型两条直段交叉不被绕行，交点不在任一线端点/拐点时画空心圆点，屏幕固定 8px",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s51',title:'S51 空心交点'},nodes:[conn('c1',{position:{x:100,y:200}},{position:{x:650,y:200}}),conn('c2',{position:{x:400,y:100}},{position:{x:400,y:500}})]});BR.canvas.fit();BR.render.draw();})()" },
+    { "action": "assertEval", "name": "存在空心交点且没有实心交点", "script": "document.querySelectorAll('#stage .cross-mark.empty').length>=1&&document.querySelectorAll('#stage .cross-mark.solid').length===0", "equals": true },
+    { "action": "assertEval", "name": "空心交点样式与屏幕 8px", "script": "(()=>{const m=document.querySelector('#stage .cross-mark.empty');if(!m)return false;const r=m.getBoundingClientRect();return m.getAttribute('fill')==='none'&&m.getAttribute('pointer-events')==='none'&&Math.abs(r.width-8)<1.2&&Math.abs(r.height-8)<1.2;})()", "equals": true },
+    { "action": "screenshot", "name": "cross-empty" }
+  ],
+  "expected": ["X 交叉保留", "交点为空心且无实心", "圆点屏幕 8px、pointer-events none"],
+  "passCriteria": "empty≥1、solid=0；fill none；bbox≈8px",
+  "evidence": ["evidence/S51/"]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "S52",
+  "name": "T 型/端点相接交点用实心圆点",
+  "actor": "检查语义交点标记的设计师",
+  "goal": "交点与任一线端点或拐点重合时画实心圆点（T 型/共享端点）",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s52',title:'S52 实心交点'},nodes:[conn('c1',{position:{x:100,y:350}},{position:{x:400,y:350}}),conn('c2',{position:{x:400,y:100}},{position:{x:400,y:500}})]});BR.canvas.fit();BR.render.draw();})()" },
+    { "action": "assertEval", "name": "T 型端点在另一线中间 → 实心", "script": "(()=>{const ms=[...document.querySelectorAll('#stage .cross-mark')];return ms.some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<2&&Math.abs(Number(m.dataset.y)-350)<2);})()", "equals": true },
+    { "action": "assertEval", "name": "实心圆点填充主题色且无空心重复", "script": "(()=>{const m=document.querySelector('#stage .cross-mark.solid');const empties=document.querySelectorAll('#stage .cross-mark.empty');return m&&m.getAttribute('fill')==='#2563eb'&&m.getAttribute('pointer-events')==='none'&&empties.length===0;})()", "equals": true },
+    { "action": "screenshot", "name": "cross-solid" }
+  ],
+  "expected": ["(400,350) 为实心交点", "实心填充 #2563eb", "同点不重复为空/实"],
+  "passCriteria": "solid at 400,350；fill #2563eb；empty=0",
+  "evidence": ["evidence/S52/"]
+}

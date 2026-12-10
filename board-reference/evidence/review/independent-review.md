@@ -1,56 +1,49 @@
-# 独立评审报告：飞书画板参照实现（第十五批复验：段距/禁折返/分区工具栏/嵌套归属/边中点缩放）
+# 独立评审报告：飞书画板参照实现（第十六批复验：允许交叉 + 交点实心/空心标记）
 
 > 评审人：scenario-tester｜依据 `docs/audits/interaction/scenario-testing-standard.md`
-> 历史：初评 FAIL → … → 十三批 PASS(40/40) → 十四批 PASS(43/43) → **本批 PASS(50/50)**。
+> 历史：初评 FAIL → … → 十四批 PASS(43/43) → 十五批 PASS(50/50) → **本批 PASS(53/53)**。
 > 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手，无并发写。
 
-## 一、结论：**PASS**（六项要求用自写几何/事件检测验证通过，S1–S43 无回归）
+## 一、结论：**PASS**（交叉放行与交点分类用自算几何验证通过，S1–S50 无回归）
 
-- 独立取证（两次）：`board-reference/evidence/review/retake15-2026-12-10/report.json`、`retake15-2026-12-10-b/report.json`（各含 `S1..S50/`）。
-- 两次均 **50/50 passed / 831 步**，`pageErrors=0`，无 `-failure.png`。S1–S43 全过（重点 S24 不重合、S41 开关、S9/S28/S30 归属）。
+- 独立取证（两次）：`board-reference/evidence/review/retake16-2026-12-10/report.json`、`retake16-2026-12-10-b/report.json`（各含 `S1..S53/`）。
+- 两次均 **53/53 passed / 851 步**，`pageErrors=0`，无 `-failure.png`。S1–S50 全过（重点 S24 不重合、S44 最小距离、S42 避障、S46 禁折返）。
 
-## 二、六项独立验证（探针 `probe-batch14.mjs`，结果 `probe-batch14-result.json`）
+## 二、交点分类与缩放（探针 `probe-batch15.mjs`，结果 `probe-batch15-result.json`）
 
-### A. S44/S45 段距与密集锚点（自写线段距离）
-- 4 条近平行线：任意两条不同线的任意两段**最小距离 18px ≥8px**（容差 7.5）。
-- 同元素 4 线密集锚点：position 0.46/0.56/0.66/0.76，折算像素间距均 **12px ≥8px**，全部落在 0.04–0.96 内。
+探针**自写水平×垂直段求交**与"交点是否靠近任一线端点/拐点"判定，不调用实现的交点函数。
 
-### B. S42 避障逐帧（自写段-bbox 相交）
-拖障碍 C 的 12 帧采样中，A→B 线进入 C bbox 的段数最大 **0**；端点 A 重路由后 0；`previewPath` 预览 0。
+| 场景 | 我独立算的交点 | 分类依据 | DOM 实测 | 结论 |
+|---|---|---|---|---|
+| S51 X 型 | (400,200)，不靠近任何端点/拐点 | 应为空心 | `.cross-mark.empty` 在 (400,200)、`fill=none`、`pointer-events=none`、屏幕 8×8，无实心 | **一致** |
+| S52 T 型 | (400,350)，落在 c1 端点 | 应为实心 | `.cross-mark.solid` 在 (400,350)、`fill=#2563eb`、无空心重复 | **一致** |
+| 共享锚点 | 两线同起点 (300,300) | 应为实心 | `.cross-mark.solid` 在 (300,300) | **一致** |
 
-### C. S46 禁折返（自写 dot 检测）
-6 条不同方向组合（right→right/right→top/top→bottom/top→right/left→left/bottom→top）的连续段方向**无 dot<-0.99 的 180° 折返**；同向预览路径也没有。
-
-### D. S47 分区工具栏与元素优先
-点分区 S1 → 选中 S1、工具栏出现 7 项含 `edit/connect/duplicate/lock/front/back/delete`；点分区内元素 E1 → 选中变为 E1 且不再含 S1；点空白 → 选中清空。
-
-### E. S48/S49 嵌套归属复用
-按 S48 用子分区 secChild 作被归属对象：first 下新建完全包住它的分区不抢（仍 secA）；切 later 立即归新分区且**世界坐标跳变 0px**；切回 first 保持；再切 later 刷新后模式与归属都保持。
-
-### F. S50 四边中点缩放
-8 个手柄（n/s/e/w + 四角）全部可命中且尺寸 ≥7.5px；e 只改宽 (200→260)、w 改 x+宽且右边界不动 (x160/右460)、s 只改高 (120→150)、n 改 y+高且下边界不动 (y180/下350)、w 拖过头宽度钳到 **24px** 且右边界仍 460。
+- S53 约束：两条交叉线与普通元素 O 的 bbox 段相交数均 **0**；无 180° 折返；交叉仍保留（标记存在）。
+- 缩放：2x 后标记数量不变（1→1→1）、位置与世界坐标误差 **0px**、屏幕宽 8px（`r=4/scale` 生效）；恢复 1x 数量仍不变。
+- 注：S53 的路由在 (400,200) 生成了拐点，因此该交点按"靠近拐点"规则为**实心**——与 S51 的纯穿越空心并不矛盾；脚本只要求标记稳定，我按实现规则独立复核后确认分类正确。
 
 ## 三、剧本与回归核对
 
-- S44–S50 目标与步骤一致，断言覆盖段距、密集锚点、折返、分区工具栏、嵌套模式复用、边中点缩放。
-- S1–S43 两轮全过；重点 S24（boxes 改动后的不重合）、S41（归属开关）、S9/S28/S30（归属）均未回归。
-- 探针中 1 处构造问题（嵌套归属用元素作被归属对象、新分区未完全包含故不构成候选）已改为按 S48 用子分区对象后通过；不是产品缺陷。
+- S51/S52/S53 目标与步骤一致，断言覆盖空心/实心分类、fill、屏幕尺寸、避障/无共线/无折返、缩放跟随。
+- S1–S50 两轮全过；重点 S24/S44/S42/S46 未回归，说明"放开垂直交叉"未破坏原有线段间距、避障与禁折返约束。
+- 探针过程中 2 处构造问题（交点函数排除端点接触、屏幕直径公式漏乘 scale）已修正后重跑通过；不是产品缺陷。
 
 ## 四、剩余提示（非阻塞）
 
-1. 段距/锚点只测了 4 线配置；更多线、极端窄元素的间距未穷举。
-2. 折返检测用 dot<-0.99 容差；近 180°（如 179°）未被判为折返。
+1. 交点只验证了水平×垂直正交段；斜线/非正交交叉未覆盖。
+2. 多线同点交汇（>2 条）的去重与实心优先只做了两线验证。
 3. OPEN-QUESTIONS 六问未裁决影响下一批；本批 PASS 不替代用户 L6 手感点检。
 
 ## 五、复现命令与证据路径
 
 ```
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake15-2026-12-10
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake15-2026-12-10-b
-node board-reference/evidence/review/probe-batch14.mjs
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake16-2026-12-10
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake16-2026-12-10-b
+node board-reference/evidence/review/probe-batch15.mjs
 ```
 
-- 探针输出：`board-reference/evidence/review/probe-batch14-result.json`
-- 新剧本：`board-reference/scenarios/44-min-segment-gap.json`、`45-dense-anchors.json`、`46-no-uturn.json`、`47-section-toolbar.json`、`48-nested-ownership.json`、`49-nested-drag-settlement.json`、`50-edge-handles.json`
+- 探针输出：`board-reference/evidence/review/probe-batch15-result.json`
+- 新剧本：`board-reference/scenarios/51-cross-empty.json`、`52-cross-solid.json`、`53-cross-constraints.json`
 
 **放行建议：可以放行本批**（无阻塞缺陷）。

@@ -219,7 +219,7 @@
     stage.querySelector("#layer-sections").innerHTML = sort(groups.section).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-connectors").innerHTML = sort(groups.connector).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-nodes").innerHTML = sort(groups.main).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
-    stage.querySelector("#layer-overlay").innerHTML = selectionOverlay(nodes, st, scale);
+    stage.querySelector("#layer-overlay").innerHTML = selectionOverlay(nodes, st, scale) + intersectionMarks(nodes, scale);
     applyView();
     if (BR.ui) { BR.ui.refreshList(); BR.ui.refreshProperties(); }
   }
@@ -261,6 +261,39 @@
     const v = BR.view.state;
     world.setAttribute("transform", `translate(${v.tx},${v.ty}) scale(${v.scale})`);
     if (BR.ui) BR.ui.refreshToolbar();
+  }
+  function intersectionMarks(nodes, scale) {
+    const cs = nodes.filter((n) => n.type === "connector");
+    if (cs.length < 2) return "";
+    const marks = new Map();
+    const geom = cs.map((c) => connectorGeometry(c, BR.data.board || { nodes: [] }));
+    geom.forEach((g, ci) => {
+      const verts = g.points;
+      for (let i = 1; i < g.points.length; i++) {
+        const a = g.points[i - 1], b = g.points[i];
+        const h = Math.abs(a.y - b.y) < 0.75, v = Math.abs(a.x - b.x) < 0.75;
+        if (!h && !v) continue;
+        for (let cj = ci + 1; cj < geom.length; cj++) {
+          const g2 = geom[cj];
+          for (let j = 1; j < g2.points.length; j++) {
+            const c = g2.points[j - 1], d = g2.points[j];
+            const h2 = Math.abs(c.y - d.y) < 0.75, v2 = Math.abs(c.x - d.x) < 0.75;
+            if (!((h && v2) || (v && h2))) continue;
+            const x = v ? a.x : c.x, y = h ? a.y : c.y;
+            const inSeg = (p, q, k, axis) => k >= Math.min(p[axis], q[axis]) - 0.6 && k <= Math.max(p[axis], q[axis]) + 0.6;
+            if (!(inSeg(a, b, x, "x") && inSeg(a, b, y, "y") && inSeg(c, d, x, "x") && inSeg(c, d, y, "y"))) continue;
+            const key = `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+            const near = (pts) => pts.some((p) => Math.hypot(p.x - x, p.y - y) < 2);
+            const solid = near(verts) || near(g2.points);
+            const prev = marks.get(key);
+            if (!prev) marks.set(key, { x, y, solid });
+            else if (solid) prev.solid = true;
+          }
+        }
+      }
+    });
+    const r = 4 / scale;
+    return [...marks.values()].map((m) => `<circle class="cross-mark${m.solid ? " solid" : " empty"}" data-cross="${m.solid ? "solid" : "empty"}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="${m.solid ? "#2563eb" : "none"}" stroke="#2563eb" stroke-width="${1.3 / scale}" pointer-events="none"/>`).join("");
   }
   function refresh() { draw(); }
 

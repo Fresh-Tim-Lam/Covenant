@@ -177,7 +177,7 @@
     }
     return false;
   }
-  function clash(p, q) { return segs(p.points).some((a) => segs(q.points).some((b) => segDistance(a.a, a.b, b.a, b.b) < MIN_GAP)); }
+  function clash(p, q) { return segs(p.points).some((a) => segs(q.points).some((b) => ((a.h && b.h) || (a.v && b.v)) && segDistance(a.a, a.b, b.a, b.b) < MIN_GAP)); }
   function layout(board) {
     const cs = board.nodes.filter((n) => n.type === "connector");
     const offs = cs.map((n) => pairOffset(n, board));
