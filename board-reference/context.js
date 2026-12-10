@@ -171,6 +171,7 @@
       n.z_index = BR.data.maxZ() + 1;
       BR.data.add(n); ids.push(n.id);
     });
+    if (BR.anchor) BR.anchor.spreadAll();
     BR.data.save(); BR.canvas.state.selection = new Set(ids); BR.render.draw(); BR.ui.status(`已粘贴 ${ids.length} 个对象`);
   }
   BR.context = { mount, close };

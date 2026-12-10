@@ -66,6 +66,20 @@
       });
     });
     Object.keys(groups).forEach((side) => {
+      const len = side === "left" || side === "right" ? n.height : n.width;
+      const cap = Math.max(1, Math.floor((len * 0.92) / 12) + 1);
+      const list = groups[side];
+      if (list.length > cap) {
+        const extra = list.splice(cap);
+        const others = ["top", "right", "bottom", "left"].filter((s) => s !== side);
+        extra.forEach((at) => {
+          const target = others.find((s) => groups[s].length < Math.max(1, Math.floor(((s === "left" || s === "right" ? n.height : n.width) * 0.92) / 12) + 1));
+          if (target) { at.snap_to = target; at.position = 0.5; groups[target].push(at); }
+          else { at.snap_to = side; list.push(at); }
+        });
+      }
+    });
+    Object.keys(groups).forEach((side) => {
       const list = groups[side];
       list.forEach((x) => { if (!Number.isFinite(Number(x.position))) x.position = 0.5; });
       list.sort((a, b) => Number(a.position) - Number(b.position));

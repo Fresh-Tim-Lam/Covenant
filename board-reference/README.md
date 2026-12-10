@@ -57,12 +57,12 @@ node board-reference/build-single.mjs
 `scenarios/*.json` 是 61 条演员/目标/步骤/肉眼期望/证据齐全的场景；`run-scenarios.mjs` 用 Edge headless 逐步执行并截图：
 
 ```bash
-node board-reference/run-scenarios.mjs            # 74/74 pass
+node board-reference/run-scenarios.mjs            # 75/75 pass
 node board-reference/run-scenarios.mjs --only S4  # 单场景
 node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临时证据，不覆盖 evidence/
 ```
 
-结果：**74/74 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
+结果：**75/75 passed**，截图与机器报告在 `board-reference/evidence/`（`report.json` 含每步耗时、pageErrors、断言结果）。
 
 | ID | 场景 | 流类型 |
 |---|---|---|
@@ -175,4 +175,7 @@ node board-reference/run-scenarios.mjs --out board-reference/.tmp-evidence # 临
 | S72 | ???????????/??/???? | ?? |
 | S73 | ?????10px????(2x???) | ?? |
 | S74 | ?????/junction ?? | ?? |
+
+
+| S75 | ??/??????????????(=12px,????) | ?? |
 

@@ -260,6 +260,7 @@
       if (c.connector) { const a = c.connector.start && c.connector.start.attached_object, b = c.connector.end && c.connector.end.attached_object; if (!a || !b) { if (BR.ui) BR.ui.toast("自由端点的连线不能复制，请先把两端连接到元素"); return; } }
       BR.data.add(c); newIds.push(c.id);
     });
+    if (newIds.length && BR.anchor) BR.anchor.spreadAll();
     state.selection = new Set(newIds); save(); redraw();
   }
   function clearTemp() { const g = document.getElementById("cvn-temp"); if (g) g.innerHTML = ""; }

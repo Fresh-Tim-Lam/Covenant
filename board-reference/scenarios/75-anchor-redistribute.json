@@ -1,0 +1,26 @@
+{
+  "id": "S75",
+  "name": "复制连线重新分配端点锚点位置",
+  "actor": "连续复制连线的设计师",
+  "goal": "复制/粘贴连线保留 A/B id 与 side，但 position 重新分配；同边锚点像素≥12、端点不重叠；密集时切边或降级",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s75',title:'S75 锚点重分配'},nodes:[mk('A',100),mk('B',600)]});window.__c=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(window.__c);BR.ui.showToolbarForSelection();BR.render.draw();})()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=duplicate]" },
+    { "action": "eval", "script": "BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=duplicate]" },
+    { "action": "assertEval", "name": "3 条线端点 id/side 保留且 position 互异", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==3)return false;const pos=cs.map(c=>Number(c.connector.start.attached_object.position)).sort((a,b)=>a-b);const sides=cs.map(c=>c.connector.start.attached_object.snap_to);const h=BR.data.worldOf(BR.data.get('A')).height;return cs.every(c=>c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='B')&&new Set(pos).size===3&&pos.every((p,i)=>i===0||(p-pos[i-1])*h>=11.5)&&sides.every(s=>s==='right');})()", "equals": true },
+    { "action": "assertEval", "name": "端点几何不重叠", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const starts=cs.map(c=>{const g=BR.render.connectorGeometry(c,BR.data.board);return `${Math.round(g.s.x)},${Math.round(g.s.y)}`;});return new Set(starts).size===3;})()", "equals": true },
+    { "action": "rightClick", "x": 300, "y": 250 },
+    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
+    { "action": "rightClick", "x": 900, "y": 550 },
+    { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
+    { "action": "assertEval", "name": "右键粘贴第 4 条也重新分配锚点", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==4)return false;const pos=cs.map(c=>Number(c.connector.start.attached_object.position)).sort((a,b)=>a-b);const h=BR.data.worldOf(BR.data.get('A')).height;return cs.every(c=>c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='B')&&new Set(pos).size===4&&pos.every((p,i)=>i===0||(p-pos[i-1])*h>=11.5);})()", "equals": true },
+    { "action": "screenshot", "name": "anchor-redistribute" }
+  ],
+  "expected": ["3条 position 互异间距≥12", "端点不重叠", "右键粘贴4条仍重新分配"],
+  "passCriteria": "position set=3/4；相邻像素≥11.5；端点坐标唯一",
+  "evidence": ["evidence/S75/"]
+}
