@@ -27,6 +27,20 @@
   }
   BR.history = { undo, redo, pushNow };
 
+  function syncOwnership() {
+    const mode = BR.data.settings.ownershipMode;
+    document.querySelectorAll("#ownership-toggle button[data-mode]").forEach((b) => { const on = b.dataset.mode === mode; b.classList.toggle("active", on); b.setAttribute("aria-pressed", String(on)); });
+  }
+  function bindOwnership() {
+    const box = document.getElementById("ownership-toggle");
+    if (!box) return;
+    box.addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest("button[data-mode]"); if (!b) return;
+      const mode = BR.data.setOwnershipMode(b.dataset.mode); syncOwnership(); BR.render.draw();
+      if (BR.ui) BR.ui.status(mode === "first" ? "归属策略：先占有（已有归属不被抢）" : "归属策略：后来者（新分区按面积占比可抢占）");
+    });
+    syncOwnership();
+  }
   function boot() {
     BR.data.boot();
     BR.render.mount(document.getElementById("stage"));
@@ -35,6 +49,7 @@
     BR.connectorTool.mount(document.getElementById("stage"), document.getElementById("canvas-wrap"));
     BR.sectionTool.mount(document.getElementById("stage"));
     BR.context.mount(document.getElementById("canvas-wrap"));
+    bindOwnership();
     const board = BR.data.board;
     document.getElementById("doc-title").textContent = board.whiteboard.title || "画板";
     document.title = `${board.whiteboard.title || "画板"} · Board Reference`;

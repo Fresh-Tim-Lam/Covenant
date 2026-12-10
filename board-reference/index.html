@@ -18,6 +18,10 @@
       <button id="zoom-fit" title="适合内容" aria-label="适合内容"><span data-icon="fit" data-icon-size="18"></span></button>
     </div>
     <div class="top-actions">
+      <div id="ownership-toggle" class="ownership-toggle" role="group" aria-label="分区归属策略">
+        <button type="button" data-mode="first" title="先占有：已有归属不被新分区抢" aria-label="先占有" aria-pressed="true">先占有</button>
+        <button type="button" data-mode="later" title="后来者：新分区按面积占比可抢占" aria-label="后来者" aria-pressed="false">后来者</button>
+      </div>
       <button id="btn-undo" title="撤销 (Ctrl+Z)" aria-label="撤销" disabled><span data-icon="undo" data-icon-size="18"></span></button>
       <button id="btn-redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做" disabled><span data-icon="redo" data-icon-size="18"></span></button>
       <button id="btn-import" title="导入 JSON" aria-label="导入 JSON"><span data-icon="import" data-icon-size="18"></span></button>

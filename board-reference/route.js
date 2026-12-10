@@ -67,9 +67,7 @@
   function boxOf(n) { const w = BR.data.worldOf(n); return { x: w.x, y: w.y, w: w.width, h: w.height, id: w.id, type: w.type }; }
   function boxes(board, ignore) {
     if (!board) return [];
-    const linked = new Set();
-    board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((c) => ["start", "end"].forEach((k) => { const a = c.connector[k] && c.connector[k].attached_object; if (a && a.id) linked.add(a.id); }));
-    return board.nodes.filter((n) => OBSTACLE[n.type] && !(ignore || []).includes(n.id) && !linked.has(n.id)).map(boxOf);
+    return board.nodes.filter((n) => OBSTACLE[n.type] && !(ignore || []).includes(n.id)).map(boxOf);
   }
   function hits(points, b) {
     for (let i = 1; i < points.length; i++) {
@@ -84,15 +82,26 @@
     const s2 = ns ? { x: start.x + ns.x * STUB, y: start.y + ns.y * STUB } : start;
     const e2 = ne ? { x: end.x + ne.x * STUB, y: end.y + ne.y * STUB } : end;
     const obs = boxes(board, ignore), ortho = shape === "curve" ? "right_angled_polyline" : shape;
-    const cores = [core(s2, e2, ortho, offset || 0)];
+    const base = assemble(start, end, startSide, endSide, core(s2, e2, ortho, offset || 0));
+    if (!obs.some((b) => hits(base.points, b))) return base;
+    const cores = [];
+    const pref = [];
+    if (offset) {
+      const d = DET + Math.abs(offset);
+      if (endSide === "left" || endSide === "right") pref.push([s2, { x: endSide === "left" ? e2.x - d : e2.x + d, y: s2.y }, { x: endSide === "left" ? e2.x - d : e2.x + d, y: e2.y }, e2]);
+      if (endSide === "top" || endSide === "bottom") pref.push([s2, { x: s2.x, y: endSide === "top" ? e2.y - d : e2.y + d }, { x: e2.x, y: endSide === "top" ? e2.y - d : e2.y + d }, e2]);
+    }
     obs.forEach((b) => {
       [b.y - DET, b.y + b.h + DET].forEach((y) => cores.push([s2, { x: s2.x, y }, { x: e2.x, y }, e2]));
       [b.x - DET, b.x + b.w + DET].forEach((x) => cores.push([s2, { x, y: s2.y }, { x, y: e2.y }, e2]));
     });
+    const preferred = pref.map((pts) => assemble(start, end, startSide, endSide, pts));
+    const prefClear = preferred.find((p) => !obs.some((b) => hits(p.points, b)));
+    if (prefClear) return prefClear;
     const paths = cores.map((pts) => assemble(start, end, startSide, endSide, pts));
     const clear = paths.filter((p) => !obs.some((b) => hits(p.points, b)));
     clear.sort((a, b) => a.points.length - b.points.length || Math.hypot(b.e.x - b.s.x, b.e.y - b.s.y) - Math.hypot(a.e.x - a.s.x, a.e.y - a.s.y));
-    return clear[0] || paths[0];
+    return clear[0] || preferred[0] || paths[0] || base;
   }
   function pairOffset(n, board) {
     const c = n.connector; if (!c || !c.start || !c.end) return 0;

@@ -6,7 +6,7 @@
   let stage, pending = null, endDrag = null, last = null;
   const scale = () => BR.canvas.view.state.scale;
   const world = (id) => BR.data.worldOf(BR.data.get(id));
-  const valid = (n) => n && n.type !== "connector" && n.type !== "paint" && n.type !== "section";
+  const valid = (n) => n && n.type !== "connector" && n.type !== "paint";
   function mount(stageEl) {
     stage = stageEl;
     stage.addEventListener("pointermove", (ev) => {

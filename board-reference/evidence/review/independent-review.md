@@ -1,53 +1,53 @@
-# 独立评审报告：飞书画板参照实现（第十三批复验：先占有/层级按钮/画笔归属/分区嵌套）
+# 独立评审报告：飞书画板参照实现（第十四批复验：归属开关/连线避障/分区连线）
 
 > 评审人：scenario-tester｜依据 `docs/audits/interaction/scenario-testing-standard.md`
-> 历史：初评 FAIL → … → 十一批 PASS(30/30) → 十二批 PASS(35/35) → **本批 PASS(40/40)**。
+> 历史：初评 FAIL → … → 十二批 PASS(35/35) → 十三批 PASS(40/40) → **本批 PASS(43/43)**。
 > 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手，无并发写。
 
-## 一、结论：**PASS**（四项要求用真实事件/DOM hit-test 验证通过，S1–S36 无回归）
+## 一、结论：**PASS**（三项要求用自写检测验证通过，S1–S40 无回归）
 
-- 独立取证（两次）：`board-reference/evidence/review/retake13-2026-12-10/report.json`、`retake13-2026-12-10-b/report.json`（各含 `S1..S40/`）。
-- 两次均 **40/40 passed / 687 步**，`pageErrors=0`，无 `-failure.png`。S1–S36 全过（重点 S9/S10/S28/S29/S33/S34）。
+- 独立取证（两次）：`board-reference/evidence/review/retake14-2026-12-10/report.json`、`retake14-2026-12-10-b/report.json`（各含 `S1..S43/`）。
+- 两次均 **43/43 passed / 754 步**，`pageErrors=0`，无 `-failure.png`。S1–S40 全过（重点 S24 全局不重合、S9/S28/S30 归属），说明 boxes() 移除 `!linked` 未引入回归。
 
-## 二、四项独立验证（探针 `probe-batch12.mjs`，结果 `probe-batch12-result.json`）
+## 二、三项独立验证（探针 `probe-batch13.mjs`，结果 `probe-batch13-result.json`）
 
-### A. 先占有不抢（S34/S36/S37）
-真实拖放构造：元素初始归 secA；新建完全包住它的 secB 后**仍归 secA**，世界坐标未跳；拖 secB 元素不跟随（位移 0）；主动把元素拖出后 `parent=null` 且元素存活；删 secA 后元素仍在且无归属；新建 secD 覆盖后归 secD。全部符合"settleAll 只给无归属元素首次分配"。
+### A. 归属开关（S41）
+- UI 两项均有 `aria-label`（先占有/后来者）与 title；默认 first 且 first 按钮 active。
+- 真实拖放链：first 下新建 B 完全覆盖 → 仍 secA；切 later 立即改归 B；later 下建 C → 归 C；切回 first 保持 C；first 下建 D → 仍 C；切 later → 归最新 D。
+- 页面刷新后 `ownershipMode=later` 且 later 按钮 active（localStorage 持久化）。
+- 两种模式下拖动元素都会改归属（later 拖到 A-only 归 A；first 拖回重叠区归 D）。
 
-### B. 层级按钮真实改变覆盖关系（S38）
-用 `elementFromPoint` 在重叠点 (350,350) 实测：n1 置顶后命中 **n1**；n1 置底后命中 **n2**；画笔 p38 置顶后是 `#layer-nodes` 最后一个、z=5 > n1 的 z=0；分区 sec 置顶后仍在 `#layer-sections` 且命中点**不是** sec。**不只看 z 数值**。
+### B. 连线避障（S42，自写段-bbox 相交检测）
+- A-C-B 且 C 自身有连线时，A→B 所有段与 C bbox 相交数 **0**（基线）。
+- 拖 C 到路径外、再拖回线上的过程中共采样 13 帧，最大相交数 **0**（实时绕开）；拖端点 A 后重路由相交数 0；预览路径 `previewPath` 相交数 0。
+- 四种普通障碍类型逐一构造（composite_shape / text_shape / sticky_note / paint），连线与各自 bbox 相交数均为 **0**。
+- 分区 S 放在 A、B 之间时，连线有 **2 段进入 S bbox**——按声明"分区可穿"是允许行为，记为事实而非缺陷。
 
-### C. 画笔归属（S39）
-画笔 p39 初始归 secA；拖 secA 后画笔世界位移 (50.2,37.7) 与预期 (80/scale,60/scale) 一致；拖画笔到远处后 `parent=null`；新建分区 B 覆盖后归 B；再建重叠分区 C **不抢**，仍归 B。
-
-### D. 分区嵌套（S40）
-- 递归世界坐标 A(100,100) → B(150,150) → 元素(170,170) → 画笔(180,180)，`depthOf(secB)=1`。
-- 拖 A（+67/+50 世界）时 B/元素/画笔全部等量跟随；拖 B（+42/+33）时元素与画笔跟随、A 不动。
-- 元素拖出 B 但仍在 A 内 → 归属 **secA**。
-- 预置 5 层链（s1–s6，`depthOf(s6)=5`）；在其内画第 6 层分区 → 新分区 `parent=null`、`depth=0`（顶层），深度上限生效。
-- 删 s1 后 s2–s6 全部级联删除，顶层新分区保留。
+### C. 分区连线（S43）
+- 真实点击构造 S→E、E→T、S→T 共 3 条，pair 全部正确；section 能进入 pending 并作为起终点。
+- 端点落在分区 bbox 边界（误差 <2px）；路径只含 M/L 且逐段正交；首末段长度 >19px（垂直插入）。
+- 拖动分区 S 后，起点挂在 S 的连线端点等量跟随；三条线与普通元素 E 的 bbox 相交数均为 0。
 
 ## 三、剧本与回归核对
 
-- S36–S40 目标与步骤一致，断言覆盖先占有、hit-test 覆盖关系、画笔归属链、嵌套跟随/深度/级联。
-- S1–S36 两轮全过；重点 S9（分区容器）、S10（画笔跟随）、S28（拖出脱离）、S29（无预览框）、S33（实时归属）、S34（首次分配）均未回归。
-- 探针过程中曾出现 3 处**探针构造问题**（删父前未先让元素脱离导致级联删除、屏幕像素与世界像素混用、拖 B 的起点落在子元素上），均已按剧本等价步骤修正后重跑通过；不是产品缺陷。
+- S41（模式切换/持久化/两种模式拖动/UI）、S42（避障中间态/重路由/预览/分区可穿）、S43（三类分区连线/边界/垂直插入/跟随/不穿）目标与步骤一致。
+- S1–S40 两轮全过；重点 S24（boxes 改动后的全局不重合）与 S9/S28/S30（归属相关）均未回归。
 
 ## 四、剩余提示（非阻塞）
 
-1. 深度上限只验证 5→6 一层；更深链与动态重嵌套未穷举。
-2. hit-test 只测了一个重叠点与一组层级；复杂多对象交叠未测。
+1. 避障只测了 bbox 矩形障碍；旋转/非矩形障碍未穷举，拖动采样步长约 14 帧。
+2. 归属模式 localStorage 只验证刷新后保持，未测跨标签页同步。
 3. OPEN-QUESTIONS 六问未裁决影响下一批；本批 PASS 不替代用户 L6 手感点检。
 
 ## 五、复现命令与证据路径
 
 ```
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake13-2026-12-10
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake13-2026-12-10-b
-node board-reference/evidence/review/probe-batch12.mjs
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake14-2026-12-10
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake14-2026-12-10-b
+node board-reference/evidence/review/probe-batch13.mjs
 ```
 
-- 探针输出：`board-reference/evidence/review/probe-batch12-result.json`
-- 新剧本：`board-reference/scenarios/36-first-occupier.json`、`37-drag-change-ownership.json`、`38-layer-buttons.json`、`39-paint-ownership.json`、`40-nested-sections.json`
+- 探针输出：`board-reference/evidence/review/probe-batch13-result.json`
+- 新剧本：`board-reference/scenarios/41-ownership-mode.json`、`42-connector-obstacle-avoid.json`、`43-section-connectors.json`
 
 **放行建议：可以放行本批**（无阻塞缺陷）。

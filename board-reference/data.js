@@ -6,6 +6,9 @@
   const BR = (window.BR = window.BR || {});
   const VERSION = "covenant/board-reference/v1";
   const STORAGE_KEY = "covenant.board-reference.v1";
+  const SETTINGS_KEY = "covenant.board-reference.settings.v1";
+  const settings = { ownershipMode: "first" };
+  try { const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); if (saved && (saved.ownershipMode === "first" || saved.ownershipMode === "later")) settings.ownershipMode = saved.ownershipMode; } catch (e) { /* ignore */ }
 
   const SHAPES = [
     { type: "rect", label: "矩形", icon: "shapeRect" },
@@ -233,7 +236,16 @@
   }
   function settleAll() {
     if (!board) return;
-    board.nodes.slice().forEach((n) => { if (n.type !== "section" && n.type !== "connector" && !n.parent_id) settleContainer(n.id); });
+    const all = settings.ownershipMode === "later";
+    board.nodes.slice().forEach((n) => { if (n.type !== "section" && n.type !== "connector" && (all || !n.parent_id)) settleContainer(n.id); });
+  }
+  function setOwnershipMode(mode) {
+    if (mode !== "first" && mode !== "later") return settings.ownershipMode;
+    settings.ownershipMode = mode;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ }
+    settleAll();
+    if (board) save();
+    return settings.ownershipMode;
   }
   function add(node) { board.nodes.push(node); emit(); return node; }
   function update(id, patch) {
@@ -279,7 +291,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();
