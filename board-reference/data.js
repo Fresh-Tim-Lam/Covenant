@@ -86,11 +86,12 @@
       node.paint = { type: o.paintType || "highlight", lines: o.lines || [], width: o.paintWidth || (o.paintType === "marker" ? 6 : 18), color: o.color || (o.paintType === "marker" ? "#2563eb" : "#fbbf24") };
       node.style = baseStyle("transparent"); node.style.border_style = "none";
       const pts = node.paint.lines;
-      if (pts.length) {
+      if (!o.linesRelative && pts.length) {
         const xs = pts.map((p) => Number(p.x) || 0), ys = pts.map((p) => Number(p.y) || 0);
         node.x = Math.min(...xs); node.y = Math.min(...ys);
         node.width = Math.max(2, Math.max(...xs) - node.x); node.height = Math.max(2, Math.max(...ys) - node.y);
-      }
+        node.paint.lines = pts.map((q) => ({ x: (Number(q.x) || 0) - node.x, y: (Number(q.y) || 0) - node.y }));
+      } else node.paint.lines = pts.map((q) => ({ x: Number(q.x) || 0, y: Number(q.y) || 0 }));
     }
     if (type === "connector") {
       node.connector = {
@@ -148,7 +149,7 @@
           text: n.text && typeof n.text === "object" ? n.text.text : n.text,
           shape, fill: n.style && n.style.fill_color, style: n.style,
           title: n.section && n.section.title, paintType: n.paint && n.paint.type,
-          lines: n.paint && n.paint.lines, color: n.paint && n.paint.color,
+          lines: n.paint && n.paint.lines, linesRelative: true, color: n.paint && n.paint.color,
           start: n.connector && n.connector.start, end: n.connector && n.connector.end,
           flow: n.connector && n.connector.shape, arrow: n.connector && n.connector.arrow_style,
           turning_point: n.connector && n.connector.turning_point,
@@ -168,7 +169,7 @@
   function migrateContainers(b) {
     const sections = b.nodes.filter((n) => n.type === "section");
     for (const n of b.nodes) {
-      if (n.type === "section" || n.type === "connector" || n.type === "paint" || n.parent_id) continue;
+      if (n.type === "section" || n.type === "connector" || n.parent_id) continue;
       const sec = sections.filter((s) => n.x + n.width / 2 >= s.x && n.x + n.width / 2 <= s.x + s.width && n.y + n.height / 2 >= s.y && n.y + n.height / 2 <= s.y + s.height).sort((a, c) => a.width * a.height - c.width * c.height)[0];
       if (sec) { n.parent_id = sec.id; n.x -= sec.x; n.y -= sec.y; }
     }
@@ -205,7 +206,7 @@
   }
   function settleContainer(id) {
     const n = get(id);
-    if (!n || n.type === "section" || n.type === "connector" || n.type === "paint") return null;
+    if (!n || n.type === "section" || n.type === "connector") return null;
     const w = worldOf(n), area = Math.max(1, w.width * w.height);
     const cands = [];
     board.nodes.forEach((s, idx) => {
@@ -225,9 +226,14 @@
     n.x = Math.round(w.x - chosen.sw.x); n.y = Math.round(w.y - chosen.sw.y);
     return n;
   }
+  function depthOf(id) {
+    let d = 0, p = get(id) && get(id).parent_id, seen = new Set();
+    while (p && !seen.has(p)) { seen.add(p); d += 1; const s = get(p); p = s && s.parent_id; }
+    return d;
+  }
   function settleAll() {
     if (!board) return;
-    board.nodes.slice().forEach((n) => { if (n.type !== "section" && n.type !== "connector" && n.type !== "paint") settleContainer(n.id); });
+    board.nodes.slice().forEach((n) => { if (n.type !== "section" && n.type !== "connector" && !n.parent_id) settleContainer(n.id); });
   }
   function add(node) { board.nodes.push(node); emit(); return node; }
   function update(id, patch) {
@@ -273,7 +279,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

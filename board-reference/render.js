@@ -147,7 +147,7 @@
   }
   function paintSvg(n, sel) {
     const p = n.paint || { lines: [] };
-    const pts = (p.lines || []).map((q) => `${q.x},${q.y}`).join(" ");
+    const pts = (p.lines || []).map((q) => `${q.x + n.x},${q.y + n.y}`).join(" ");
     const color = p.color || "#fbbf24";
     return `<g class="node${sel}" data-node-id="${esc(n.id)}" data-type="paint" tabindex="0" role="button" aria-label="画笔">` +
       `<polyline points="${pts}" fill="none" stroke="${esc(color)}" stroke-width="${p.width || 12}" stroke-linecap="round" stroke-linejoin="round" opacity="${p.type === "highlight" ? ".45" : ".85"}"/>` +
@@ -208,19 +208,18 @@
     const st = getState();
     const board = BR.data.board;
     const scale = BR.view ? BR.view.state.scale : 1;
-    const groups = { section: [], connector: [], node: [], paint: [] };
+    const groups = { section: [], connector: [], main: [] };
     const nodes = board.nodes.map((n) => BR.data.worldOf(n));
     for (const n of nodes) {
       if (n.type === "section") groups.section.push(n);
       else if (n.type === "connector") groups.connector.push(n);
-      else if (n.type === "paint") groups.paint.push(n);
-      else groups.node.push(n);
+      else groups.main.push(n);
     }
     const sort = (arr) => arr.sort((a, b) => (a.z_index || 0) - (b.z_index || 0));
     stage.querySelector("#layer-sections").innerHTML = sort(groups.section).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-connectors").innerHTML = sort(groups.connector).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
-    stage.querySelector("#layer-nodes").innerHTML = sort(groups.node).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
-    stage.querySelector("#layer-overlay").innerHTML = sort(groups.paint).map((n) => nodeSvg(n, st.selection.has(n.id))).join("") + selectionOverlay(nodes, st, scale);
+    stage.querySelector("#layer-nodes").innerHTML = sort(groups.main).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
+    stage.querySelector("#layer-overlay").innerHTML = selectionOverlay(nodes, st, scale);
     applyView();
     if (BR.ui) { BR.ui.refreshList(); BR.ui.refreshProperties(); }
   }

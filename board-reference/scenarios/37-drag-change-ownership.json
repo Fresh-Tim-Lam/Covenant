@@ -1,0 +1,23 @@
+{
+  "id": "S37",
+  "name": "主动拖动元素可改归属",
+  "actor": "拖拽元素跨分区的方案设计师",
+  "goal": "A→拖进 B 未松手改归 B；拖出所有分区解除；拖回 A 再归 A；全程世界坐标不跳变",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,type,x,y,w,h,z,title)=>({id,type,x,y,width:w,height:h,z_index:z,title,text:{text:title,font_size:14},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s37',title:'S37 拖动改归属'},nodes:[mk('secA','section',100,150,300,300,1,'A'),mk('secB','section',600,150,300,300,2,'B'),mk('e37','composite_shape',150,250,100,80,3,'e37')]});BR.data.get('e37').composite_shape={type:'round_rect'};BR.canvas.fit();})()" },
+    { "action": "assertEval", "name": "初始归 A", "script": "BR.data.get('e37').parent_id==='secA'", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=e37]", "toWorld": { "x": 750, "y": 300 }, "assertDuring": "(()=>{const n=BR.data.get('e37'),w=BR.data.worldOf(n);return n.parent_id==='secB'&&Math.hypot(w.x+w.width/2-750,w.y+w.height/2-300)<4;})()", "duringMessage": "拖进 B 未松手应改归 B 且世界坐标正确" },
+    { "action": "assertEval", "name": "松手后仍归 B", "script": "BR.data.get('e37').parent_id==='secB'", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=e37]", "toWorld": { "x": 500, "y": 300 }, "assertDuring": "(()=>{const n=BR.data.get('e37'),w=BR.data.worldOf(n);return n.parent_id===undefined&&Math.hypot(w.x+w.width/2-500,w.y+w.height/2-300)<4;})()", "duringMessage": "拖出所有分区未松手应解除归属且世界坐标正确" },
+    { "action": "assertEval", "name": "松手后仍无归属", "script": "BR.data.get('e37').parent_id===undefined", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=e37]", "toWorld": { "x": 250, "y": 300 }, "assertDuring": "(()=>{const n=BR.data.get('e37'),w=BR.data.worldOf(n);return n.parent_id==='secA'&&Math.hypot(w.x+w.width/2-250,w.y+w.height/2-300)<4;})()", "duringMessage": "拖回 A 未松手应归 A 且世界坐标正确" },
+    { "action": "assertEval", "name": "松手后仍归 A", "script": "BR.data.get('e37').parent_id==='secA'", "equals": true },
+    { "action": "screenshot", "name": "drag-change-ownership" }
+  ],
+  "expected": ["初始归 A", "拖进 B 未松手即归 B", "拖出所有分区未松手即解除", "拖回 A 未松手即归 A", "松手后各状态保持"],
+  "passCriteria": "三次中间态 parent 分别 B/undefined/A 且中心误差<4px；松手后 parent 保持",
+  "evidence": ["evidence/S37/"]
+}

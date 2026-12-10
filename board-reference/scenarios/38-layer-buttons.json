@@ -1,0 +1,27 @@
+{
+  "id": "S38",
+  "name": "置顶/置底真实改变覆盖关系（节点/画笔/分区）",
+  "actor": "需要调整元素前后遮挡的设计师",
+  "goal": "重叠元素置顶后 hit-test 命中它、置底后命中另一个；画笔与节点同层可置顶；分区保持最底层",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h,z,shape)=>({id,type:'composite_shape',composite_shape:{type:shape||'round_rect'},x,y,width:w,height:h,z_index:z,text:{text:id,font_size:14},style:{fill_color:'#e8f1ff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s38',title:'S38 层级'},nodes:[{id:'sec',type:'section',x:100,y:100,width:600,height:450,z_index:1,title:'底',text:{text:'底'},style:{}},mk('n1',200,200,200,150,2),mk('n2',300,300,200,150,3),{id:'p38',type:'paint',x:260,y:260,width:180,height:30,z_index:4,paint:{type:'marker',lines:[{x:0,y:15},{x:180,y:15}],width:10,color:'#2563eb'}}]});BR.canvas.fit();})()" },
+    { "action": "eval", "script": "BR.canvas.selectOnly('n1');BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=front]" },
+    { "action": "assertEval", "name": "置顶后 z 最大且重叠点命中 n1", "script": "(()=>{const r=document.getElementById('canvas-wrap').getBoundingClientRect(),s=BR.canvas.view.project(350,350),el=document.elementFromPoint(r.left+s.x,r.top+s.y);return BR.data.get('n1').z_index>BR.data.get('n2').z_index&&el&&el.closest('[data-node-id]')&&el.closest('[data-node-id]').dataset.nodeId==='n1';})()", "equals": true },
+    { "action": "click", "selector": "#node-toolbar button[data-action=back]" },
+    { "action": "assertEval", "name": "置底后 z 最小且重叠点命中 n2", "script": "(()=>{const r=document.getElementById('canvas-wrap').getBoundingClientRect(),s=BR.canvas.view.project(350,350),el=document.elementFromPoint(r.left+s.x,r.top+s.y);return BR.data.get('n1').z_index<BR.data.get('n2').z_index&&el&&el.closest('[data-node-id]')&&el.closest('[data-node-id]').dataset.nodeId==='n2';})()", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly('p38');BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=front]" },
+    { "action": "assertEval", "name": "画笔与节点同层置顶后渲染最后", "script": "(()=>{const ids=[...document.querySelectorAll('#layer-nodes [data-node-id]')].map(e=>e.getAttribute('data-node-id'));return ids[ids.length-1]==='p38'&&BR.data.get('p38').z_index>BR.data.get('n1').z_index;})()", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly('sec');BR.ui.showToolbarForSelection()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=front]" },
+    { "action": "assertEval", "name": "分区置顶仍保持在最底层渲染层", "script": "(()=>{const r=document.getElementById('canvas-wrap').getBoundingClientRect(),s=BR.canvas.view.project(350,350),el=document.elementFromPoint(r.left+s.x,r.top+s.y);return document.querySelector('#layer-sections [data-node-id=sec]')!==null&&el&&el.closest('[data-node-id]')&&el.closest('[data-node-id]').dataset.nodeId!=='sec';})()", "equals": true },
+    { "action": "screenshot", "name": "layer-order" }
+  ],
+  "expected": ["n1 置顶后命中 n1", "n1 置底后命中 n2", "画笔置顶后 paint 在统一层最后", "分区即使置顶仍在 sections 底层"],
+  "passCriteria": "elementFromPoint 命中符合 z 顺序；layer-nodes 最后为 paint；section 始终在 layer-sections",
+  "evidence": ["evidence/S38/"]
+}

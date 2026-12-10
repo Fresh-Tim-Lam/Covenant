@@ -1,0 +1,31 @@
+{
+  "id": "S39",
+  "name": "画笔参与分区归属",
+  "actor": "用画笔标注分区内容的方案设计师",
+  "goal": "画笔落入分区归 A，拖分区跟随；拖出解除；新建分区只给无归属画笔首次分配，已有归属不抢",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s39',title:'S39 画笔归属'},nodes:[{id:'secA',type:'section',x:100,y:150,width:300,height:300,z_index:1,title:'A',text:{text:'A'},style:{}},{id:'p39',type:'paint',x:150,y:250,width:120,height:10,z_index:2,paint:{type:'marker',lines:[{x:0,y:5},{x:120,y:5}],width:10,color:'#2563eb'}}]});BR.canvas.fit();window.__a0=BR.data.worldOf(BR.data.get('secA'));window.__p0=BR.data.worldOf(BR.data.get('p39'));})()" },
+    { "action": "assertEval", "name": "画笔初始归 A", "script": "BR.data.get('p39').parent_id==='secA'", "equals": true },
+    { "action": "dragSelector", "fromWorld": { "x": 130, "y": 165 }, "dx": 80, "dy": 60 },
+    { "action": "assertEval", "name": "拖 A 画笔跟随", "script": "(()=>{const a=BR.data.worldOf(BR.data.get('secA')),p=BR.data.worldOf(BR.data.get('p39'));return Math.hypot((a.x-window.__a0.x)-(p.x-window.__p0.x),(a.y-window.__a0.y)-(p.y-window.__p0.y))<1&&Math.abs(a.x-window.__a0.x)>20;})()", "equals": true },
+    { "action": "dragSelector", "selector": ".node[data-node-id=p39]", "toWorld": { "x": 750, "y": 600 } },
+    { "action": "assertEval", "name": "画笔拖出后解除归属", "script": "BR.data.get('p39').parent_id===undefined", "equals": true },
+    { "action": "eval", "script": "BR.canvas.fit()" },
+    { "action": "click", "selector": ".type-row[data-type=section]" },
+    { "action": "mouseClickWorld", "world": { "x": 680, "y": 570 } },
+    { "action": "mouseClickWorld", "world": { "x": 820, "y": 630 } },
+    { "action": "eval", "script": "window.__b=BR.data.board.nodes.filter(n=>n.type==='section').slice(-1)[0].id" },
+    { "action": "assertEval", "name": "新建分区覆盖无归属画笔首次归 B", "script": "BR.data.get('p39').parent_id===window.__b", "equals": true },
+    { "action": "click", "selector": ".type-row[data-type=section]" },
+    { "action": "mouseClickWorld", "world": { "x": 690, "y": 575 } },
+    { "action": "mouseClickWorld", "world": { "x": 810, "y": 625 } },
+    { "action": "assertEval", "name": "已有归属画笔不被新分区抢", "script": "BR.data.get('p39').parent_id===window.__b", "equals": true },
+    { "action": "screenshot", "name": "paint-ownership" }
+  ],
+  "expected": ["画笔初始归 A", "拖 A 画笔世界位移一致", "拖出后解除归属", "无归属时新建 B 归 B", "再建重叠分区不抢"],
+  "passCriteria": "parent 依次 A→undefined→B→B；拖 A 联动<1px；新分区后 parent 不变",
+  "evidence": ["evidence/S39/"]
+}

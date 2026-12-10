@@ -182,8 +182,8 @@
       BR.data.save(); BR.render.draw(); status(ids.length > 1 ? "已切换锁定状态" : (BR.data.get(ids[0]).locked ? "已锁定" : "已解锁")); return;
     }
     if (action === "front" || action === "back") {
-      const zs = ids.map((id) => BR.data.get(id).z_index || 0);
-      const base = action === "front" ? Math.max(...zs) + 1 : Math.min(...zs) - 1;
+      const all = BR.data.board.nodes.map((n) => n.z_index || 0);
+      const base = action === "front" ? Math.max(...all) + 1 : Math.min(...all) - 1;
       ids.forEach((id, i) => BR.data.update(id, { z_index: base + i }));
       BR.data.save(); BR.render.draw(); status(action === "front" ? "已置顶" : "已置底"); return;
     }

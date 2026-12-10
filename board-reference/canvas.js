@@ -100,7 +100,6 @@
       state.drag.nodes.forEach((s) => {
         const n = BR.data.get(s.id), off = BR.data.parentOffset(s.id);
         const patch = { x: Math.round(s.wx + dx - off.x), y: Math.round(s.wy + dy - off.y) };
-        if (n && n.paint && s.lines) patch.paint = Object.assign({}, n.paint, { lines: s.lines.map((q) => ({ x: q.x + dx, y: q.y + dy })) });
         BR.data.update(s.id, patch);
       });
       state.drag.nodes.forEach((s) => BR.data.settleContainer(s.id));
@@ -113,7 +112,7 @@
       if (r.handle.includes("w")) { w = Math.max(24, r.w - dx); x = r.x + r.w - w; }
       if (r.handle.includes("n")) { h = Math.max(24, r.h - dy); y = r.y + r.h - h; }
       const off = BR.data.parentOffset(r.id), patch = { x: Math.round(x - off.x), y: Math.round(y - off.y), width: Math.round(w), height: Math.round(h) };
-      if (r.lines) { const sx = r.w ? w / r.w : 1, sy = r.h ? h / r.h : 1; patch.paint = Object.assign({}, BR.data.get(r.id).paint, { lines: r.lines.map((q) => ({ x: r.x + (q.x - r.x) * sx, y: r.y + (q.y - r.y) * sy })) }); }
+      if (r.lines) { const sx = r.w ? w / r.w : 1, sy = r.h ? h / r.h : 1; patch.paint = Object.assign({}, BR.data.get(r.id).paint, { lines: r.lines.map((q) => ({ x: q.x * sx, y: q.y * sy })) }); }
       const rn = BR.data.update(r.id, patch);
       if (rn && rn.type === "section") BR.data.settleAll(); else BR.data.settleContainer(r.id);
       redraw(); return;
@@ -195,6 +194,8 @@
     if (!p || p.points.length < 2) { redraw(); return; }
     const xs = p.points.map((q) => q.x), ys = p.points.map((q) => q.y);
     const node = BR.data.createNode("paint", { paintType: p.type, lines: p.points, x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), color: p.type === "marker" ? "#2563eb" : "#fbbf24" });
+    const sec = BR.data.sectionAt(node.x + node.width / 2, node.y + node.height / 2);
+    if (sec) { const sw = BR.data.worldOf(sec); node.parent_id = sec.id; node.x -= sw.x; node.y -= sw.y; }
     BR.data.add(node); save(); selectOnly(node.id); redraw();
   }
   function onDbl(ev) {
@@ -250,7 +251,7 @@
     BR.preview.ghost(stage, q, spec, w, h, view.state.scale);
   }
   function fit(padding = 80) {
-    const b = BR.render.bounds(BR.data.board, new Set(BR.data.board.nodes.filter((n) => n.type !== "paint").map((n) => n.id)));
+    const b = BR.render.bounds(BR.data.board, new Set(BR.data.board.nodes.map((n) => n.id)));
     const r = wrap.getBoundingClientRect();
     if (!b.w || !b.h) return;
     const scale = Math.max(MIN, Math.min(2, Math.min((r.width - padding * 2) / b.w, (r.height - padding * 2) / b.h)));

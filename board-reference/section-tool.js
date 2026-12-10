@@ -22,9 +22,10 @@
       if (b.w < 24 || b.h < 24) { BR.canvas.setMode("select"); if (BR.ui) BR.ui.status("区域太小，已取消"); return true; }
       const type = spec.type, shape = spec.shape;
       const n = BR.data.createNode(type, { x: Math.round(b.x), y: Math.round(b.y), width: Math.round(b.w), height: Math.round(b.h), shape, text: type === "text_shape" ? "文字" : type === "sticky_note" ? "便签" : "", title: type === "section" ? "新建分区" : undefined, paintType: spec.paintType });
-      if (type !== "section") {
-        const sec = BR.data.sectionAt(b.x + b.w / 2, b.y + b.h / 2);
-        if (sec) { const sw = BR.data.worldOf(sec); n.parent_id = sec.id; n.x = Math.round(n.x - sw.x); n.y = Math.round(n.y - sw.y); }
+      const sec = BR.data.sectionAt(b.x + b.w / 2, b.y + b.h / 2);
+      if (sec) {
+        if (type === "section" && BR.data.depthOf(sec.id) >= 5) { if (BR.ui) BR.ui.status("分区嵌套最多 5 层，已作为顶层放置"); }
+        else { const sw = BR.data.worldOf(sec); n.parent_id = sec.id; n.x = Math.round(n.x - sw.x); n.y = Math.round(n.y - sw.y); }
       }
       BR.data.add(n); if (type === "section") BR.data.settleAll(); BR.data.save(); BR.canvas.setMode("select"); BR.canvas.selectOnly(n.id); BR.render.draw(); if (BR.ui) BR.ui.onCreated(n);
       return true;
