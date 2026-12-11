@@ -110,6 +110,7 @@ async function runAction(page, step, shot) {
           const end = c.connector.end;
           return { d: g.d, ortho, hit, target: end && end.attached_object ? end.attached_object.id : null, pos: end && end.position ? { x: end.position.x, y: end.position.y } : null, nodes: BR.data.board.nodes.length, domPaths: document.querySelectorAll('#layer-connectors path.connector-line').length, tempPaths: document.querySelectorAll('#cvn-temp path').length };
         }));
+        if (step.sampleEval) { const sh = await page.evaluate(step.sampleEval); if (samples[samples.length - 1]) samples[samples.length - 1].extra = sh; }
       }
       await page.evaluate((s) => { window.__frames = s; }, samples);
       await page.mouse.up(); break;

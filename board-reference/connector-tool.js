@@ -75,7 +75,7 @@
     complete(node, p); return true;
   }
   function startFromPick(pick, p) {
-    if (pick.kind === "element") return start(pick.id, p);
+    if (pick.kind === "element" || pick.kind === "container") return start(pick.id, p);
     const q = { x: Math.round(pick.x), y: Math.round(pick.y) };
     pending = { freeStart: true, start: q, startSide: null, host: pick.id, target: null, segStart: pick.kind === "segment" ? { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6, position: q } : null };
     flowState = "pending";
@@ -134,7 +134,10 @@
     const contains = (outer, inner) => { const a = BR.data.worldOf(outer), b = BR.data.worldOf(inner); return a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height && (a.width * a.height) > (b.width * b.height); };
     BR.data.board.nodes.filter((n) => valid(n) && n.id !== excludeId && !skip.has(n.id)).forEach((n) => {
       const w = BR.data.worldOf(n), dx = Math.max(w.x - p.x, 0, p.x - (w.x + w.width)), dy = Math.max(w.y - p.y, 0, p.y - (w.y + w.height));
-      const inside = dx === 0 && dy === 0, dist = inside ? 0 : Math.hypot(dx, dy), isSec = n.type === "section";
+      const inside = dx === 0 && dy === 0, isSec = n.type === "section";
+      const edgeD = Math.min(Math.abs(p.x - w.x), Math.abs(p.x - (w.x + w.width)), Math.abs(p.y - w.y), Math.abs(p.y - (w.y + w.height)));
+      if (isSec && edgeD > lim) return;
+      const dist = isSec ? edgeD : (inside ? 0 : Math.hypot(dx, dy));
       if (inside || dist <= lim) cands.push({ kind: isSec ? "container" : "element", id: n.id, node: n, dist, pri: isSec ? 3 : 2, z: Number(n.z_index) || 0, area: n.width * n.height, snap: snapFor(n, p) });
     });
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
@@ -201,9 +204,9 @@
       const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
       const cand = pickSnap(p, endDrag.id, skipEls, nearLast ? lastPickKey : null);
       let pick = cand;
-      if (inSource && (!cand || ((cand.kind === "element" || cand.kind === "container") && cand.area >= aw.width * aw.height))) pick = { kind: "element", id: attached.id, snap: snapFor(attached, p) };
+      if (inSource && (!cand || cand.kind === "segment" || cand.kind === "endpoint" || ((cand.kind === "element" || cand.kind === "container") && cand.area >= aw.width * aw.height))) pick = { kind: "element", id: attached.id, snap: snapFor(attached, p) };
       lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
-      if (pick && pick.kind === "element") {
+      if (pick && (pick.kind === "element" || pick.kind === "container")) {
         const s = pick.snap;
         endDrag.segPick = null;
         c.connector[endDrag.end] = { attached_object: { id: pick.id, snap_to: s.side, position: s.position } };
@@ -222,7 +225,7 @@
       const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
       const pick = pickSnap(p, null, null, nearLast ? lastPickKey : null);
       lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
-      if (pick && pick.kind === "element") BR.preview.snap(stage, pick.snap, scale());
+      if (pick && (pick.kind === "element" || pick.kind === "container")) BR.preview.snap(stage, pick.snap, scale());
       else if (pick) BR.preview.snapPoint(stage, { x: pick.x, y: pick.y }, scale());
       else BR.preview.clear(stage);
       return !!pick;

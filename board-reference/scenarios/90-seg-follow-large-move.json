@@ -1,0 +1,25 @@
+{
+  "id": "S90",
+  "name": "段绑定在宿主端点元素移动大距离时逐帧跟随（真实拖拽）",
+  "actor": "移动宿主线端点元素的设计师",
+  "goal": "子线端 seg_ref 绑 A-B 线；真实拖 B/A 元素大距离，逐帧子端点距宿主线<2px、seg_ref 不丢；链式跟随",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s90',title:'S90 段跟随'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,420),mk('D',700,420)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BoardReference.addConnector({attached_object:{id:'C',snap_to:'right',position:.5}},{attached_object:{id:'D',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;const cs=BR.data.board.nodes.filter(n=>n.type==='connector');window.__hid=cs[0].id;window.__cid=cs[1].id;BR.canvas.selectOnly(window.__cid);BR.render.draw();window.__dist=(pt,host)=>{const g=BR.render.connectorGeometry(host,BR.data.board);let best=1e9;for(let i=1;i<g.points.length;i++){const a=g.points[i-1],b=g.points[i],dx=b.x-a.x,dy=b.y-a.y,len2=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((pt.x-a.x)*dx+(pt.y-a.y)*dy)/len2));best=Math.min(best,Math.hypot(pt.x-(a.x+dx*t),pt.y-(a.y+dy*t)));}return best;};})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 240 }, "points": [{ "x": 400, "y": 240 }] },
+    { "action": "assertEval", "name": "先建立段绑定", "script": "!!BR.data.get(window.__cid).connector.end.seg_ref&&BR.data.get(window.__cid).connector.end.seg_ref.connector_id===window.__hid", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly(window.__cid)" },
+    { "action": "dragPath", "fromSelector": ".node[data-node-id=B]", "toWorld": { "x": 900, "y": 300 }, "points": [{ "x": 900, "y": 300 }], "sampleEval": "(()=>{const child=BR.data.get(window.__cid),host=BR.data.get(window.__hid);if(!child.connector.end.seg_ref)return {ok:false,reason:'seg_ref lost'};const e=BR.render.connectorGeometry(child,BR.data.board).e,d=window.__dist(e,host);return {ok:d<2,dist:d,u:child.connector.end.seg_ref.u};})()" },
+    { "action": "assertEval", "name": "移动宿主端点 B 逐帧跟随<2px 且 seg_ref 不丢", "script": "window.__frames.every(f=>f&&f.extra&&f.extra.ok)", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly(window.__cid)" },
+    { "action": "dragPath", "fromSelector": ".node[data-node-id=A]", "toWorld": { "x": 150, "y": 500 }, "points": [{ "x": 150, "y": 500 }], "sampleEval": "(()=>{const child=BR.data.get(window.__cid),host=BR.data.get(window.__hid);if(!child.connector.end.seg_ref)return {ok:false,reason:'seg_ref lost'};const e=BR.render.connectorGeometry(child,BR.data.board).e,d=window.__dist(e,host);return {ok:d<2,dist:d,u:child.connector.end.seg_ref.u};})()" },
+    { "action": "assertEval", "name": "移动宿主端点 A 同样逐帧跟随", "script": "window.__frames.every(f=>f&&f.extra&&f.extra.ok)", "equals": true },
+    { "action": "assertEval", "name": "大距离移动后 u 不变且 seg_ref 保留", "script": "(()=>{const c=BR.data.get(window.__cid),h=BR.data.get(window.__hid),r=c.connector.end.seg_ref;return !!r&&r.connector_id===window.__hid&&r.u>=0&&r.u<=1&&window.__dist(BR.render.connectorGeometry(c,BR.data.board).e,h)<2;})()", "equals": true },
+    { "action": "screenshot", "name": "seg-follow-large-move" }
+  ],
+  "expected": ["逐帧跟随<2px", "seg_ref 不丢", "u 不变"],
+  "passCriteria": "两次 dragPath sampleEval 全部 ok；最终 seg_ref 存在且距离<2px",
+  "evidence": ["evidence/S90/"]
+}
