@@ -1,0 +1,95 @@
+{
+  "id": "S99",
+  "name": "S99 路由避障：普通线与自环均不进入元素框内部",
+  "actor": "检查线穿过元素框的设计师",
+  "goal": "普通连接线和自环的可见路径任何段都不进入普通元素内部；真实移动障碍后重路由仍不穿",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s99',title:'S99 避障'},nodes:[mk('A',100,200,120,80),mk('B',700,200,120,80),mk('C',350,140,200,140),mk('D',300,520,150,100),mk('E',465,520,110,100)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__noHit=()=>{const obs=BR.data.board.nodes.filter(n=>['composite_shape','text_shape','sticky_note'].includes(n.type)).map(n=>BR.data.worldOf(n));const paths=[...document.querySelectorAll('#layer-connectors g path.connector-line')].map(p=>{const d=p.getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});return pts;});const hit=(a,b,o)=>Math.abs(a.y-b.y)<.75&&a.y>o.y+1&&a.y<o.y+o.height-1&&Math.min(Math.max(a.x,b.x),o.x+o.width-1)-Math.max(Math.min(a.x,b.x),o.x+1)>1||Math.abs(a.x-b.x)<.75&&a.x>o.x+1&&a.x<o.x+o.width-1&&Math.min(Math.max(a.y,b.y),o.y+o.height-1)-Math.max(Math.min(a.y,b.y),o.y+1)>1;return !paths.some(pts=>pts.some((p,i)=>i&&obs.some(o=>hit(pts[i-1],p,o))));};BR.render.draw();})()"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 220,
+        "y": 240
+      }
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=B]"
+    },
+    {
+      "action": "assertEval",
+      "name": "A-B 普通线不进入障碍内部",
+      "script": "window.__noHit()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=D]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=D]"
+    },
+    {
+      "action": "assertEval",
+      "name": "D 自环不进入任何元素内部",
+      "script": "window.__noHit()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.connectorTool.cancel();BR.canvas.selectOnly('C');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromWorld": {
+        "x": 450,
+        "y": 210
+      },
+      "toWorld": {
+        "x": 450,
+        "y": 260
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "移动障碍重路由后普通线与自环仍不穿元素",
+      "script": "window.__noHit()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s99-avoid-obstacle"
+    }
+  ],
+  "expected": [
+    "普通线不穿",
+    "自环不穿",
+    "重路由后不穿"
+  ],
+  "passCriteria": "所有可见段均不进入 C/D 内部",
+  "evidence": [
+    "evidence/S99/"
+  ]
+}

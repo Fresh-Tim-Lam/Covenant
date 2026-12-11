@@ -39,13 +39,14 @@
       "script": "(()=>{window.__beforeD=document.querySelector('#layer-connectors g[data-node-id=B] path.connector-line').getAttribute('d');window.__beforeEnd=JSON.stringify(BR.data.get('B').connector.end);BR.canvas.selectOnly('B');BR.render.draw();})()"
     },
     {
+      "action": "eval",
+      "script": "(()=>{const d=document.querySelector('#layer-connectors g[data-node-id=A] path.connector-line').getAttribute('d');const m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});let best={len:-1,pt:null};for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len>best.len)best={len,pt:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};}window.__target=best.pt;})()"
+    },
+    {
       "action": "dragSampled",
       "fromSelector": ".conn-handle[data-end=end][data-owner=B]",
-      "toWorld": {
-        "x": 250,
-        "y": 400
-      },
-      "endMessage": "成环尝试必须真实抓住端点手柄并拖到 A 可见段中点（dragPath 因未抓到手柄而假绿）"
+      "endMessage": "成环尝试必须真实抓住端点手柄并拖到 A 可见段中点（dragPath 因未抓到手柄而假绿）",
+      "toWorldEval": "window.__target"
     },
     {
       "action": "assertEval",

@@ -36,6 +36,8 @@
     const dx = Math.abs(e.x - s.x), dy = Math.abs(e.y - s.y), mx = (s.x + e.x) / 2, my = (s.y + e.y) / 2;
     const horizontalFirst = dx >= dy;
     if (shape === "polyline") return horizontalFirst ? [s, { x: e.x, y: s.y }, e] : [s, { x: s.x, y: e.y }, e];
+    if (offset && Math.abs(dx) > 1 && Math.abs(dy) <= 1) return [s, { x: mx + offset, y: s.y }, { x: mx + offset, y: e.y }, e];
+    if (offset) return [s, { x: s.x, y: my + offset }, { x: e.x + offset, y: my + offset }, { x: e.x + offset, y: e.y }, e];
     if (offset && horizontalFirst) return [s, { x: mx + offset, y: s.y }, { x: mx + offset, y: e.y }, e];
     if (offset) return [s, { x: s.x, y: my + offset }, { x: e.x + offset, y: my + offset }, { x: e.x + offset, y: e.y }, e];
     if (horizontalFirst) return [s, { x: mx, y: s.y }, { x: mx, y: e.y }, e];
@@ -88,12 +90,12 @@
     }
     return false;
   }
-  function clearPath(start, end, shape, startSide, endSide, offset, board, ignore) {
-    const ns = normal(startSide), ne = normal(endSide);
-    const s2 = ns ? { x: start.x + ns.x * STUB, y: start.y + ns.y * STUB } : start;
-    const e2 = ne ? { x: end.x + ne.x * STUB, y: end.y + ne.y * STUB } : end;
+  function clearPath(start, end, shape, startSide, endSide, offset, board, ignore, stub) {
+    const ns = normal(startSide), ne = normal(endSide), len0 = stub == null ? STUB : stub;
+    const s2 = ns ? { x: start.x + ns.x * len0, y: start.y + ns.y * len0 } : start;
+    const e2 = ne ? { x: end.x + ne.x * len0, y: end.y + ne.y * len0 } : end;
     const obs = boxes(board, ignore), ortho = shape === "curve" ? "right_angled_polyline" : shape;
-    const base = assemble(start, end, startSide, endSide, core(s2, e2, ortho, offset || 0));
+    const base = assemble(start, end, startSide, endSide, core(s2, e2, ortho, offset || 0), len0);
     if (!obs.some((b) => hits(base.points, b)) && !uturn(base.points)) return noUturn(base);
     const cores = [];
     const pref = [];
@@ -109,11 +111,27 @@
       [b.y - DET + sh, b.y + b.h + DET + sh].forEach((y) => { if (ax != null) cores.push([s2, { x: s2.x, y }, { x: ax, y }, { x: ax, y: e2.y }, e2]); else cores.push([s2, { x: s2.x, y }, { x: e2.x, y }, e2]); });
       [b.x - DET + sh, b.x + b.w + DET + sh].forEach((x) => { if (ay != null) cores.push([s2, { x, y: s2.y }, { x, y: ay }, { x: e2.x, y: ay }, e2]); else cores.push([s2, { x, y: s2.y }, { x, y: e2.y }, e2]); });
     });
-    const preferred = pref.map((pts) => assemble(start, end, startSide, endSide, pts));
+    const preferred = pref.map((pts) => assemble(start, end, startSide, endSide, pts, len0));
     const prefClear = preferred.find((p) => !obs.some((b) => hits(p.points, b)) && !uturn(p.points));
     if (prefClear) return noUturn(prefClear);
-    const paths = cores.map((pts) => assemble(start, end, startSide, endSide, pts));
-    const clear = paths.filter((p) => !obs.some((b) => hits(p.points, b)) && !uturn(p.points));
+    const paths = cores.map((pts) => assemble(start, end, startSide, endSide, pts, len0));
+    let clear = paths.filter((p) => !obs.some((b) => hits(p.points, b)) && !uturn(p.points));
+    if (!clear.length && obs.length) {
+      const xs = obs.flatMap((b) => [b.x, b.x + b.w]), ys = obs.flatMap((b) => [b.y, b.y + b.h]);
+      const oL = Math.min(...xs) - DET * 2, oR = Math.max(...xs) + DET * 2, oT = Math.min(...ys) - DET * 2, oB = Math.max(...ys) + DET * 2;
+      const [sx, sy] = [s2.x, s2.y], [ex, ey] = [e2.x, e2.y];
+      const outer = [
+        [s2, { x: sx, y: oT }, { x: ex, y: oT }, e2],
+        [s2, { x: sx, y: oB }, { x: ex, y: oB }, e2],
+        [s2, { x: oL, y: sy }, { x: oL, y: ey }, e2],
+        [s2, { x: oR, y: sy }, { x: oR, y: ey }, e2],
+        [s2, { x: sx, y: oT }, { x: oL, y: oT }, { x: oL, y: ey }, e2],
+        [s2, { x: sx, y: oT }, { x: oR, y: oT }, { x: oR, y: ey }, e2],
+        [s2, { x: sx, y: oB }, { x: oL, y: oB }, { x: oL, y: ey }, e2],
+        [s2, { x: sx, y: oB }, { x: oR, y: oB }, { x: oR, y: ey }, e2]
+      ].map((pts) => assemble(start, end, startSide, endSide, pts, len0)).filter((p) => !obs.some((b) => hits(p.points, b)) && !uturn(p.points));
+      clear = outer;
+    }
     clear.sort((a, b) => a.points.length - b.points.length || Math.hypot(b.e.x - b.s.x, b.e.y - b.s.y) - Math.hypot(a.e.x - a.s.x, a.e.y - a.s.y));
     return noUturn(clear[0] || preferred.find((p) => !uturn(p.points)) || paths.find((p) => !uturn(p.points)) || base);
   }
@@ -146,7 +164,12 @@
     if (a.id && a.id === b.id && a.side && b.side) {
       const node = BR.data.worldOf(BR.data.get(a.id));
       let p = selfPath(node, a.p, b.p, a.side, b.side, offset);
-      for (let k = 0; k < 4 && (boxes(board, [a.id]).some((box) => hits(p.points, box)) || uturn(p.points)); k++) p = selfPath(node, a.p, b.p, a.side, b.side, (offset || 0) + DET * (k + 1));
+      const others = boxes(board, [a.id]);
+      for (let k = 0; k < 4 && (others.some((box) => hits(p.points, box)) || uturn(p.points)); k++) p = selfPath(node, a.p, b.p, a.side, b.side, (offset || 0) + DET * (k + 1));
+      if (others.some((box) => hits(p.points, box))) {
+        const alt = clearPath(a.p, b.p, "right_angled_polyline", a.side, b.side, offset, board, [], 0);
+        if (!boxes(board, []).some((box) => hits(alt.points, box))) return alt;
+      }
       return p;
     }
     return clearPath(a.p, b.p, c.shape || "straight", a.side, b.side, offset, board, [a.id, b.id].filter(Boolean));

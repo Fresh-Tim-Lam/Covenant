@@ -1,0 +1,26 @@
+{
+  "id": "S97",
+  "name": "S97 自环：真实点同一元素两次创建、两端锚点不同、移动跟随",
+  "actor": "把线的两端连到同一元素的设计师",
+  "goal": "允许 start/end attached 同一元素；selfPath 渲染；两端 side/position 不同；移动元素两端跟随",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:180,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s97',title:'S97 自环'},nodes:[mk('A',300,250)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__c0=BR.data.board.nodes.length;})()" },
+    { "action": "click", "selector": ".type-row[data-type=connector]" },
+    { "action": "click", "selector": ".node[data-node-id=A]" },
+    { "action": "click", "selector": ".node[data-node-id=A]" },
+    { "action": "assertEval", "name": "自环创建成功且两端同元素", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==1)return false;const c=cs[0];return c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='A';})()", "equals": true },
+    { "action": "assertEval", "name": "两端锚点 side/position 不同", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');const a=c.connector.start.attached_object,b=c.connector.end.attached_object;return a.snap_to!==b.snap_to||Math.abs(a.position-b.position)>=0.12;})()", "equals": true },
+    { "action": "assertEval", "name": "selfPath 可见路径多段且横平竖直", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector'),d=document.querySelector('#layer-connectors g[data-node-id=\"'+c.id+'\"] path.connector-line').getAttribute('d');return (d.match(/L/g)||[]).length>=3;})()", "equals": true },
+    { "action": "eval", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');window.__cid=c.id;window.__p0=c.connector.start.attached_object.position+':'+c.connector.end.attached_object.position;window.__d0=__geo(c.id).d;BR.canvas.selectOnly('A');BR.render.draw();})()" },
+    { "action": "dragSampled", "fromWorld": { "x": 390, "y": 275 }, "toWorld": { "x": 500, "y": 380 } },
+    { "action": "assertEval", "name": "移动元素后自环端点仍同元素且可见 d 跟随变化", "script": "(()=>{const c=BR.data.get(window.__cid),g=__geo(window.__cid);return c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='A'&&g.d&&g.d!==window.__d0&&(g.d.match(/L/g)||[]).length>=3;})()", "equals": true },
+    { "action": "screenshot", "name": "self-loop" }
+  ],
+  "expected": ["自环创建", "两端不同锚点", "移动跟随"],
+  "passCriteria": "start/end A；side/position 不同；selfPath L≥3；移动后 d==geometry",
+  "evidence": ["evidence/S97/"]
+}

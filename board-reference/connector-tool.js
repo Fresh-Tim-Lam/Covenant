@@ -283,12 +283,13 @@
     const c = BR.data.get(d.id);
     if (c) {
       const pv = d.preview;
+      let committed = false;
       if (pv && pv.rec) {
         if (d.rejected || (pv.rec.seg_ref && !canBind(pv.rec.seg_ref.connector_id, c.id))) {
           if (BR.ui) BR.ui.toast("不能绑定：会形成循环引用（A → B → A），已保持原端点");
-        } else c.connector[d.end] = JSON.parse(JSON.stringify(pv.rec));
+        } else { c.connector[d.end] = JSON.parse(JSON.stringify(pv.rec)); committed = true; }
       }
-      BR.anchor.spread(c.connector.start?.attached_object?.id); BR.anchor.spread(c.connector.end?.attached_object?.id); BR.data.save(); BR.render.draw();
+      if (committed) BR.anchor.spread(c.connector.start?.attached_object?.id); if (committed) BR.anchor.spread(c.connector.end?.attached_object?.id); BR.data.board.__routeOffsets = null; BR.data.save(); BR.render.draw();
     }
     return true;
   }

@@ -75,7 +75,7 @@ async function runAction(page, step, shot) {
     }
     case "dragSampled": {
       const a = step.fromSelector ? await centerOf(page, step.fromSelector) : step.fromWorld ? await worldToClient(page, step.fromWorld) : await screenPoint(page, step.from[0], step.from[1]);
-      const b = step.toSelector ? await centerOf(page, step.toSelector) : step.toWorld ? await worldToClient(page, step.toWorld) : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
+      const b = step.toWorldEval ? await worldToClient(page, await page.evaluate(step.toWorldEval)) : step.toSelector ? await centerOf(page, step.toSelector) : step.toWorld ? await worldToClient(page, step.toWorld) : { x: a.x + (step.dx || 0), y: a.y + (step.dy || 0) };
       await page.mouse.move(a.x, a.y); await page.mouse.down();
       for (let k = 1; k <= 12; k++) {
         await page.mouse.move(a.x + (b.x - a.x) * k / 12, a.y + (b.y - a.y) * k / 12);

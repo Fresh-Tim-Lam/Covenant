@@ -1,0 +1,81 @@
+{
+  "id": "S98",
+  "name": "S98 任意两线平行段最小间距（含 seg_ref/重路由后）",
+  "actor": "检查多线重叠的设计师",
+  "goal": "多条同区连线与 seg_ref 子线：可见路径中所有不共端点的平行/共线段间距≥8px；真实移动宿主元素重路由后仍≥8px",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s98',title:'S98 间距'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,500),mk('D',700,500)]});for(let i=0;i<3;i++)BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BoardReference.addConnector({attached_object:{id:'C',snap_to:'right',position:.5}},{attached_object:{id:'D',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__gaps=()=>{const paths=[...document.querySelectorAll('#layer-connectors g')].filter(g=>g.querySelector('path.connector-line')).map(g=>{const d=g.querySelector('path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});return pts;});const segs=[];paths.forEach(pts=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if(Math.hypot(b.x-a.x,b.y-a.y)>1)segs.push({a,b,h:Math.abs(a.y-b.y)<.75,v:Math.abs(a.x-b.x)<.75});}});const shared=(s,t)=>[s.a,s.b].some(p=>[t.a,t.b].some(q=>Math.hypot(p.x-q.x,p.y-q.y)<.75));let min=1e9;for(let i=0;i<segs.length;i++)for(let j=i+1;j<segs.length;j++){const a=segs[i],b=segs[j];if(!a.h||!b.h||shared(a,b))continue;const ov=Math.min(Math.max(a.a.x,a.b.x),Math.max(b.a.x,b.b.x))-Math.max(Math.min(a.a.x,a.b.x),Math.min(b.a.x,b.b.x));if(ov>.5)min=Math.min(min,Math.abs(a.a.y-b.a.y));}return min;};BR.render.draw();})()"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');window.__cid=cs[3].id;BR.canvas.selectOnly(window.__cid);BR.render.draw();})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "points": [
+        {
+          "x": 460,
+          "y": 230
+        }
+      ],
+      "toWorld": {
+        "x": 460,
+        "y": 230
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "seg_ref 绑定成功",
+      "script": "!!BR.data.get(window.__cid).connector.end.seg_ref",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "绑定后所有平行非共端点段间距≥8px",
+      "script": "window.__gaps()>=8",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('B');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromWorld": {
+        "x": 760,
+        "y": 240
+      },
+      "toWorld": {
+        "x": 760,
+        "y": 380
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "宿主重路由后仍满足最小间距≥8px",
+      "script": "window.__gaps()>=8",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s98-min-gap"
+    }
+  ],
+  "expected": [
+    "绑定后间距≥8",
+    "重路由后≥8"
+  ],
+  "passCriteria": "可见平行共线段最小距离≥8px",
+  "evidence": [
+    "evidence/S98/"
+  ]
+}

@@ -101,7 +101,7 @@
     const p = toWorld(ev);
     if (state.junctionDrag) {
       const j = state.junctionDrag, dx = p.x - j.x, dy = p.y - j.y;
-      j.ends.forEach((e) => { const n = BR.data.get(e.id); if (n && n.connector && n.connector[e.key]) n.connector[e.key].position = { x: Math.round(j.x + e.ox + dx), y: Math.round(j.y + e.oy + dy) }; });
+      j.ends.forEach((e) => { const n = BR.data.get(e.id); if (n && n.connector && n.connector[e.key]) n.connector[e.key].position = { x: Math.round(j.x + e.ox + dx), y: Math.round(j.y + e.oy + dy) }; }); BR.data.board.__routeOffsets = null;
       redraw(); return;
     }
     if (state.rightPan) {

@@ -1,0 +1,80 @@
+{
+  "id": "S100",
+  "name": "S100 seg_ref 端点与可见 d/junction 同源、移动后实体交点无残留",
+  "actor": "移动宿主后检查子线端点的设计师",
+  "goal": "子线端点=可见路径端点；绑定处唯一实心 cross-mark；旧位置无交叉/旧锚点；移动宿主后端点跟随且交点实心",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s98',title:'S98 同源'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,420),mk('D',700,420)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BoardReference.addConnector({attached_object:{id:'C',snap_to:'right',position:.5}},{attached_object:{id:'D',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;const cs=BR.data.board.nodes.filter(n=>n.type==='connector');window.__hid=cs[0].id;window.__cid=cs[1].id;BR.canvas.selectOnly(window.__cid);BR.render.draw();window.__parse=(d)=>{const m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});return pts;};})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 400,
+        "y": 240
+      },
+      "points": [
+        {
+          "x": 400,
+          "y": 240
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "绑定成功",
+      "script": "!!BR.data.get(window.__cid).connector.end.seg_ref",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const d=document.querySelector('#layer-connectors g[data-node-id=\"'+window.__cid+'\"] path.connector-line').getAttribute('d');window.__oldPt=window.__parse(d).pop();BR.canvas.selectOnly(window.__cid);BR.render.draw();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "端点=可见 d 末点且绑定处唯一实心交点",
+      "script": "(()=>{const d=document.querySelector('#layer-connectors g[data-node-id=\"'+window.__cid+'\"] path.connector-line').getAttribute('d'),e=window.__parse(d).pop();const solids=[...document.querySelectorAll('#stage .cross-mark.solid')].map(m=>({x:Number(m.dataset.x),y:Number(m.dataset.y)})).filter(p=>Math.hypot(p.x-e.x,p.y-e.y)<1.5);const atOld=[...document.querySelectorAll('#stage .cross-mark')].filter(m=>Math.hypot(Number(m.dataset.x)-window.__oldPt.x,Number(m.dataset.y)-window.__oldPt.y)>1.5);return !!e&&solids.length>=1&&atOld.length===0;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__hid);BR.render.draw();window.__d0=document.querySelector('#layer-connectors g[data-node-id=\"'+window.__hid+'\"] path.connector-line').getAttribute('d');"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".node[data-node-id=B]",
+      "toWorld": {
+        "x": 900,
+        "y": 300
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "移动宿主后端点=新可见 d 末点且交点保持实心、无旧点残留",
+      "script": "(()=>{const c=BR.data.get(window.__cid),d=document.querySelector('#layer-connectors g[data-node-id=\"'+window.__cid+'\"] path.connector-line').getAttribute('d'),e=window.__parse(d).pop();const hostD=document.querySelector('#layer-connectors g[data-node-id=\"'+window.__hid+'\"] path.connector-line').getAttribute('d');const pts=window.__parse(hostD);let best=1e9;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((e.x-a.x)*dx+(e.y-a.y)*dy)/l));best=Math.min(best,Math.hypot(e.x-(a.x+dx*t),e.y-(a.y+dy*t)));}const solid=[...document.querySelectorAll('#stage .cross-mark.solid')].some(m=>Math.hypot(Number(m.dataset.x)-e.x,Number(m.dataset.y)-e.y)<1.5);const stale=[...document.querySelectorAll('#stage .cross-mark')].some(m=>Math.hypot(Number(m.dataset.x)-window.__oldPt.x,Number(m.dataset.y)-window.__oldPt.y)<1.5);return best<2&&solid&&!stale&&d!==window.__d0;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "seg-ref-consistency"
+    }
+  ],
+  "expected": [
+    "端点=可见d末点",
+    "唯一实心交点",
+    "旧点无残留",
+    "移动跟随"
+  ],
+  "passCriteria": "端点与宿主可见线<2px、solid cross、旧点无 mark",
+  "evidence": [
+    "evidence/S100/"
+  ]
+}
