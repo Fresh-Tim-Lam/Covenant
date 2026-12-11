@@ -6,13 +6,43 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,type,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});const nodes=[mk('ctr','rect',400,300,160,100,'center'),mk('t_top','rect',400,100,140,80,'top'),mk('t_right','rect',700,310,140,80,'right'),mk('t_bottom','rect',400,500,140,80,'bottom'),mk('t_left','rect',100,310,140,80,'left')];BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s20',title:'S20 垂直插入'},nodes});window.__c=[BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'top',position:0.5}},{attached_object:{id:'t_top',snap_to:'bottom',position:0.5}},{flow:'straight'}),BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'right',position:0.5}},{attached_object:{id:'t_right',snap_to:'left',position:0.5}},{flow:'right_angled_polyline'}),BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'bottom',position:0.5}},{attached_object:{id:'t_bottom',snap_to:'top',position:0.5}},{flow:'polyline'}),BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'left',position:0.5}},{attached_object:{id:'t_left',snap_to:'right',position:0.5}},{flow:'curve'})];BR.canvas.fit();})()" },
-    { "action": "assertEval", "name": "四方向首末段均沿锚点法线且 stub=20", "script": "(()=>{const N={top:{x:0,y:-1},right:{x:1,y:0},bottom:{x:0,y:1},left:{x:-1,y:0}};const deg=(a,b)=>{const d=(a.x*b.x+a.y*b.y)/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y)||1);return Math.acos(Math.max(-1,Math.min(1,Math.abs(d))))*180/Math.PI;};return window.__c.every((id,i)=>{const c=BR.data.get(id),g=BR.render.connectorGeometry(c,BR.data.board),side=c.connector.end.attached_object.snap_to,ss=c.connector.start.attached_object.snap_to;const p=g.points,a=p[0],b=p[1],y=p[p.length-2],z=p[p.length-1];return Math.hypot(b.x-a.x,b.y-a.y)>19 && Math.hypot(z.x-y.x,z.y-y.y)>19 && deg({x:b.x-a.x,y:b.y-a.y},N[ss])<=5 && deg({x:z.x-y.x,y:z.y-y.y},N[side])<=5;});})()", "equals": true },
-    { "action": "assertEval", "name": "四种走线都用同一垂直插入算法", "script": "window.__c.every(id=>['straight','right_angled_polyline','polyline','curve'].includes(BR.data.get(id).connector.shape))", "equals": true },
-    { "action": "screenshot", "name": "vertical-insertion" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,type,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});const nodes=[mk('ctr','rect',400,300,160,100,'center'),mk('t_top','rect',400,100,140,80,'top'),mk('t_right','rect',700,310,140,80,'right'),mk('t_bottom','rect',400,500,140,80,'bottom'),mk('t_left','rect',100,310,140,80,'left')];BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s20',title:'S20 垂直插入'},nodes});window.__c=[BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'top',position:0.5}},{attached_object:{id:'t_top',snap_to:'bottom',position:0.5}},{flow:'straight'}),BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'right',position:0.5}},{attached_object:{id:'t_right',snap_to:'left',position:0.5}},{flow:'right_angled_polyline'}),BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'bottom',position:0.5}},{attached_object:{id:'t_bottom',snap_to:'top',position:0.5}},{flow:'polyline'}),BoardReference.addConnector({attached_object:{id:'ctr',snap_to:'left',position:0.5}},{attached_object:{id:'t_left',snap_to:'right',position:0.5}},{flow:'curve'})];BR.canvas.fit();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "四方向首末段均沿锚点法线且 stub=20",
+      "script": "(()=>{const N={top:{x:0,y:-1},right:{x:1,y:0},bottom:{x:0,y:1},left:{x:-1,y:0}};const deg=(a,b)=>{const d=(a.x*b.x+a.y*b.y)/(Math.hypot(a.x,a.y)*Math.hypot(b.x,b.y)||1);return Math.acos(Math.max(-1,Math.min(1,Math.abs(d))))*180/Math.PI;};return window.__c.every((id,i)=>{const c=BR.data.get(id),g=__geo(c),side=c.connector.end.attached_object.snap_to,ss=c.connector.start.attached_object.snap_to;const p=g.points,a=p[0],b=p[1],y=p[p.length-2],z=p[p.length-1];return Math.hypot(b.x-a.x,b.y-a.y)>19 && Math.hypot(z.x-y.x,z.y-y.y)>19 && deg({x:b.x-a.x,y:b.y-a.y},N[ss])<=5 && deg({x:z.x-y.x,y:z.y-y.y},N[side])<=5;});})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "四种走线都用同一垂直插入算法",
+      "script": "window.__c.every(id=>['straight','right_angled_polyline','polyline','curve'].includes(BR.data.get(id).connector.shape))",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "vertical-insertion"
+    }
   ],
-  "expected": ["四方向锚点连线都先沿法线走 20px stub", "首段/末段与锚点法线夹角 ≤5°", "straight/直角/折线/曲线四种走线全部满足"],
+  "expected": [
+    "四方向锚点连线都先沿法线走 20px stub",
+    "首段/末段与锚点法线夹角 ≤5°",
+    "straight/直角/折线/曲线四种走线全部满足"
+  ],
   "passCriteria": "四条连线首末段长度 >19、角度 ≤5°；flow 覆盖四类",
-  "evidence": ["evidence/S20/"]
+  "evidence": [
+    "evidence/S20/"
+  ]
 }

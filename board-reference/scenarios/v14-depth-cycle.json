@@ -1,8 +1,8 @@
 {
   "id": "V14",
-  "name": "V14 段绑定链深度 8 允许/第 9 层拒绝 + 成环拒绝",
+  "name": "V14 段绑定长链允许（10 层）与成环拒绝",
   "actor": "构造长段绑定链与环的设计师",
-  "goal": "真实拖拽到宿主线段已知点：第 8 层绑定成功；第 9 层拒绝并保持原端点；成环拒绝并保持",
+  "goal": "真实拖拽：10 层无环链绑定允许；A→B 后 B 回绑 A 成环拒绝并保持原端点",
   "preconditions": "打开干净画板",
   "flowType": "异常流",
   "steps": [
@@ -54,8 +54,8 @@
     },
     {
       "action": "assertEval",
-      "name": "第 9 层拒绝且 c10 原端点保持",
-      "script": "(()=>{const r=BR.data.get('c10').connector.end;return !r.seg_ref&&JSON.stringify(r)===window.__old10;})()",
+      "name": "第 9/10 层长链允许（无环）",
+      "script": "(()=>{const r=BR.data.get('c10').connector.end;return !!r.seg_ref&&r.seg_ref.connector_id==='c9';})()",
       "equals": true
     },
     {
@@ -88,11 +88,10 @@
     }
   ],
   "expected": [
-    "8 层允许",
-    "9 层拒绝",
+    "10 层允许",
     "成环拒绝"
   ],
-  "passCriteria": "c9 seg c8；c10 无 seg 原值；A 无 seg 原值",
+  "passCriteria": "c9 seg c8；c10 seg c9；A 无 seg 原值",
   "evidence": [
     "evidence/V14/"
   ]

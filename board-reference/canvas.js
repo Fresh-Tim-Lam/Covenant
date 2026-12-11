@@ -143,6 +143,7 @@
     if (hid !== state.hoverId) { state.hoverId = hid; if (BR.ui) BR.ui.onHover(hid); }
   }
   function onUp(ev) {
+    if (ev.type === "pointercancel" && BR.connectorTool && BR.connectorTool.state() !== "idle") { BR.connectorTool.cancel(); if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); return; }
     if (state.junctionDrag) { state.junctionDrag = null; save(); redraw(); if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); return; }
     if (state.rightPan) {
       const g = state.rightPan;

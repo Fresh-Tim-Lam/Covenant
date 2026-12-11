@@ -6,13 +6,42 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s45',title:'S45 密集锚点'},nodes:[mk('A',100,250,160,120),mk('B',700,100,160,100),mk('C',700,250,160,100),mk('D',700,400,160,100),mk('E',700,550,160,100)]});window.__c=['B','C','D','E'].map((id,i)=>BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.46+i*.02}},{attached_object:{id,snap_to:'left',position:.5}},{flow:'right_angled_polyline'}));BR.canvas.fit();})()" },
-    { "action": "assertEval", "name": "同边锚点像素间距≥8", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const h=BR.data.worldOf(BR.data.get('A')).height;const pos=cs.map(c=>Number(c.connector.start.attached_object.position)).sort((a,b)=>a-b);return pos.every((p,i)=>i===0||(p-pos[i-1])*h>=7.5)&&pos.every(p=>p>=0.04&&p<=0.96);})()", "equals": true },
-    { "action": "assertEval", "name": "4 条线路径互不共线且不同", "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='connector').map(c=>BR.render.connectorGeometry(c,BR.data.board));return new Set(gs.map(g=>JSON.stringify(g.points))).size===4&&gs.every(g=>g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<.1||Math.abs(p.y-g.points[i-1].y)<.1));})()", "equals": true },
-    { "action": "screenshot", "name": "dense-anchors" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s45',title:'S45 密集锚点'},nodes:[mk('A',100,250,160,120),mk('B',700,100,160,100),mk('C',700,250,160,100),mk('D',700,400,160,100),mk('E',700,550,160,100)]});window.__c=['B','C','D','E'].map((id,i)=>BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.46+i*.02}},{attached_object:{id,snap_to:'left',position:.5}},{flow:'right_angled_polyline'}));BR.canvas.fit();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "同边锚点像素间距≥8",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const h=BR.data.worldOf(BR.data.get('A')).height;const pos=cs.map(c=>Number(c.connector.start.attached_object.position)).sort((a,b)=>a-b);return pos.every((p,i)=>i===0||(p-pos[i-1])*h>=7.5)&&pos.every(p=>p>=0.04&&p<=0.96);})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "4 条线路径互不共线且不同",
+      "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='connector').map(c=>__geo(c));return new Set(gs.map(g=>JSON.stringify(g.points))).size===4&&gs.every(g=>g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<.1||Math.abs(p.y-g.points[i-1].y)<.1));})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "dense-anchors"
+    }
   ],
-  "expected": ["4 个同边锚点间距 ≥8px", "4 条路径互不相同且正交"],
+  "expected": [
+    "4 个同边锚点间距 ≥8px",
+    "4 条路径互不相同且正交"
+  ],
   "passCriteria": "锚点排序差*边长≥7.5；路径唯一且 M/L",
-  "evidence": ["evidence/S45/"]
+  "evidence": [
+    "evidence/S45/"
+  ]
 }

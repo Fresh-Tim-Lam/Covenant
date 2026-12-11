@@ -1,0 +1,20 @@
+{
+  "id": "S94",
+  "name": "S94 深度误拒：无环 9 链后第 10 条应允许（红灯）",
+  "actor": "连续建立长段绑定链的设计师",
+  "goal": "链深超过旧上限 8 且无环时不应拒绝；真实拖拽把 c10 端点绑到 c9 后必须写入 seg_ref、可见 d 变化且无拒绝 toast",
+  "preconditions": "setup 写入 9 条无环链（仅作前置状态）；第 10 条由真实拖拽建立",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const ln=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});const nodes=[];for(let i=1;i<=10;i++)nodes.push(ln('c'+i,100+i*35));BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s94',title:'S94 深度'},nodes});for(let i=2;i<=9;i++)BR.data.get('c'+i).connector.end={seg_ref:{connector_id:'c'+(i-1),u:0},position:{x:100,y:100+i*35}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c10');BR.render.draw();window.__d0=document.querySelector('#layer-connectors g[data-node-id=c10] path.connector-line').getAttribute('d');})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end][data-owner=c10]", "toWorld": { "x": 100, "y": 400 }, "points": [{ "x": 100, "y": 400 }] },
+    { "action": "assertEval", "name": "红灯判据：第 10 条无环绑定被允许（数据）", "script": "(()=>{const r=BR.data.get('c10').connector.end.seg_ref;return !!r&&r.connector_id==='c9'})()", "equals": true },
+    { "action": "assertEval", "name": "红灯判据：第 10 条可见 d 随绑定改变", "script": "document.querySelector('#layer-connectors g[data-node-id=c10] path.connector-line').getAttribute('d')!==window.__d0", "equals": true },
+    { "action": "assertEval", "name": "红灯判据：无拒绝 toast", "script": "(()=>{const t=document.querySelector('#toast');return !t||t.textContent===''||!t.classList.contains('show')})()", "equals": true },
+    { "action": "screenshot", "name": "s94-depth-allow" }
+  ],
+  "expected": ["深度>8 的无环绑定允许"],
+  "passCriteria": "c10.end.seg_ref 指向 c9；DOM d 改变；无拒绝 toast",
+  "evidence": ["evidence/S94/"]
+}

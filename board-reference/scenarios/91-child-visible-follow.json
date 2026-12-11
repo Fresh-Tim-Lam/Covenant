@@ -1,0 +1,22 @@
+{
+  "id": "S91",
+  "name": "S91 子线可见路径跟随宿主（红灯：几何双源）",
+  "actor": "移动宿主线端点元素的设计师",
+  "goal": "真实拖拽建立段绑定后，移动宿主线端点元素，子线可见 path 的 d 必须逐帧变化且子线端点始终落在宿主线可见 d 上<2px",
+  "preconditions": "干净画板；宿主线 C-D 水平，子线 A-B 水平；全部由真实 pointer 拖拽建立绑定",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});const ln=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});const A={attached_object:{id:'A',snap_to:'right',position:.5}},B={attached_object:{id:'B',snap_to:'left',position:.5}},C={attached_object:{id:'C',snap_to:'right',position:.5}},D={attached_object:{id:'D',snap_to:'left',position:.5}};BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s91',title:'S91 可见跟随'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,420),mk('D',700,420),ln('child',A,B),ln('host',C,D)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('child');BR.render.draw();})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end][data-owner=child]", "toWorld": { "x": 400, "y": 460 }, "points": [{ "x": 400, "y": 460 }] },
+    { "action": "assertEval", "name": "真实拖拽已写入 seg_ref（数据判据，辅助）", "script": "BR.data.get('child').connector.end.seg_ref&&BR.data.get('child').connector.end.seg_ref.connector_id==='host'", "equals": true },
+    { "action": "eval", "script": "(()=>{window.__cd=[];window.__hd=[];BR.canvas.selectOnly('D');BR.render.draw();})()" },
+    { "action": "dragPath", "fromSelector": ".node[data-node-id=D]", "toWorld": { "x": 900, "y": 540 }, "points": [{ "x": 780, "y": 470 }, { "x": 860, "y": 510 }, { "x": 900, "y": 540 }], "sampleEval": "(()=>{(window.__cd||(window.__cd=[])).push(document.querySelector('#layer-connectors g[data-node-id=child] path.connector-line')?.getAttribute('d')||'');(window.__hd||(window.__hd=[])).push(document.querySelector('#layer-connectors g[data-node-id=host] path.connector-line')?.getAttribute('d')||'');return true})()" },
+    { "action": "assertEval", "name": "红灯判据：子线可见 d 随宿主变化至少 3 个不同值", "script": "(()=>{const s=new Set((window.__cd||[]).filter(Boolean));return s.size>=3})()", "equals": true },
+    { "action": "assertEval", "name": "红灯判据：每帧子线可见端点落在宿主线可见 d 上<2px", "script": "(()=>{const pts=d=>[...String(d||'').matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));const dist=(p,ps)=>{let b=1e9;for(let i=1;i<ps.length;i++){const a=ps[i-1],z=ps[i],dx=z.x-a.x,dy=z.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));b=Math.min(b,Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t));}return b;};const n=Math.min((window.__cd||[]).length,(window.__hd||[]).length);if(n<6)return false;for(let i=0;i<n;i++){const c=pts(window.__cd[i]),h=pts(window.__hd[i]);if(!c.length||!h.length||dist(c[c.length-1],h)>=2)return false;}return true})()", "equals": true },
+    { "action": "screenshot", "name": "s91-child-visible-follow" }
+  ],
+  "expected": ["子线可见路径逐帧跟随宿主", "子线可见端点始终在宿主可见路径上<2px"],
+  "passCriteria": "DOM .connector-line d 至少 3 个不同值；逐帧可见端点距宿主可见 d<2px",
+  "evidence": ["evidence/S91/"]
+}

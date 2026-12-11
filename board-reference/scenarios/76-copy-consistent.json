@@ -6,26 +6,105 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s76',title:'S76 复制一致'},nodes:[mk('A',100),mk('B',600)]});window.__c=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__g0=JSON.stringify(BR.render.connectorGeometry(BR.data.get(window.__c),BR.data.board).points);})()" },
-    { "action": "rightClick", "x": 300, "y": 250 },
-    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
-    { "action": "assertEval", "name": "右键复制立即新增1条且选中新线", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==2)return false;const n=cs[1];return BR.state.selection.has(n.id)&&n.connector.start.attached_object.id==='A'&&n.connector.end.attached_object.id==='B';})()", "equals": true },
-    { "action": "assertEval", "name": "锚点重分配且路径错开", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const a=cs[0].connector.start.attached_object.position,b=cs[1].connector.start.attached_object.position;const g=JSON.stringify(BR.render.connectorGeometry(cs[1],BR.data.board).points);return Number(a)!==Number(b)&&g!==window.__g0;})()", "equals": true },
-    { "action": "eval", "script": "const c=BR.data.board.nodes.find(n=>n.type==='connector');BR.canvas.selectOnly(c.id);BR.ui.showToolbarForSelection();" },
-    { "action": "click", "selector": "#node-toolbar button[data-action=duplicate]" },
-    { "action": "assertEval", "name": "工具栏复制同样立即生成已连接线", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===3&&cs.every(c=>c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='B')&&new Set(cs.map(c=>c.connector.start.attached_object.position)).size===3;})()", "equals": true },
-    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s76',title:'S76 自由拒绝'},nodes:[conn('f1',{position:{x:100,y:300}},{position:{x:400,y:300}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__n=BR.data.board.nodes.length;})()" },
-    { "action": "rightClick", "x": 250, "y": 300 },
-    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
-    { "action": "assertEval", "name": "自由端点右键复制拒绝", "script": "BR.data.board.nodes.length===window.__n", "equals": true },
-    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s76',title:'S76 多选'},nodes:[mk('A',100),mk('B',600)]});const c1=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.3}},{attached_object:{id:'B',snap_to:'left',position:.3}},{flow:'right_angled_polyline'});const c2=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.7}},{attached_object:{id:'B',snap_to:'left',position:.7}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.state.selection=new Set([c1,c2]);BR.render.draw();})()" },
-    { "action": "rightClick", "x": 300, "y": 230 },
-    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
-    { "action": "assertEval", "name": "多选右键复制出2条新线", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===4&&BR.state.selection.size===2&&[...BR.state.selection].every(id=>BR.data.get(id).type==='connector');})()", "equals": true },
-    { "action": "screenshot", "name": "copy-consistent" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s76',title:'S76 复制一致'},nodes:[mk('A',100),mk('B',600)]});window.__c=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__g0=JSON.stringify(__geo(BR.data.get(window.__c)).points);})()"
+    },
+    {
+      "action": "rightClick",
+      "x": 300,
+      "y": 250
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=copy]"
+    },
+    {
+      "action": "assertEval",
+      "name": "右键复制立即新增1条且选中新线",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==2)return false;const n=cs[1];return BR.state.selection.has(n.id)&&n.connector.start.attached_object.id==='A'&&n.connector.end.attached_object.id==='B';})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "锚点重分配且路径错开",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const a=cs[0].connector.start.attached_object.position,b=cs[1].connector.start.attached_object.position;const g=JSON.stringify(__geo(cs[1]).points);return Number(a)!==Number(b)&&g!==window.__g0;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "const c=BR.data.board.nodes.find(n=>n.type==='connector');BR.canvas.selectOnly(c.id);BR.ui.showToolbarForSelection();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar button[data-action=duplicate]"
+    },
+    {
+      "action": "assertEval",
+      "name": "工具栏复制同样立即生成已连接线",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===3&&cs.every(c=>c.connector.start.attached_object.id==='A'&&c.connector.end.attached_object.id==='B')&&new Set(cs.map(c=>c.connector.start.attached_object.position)).size===3;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s76',title:'S76 自由拒绝'},nodes:[conn('f1',{position:{x:100,y:300}},{position:{x:400,y:300}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__n=BR.data.board.nodes.length;})()"
+    },
+    {
+      "action": "rightClick",
+      "x": 250,
+      "y": 300
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=copy]"
+    },
+    {
+      "action": "assertEval",
+      "name": "自由端点右键复制拒绝",
+      "script": "BR.data.board.nodes.length===window.__n",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s76',title:'S76 多选'},nodes:[mk('A',100),mk('B',600)]});const c1=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.3}},{attached_object:{id:'B',snap_to:'left',position:.3}},{flow:'right_angled_polyline'});const c2=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.7}},{attached_object:{id:'B',snap_to:'left',position:.7}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.state.selection=new Set([c1,c2]);BR.render.draw();})()"
+    },
+    {
+      "action": "rightClick",
+      "x": 300,
+      "y": 230
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=copy]"
+    },
+    {
+      "action": "assertEval",
+      "name": "多选右键复制出2条新线",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===4&&BR.state.selection.size===2&&[...BR.state.selection].every(id=>BR.data.get(id).type==='connector');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "copy-consistent"
+    }
   ],
-  "expected": ["右键复制立即2条", "工具栏同样3条", "自由端点拒绝", "多选+2"],
+  "expected": [
+    "右键复制立即2条",
+    "工具栏同样3条",
+    "自由端点拒绝",
+    "多选+2"
+  ],
   "passCriteria": "立即 count+1、selection新线、attached A/B、锚点/路径不同；多选+2",
-  "evidence": ["evidence/S76/"]
+  "evidence": [
+    "evidence/S76/"
+  ]
 }

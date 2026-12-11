@@ -148,6 +148,26 @@
     if (!g.points || g.points.length < 2 || BR.route.polylineLength(g.points) < 0.5) return null;
     return BR.route.polylinePointAt(g.points, u);
   }
+  function refTargets(n) {
+    const out = [];
+    if (n && n.type === "connector" && n.connector) ["start", "end"].forEach((k) => { const r = n.connector[k]; if (r && r.seg_ref && r.seg_ref.connector_id) out.push(r.seg_ref.connector_id); });
+    return out;
+  }
+  function wouldCycleIn(b, childId, hostId) {
+    if (!childId || !hostId) return false;
+    const byId = new Map(b.nodes.map((n) => [n.id, n]));
+    const stack = [hostId], seen = new Set();
+    while (stack.length) {
+      const id = stack.pop();
+      if (id === childId) return true;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const n = byId.get(id);
+      if (n) refTargets(n).forEach((x) => stack.push(x));
+    }
+    return false;
+  }
+  function wouldCycle(childId, hostId) { return board ? wouldCycleIn(board, childId, hostId) : false; }
   function normalizeSegRefs(b) {
     let count = 0;
     b.nodes.forEach((n) => {
@@ -160,6 +180,18 @@
         else rec.position = { x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 };
       });
     });
+    let changed = true;
+    while (changed) {
+      changed = false;
+      b.nodes.forEach((n) => {
+        if (n.type !== "connector" || !n.connector) return;
+        ["start", "end"].forEach((k) => {
+          const rec = n.connector[k];
+          if (!rec || !rec.seg_ref) return;
+          if (wouldCycleIn(b, n.id, rec.seg_ref.connector_id)) { delete rec.seg_ref; count++; changed = true; }
+        });
+      });
+    }
     return count;
   }
   function normalize(board) {
@@ -356,7 +388,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

@@ -6,15 +6,56 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s68',title:'S68 回归'},nodes:[conn('x1',{position:{x:100,y:200}},{position:{x:650,y:200}}),conn('x2',{position:{x:400,y:100}},{position:{x:400,y:500}}),conn('t1',{position:{x:100,y:300}},{position:{x:400,y:300}}),conn('j1',{position:{x:100,y:400}},{position:{x:600,y:400}}),conn('j2',{position:{x:100,y:500}},{position:{x:600,y:400}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
-    { "action": "assertEval", "name": "X 交叉空心", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='empty'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-200)<1)", "equals": true },
-    { "action": "assertEval", "name": "T 端点实心", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-300)<1)", "equals": true },
-    { "action": "assertEval", "name": "junction count2 存在", "script": "(()=>{const m=document.querySelector('#stage .junction-mark.solid');return m&&Number(m.dataset.count)===2;})()", "equals": true },
-    { "action": "assertEval", "name": "同向平行段最小距离≥8", "script": "(()=>{const gs=['j1','j2'].map(id=>BR.render.connectorGeometry(BR.data.get(id),BR.data.board));const pt=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};const segs=g=>g.points.slice(1).map((q,i)=>({a:g.points[i],b:q})).filter(s=>Math.abs(s.b.y-s.a.y)<.75);const a=segs(gs[0]),b=segs(gs[1]);return a.every(x=>b.every(y=>Math.abs(x.a.y-y.a.y)>=8||Math.min(Math.max(x.a.x,x.b.x),Math.max(y.a.x,y.b.x))-Math.max(Math.min(x.a.x,x.b.x),Math.min(y.a.x,y.b.x))<=1));})()", "equals": true },
-    { "action": "screenshot", "name": "regression" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s68',title:'S68 回归'},nodes:[conn('x1',{position:{x:100,y:200}},{position:{x:650,y:200}}),conn('x2',{position:{x:400,y:100}},{position:{x:400,y:500}}),conn('t1',{position:{x:100,y:300}},{position:{x:400,y:300}}),conn('j1',{position:{x:100,y:400}},{position:{x:600,y:400}}),conn('j2',{position:{x:100,y:500}},{position:{x:600,y:400}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "X 交叉空心",
+      "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='empty'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-200)<1)",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "T 端点实心",
+      "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-300)<1)",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "junction count2 存在",
+      "script": "(()=>{const m=document.querySelector('#stage .junction-mark.solid');return m&&Number(m.dataset.count)===2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "同向平行段最小距离≥8",
+      "script": "(()=>{const gs=['j1','j2'].map(id=>__geo(BR.data.get(id)));const pt=(p,a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l)):0;return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));};const segs=g=>g.points.slice(1).map((q,i)=>({a:g.points[i],b:q})).filter(s=>Math.abs(s.b.y-s.a.y)<.75);const a=segs(gs[0]),b=segs(gs[1]);return a.every(x=>b.every(y=>Math.abs(x.a.y-y.a.y)>=8||Math.min(Math.max(x.a.x,x.b.x),Math.max(y.a.x,y.b.x))-Math.max(Math.min(x.a.x,x.b.x),Math.min(y.a.x,y.b.x))<=1));})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "regression"
+    }
   ],
-  "expected": ["X empty", "T solid", "junction 2", "平行线间距≥8"],
+  "expected": [
+    "X empty",
+    "T solid",
+    "junction 2",
+    "平行线间距≥8"
+  ],
   "passCriteria": "四断言全 true",
-  "evidence": ["evidence/S68/"]
+  "evidence": [
+    "evidence/S68/"
+  ]
 }

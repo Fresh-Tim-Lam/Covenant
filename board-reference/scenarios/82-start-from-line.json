@@ -6,19 +6,83 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s82',title:'S82 从线起端点'},nodes:[mk('A',300,200),mk('O',500,400),conn('c2',{position:{x:100,y:600}},{position:{x:700,y:600}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.setMode('connector');BR.render.draw();window.__n=BR.data.board.nodes.length;})()" },
-    { "action": "mouseClickWorld", "world": { "x": 400, "y": 600 } },
-    { "action": "assertEval", "name": "点击线段即从该点 pending", "script": "BR.connectorTool.isPending()&&!!BR.connectorTool.state&&BR.connectorTool.state()==='pending'", "equals": true },
-    { "action": "mouseMoveWorld", "world": { "x": 360, "y": 250 } },
-    { "action": "assertEval", "name": "移动显示路由预览", "script": "!!document.querySelector('#cvn-temp .route-preview')", "equals": true },
-    { "action": "mouseClickWorld", "world": { "x": 360, "y": 250 } },
-    { "action": "assertEval", "name": "完成新线且起点在 c2 线段上", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==2)return false;const n=cs[1];if(n.connector.start.attached_object)return false;return Math.abs(n.connector.start.position.x-400)<2&&Math.abs(n.connector.start.position.y-600)<2;})()", "equals": true },
-    { "action": "assertEval", "name": "起点形成实心交点且 c2 插折点", "script": "(()=>{const c2=BR.data.board.nodes.find(n=>n.id==='c2');const t=c2.connector.turning_point||[];const j=document.querySelector('#stage .junction-mark.solid');const solid=[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-600)<1);return t.length===0&&!!j&&Number(j.dataset.count)>=2;})()", "equals": true },
-    { "action": "assertEval", "name": "新线横平竖直且不穿 O", "script": "(()=>{const n=BR.data.board.nodes.filter(x=>x.type==='connector')[1];const g=BR.render.connectorGeometry(n,BR.data.board);const ortho=g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<1||Math.abs(p.y-g.points[i-1].y)<1);const o=BR.data.worldOf(BR.data.get('O'));const cross=g.points.slice(1).some((p,i)=>{const a=g.points[i];return (Math.abs(a.y-p.y)<1&&a.y>o.y&&a.y<o.y+o.height&&Math.min(Math.max(a.x,p.x),o.x+o.width)>Math.max(Math.min(a.x,p.x),o.x))||(Math.abs(a.x-p.x)<1&&a.x>o.x&&a.x<o.x+o.width&&Math.min(Math.max(a.y,p.y),o.y+o.height)>Math.max(Math.min(a.y,p.y),o.y));});return ortho&&!cross;})()", "equals": true },
-    { "action": "screenshot", "name": "start-from-line" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s82',title:'S82 从线起端点'},nodes:[mk('A',300,200),mk('O',500,400),conn('c2',{position:{x:100,y:600}},{position:{x:700,y:600}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.setMode('connector');BR.render.draw();window.__n=BR.data.board.nodes.length;})()"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 400,
+        "y": 600
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "点击线段即从该点 pending",
+      "script": "BR.connectorTool.isPending()&&!!BR.connectorTool.state&&BR.connectorTool.state()==='pending'",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 360,
+        "y": 250
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "移动显示路由预览",
+      "script": "!!document.querySelector('#cvn-temp .route-preview')",
+      "equals": true
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 360,
+        "y": 250
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "完成新线且起点在 c2 线段上",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==2)return false;const n=cs[1];if(n.connector.start.attached_object)return false;return Math.abs(n.connector.start.position.x-400)<2&&Math.abs(n.connector.start.position.y-600)<2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "起点形成实心交点且 c2 插折点",
+      "script": "(()=>{const c2=BR.data.board.nodes.find(n=>n.id==='c2');const t=c2.connector.turning_point||[];const j=document.querySelector('#stage .junction-mark.solid');const solid=[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-600)<1);return t.length===0&&!!j&&Number(j.dataset.count)>=2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "新线横平竖直且不穿 O",
+      "script": "(()=>{const n=BR.data.board.nodes.filter(x=>x.type==='connector')[1];const g=__geo(n);const ortho=g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<1||Math.abs(p.y-g.points[i-1].y)<1);const o=BR.data.worldOf(BR.data.get('O'));const cross=g.points.slice(1).some((p,i)=>{const a=g.points[i];return (Math.abs(a.y-p.y)<1&&a.y>o.y&&a.y<o.y+o.height&&Math.min(Math.max(a.x,p.x),o.x+o.width)>Math.max(Math.min(a.x,p.x),o.x))||(Math.abs(a.x-p.x)<1&&a.x>o.x&&a.x<o.x+o.width&&Math.min(Math.max(a.y,p.y),o.y+o.height)>Math.max(Math.min(a.y,p.y),o.y));});return ortho&&!cross;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "start-from-line"
+    }
   ],
-  "expected": ["pending/预览", "起点400,600", "折点+实心junction", "正交且不穿O"],
+  "expected": [
+    "pending/预览",
+    "起点400,600",
+    "折点+实心junction",
+    "正交且不穿O"
+  ],
   "passCriteria": "pending、route-preview、start 400,600、turning、solid、orthogonal/no-cross",
-  "evidence": ["evidence/S82/"]
+  "evidence": [
+    "evidence/S82/"
+  ]
 }

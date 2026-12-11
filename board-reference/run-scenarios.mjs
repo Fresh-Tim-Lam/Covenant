@@ -64,6 +64,7 @@ async function runAction(page, step, shot) {
     case "mouseMoveWorld": { const p = await worldToClient(page, step.world); await page.mouse.move(p.x, p.y); break; }
     case "rightClick": {
       if (step.selector) await page.locator(step.selector).first().click({ button: "right", timeout: 5000 });
+      else if (step.toWorldEval) { const p = await worldToClient(page, await page.evaluate(step.toWorldEval)); await page.mouse.click(p.x, p.y, { button: "right" }); }
       else { const p = await screenPoint(page, step.x, step.y); await page.mouse.click(p.x, p.y, { button: "right" }); }
       break;
     }
@@ -82,7 +83,7 @@ async function runAction(page, step, shot) {
         if (step.assertDuring) { const ok = await page.evaluate(step.assertDuring); if (!ok) throw new Error(`${step.duringMessage || "拖拽逐帧断言失败"} @ step ${k}/12`); }
       }
       if (step.assertAtEnd) { const ok = await page.evaluate(step.assertAtEnd); if (!ok) throw new Error(step.endMessage || "拖拽结束前断言失败"); }
-      await page.mouse.up(); break;
+      if (!step.hold) await page.mouse.up(); break;
     }
     case "chordDrag": {
       const a = step.fromWorld ? await worldToClient(page, step.fromWorld) : await screenPoint(page, step.from[0], step.from[1]);

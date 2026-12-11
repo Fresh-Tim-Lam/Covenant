@@ -6,19 +6,82 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s83',title:'S83 端拖实时'},nodes:[mk('A',100,200),mk('B',650,200),mk('O',350,350)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();})()" },
-    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 500, "y": 480 } },
-    { "action": "assertEval", "name": "逐帧 d 至少3个不同值", "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.d)).size>=3", "equals": true },
-    { "action": "assertEval", "name": "每帧横平竖直且不穿普通元素", "script": "window.__frames.every(f=>f&&f.ortho&&!f.hit)", "equals": true },
-    { "action": "assertEval", "name": "松手后与最后一帧无跳变", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return BR.render.connectorGeometry(c,BR.data.board).d===window.__frames[window.__frames.length-1].d;})()", "equals": true },
-    { "action": "eval", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');c.connector.end={attached_object:{id:'B',snap_to:'left',position:.5}};BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=-300;BR.canvas.view.state.ty=-300;BR.canvas.selectOnly(c.id);BR.render.draw();})()" },
-    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 450, "y": 450 } },
-    { "action": "assertEval", "name": "2x 实时路径同样逐帧正交且d变化", "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.d)).size>=3&&window.__frames.every(f=>f&&f.ortho&&!f.hit)", "equals": true },
-    { "action": "assertEval", "name": "2x 松手无跳变", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return BR.render.connectorGeometry(c,BR.data.board).d===window.__frames[window.__frames.length-1].d;})()", "equals": true },
-    { "action": "screenshot", "name": "endpoint-live-route" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s83',title:'S83 端拖实时'},nodes:[mk('A',100,200),mk('B',650,200),mk('O',350,350)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 500,
+        "y": 480
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "逐帧 d 至少3个不同值",
+      "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.d)).size>=3",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "每帧横平竖直且不穿普通元素",
+      "script": "window.__frames.every(f=>f&&f.ortho&&!f.hit)",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "松手后与最后一帧无跳变",
+      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return __geo(c).d===window.__frames[window.__frames.length-1].d;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');c.connector.end={attached_object:{id:'B',snap_to:'left',position:.5}};BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=-300;BR.canvas.view.state.ty=-300;BR.canvas.selectOnly(c.id);BR.render.draw();})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 450,
+        "y": 450
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "2x 实时路径同样逐帧正交且d变化",
+      "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.d)).size>=3&&window.__frames.every(f=>f&&f.ortho&&!f.hit)",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "2x 松手无跳变",
+      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return __geo(c).d===window.__frames[window.__frames.length-1].d;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "endpoint-live-route"
+    }
   ],
-  "expected": ["逐帧 d≥3", "每帧正交/不穿", "松手无跳变", "2x同样"],
+  "expected": [
+    "逐帧 d≥3",
+    "每帧正交/不穿",
+    "松手无跳变",
+    "2x同样"
+  ],
   "passCriteria": "frames≥6、unique d≥3、ortho&&!hit、final d==last frame",
-  "evidence": ["evidence/S83/"]
+  "evidence": [
+    "evidence/S83/"
+  ]
 }

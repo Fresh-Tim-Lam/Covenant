@@ -6,13 +6,42 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:90,z_index:1,text:{text:id},style:{}});const conn=(id,s,e,t)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:t||[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s78',title:'S78 正交'},nodes:[mk('A',100,200),mk('B',700,400),mk('C',400,500),conn('c1',{position:{x:100,y:100}},{position:{x:800,y:600}},[{x:300,y:250},{x:500,y:350}]),conn('c2',{position:{x:200,y:650}},{position:{x:650,y:100}}),conn('c3',{position:{x:300,y:700}},{position:{x:300,y:700}},[])]});BR.anchor.spreadAll();BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
-    { "action": "assertEval", "name": "所有线段横平竖直", "script": "(()=>BR.data.board.nodes.filter(n=>n.type==='connector').every(c=>{const g=BR.render.connectorGeometry(c,BR.data.board);return g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<1||Math.abs(p.y-g.points[i-1].y)<1);}))()", "equals": true },
-    { "action": "assertEval", "name": "turning_point 斜向输入已插入正交拐点", "script": "(()=>{const g=BR.render.connectorGeometry(BR.data.get('c1'),BR.data.board);return g.points.length>5&&g.points.some(p=>p.x===500&&p.y===250);})()", "equals": true },
-    { "action": "screenshot", "name": "orthogonal-all" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:90,z_index:1,text:{text:id},style:{}});const conn=(id,s,e,t)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:t||[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s78',title:'S78 正交'},nodes:[mk('A',100,200),mk('B',700,400),mk('C',400,500),conn('c1',{position:{x:100,y:100}},{position:{x:800,y:600}},[{x:300,y:250},{x:500,y:350}]),conn('c2',{position:{x:200,y:650}},{position:{x:650,y:100}}),conn('c3',{position:{x:300,y:700}},{position:{x:300,y:700}},[])]});BR.anchor.spreadAll();BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "所有线段横平竖直",
+      "script": "(()=>BR.data.board.nodes.filter(n=>n.type==='connector').every(c=>{const g=__geo(c);return g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<1||Math.abs(p.y-g.points[i-1].y)<1);}))()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "turning_point 斜向输入已插入正交拐点",
+      "script": "(()=>{const g=__geo(BR.data.get('c1'));return g.points.length>5&&g.points.some(p=>p.x===500&&p.y===250);})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "orthogonal-all"
+    }
   ],
-  "expected": ["每段水平或垂直", "斜 turning_point 产生 L 拐点"],
+  "expected": [
+    "每段水平或垂直",
+    "斜 turning_point 产生 L 拐点"
+  ],
   "passCriteria": "所有 points 相邻 dx/dy 其一≈0",
-  "evidence": ["evidence/S78/"]
+  "evidence": [
+    "evidence/S78/"
+  ]
 }

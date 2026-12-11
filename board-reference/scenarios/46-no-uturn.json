@@ -6,13 +6,42 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s46',title:'S46 禁止折返'},nodes:[mk('A',100,300,160,100),mk('B',400,300,160,100)]});const add=(ss,es)=>{const c=BoardReference.addConnector({attached_object:{id:'A',snap_to:ss,position:.5}},{attached_object:{id:'B',snap_to:es,position:.5}},{flow:'right_angled_polyline'});return c;};window.__c=[add('right','right'),add('right','top'),add('top','bottom'),add('top','right'),add('left','left'),add('bottom','top')];BR.canvas.fit();})()" },
-    { "action": "assertEval", "name": "所有连线无 180° 连续折返", "script": "(()=>{const ut=(pts)=>{for(let i=2;i<pts.length;i++){const a=pts[i-2],b=pts[i-1],c=pts[i],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;if((ux||uy)&&(vx||vy)&&(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<-0.99)return true;}return false;};return window.__c.every(id=>!ut(BR.render.connectorGeometry(BR.data.get(id),BR.data.board).points));})()", "equals": true },
-    { "action": "assertEval", "name": "预览路径同样无折返", "script": "(()=>{const ut=(pts)=>{for(let i=2;i<pts.length;i++){const a=pts[i-2],b=pts[i-1],c=pts[i],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;if((ux||uy)&&(vx||vy)&&(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<-0.99)return true;}return false;};const p=BR.route.previewPath({x:260,y:350},{x:400,y:350},'right_angled_polyline','right','right',0,BR.data.board,['A','B']);return !ut(p.points);})()", "equals": true },
-    { "action": "screenshot", "name": "no-uturn" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s46',title:'S46 禁止折返'},nodes:[mk('A',100,300,160,100),mk('B',400,300,160,100)]});const add=(ss,es)=>{const c=BoardReference.addConnector({attached_object:{id:'A',snap_to:ss,position:.5}},{attached_object:{id:'B',snap_to:es,position:.5}},{flow:'right_angled_polyline'});return c;};window.__c=[add('right','right'),add('right','top'),add('top','bottom'),add('top','right'),add('left','left'),add('bottom','top')];BR.canvas.fit();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "所有连线无 180° 连续折返",
+      "script": "(()=>{const ut=(pts)=>{for(let i=2;i<pts.length;i++){const a=pts[i-2],b=pts[i-1],c=pts[i],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;if((ux||uy)&&(vx||vy)&&(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<-0.99)return true;}return false;};return window.__c.every(id=>!ut(__geo(BR.data.get(id)).points));})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "预览路径同样无折返",
+      "script": "(()=>{const ut=(pts)=>{for(let i=2;i<pts.length;i++){const a=pts[i-2],b=pts[i-1],c=pts[i],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;if((ux||uy)&&(vx||vy)&&(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<-0.99)return true;}return false;};const p=BR.route.previewPath({x:260,y:350},{x:400,y:350},'right_angled_polyline','right','right',0,BR.data.board,['A','B']);return !ut(p.points);})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "no-uturn"
+    }
   ],
-  "expected": ["所有连线路由无连续反向段", "同向预览也无折返"],
+  "expected": [
+    "所有连线路由无连续反向段",
+    "同向预览也无折返"
+  ],
   "passCriteria": "每条线连续方向 dot 不出现 -1；预览同样",
-  "evidence": ["evidence/S46/"]
+  "evidence": [
+    "evidence/S46/"
+  ]
 }

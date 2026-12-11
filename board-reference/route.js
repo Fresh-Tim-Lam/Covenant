@@ -12,15 +12,26 @@
     return null;
   }
   function push(out, p) { const l = out[out.length - 1]; if (!l || Math.abs(l.x - p.x) > 0.01 || Math.abs(l.y - p.y) > 0.01) out.push(p); }
-  function endpoint(rec, board) {
+  const resolving = new Set();
+  function resolveEndpoint(rec, board, seen) {
     if (!rec) return { p: { x: 0, y: 0 }, side: null, id: null };
     if (rec.attached_object && rec.attached_object.id) {
-      const n = BR.data.get(rec.attached_object.id);
+      const n = (board && board.nodes ? board.nodes.find((x) => x.id === rec.attached_object.id) : null) || BR.data.get(rec.attached_object.id);
       if (n) { const side = rec.attached_object.snap_to || "right"; return { p: BR.anchor.point(BR.data.worldOf(n), side, rec.attached_object.position), side, id: n.id }; }
+    }
+    if (rec.seg_ref && BR.render && BR.route) {
+      const host = board && board.nodes ? board.nodes.find((x) => x.id === rec.seg_ref.connector_id) : BR.data.get(rec.seg_ref.connector_id);
+      const key = host && host.id;
+      if (host && !resolving.has(key) && !(seen && seen.has(key))) {
+        const active = seen || resolving;
+        active.add(key);
+        try { const g = BR.render.connectorGeometry(host, board, undefined, 0, false); const pt = BR.route.polylinePointAt(g.points, rec.seg_ref.u); if (pt) return { p: pt, side: null, id: null }; } finally { active.delete(key); }
+      }
     }
     if (rec.position) return { p: { x: Number(rec.position.x) || 0, y: Number(rec.position.y) || 0 }, side: null, id: null };
     return { p: { x: 0, y: 0 }, side: null, id: null };
   }
+  function endpoint(rec, board, seen) { return resolveEndpoint(rec, board, seen); }
   function core(s, e, shape, offset) {
     const dx = Math.abs(e.x - s.x), dy = Math.abs(e.y - s.y), mx = (s.x + e.x) / 2, my = (s.y + e.y) / 2;
     const horizontalFirst = dx >= dy;
@@ -119,8 +130,8 @@
     if (list.length < 2) return 0;
     return (list.findIndex((x) => x.id === n.id) - (list.length - 1) / 2) * GAP;
   }
-  function build(n, board, offset) {
-    const c = n.connector || {}, a = endpoint(c.start, board), b = endpoint(c.end, board);
+  function build(n, board, offset, resolved) {
+    const c = n.connector || {}, a = (resolved && resolved.a) || endpoint(c.start, board), b = (resolved && resolved.b) || endpoint(c.end, board);
     const turns = Array.isArray(c.turning_point) ? c.turning_point : [];
     if (turns.length) {
       const raw = [a.p].concat(turns.map((t) => ({ x: Number(t.x) || 0, y: Number(t.y) || 0 })), [b.p]);
@@ -246,5 +257,5 @@
     }
     return points[points.length - 1];
   }
-  BR.route = { path, d, previewPath, build, pairOffset, offsetFor, layout, avoidOffset, STUB, GAP, LOOP, MIN_GAP, polylineLength, polylinePointAt };
+  BR.route = { path, d, previewPath, build, pairOffset, offsetFor, layout, avoidOffset, STUB, GAP, LOOP, MIN_GAP, polylineLength, polylinePointAt, resolveEndpoint, endpoint };
 })();

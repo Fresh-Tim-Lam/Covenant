@@ -6,21 +6,79 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s70',title:'S70 连续复制'},nodes:[mk('A',100),mk('B',600)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
-    { "action": "rightClick", "x": 300, "y": 250 },
-    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
-    { "action": "rightClick", "x": 900, "y": 550 },
-    { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
-    { "action": "rightClick", "x": 300, "y": 250 },
-    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
-    { "action": "rightClick", "x": 900, "y": 550 },
-    { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
-    { "action": "assertEval", "name": "3 条线均 attached A/B", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===5&&cs.every(c=>{const a=c.connector.start.attached_object,b=c.connector.end.attached_object;return a&&b&&a.id==='A'&&b.id==='B';});})()", "equals": true },
-    { "action": "assertEval", "name": "3 条路径两两不重合", "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='connector').map(c=>JSON.stringify(BR.render.connectorGeometry(c,BR.data.board).points));return new Set(gs).size===5;})()", "equals": true },
-    { "action": "screenshot", "name": "paste-connectors" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s70',title:'S70 连续复制'},nodes:[mk('A',100),mk('B',600)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "rightClick",
+      "x": 300,
+      "y": 250
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=copy]"
+    },
+    {
+      "action": "rightClick",
+      "x": 900,
+      "y": 550
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=paste]"
+    },
+    {
+      "action": "rightClick",
+      "x": 300,
+      "y": 250
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=copy]"
+    },
+    {
+      "action": "rightClick",
+      "x": 900,
+      "y": 550
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=paste]"
+    },
+    {
+      "action": "assertEval",
+      "name": "3 条线均 attached A/B",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.length===5&&cs.every(c=>{const a=c.connector.start.attached_object,b=c.connector.end.attached_object;return a&&b&&a.id==='A'&&b.id==='B';});})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "3 条路径两两不重合",
+      "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='connector').map(c=>JSON.stringify(__geo(c).points));return new Set(gs).size===5;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "paste-connectors"
+    }
   ],
-  "expected": ["3条", "全部 attached A/B", "路径唯一"],
+  "expected": [
+    "3条",
+    "全部 attached A/B",
+    "路径唯一"
+  ],
   "passCriteria": "count3；attached A/B；points set=3",
-  "evidence": ["evidence/S70/"]
+  "evidence": [
+    "evidence/S70/"
+  ]
 }

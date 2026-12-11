@@ -6,18 +6,65 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s25',title:'S25 自环'},nodes:[mk('self25',400,300,180,110,'self')]});})()" },
-    { "action": "click", "selector": ".node[data-node-id=self25]" },
-    { "action": "click", "selector": ".type-row[data-type=connector]" },
-    { "action": "click", "selector": ".node[data-node-id=self25]" },
-    { "action": "assertEval", "name": "自环起点进入 pending", "script": "BR.connectorTool.isPending()===true", "equals": true },
-    { "action": "click", "selector": ".node[data-node-id=self25]" },
-    { "action": "assertEval", "name": "生成自环且 start/end 同元素", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const c=cs[cs.length-1];return cs.length===1 && c.connector.start.attached_object.id==='self25' && c.connector.end.attached_object.id==='self25';})()", "equals": true },
-    { "action": "assertEval", "name": "自环路径多段正交且绕出自身", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector'),g=BR.render.connectorGeometry(c,BR.data.board),b=BR.data.worldOf(BR.data.get('self25')),pts=g.points;const ortho=pts.every((p,i)=>i===0||Math.abs(p.x-pts[i-1].x)<0.1||Math.abs(p.y-pts[i-1].y)<0.1);const outside=pts.every(p=>p.x<=b.x+1||p.x>=b.x+b.width-1||p.y<=b.y+1||p.y>=b.y+b.height-1);return pts.length>4&&ortho&&outside;})()", "equals": true },
-    { "action": "screenshot", "name": "self-loop" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s25',title:'S25 自环'},nodes:[mk('self25',400,300,180,110,'self')]});})()"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=self25]"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=self25]"
+    },
+    {
+      "action": "assertEval",
+      "name": "自环起点进入 pending",
+      "script": "BR.connectorTool.isPending()===true",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=self25]"
+    },
+    {
+      "action": "assertEval",
+      "name": "生成自环且 start/end 同元素",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const c=cs[cs.length-1];return cs.length===1 && c.connector.start.attached_object.id==='self25' && c.connector.end.attached_object.id==='self25';})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "自环路径多段正交且绕出自身",
+      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector'),g=__geo(c),b=BR.data.worldOf(BR.data.get('self25')),pts=g.points;const ortho=pts.every((p,i)=>i===0||Math.abs(p.x-pts[i-1].x)<0.1||Math.abs(p.y-pts[i-1].y)<0.1);const outside=pts.every(p=>p.x<=b.x+1||p.x>=b.x+b.width-1||p.y<=b.y+1||p.y>=b.y+b.height-1);return pts.length>4&&ortho&&outside;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "self-loop"
+    }
   ],
-  "expected": ["点击同一元素允许完成自环，不再取消", "自环 start/end 同元素且路径段数 >4", "路径所有段横平竖直，所有点都在元素外圈"],
+  "expected": [
+    "点击同一元素允许完成自环，不再取消",
+    "自环 start/end 同元素且路径段数 >4",
+    "路径所有段横平竖直，所有点都在元素外圈"
+  ],
   "passCriteria": "自环生成、同元素端点、路径 >4 点、正交、无点在 bbox 内部",
-  "evidence": ["evidence/S25/"]
+  "evidence": [
+    "evidence/S25/"
+  ]
 }

@@ -1,0 +1,75 @@
+{
+  "id": "S93",
+  "name": "S93 成环拒绝且可见路径不变（红灯：漏检/半途写盘）",
+  "actor": "构造 A↔B 环形段绑定的设计师",
+  "goal": "A 端点已绑 B 线时，真实拖拽 B 端点回绑 A 线必须被拒绝；B 线可见 d 与端点数据均不得改变",
+  "preconditions": "A/B 两条自由线；先真实拖拽建立 A→B 绑定",
+  "flowType": "异常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const ln=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s93',title:'S93 成环'},nodes:[ln('A',300),ln('B',500)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=A]",
+      "toWorld": {
+        "x": 400,
+        "y": 500
+      },
+      "points": [
+        {
+          "x": 400,
+          "y": 500
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "前置：A 已绑 B",
+      "script": "BR.data.get('A').connector.end.seg_ref&&BR.data.get('A').connector.end.seg_ref.connector_id==='B'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{window.__beforeD=document.querySelector('#layer-connectors g[data-node-id=B] path.connector-line').getAttribute('d');window.__beforeEnd=JSON.stringify(BR.data.get('B').connector.end);BR.canvas.selectOnly('B');BR.render.draw();})()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=B]",
+      "toWorld": {
+        "x": 250,
+        "y": 400
+      },
+      "endMessage": "成环尝试必须真实抓住端点手柄并拖到 A 可见段中点（dragPath 因未抓到手柄而假绿）"
+    },
+    {
+      "action": "assertEval",
+      "name": "红灯判据：成环被拒，B 可见 d 完全不变",
+      "script": "document.querySelector('#layer-connectors g[data-node-id=B] path.connector-line').getAttribute('d')===window.__beforeD",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "红灯判据：成环被拒，B 端点数据完全不变",
+      "script": "JSON.stringify(BR.data.get('B').connector.end)===window.__beforeEnd",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s93-cycle-reject-visible"
+    }
+  ],
+  "expected": [
+    "成环拒绝",
+    "可见路径与数据原子不变"
+  ],
+  "passCriteria": "B 的 DOM d 与端点 JSON 与拖拽前字节级一致",
+  "evidence": [
+    "evidence/S93/"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "S96",
+  "name": "S96 双几何源一致性：宿主移动后吸附落点须在可见路径上（红灯）",
+  "actor": "移动宿主线后把第三条线端点吸到子线可见段的设计师",
+  "goal": "c2 端点 seg_ref 绑 c1；真实拖宿主端点元素使两几何源分离；再真实拖 c3 端点吸附到 c2 可见 d 中段，落点必须仍在该可见 d 上<2px",
+  "preconditions": "setup 写入 c2→c1 段绑定；宿主移动与吸附全部真实 pointer",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});const ln=(id,s,e,y)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});const H1={attached_object:{id:'H1',snap_to:'right',position:.5}},H2={attached_object:{id:'H2',snap_to:'left',position:.5}};BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s96',title:'S96 双几何'},nodes:[mk('H1',100,200),mk('H2',700,200),ln('c1',H1,H2),{id:'c2',type:'connector',z_index:2,connector:{start:{position:{x:100,y:400}},end:{position:{x:700,y:400}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'},{id:'c3',type:'connector',z_index:2,connector:{start:{position:{x:100,y:600}},end:{position:{x:700,y:600}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'}]});BR.data.get('c2').connector.end={seg_ref:{connector_id:'c1',u:.5},position:{x:400,y:240}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c2');BR.render.draw();})()" },
+    { "action": "dragSelector", "fromWorld": { "x": 760, "y": 240 }, "dx": 160, "dy": 260 },
+    { "action": "eval", "script": "(()=>{const d=document.querySelector('#layer-connectors g[data-node-id=c2] path.connector-line').getAttribute('d');const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));const a=pts[0],b=pts[pts.length-1];window.__c2d=d;window.__target={x:(a.x+b.x)/2,y:(a.y+b.y)/2};BR.canvas.selectOnly('c3');BR.render.draw();})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end][data-owner=c3]", "toWorldEval": "window.__target" },
+    { "action": "assertEval", "name": "红灯判据：c3 可见路径端点落在 c2 可见 d 上<2px", "script": "(()=>{const pts=d=>[...String(d||'').matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));const d2=document.querySelector('#layer-connectors g[data-node-id=c2] path.connector-line').getAttribute('d');const d3=document.querySelector('#layer-connectors g[data-node-id=c3] path.connector-line').getAttribute('d');const hp=pts(d2),cp=pts(d3);if(!hp.length||!cp.length)return false;const p=cp[cp.length-1];let best=1e9;for(let i=1;i<hp.length;i++){const a=hp[i-1],z=hp[i],dx=z.x-a.x,dy=z.y-a.y,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/l));best=Math.min(best,Math.hypot(p.x-a.x-dx*t,p.y-a.y-dy*t));}return best<2})()", "equals": true },
+    { "action": "screenshot", "name": "s96-dual-geometry" }
+  ],
+  "expected": ["宿主移动后吸附落点与可见路径同源"],
+  "passCriteria": "c3 可见端点世界坐标到 c2 可见 path 距离<2px",
+  "evidence": ["evidence/S96/"]
+}

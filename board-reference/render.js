@@ -163,17 +163,7 @@
   }
   function endpoint(rec, doc) {
     if (!rec) return { x: 0, y: 0 };
-    if (rec.seg_ref && doc.board && BR.route) {
-      const host = doc.get(rec.seg_ref.connector_id);
-      const seen = doc.seen || new Set();
-      if (host && !seen.has(host.id) && (doc.depth || 0) < 8) {
-        seen.add(host.id);
-        const g = connectorGeometry(host, doc.board, seen, (doc.depth || 0) + 1);
-        seen.delete(host.id);
-        const p = BR.route.polylinePointAt(g.points, rec.seg_ref.u);
-        if (p) return p;
-      }
-    }
+    if (BR.route && BR.route.resolveEndpoint) return BR.route.resolveEndpoint(rec, doc.board, doc.seen).p;
     if (rec.attached_object && rec.attached_object.id) {
       const n = doc.get(rec.attached_object.id);
       if (n) return portPoint(BR.data.worldOf(n), rec.attached_object.snap_to || "right", rec.attached_object.position);
@@ -181,16 +171,17 @@
     if (rec.position) return { x: Number(rec.position.x) || 0, y: Number(rec.position.y) || 0 };
     return { x: 0, y: 0 };
   }
-  function connectorGeometry(n, board, seen, depth) {
+  function connectorGeometry(n, board, seen, depth, usePreview) {
     const c = n.connector || {};
-    const doc = { get: (id) => board.nodes.find((x) => x.id === id), board, seen: seen || new Set([n.id]), depth: depth || 0 };
-    const s = endpoint(c.start, doc);
-    const e = endpoint(c.end, doc);
+    const pv = usePreview !== false && BR.connectorTool && BR.connectorTool.previewRecord ? BR.connectorTool.previewRecord(n.id) : null;
+    const startRec = pv && pv.end === "start" ? pv.rec : c.start;
+    const endRec = pv && pv.end === "end" ? pv.rec : c.end;
+    const a = BR.route && BR.route.resolveEndpoint ? BR.route.resolveEndpoint(startRec, board) : { p: endpoint(startRec, { board, get: (id) => board.nodes.find((x) => x.id === id) }), side: null, id: null };
+    const b = BR.route && BR.route.resolveEndpoint ? BR.route.resolveEndpoint(endRec, board) : { p: endpoint(endRec, { board, get: (id) => board.nodes.find((x) => x.id === id) }), side: null, id: null };
+    const s = a.p, e = b.p;
     const shape = c.shape || "straight";
-    const sideS = c.start && c.start.attached_object ? c.start.attached_object.snap_to : null;
-    const sideE = c.end && c.end.attached_object ? c.end.attached_object.snap_to : null;
     const offset = BR.route ? BR.route.offsetFor(n, board) : 0;
-    const r = BR.route ? BR.route.build(n, board, offset) : { d: `M${s.x},${s.y} L${e.x},${e.y}`, points: [s, e] };
+    const r = BR.route ? BR.route.build(n, board, offset, { a, b }) : { d: `M${s.x},${s.y} L${e.x},${e.y}`, points: [s, e] };
     const semantic = [s, e].concat((Array.isArray(c.turning_point) ? c.turning_point : []).map((t) => ({ x: Number(t.x) || 0, y: Number(t.y) || 0 })));
     return { d: r.d, s, e, points: r.points, semantic, mid: { x: (s.x + e.x) / 2, y: (s.y + e.y) / 2 }, offset };
   }

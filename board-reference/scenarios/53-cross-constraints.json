@@ -6,18 +6,70 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:100,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s53',title:'S53 交叉约束'},nodes:[mk('O',280,300),conn('c1',{position:{x:100,y:200}},{position:{x:700,y:200}}),conn('c2',{position:{x:400,y:100}},{position:{x:400,y:500}})]});window.__c=['c1','c2'];BR.canvas.fit();BR.render.draw();window.__n=document.querySelectorAll('#stage .cross-mark').length;})()" },
-    { "action": "assertEval", "name": "仍保留交叉（交点存在）", "script": "window.__n>=1&&document.querySelectorAll('#stage .cross-mark').length===window.__n", "equals": true },
-    { "action": "assertEval", "name": "交叉线不穿普通元素 O", "script": "(()=>{const cross=(pts,b)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],z=pts[i];if(Math.abs(a.y-z.y)<.75&&a.y>b.y+1&&a.y<b.y+b.height-1&&Math.min(Math.max(a.x,z.x),b.x+b.width-1)-Math.max(Math.min(a.x,z.x),b.x+1)>1)return true;if(Math.abs(a.x-z.x)<.75&&a.x>b.x+1&&a.x<b.x+b.width-1&&Math.min(Math.max(a.y,z.y),b.y+b.height-1)-Math.max(Math.min(a.y,z.y),b.y+1)>1)return true;}return false;};const b=BR.data.worldOf(BR.data.get('O'));return window.__c.every(id=>!cross(BR.render.connectorGeometry(BR.data.get(id),BR.data.board).points,b));})()", "equals": true },
-    { "action": "assertEval", "name": "无共线重叠且无 180° 折返", "script": "(()=>{const segs=(g)=>g.points.slice(1).map((q,i)=>({a:g.points[i],b:q})).filter(s=>Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y)>.5);const gs=window.__c.map(id=>BR.render.connectorGeometry(BR.data.get(id),BR.data.board));const ov=(x,y)=>{if(Math.abs(x.a.y-x.b.y)<.75&&Math.abs(y.a.y-y.b.y)<.75&&Math.abs(x.a.y-y.a.y)<.75)return Math.min(Math.max(x.a.x,x.b.x),Math.max(y.a.x,y.b.x))-Math.max(Math.min(x.a.x,x.b.x),Math.min(y.a.x,y.b.x))>1;if(Math.abs(x.a.x-x.b.x)<.75&&Math.abs(y.a.x-y.b.x)<.75&&Math.abs(x.a.x-y.a.x)<.75)return Math.min(Math.max(x.a.y,x.b.y),Math.max(y.a.y,y.b.y))-Math.max(Math.min(x.a.y,x.b.y),Math.min(y.a.y,y.b.y))>1;return false;};const ut=(pts)=>{for(let i=2;i<pts.length;i++){const a=pts[i-2],b=pts[i-1],c=pts[i],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;if((ux||uy)&&(vx||vy)&&(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<-.99)return true;}return false;};const s0=segs(gs[0]),s1=segs(gs[1]);return !s0.some(a=>s1.some(b=>ov(a,b)))&&gs.every(g=>!ut(g.points));})()", "equals": true },
-    { "action": "eval", "script": "BR.canvas.view.state.scale=2;BR.render.draw()" },
-    { "action": "assertEval", "name": "缩放到 2x 后标记位置/数量不变、屏幕尺寸固定", "script": "(()=>{const ms=[...document.querySelectorAll('#stage .cross-mark')];if(ms.length!==window.__n)return false;return ms.every(m=>{const r=m.getBoundingClientRect();return Math.abs(r.width-8)<1.2&&Math.abs(Number(m.getAttribute('r'))-2)<.2;});})()", "equals": true },
-    { "action": "eval", "script": "BR.canvas.view.state.scale=1;BR.render.draw()" },
-    { "action": "assertEval", "name": "恢复 1x 后标记仍正确", "script": "document.querySelectorAll('#stage .cross-mark').length===window.__n", "equals": true },
-    { "action": "screenshot", "name": "cross-constraints" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:100,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s53',title:'S53 交叉约束'},nodes:[mk('O',280,300),conn('c1',{position:{x:100,y:200}},{position:{x:700,y:200}}),conn('c2',{position:{x:400,y:100}},{position:{x:400,y:500}})]});window.__c=['c1','c2'];BR.canvas.fit();BR.render.draw();window.__n=document.querySelectorAll('#stage .cross-mark').length;})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "仍保留交叉（交点存在）",
+      "script": "window.__n>=1&&document.querySelectorAll('#stage .cross-mark').length===window.__n",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "交叉线不穿普通元素 O",
+      "script": "(()=>{const cross=(pts,b)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],z=pts[i];if(Math.abs(a.y-z.y)<.75&&a.y>b.y+1&&a.y<b.y+b.height-1&&Math.min(Math.max(a.x,z.x),b.x+b.width-1)-Math.max(Math.min(a.x,z.x),b.x+1)>1)return true;if(Math.abs(a.x-z.x)<.75&&a.x>b.x+1&&a.x<b.x+b.width-1&&Math.min(Math.max(a.y,z.y),b.y+b.height-1)-Math.max(Math.min(a.y,z.y),b.y+1)>1)return true;}return false;};const b=BR.data.worldOf(BR.data.get('O'));return window.__c.every(id=>!cross(__geo(BR.data.get(id)).points,b));})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "无共线重叠且无 180° 折返",
+      "script": "(()=>{const segs=(g)=>g.points.slice(1).map((q,i)=>({a:g.points[i],b:q})).filter(s=>Math.hypot(s.b.x-s.a.x,s.b.y-s.a.y)>.5);const gs=window.__c.map(id=>__geo(BR.data.get(id)));const ov=(x,y)=>{if(Math.abs(x.a.y-x.b.y)<.75&&Math.abs(y.a.y-y.b.y)<.75&&Math.abs(x.a.y-y.a.y)<.75)return Math.min(Math.max(x.a.x,x.b.x),Math.max(y.a.x,y.b.x))-Math.max(Math.min(x.a.x,x.b.x),Math.min(y.a.x,y.b.x))>1;if(Math.abs(x.a.x-x.b.x)<.75&&Math.abs(y.a.x-y.b.x)<.75&&Math.abs(x.a.x-y.a.x)<.75)return Math.min(Math.max(x.a.y,x.b.y),Math.max(y.a.y,y.b.y))-Math.max(Math.min(x.a.y,x.b.y),Math.min(y.a.y,y.b.y))>1;return false;};const ut=(pts)=>{for(let i=2;i<pts.length;i++){const a=pts[i-2],b=pts[i-1],c=pts[i],ux=b.x-a.x,uy=b.y-a.y,vx=c.x-b.x,vy=c.y-b.y;if((ux||uy)&&(vx||vy)&&(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy))<-.99)return true;}return false;};const s0=segs(gs[0]),s1=segs(gs[1]);return !s0.some(a=>s1.some(b=>ov(a,b)))&&gs.every(g=>!ut(g.points));})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.view.state.scale=2;BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "缩放到 2x 后标记位置/数量不变、屏幕尺寸固定",
+      "script": "(()=>{const ms=[...document.querySelectorAll('#stage .cross-mark')];if(ms.length!==window.__n)return false;return ms.every(m=>{const r=m.getBoundingClientRect();return Math.abs(r.width-8)<1.2&&Math.abs(Number(m.getAttribute('r'))-2)<.2;});})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.view.state.scale=1;BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "恢复 1x 后标记仍正确",
+      "script": "document.querySelectorAll('#stage .cross-mark').length===window.__n",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "cross-constraints"
+    }
   ],
-  "expected": ["仍存在交叉", "不穿 O、无共线重叠、无折返", "2x 下圆点屏幕仍 8px", "恢复 1x 标记数量不变"],
+  "expected": [
+    "仍存在交叉",
+    "不穿 O、无共线重叠、无折返",
+    "2x 下圆点屏幕仍 8px",
+    "恢复 1x 标记数量不变"
+  ],
   "passCriteria": "markers保持；O 内无段；无共线/折返；2x bbox≈8px",
-  "evidence": ["evidence/S53/"]
+  "evidence": [
+    "evidence/S53/"
+  ]
 }

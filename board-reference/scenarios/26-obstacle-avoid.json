@@ -6,13 +6,43 @@
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s26',title:'S26 绕障'},nodes:[mk('a26',200,300,120,80,'start'),mk('b26',800,300,120,80,'end'),mk('obs26',500,260,120,120,'obstacle')]});window.__c26=BoardReference.addConnector({attached_object:{id:'a26',snap_to:'right',position:0.5}},{attached_object:{id:'b26',snap_to:'left',position:0.5}},{flow:'right_angled_polyline'});BR.canvas.fit();})()" },
-    { "action": "assertEval", "name": "路径所有段不穿过障碍 bbox", "script": "(()=>{const g=BR.render.connectorGeometry(BR.data.get(window.__c26),BR.data.board),b=BR.data.worldOf(BR.data.get('obs26'));const bad=(A,Z)=>Math.abs(A.y-Z.y)<0.75&&A.y>b.y+1&&A.y<b.y+b.height-1&&Math.min(Math.max(A.x,Z.x),b.x+b.width-1)-Math.max(Math.min(A.x,Z.x),b.x+1)>1||Math.abs(A.x-Z.x)<0.75&&A.x>b.x+1&&A.x<b.x+b.width-1&&Math.min(Math.max(A.y,Z.y),b.y+b.height-1)-Math.max(Math.min(A.y,Z.y),b.y+1)>1;return g.points.every((p,i)=>i===0||!bad(g.points[i-1],p));})()", "equals": true },
-    { "action": "assertEval", "name": "绕行后仍横平竖直且段数增加", "script": "(()=>{const g=BR.render.connectorGeometry(BR.data.get(window.__c26),BR.data.board);return g.points.length>4 && g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<0.1||Math.abs(p.y-g.points[i-1].y)<0.1);})()", "equals": true },
-    { "action": "screenshot", "name": "obstacle-avoid" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "desc": "DOM-only 几何助手（setup：从可见 path 的 d 解析点，不调用被测几何函数）",
+      "script": "window.__geo=(x)=>{const id=typeof x==='string'?x:(x&&x.id);const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d')||'':'';const pts=[...d.matchAll(/[ML]([0-9.-]+)[ ,]+([0-9.-]+)/g)].map(m=>({x:+m[1],y:+m[2]}));return{d,points:pts,s:pts[0],e:pts[pts.length-1]};};window.__atU=(pts,u)=>{if(!pts||!pts.length)return{x:0,y:0};let total=0;for(let i=1;i<pts.length;i++)total+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);let want=u*total;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(want<=len||i===pts.length-1){const t=len?Math.min(1,want/len):0;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t};}want-=len;}return pts[pts.length-1];};"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s26',title:'S26 绕障'},nodes:[mk('a26',200,300,120,80,'start'),mk('b26',800,300,120,80,'end'),mk('obs26',500,260,120,120,'obstacle')]});window.__c26=BoardReference.addConnector({attached_object:{id:'a26',snap_to:'right',position:0.5}},{attached_object:{id:'b26',snap_to:'left',position:0.5}},{flow:'right_angled_polyline'});BR.canvas.fit();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "路径所有段不穿过障碍 bbox",
+      "script": "(()=>{const g=__geo(BR.data.get(window.__c26)),b=BR.data.worldOf(BR.data.get('obs26'));const bad=(A,Z)=>Math.abs(A.y-Z.y)<0.75&&A.y>b.y+1&&A.y<b.y+b.height-1&&Math.min(Math.max(A.x,Z.x),b.x+b.width-1)-Math.max(Math.min(A.x,Z.x),b.x+1)>1||Math.abs(A.x-Z.x)<0.75&&A.x>b.x+1&&A.x<b.x+b.width-1&&Math.min(Math.max(A.y,Z.y),b.y+b.height-1)-Math.max(Math.min(A.y,Z.y),b.y+1)>1;return g.points.every((p,i)=>i===0||!bad(g.points[i-1],p));})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "绕行后仍横平竖直且段数增加",
+      "script": "(()=>{const g=__geo(BR.data.get(window.__c26));return g.points.length>4 && g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<0.1||Math.abs(p.y-g.points[i-1].y)<0.1);})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "obstacle-avoid"
+    }
   ],
-  "expected": ["中间障碍元素被绕过", "所有段不进入障碍包围盒内部", "绕行路径仍横平竖直且折点增加"],
+  "expected": [
+    "中间障碍元素被绕过",
+    "所有段不进入障碍包围盒内部",
+    "绕行路径仍横平竖直且折点增加"
+  ],
   "passCriteria": "无段与障碍 bbox 内部相交；路径 >4 点；相邻点 dx<0.1 或 dy<0.1",
-  "evidence": ["evidence/S26/"]
+  "evidence": [
+    "evidence/S26/"
+  ]
 }
