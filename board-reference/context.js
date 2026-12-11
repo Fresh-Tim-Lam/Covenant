@@ -14,6 +14,8 @@
   }
   function onContext(ev) {
     ev.preventDefault();
+    const cs = BR.connectorTool && BR.connectorTool.state();
+    if (cs && cs !== "idle") { BR.connectorTool.cancel(); return; }
     if (BR.canvas && BR.canvas.state.rightPan && BR.canvas.state.rightPan.active) return;
     if (BR.canvas && BR.canvas.state.rightMenuSuppress) { BR.canvas.state.rightMenuSuppress = false; return; }
     if (BR.sectionTool && BR.sectionTool.cancel()) return;
@@ -163,6 +165,8 @@
   function paste() {
     if (!clipboard) { BR.ui.toast("剪贴板为空"); return; }
     const list = Array.isArray(clipboard) ? clipboard : [clipboard];
+    const bad = list.some((src) => src && src.type === "connector" && (!src.connector || ["start", "end"].some((k) => { const rec = src.connector[k]; return !rec || !rec.attached_object || rec.seg_ref; })));
+    if (bad) { BR.ui.toast("自由端点或段绑定记录不能粘贴，请重新复制"); return; }
     const wx = (point.x - BR.view.state.tx) / BR.view.state.scale, wy = (point.y - BR.view.state.ty) / BR.view.state.scale;
     const ids = [];
     list.forEach((src, i) => {
@@ -181,5 +185,5 @@
     if (BR.anchor) BR.anchor.spreadAll();
     BR.data.save(); BR.canvas.state.selection = new Set(ids); BR.render.draw(); BR.ui.status(`已粘贴 ${ids.length} 个对象`);
   }
-  BR.context = { mount, close };
+  BR.context = { mount, close, getClipboard: () => clipboard, setClipboard: (v) => { clipboard = v; } };
 })();

@@ -59,9 +59,8 @@
     els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b === btn));
     if (spec.type === "select") { BR.canvas.setMode("select"); status("选取：左键拖框选中完全包含的元素；Shift 加选；右键拖拽平移"); BR.canvas.redraw(); return; }
     if (spec.type === "paint") BR.canvas.setMode("place", spec);
-    else if (spec.type === "connector") { BR.canvas.setMode("connector"); const ids = [...BR.canvas.state.selection], n = ids.length === 1 ? BR.data.get(ids[0]) : null;
-      const started = n && n.type !== "connector" && n.type !== "paint" && BR.connectorTool.start(ids[0]); status(started ? "连线：已从所选元素开始，点目标完成；点空白/Esc 取消" : "连线：点击起点元素，再点目标完成；点空白/Esc 取消");
-    } else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：两次点击确定对角，第一点后预览跟随鼠标；Esc 退出`); BR.canvas.redraw(); }
+    else if (spec.type === "connector") { BR.canvas.setMode("connector"); status("连线：点击第一端点开始，完成后继续点击下一根（连续画线）；右键/Esc 退出"); }
+    else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：两次点击确定对角，第一点后预览跟随鼠标；Esc 退出`); BR.canvas.redraw(); }
   }
   function bindCanvasUI() {
     els.wrap.addEventListener("dragover", (ev) => { ev.preventDefault(); ev.dataTransfer.dropEffect = "copy"; });
@@ -177,7 +176,7 @@
     const ids = BR.state.selection.size ? [...BR.state.selection] : toolbarTarget ? [toolbarTarget] : [];
     if (!ids.length) return;
     if (action === "edit") { BR.ui.openProperty(ids[0]); return; }
-    if (action === "connect") { BR.canvas.selectOnly(ids[0]); BR.canvas.setMode("connector"); BR.connectorTool.startSelected(); hideToolbar(); status("已选起点：点击目标元素完成；点空白/Esc 取消"); return; }
+    if (action === "connect") { const br = b.getBoundingClientRect(), wrap = document.querySelector("#canvas-wrap").getBoundingClientRect(); const s = BR.canvas.view.unproject(br.left + br.width / 2 - wrap.left, br.top + br.height / 2 - wrap.top); BR.canvas.selectOnly(ids[0]); BR.canvas.setMode("connector"); BR.connectorTool.startEntry(ids[0], null, s); hideToolbar(); status("已选起点：点击目标元素完成；点空白/Esc 取消"); return; }
     if (action === "delete") {
       const locked = ids.map(BR.data.get).filter((n) => n && n.locked);
       if (locked.length) { status(`已锁定 ${locked.length} 个节点，无法删除`); toast("锁定节点不能删除"); return; }

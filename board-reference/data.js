@@ -137,6 +137,31 @@
     return { version: VERSION, whiteboard: { id: "wb_reference_001", title: "飞书画板参照", theme: 1 }, nodes };
   }
 
+  function segPointIn(boardLike, rec) {
+    const ref = rec && rec.seg_ref;
+    if (!ref || !BR.render || !BR.route) return null;
+    const host = boardLike.nodes.find((n) => n.id === ref.connector_id && n.type === "connector" && n.connector);
+    if (!host) return null;
+    const u = Number(ref.u);
+    if (!Number.isFinite(u) || u < 0 || u > 1) return null;
+    const g = BR.render.connectorGeometry(host, boardLike);
+    if (!g.points || g.points.length < 2 || BR.route.polylineLength(g.points) < 0.5) return null;
+    return BR.route.polylinePointAt(g.points, u);
+  }
+  function normalizeSegRefs(b) {
+    let count = 0;
+    b.nodes.forEach((n) => {
+      if (n.type !== "connector" || !n.connector) return;
+      ["start", "end"].forEach((k) => {
+        const rec = n.connector[k];
+        if (!rec || !rec.seg_ref) return;
+        const p = segPointIn(b, rec);
+        if (!p) { delete rec.seg_ref; count++; }
+        else rec.position = { x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 };
+      });
+    });
+    return count;
+  }
   function normalize(board) {
     if (!board || typeof board !== "object" || !Array.isArray(board.nodes)) throw new Error("JSON 需包含 nodes 数组");
     const b = {
@@ -167,7 +192,9 @@
       }),
     };
     b.nodes.forEach((n, i) => { if (!n.z_index) n.z_index = i + 1; });
-    return migrateContainers(b);
+    const out = migrateContainers(b);
+    normalizeSegRefs(out);
+    return out;
   }
   function migrateContainers(b) {
     const sections = b.nodes.filter((n) => n.type === "section");
@@ -271,13 +298,46 @@
       const ends = c.connector ? ["start", "end"] : [];
       if (ends.some((k) => c.connector[k] && c.connector[k].attached_object && doomed.has(c.connector[k].attached_object.id))) doomed.add(c.id);
     });
+    let degraded = 0;
+    board.nodes.filter((n) => n.type === "connector" && !doomed.has(n.id)).forEach((c) => {
+      ["start", "end"].forEach((k) => {
+        const rec = c.connector && c.connector[k];
+        if (rec && rec.seg_ref && doomed.has(rec.seg_ref.connector_id)) {
+          const p = segPointIn(board, rec);
+          rec.position = p ? { x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 } : (rec.position || { x: 0, y: 0 });
+          delete rec.seg_ref; degraded++;
+        }
+      });
+    });
     board.nodes = board.nodes.filter((n) => !doomed.has(n.id));
     emit();
+    if (degraded && BR.ui) BR.ui.toast(`宿主连线删除，${degraded} 条段锚定已降级为自由端点`);
   }
   function load(b) { board = normalize(b); save(); emit(); return board; }
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(board)); } catch (e) { console.warn("localStorage 写入失败", e); } }
   function importJSON(text) { return load(JSON.parse(text)); }
-  function exportJSON() { return JSON.stringify(board, null, 2); }
+  function degradeBrokenSegRefs() {
+    if (!board) return 0;
+    const count = normalizeSegRefs(board);
+    if (count && BR.ui) BR.ui.toast(`${count} 条段锚定引用已失效，已降级为自由端点`);
+    return count;
+  }
+  function exportJSON() {
+    const copy = JSON.parse(JSON.stringify(board));
+    let degraded = 0;
+    copy.nodes.forEach((n) => {
+      if (n.type !== "connector" || !n.connector) return;
+      ["start", "end"].forEach((k) => {
+        const rec = n.connector[k];
+        if (!rec || !rec.seg_ref) return;
+        const p = segPointIn(board, rec);
+        if (p) rec.position = { x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10 };
+        delete rec.seg_ref; degraded++;
+      });
+    });
+    if (degraded && BR.ui) BR.ui.toast(`导出已把 ${degraded} 条段锚定降级为自由端点`);
+    return JSON.stringify(copy, null, 2);
+  }
   function createDefault() { board = normalize(sampleBoard()); save(); return board; }
   function boot() {
     let raw = null;
@@ -296,7 +356,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

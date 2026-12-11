@@ -1,0 +1,32 @@
+{
+  "id": "V19a",
+  "name": "V19a 起点分配四方向（setup 摆工具栏+真实点击）",
+  "actor": "从元素四个方向发起连线的设计师",
+  "goal": "setup 将工具栏按钮摆到 A 的上/下/左/右，真实点击连线：pending 起点分别落在 top/bottom/left/right 边，position 在 0.04–0.96",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:180,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v19a',title:'V19a'},nodes:[mk('A',300,300),mk('B',300,520)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__place=(dir)=>{const bar=document.querySelector('#node-toolbar'),btn=bar.querySelector('button[data-action=connect]'),wrap=document.querySelector('#canvas-wrap').getBoundingClientRect(),w=BR.data.worldOf(BR.data.get('A')),c=BR.canvas.view.project(w.x+w.width/2,w.y+w.height/2),ex=wrap.left+c.x,ey=wrap.top+c.y,off={top:[0,-160],bottom:[0,160],left:[-200,0],right:[200,0]}[dir];bar.style.position='fixed';bar.style.left=(ex+off[0]-(btn.getBoundingClientRect().left-bar.getBoundingClientRect().left)-btn.getBoundingClientRect().width/2)+'px';bar.style.top=(ey+off[1]-(btn.getBoundingClientRect().top-bar.getBoundingClientRect().top)-btn.getBoundingClientRect().height/2)+'px';};window.__open=(dir)=>{BR.canvas.selectOnly('A');BR.ui.showToolbarForSelection();window.__place(dir);};BR.render.draw();})()" },
+    { "action": "eval", "script": "window.__open('top')" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "按钮在上→起点 top 边", "script": "(()=>{const s=BR.connectorTool.pendingSide(),p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));return s==='top'&&Math.abs(p.y-w.y)<1.5&&p.x>=w.x&&p.x<=w.x+w.width;})()", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "eval", "script": "window.__open('bottom')" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "按钮在下→起点 bottom 边", "script": "(()=>{const s=BR.connectorTool.pendingSide(),p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));return s==='bottom'&&Math.abs(p.y-(w.y+w.height))<1.5&&p.x>=w.x&&p.x<=w.x+w.width;})()", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "eval", "script": "window.__open('left')" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "按钮在左→起点 left 边", "script": "(()=>{const s=BR.connectorTool.pendingSide(),p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));return s==='left'&&Math.abs(p.x-w.x)<1.5&&p.y>=w.y&&p.y<=w.y+w.height;})()", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "eval", "script": "window.__open('right')" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "按钮在右→起点 right 边", "script": "(()=>{const s=BR.connectorTool.pendingSide(),p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));return s==='right'&&Math.abs(p.x-(w.x+w.width))<1.5&&p.y>=w.y&&p.y<=w.y+w.height;})()", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "screenshot", "name": "v19a-four-directions" }
+  ],
+  "expected": ["top", "bottom", "left", "right 四方向正确"],
+  "passCriteria": "pendingSide 依次 top/bottom/left/right，pendingStart 落在对应边",
+  "evidence": ["evidence/V19a/"]
+}

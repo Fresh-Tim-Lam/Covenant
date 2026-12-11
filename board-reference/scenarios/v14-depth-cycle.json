@@ -1,0 +1,99 @@
+{
+  "id": "V14",
+  "name": "V14 段绑定链深度 8 允许/第 9 层拒绝 + 成环拒绝",
+  "actor": "构造长段绑定链与环的设计师",
+  "goal": "真实拖拽到宿主线段已知点：第 8 层绑定成功；第 9 层拒绝并保持原端点；成环拒绝并保持",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const conn=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});const nodes=[];for(let i=1;i<=10;i++)nodes.push(conn('c'+i,100+i*40));BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v14',title:'V14 链'},nodes});for(let i=2;i<=8;i++){BR.data.get('c'+i).connector.end={seg_ref:{connector_id:'c'+(i-1),u:0},position:{x:100,y:100+(i-1)*40}};}BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c9');BR.render.draw();window.__old10=JSON.stringify(BR.data.get('c10').connector.end);})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 100,
+        "y": 400
+      },
+      "points": [
+        {
+          "x": 100,
+          "y": 400
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "第 8 层段绑定允许",
+      "script": "BR.data.get('c9').connector.end.seg_ref&&BR.data.get('c9').connector.end.seg_ref.connector_id==='c8'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c10')"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 100,
+        "y": 440
+      },
+      "points": [
+        {
+          "x": 100,
+          "y": 440
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "第 9 层拒绝且 c10 原端点保持",
+      "script": "(()=>{const r=BR.data.get('c10').connector.end;return !r.seg_ref&&JSON.stringify(r)===window.__old10;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const conn=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v14b',title:'V14 环'},nodes:[conn('A',300),conn('B',300)]});BR.data.get('B').connector.end={seg_ref:{connector_id:'A',u:.5},position:{x:400,y:300}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();window.__oldA=JSON.stringify(BR.data.get('A').connector.end);})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 250,
+        "y": 300
+      },
+      "points": [
+        {
+          "x": 250,
+          "y": 300
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "成环拒绝且 A 端点保持",
+      "script": "(()=>{const r=BR.data.get('A').connector.end;return !r.seg_ref&&JSON.stringify(r)===window.__oldA;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "v14-depth-cycle"
+    }
+  ],
+  "expected": [
+    "8 层允许",
+    "9 层拒绝",
+    "成环拒绝"
+  ],
+  "passCriteria": "c9 seg c8；c10 无 seg 原值；A 无 seg 原值",
+  "evidence": [
+    "evidence/V14/"
+  ]
+}

@@ -12,6 +12,7 @@
     { "action": "assertEval", "name": "四种 flow 都覆盖且无 C/Q", "script": "(()=>{const shapes=window.__c.map(id=>BR.data.get(id).connector.shape);return ['straight','right_angled_polyline','polyline','curve'].every(s=>shapes.includes(s)) && window.__c.every(id=>!/[CQ]/i.test(BR.render.connectorGeometry(BR.data.get(id),BR.data.board).d));})()", "equals": true },
     { "action": "click", "selector": ".node[data-node-id=a23]" },
     { "action": "click", "selector": ".type-row[data-type=connector]" },
+    { "action": "click", "selector": ".node[data-node-id=a23]" },
     { "action": "mouseMoveWorld", "world": { "x": 500, "y": 200 } },
     { "action": "assertEval", "name": "预览线也只含 M/L 正交段", "script": "(()=>{const p=document.querySelector('#cvn-temp path.route-preview');if(!p)return false;const d=p.getAttribute('d')||'';return !/[CQ]/i.test(d)&&/^M[\\d.,\\-L ]+$/.test(d);})()", "equals": true },
     { "action": "screenshot", "name": "orthogonal-only" }

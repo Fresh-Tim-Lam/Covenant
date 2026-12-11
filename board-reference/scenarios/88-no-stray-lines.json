@@ -1,0 +1,23 @@
+{
+  "id": "S88",
+  "name": "拖拽端点到处移动不产生乱线",
+  "actor": "反复拖动连线端点的设计师",
+  "goal": "端拖蛇形 20+ 帧：节点数/DOM 正式线数恒定、#cvn-temp 至多 1 条；松手清空；重复 3 次无累积、无 pageErrors",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s88',title:'S88 乱线'},nodes:[mk('A',100),mk('B',600)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();window.__n0=BR.data.board.nodes.length;window.__p0=document.querySelectorAll('#layer-connectors path.connector-line').length;})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 300, "y": 260 }, "points": [{ "x": 300, "y": 260 }, { "x": 400, "y": 320 }, { "x": 500, "y": 260 }, { "x": 600, "y": 350 }, { "x": 500, "y": 430 }, { "x": 400, "y": 350 }, { "x": 300, "y": 460 }, { "x": 200, "y": 380 }, { "x": 300, "y": 300 }, { "x": 450, "y": 250 }, { "x": 550, "y": 400 }, { "x": 430, "y": 500 }, { "x": 320, "y": 420 }, { "x": 250, "y": 300 }, { "x": 380, "y": 240 }, { "x": 520, "y": 320 }, { "x": 620, "y": 450 }, { "x": 500, "y": 520 }, { "x": 380, "y": 460 }, { "x": 300, "y": 350 }, { "x": 450, "y": 300 }, { "x": 560, "y": 380 }, { "x": 480, "y": 450 }, { "x": 360, "y": 400 }] },
+    { "action": "assertEval", "name": "蛇形拖拽全程节点数/正式线数恒定、临时路径≤1", "script": "window.__frames.length>=20&&window.__frames.every(f=>f&&f.nodes===window.__n0&&f.domPaths===window.__p0&&f.tempPaths<=1)", "equals": true },
+    { "action": "assertEval", "name": "松手后 temp 清空、无残留路径", "script": "document.querySelectorAll('#cvn-temp path').length===0&&document.querySelectorAll('#layer-connectors path.connector-line').length===window.__p0&&BR.data.board.nodes.length===window.__n0", "equals": true },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 500, "y": 500 }, "points": [{ "x": 500, "y": 500 }, { "x": 350, "y": 450 }, { "x": 250, "y": 350 }, { "x": 400, "y": 250 }, { "x": 550, "y": 350 }, { "x": 600, "y": 500 }, { "x": 450, "y": 550 }, { "x": 300, "y": 450 }] },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 300, "y": 300 }, "points": [{ "x": 300, "y": 300 }, { "x": 450, "y": 350 }, { "x": 600, "y": 250 }, { "x": 500, "y": 450 }, { "x": 350, "y": 500 }, { "x": 250, "y": 400 }, { "x": 400, "y": 300 }, { "x": 550, "y": 400 }] },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 450 }, "points": [{ "x": 400, "y": 450 }, { "x": 300, "y": 350 }, { "x": 400, "y": 250 }, { "x": 500, "y": 350 }, { "x": 400, "y": 500 }, { "x": 250, "y": 450 }, { "x": 350, "y": 300 }, { "x": 500, "y": 450 }] },
+    { "action": "assertEval", "name": "重复 3 次仍无累积/残留", "script": "document.querySelectorAll('#cvn-temp path').length===0&&document.querySelectorAll('#layer-connectors path.connector-line').length===window.__p0&&BR.data.board.nodes.length===window.__n0", "equals": true },
+    { "action": "screenshot", "name": "no-stray-lines" }
+  ],
+  "expected": ["20+帧节点/DOM线数恒定", "temp≤1", "松手清空", "重复3次无累积"],
+  "passCriteria": "frames所有 nodes/domPaths不变；temp≤1；结束后 temp=0/paths=__p0/nodes=__n0",
+  "evidence": ["evidence/S88/"]
+}

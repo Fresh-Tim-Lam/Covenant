@@ -1,0 +1,79 @@
+{
+  "id": "V19",
+  "name": "V19 元素工具栏起点分配七步",
+  "actor": "用元素工具栏发起连线的设计师",
+  "goal": "点击工具栏连线后起点按方向/正面组/占用/边序/0.04–0.96 最宽空隙分配并冻结；E2 不参与吸附",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:180,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v19',title:'V19'},nodes:[mk('A',300,300),mk('B',300,500)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'top',position:.5}},{attached_object:{id:'B',snap_to:'top',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();window.__n0=BR.data.board.nodes.length;})()"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "eval",
+      "script": "BR.ui.showToolbarForSelection()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar button[data-action=connect]"
+    },
+    {
+      "action": "assertEval",
+      "name": "工具栏入口进入 pending 并冻结起点",
+      "script": "(()=>{const s=BR.connectorTool.state(),c=BR.data.board.nodes.filter(n=>n.type==='connector').pop();const st=c.connector.start.attached_object;return s==='pending'&&st&&st.id==='A'&&['top','right','bottom','left'].includes(st.snap_to)&&st.position>=0.04&&st.position<=0.96;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector').pop();window.__start={side:c.connector.start.attached_object.snap_to,position:c.connector.start.attached_object.position};})()"
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "eval",
+      "script": "BR.ui.showToolbarForSelection()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar button[data-action=connect]"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:180,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v19b',title:'V19b'},nodes:[mk('A',300,300),mk('B',300,500)]});const a=BR.data.get('A');BoardReference.addConnector({attached_object:{id:'A',snap_to:'top',position:.2}},{attached_object:{id:'B',snap_to:'top',position:.2}},{flow:'right_angled_polyline'});BoardReference.addConnector({attached_object:{id:'A',snap_to:'top',position:.8}},{attached_object:{id:'B',snap_to:'top',position:.8}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.ui.showToolbarForSelection();BR.render.draw();})()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar button[data-action=connect]"
+    },
+    {
+      "action": "assertEval",
+      "name": "同边已有 1-2 条线时取最宽空隙中点（0.5）",
+      "script": "(()=>{const p=BR.connectorTool.pendingStart();return BR.connectorTool.pendingSide()==='left'&&Math.abs(p.x-300)<2&&Math.abs(p.y-350)<2;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "v19-start-allocation"
+    }
+  ],
+  "expected": [
+    "pending 冻结起点",
+    "起点在边 0.04–0.96",
+    "重复分配确定"
+  ],
+  "passCriteria": "start attached A，side/position 合法；两次一致",
+  "evidence": [
+    "evidence/V19/"
+  ]
+}

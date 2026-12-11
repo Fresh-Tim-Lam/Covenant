@@ -1,0 +1,19 @@
+{
+  "id": "V16",
+  "name": "V16 含绑定端汇聚点禁止整组拖动",
+  "actor": "拖动含段绑定端的汇聚点的设计师",
+  "goal": "汇聚点含 seg_ref 绑定端：真实拖 junction 标记后所有端点位置不变、绑定端保留",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v16',title:'V16'},nodes:[conn('c1',{position:{x:100,y:300}},{position:{x:400,y:300}}),conn('c2',{position:{x:100,y:500}},{position:{x:400,y:300}}),conn('c3',{position:{x:400,y:300}},{position:{x:700,y:500}})]});BR.data.get('c2').connector.end={seg_ref:{connector_id:'c1',u:1},position:{x:400,y:300}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.setMode('select');BR.render.draw();window.__ends=JSON.stringify(BR.data.board.nodes.filter(n=>n.type==='connector').map(n=>[n.connector.start,n.connector.end]));window.__j=document.querySelector('#stage .junction-mark.solid');})()" },
+    { "action": "eval", "script": "(()=>{const m=document.querySelector('#stage .junction-mark.solid');const r=document.querySelector('#canvas-wrap').getBoundingClientRect();const s=BR.canvas.view.project(Number(m.dataset.x),Number(m.dataset.y));window.__jx=r.left+s.x;window.__jy=r.top+s.y;})()" },
+    { "action": "dragSampled", "fromWorld": { "x": 400, "y": 300 }, "toWorld": { "x": 550, "y": 550 } },
+    { "action": "assertEval", "name": "含绑定端汇聚点整组拖动被禁止，端点全部不变", "script": "JSON.stringify(BR.data.board.nodes.filter(n=>n.type==='connector').map(n=>[n.connector.start,n.connector.end]))===window.__ends", "equals": true },
+    { "action": "screenshot", "name": "v16-junction-bound" }
+  ],
+  "expected": ["整组拖动禁止", "端点不变"],
+  "passCriteria": "端点 JSON 完全不变",
+  "evidence": ["evidence/V16/"]
+}

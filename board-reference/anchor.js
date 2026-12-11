@@ -114,5 +114,29 @@
     }
     return Math.min(Math.abs(p.x - b.x), Math.abs(p.x - b.x - b.w), Math.abs(p.y - b.y), Math.abs(p.y - b.y - b.h));
   }
-  BR.anchor = { point, nearest, spread, spreadAll, boundary, distanceToBoundary };
+  function allocate(n, screenPoint) {
+    const sides = ["top", "right", "bottom", "left"];
+    const normals = { top: { x: 0, y: -1 }, right: { x: 1, y: 0 }, bottom: { x: 0, y: 1 }, left: { x: -1, y: 0 } };
+    const cx = n.x + n.width / 2, cy = n.y + n.height / 2;
+    const dx = screenPoint.x - cx, dy = screenPoint.y - cy, len = Math.hypot(dx, dy) || 1, d = { x: dx / len, y: dy / len };
+    const occ = {};
+    sides.forEach((s) => { occ[s] = []; });
+    BR.data.board.nodes.filter((x) => x.type === "connector" && x.connector).forEach((x) => {
+      ["start", "end"].forEach((k) => {
+        const r = x.connector[k];
+        if (r && r.attached_object && r.attached_object.id === n.id && r.attached_object.snap_to) occ[r.attached_object.snap_to].push(Number(r.attached_object.position) || 0.5);
+      });
+    });
+    const cands = sides.map((side, i) => {
+      const cos = normals[side].x * d.x + normals[side].y * d.y;
+      return { side, i, cos, front: cos >= 0.25, count: occ[side].length };
+    }).sort((a, b) => (a.front === b.front ? 0 : a.front ? -1 : 1) || a.count - b.count || b.cos - a.cos || a.i - b.i);
+    const side = cands[0].side, positions = occ[side].slice().sort((a, b) => a - b);
+    const pts = [0.04].concat(positions, [0.96]);
+    let best = { w: -1, mid: 0.5 };
+    for (let i = 1; i < pts.length; i++) { const w = pts[i] - pts[i - 1]; if (w > best.w) best = { w, mid: (pts[i] + pts[i - 1]) / 2 }; }
+    const position = Math.max(0.04, Math.min(0.96, Math.round(best.mid * 1000) / 1000));
+    return { side, position };
+  }
+  BR.anchor = { point, nearest, spread, spreadAll, boundary, distanceToBoundary, allocate };
 })();

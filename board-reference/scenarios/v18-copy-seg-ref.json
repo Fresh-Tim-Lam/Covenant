@@ -1,0 +1,20 @@
+{
+  "id": "V18",
+  "name": "V18 段绑定连线右键复制拒绝整批",
+  "actor": "尝试复制段绑定连线的设计师",
+  "goal": "真实右键段绑定连线→复制菜单：拒绝整批、无新增节点、clipboard 为空",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v18',title:'V18'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,420),mk('D',700,420),conn('c1',{attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}}),conn('c2',{attached_object:{id:'C',snap_to:'right',position:.5}},{attached_object:{id:'D',snap_to:'left',position:.5}})]});BR.data.get('c2').connector.end={seg_ref:{connector_id:'c1',u:.5},position:{x:400,y:240}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c2');BR.render.draw();window.__cid='c2';window.__n0=BR.data.board.nodes.length;})()" },
+    { "action": "rightClick", "selector": ".node[data-node-id=c2]" },
+    { "action": "assertEval", "name": "右键菜单出现复制项", "script": "!!document.querySelector('#cvn-context button[data-key=copy]')", "equals": true },
+    { "action": "click", "selector": "#cvn-context button[data-key=copy]" },
+    { "action": "assertEval", "name": "段绑定复制被拒绝整批且无新增", "script": "BR.data.board.nodes.length===window.__n0&&!BR.context.getClipboard()", "equals": true },
+    { "action": "screenshot", "name": "v18-copy-reject" }
+  ],
+  "expected": ["右键复制段绑定被拒绝", "无新增"],
+  "passCriteria": "nodes 不变，clipboard 为空",
+  "evidence": ["evidence/V18/"]
+}

@@ -1,0 +1,25 @@
+{
+  "id": "V1",
+  "name": "V1/V17 左栏连续画线 3 连",
+  "actor": "连续画三条线的设计师",
+  "goal": "左栏工具连续点击完成 3 条线，全程状态 armed→pending→armed，不退回 idle",
+  "preconditions": "示例画板已加载",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "window.__c0=BR.data.board.nodes.filter(n=>n.type==='connector').length" },
+    { "action": "click", "selector": ".type-row[data-type=connector]" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "click", "selector": ".node[data-node-id=shape_b]" },
+    { "action": "assertEval", "name": "第一条完成后仍 armed", "script": "BR.connectorTool.state()==='armed'&&BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0+1", "equals": true },
+    { "action": "click", "selector": ".node[data-node-id=shape_b]" },
+    { "action": "click", "selector": ".node[data-node-id=shape_c]" },
+    { "action": "click", "selector": ".node[data-node-id=shape_c]" },
+    { "action": "click", "selector": ".node[data-node-id=shape_a]" },
+    { "action": "assertEval", "name": "三条线完成且仍 armed", "script": "BR.connectorTool.state()==='armed'&&BR.data.board.nodes.filter(n=>n.type==='connector').length===window.__c0+3", "equals": true },
+    { "action": "screenshot", "name": "v1-continuous-3" }
+  ],
+  "expected": ["3 连成功", "保持 armed"],
+  "passCriteria": "connector +3，state armed",
+  "evidence": ["evidence/V1/"]
+}

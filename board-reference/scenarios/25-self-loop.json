@@ -10,6 +10,7 @@
     { "action": "eval", "script": "(()=>{const mk=(id,x,y,w,h,text)=>({id,type:'composite_shape',composite_shape:{type:'rect'},x,y,width:w,height:h,z_index:1,text:{text,font_size:14,horizontal_align:'center',vertical_align:'mid'},style:{fill_color:'#fff',border_color:'#2563eb'}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s25',title:'S25 自环'},nodes:[mk('self25',400,300,180,110,'self')]});})()" },
     { "action": "click", "selector": ".node[data-node-id=self25]" },
     { "action": "click", "selector": ".type-row[data-type=connector]" },
+    { "action": "click", "selector": ".node[data-node-id=self25]" },
     { "action": "assertEval", "name": "自环起点进入 pending", "script": "BR.connectorTool.isPending()===true", "equals": true },
     { "action": "click", "selector": ".node[data-node-id=self25]" },
     { "action": "assertEval", "name": "生成自环且 start/end 同元素", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const c=cs[cs.length-1];return cs.length===1 && c.connector.start.attached_object.id==='self25' && c.connector.end.attached_object.id==='self25';})()", "equals": true },

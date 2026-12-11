@@ -30,6 +30,7 @@
     if (BR.ui) BR.ui.setModeHint(state);
     stage.style.cursor = mode === "select" ? "default" : "crosshair";
     if (BR.sectionTool) { if (mode === "place" && extra) BR.sectionTool.arm(extra); else BR.sectionTool.cancel(); }
+    if (mode === "connector" && BR.connectorTool) BR.connectorTool.arm("tool");
     if (mode === "select") clearTemp();
   }
   function toWorld(ev) { const r = wrap.getBoundingClientRect(); return view.unproject(ev.clientX - r.left, ev.clientY - r.top); }
@@ -57,11 +58,13 @@
     const p = toWorld(ev);
     const jm = target.closest && target.closest(".junction-mark");
     if (jm && ev.button === 0) {
-      const jx = Number(jm.dataset.x), jy = Number(jm.dataset.y), ends = [];
+      const jx = Number(jm.dataset.x), jy = Number(jm.dataset.y), ends = [], bound = [];
       BR.data.board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => ["start", "end"].forEach((k) => {
         const rec = n.connector[k];
-        if (rec && rec.position && !rec.attached_object && Math.hypot(rec.position.x - jx, rec.position.y - jy) < 1.5) ends.push({ id: n.id, key: k, ox: rec.position.x - jx, oy: rec.position.y - jy });
+        if (rec && rec.seg_ref && rec.position && Math.hypot(rec.position.x - jx, rec.position.y - jy) < 1.5) bound.push(n.id);
+        if (rec && rec.position && !rec.attached_object && !rec.seg_ref && Math.hypot(rec.position.x - jx, rec.position.y - jy) < 1.5) ends.push({ id: n.id, key: k, ox: rec.position.x - jx, oy: rec.position.y - jy });
       }));
+      if (bound.length) { if (BR.ui) BR.ui.toast("汇聚点含段绑定端，不能整组拖动"); ev.preventDefault(); return; }
       if (ends.length >= 2) { state.junctionDrag = { x: jx, y: jy, ends }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     }
     if (state.rightPan && ev.button === 0) { state.rightPan.chord = true; state.pan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
@@ -215,6 +218,7 @@
     BR.data.add(node); save(); selectOnly(node.id); redraw();
   }
   function onDbl(ev) {
+    if (BR.connectorTool && BR.connectorTool.state() !== "idle") return;
     const el = ev.target.closest && ev.target.closest("[data-node-id]");
     let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
     if (!n) {

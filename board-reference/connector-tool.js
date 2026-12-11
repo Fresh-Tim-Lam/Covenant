@@ -3,7 +3,7 @@
   "use strict";
   const BR = (window.BR = window.BR || {});
   const SHAPE = "right_angled_polyline";
-  let stage, pending = null, endDrag = null, last = null, lastPickKey = null, lastPickPoint = null;
+  let stage, pending = null, endDrag = null, last = null, lastPickKey = null, lastPickPoint = null, flowState = "idle", entry = "tool";
   const scale = () => BR.canvas.view.state.scale;
   const world = (id) => BR.data.worldOf(BR.data.get(id));
   const valid = (n) => n && n.type !== "connector" && n.type !== "paint";
@@ -24,13 +24,21 @@
     const w = BR.data.worldOf(n), a = BR.anchor.nearest(w, p);
     return { node: w, side: a.side, position: a.position, point: BR.anchor.point(w, a.side, a.position) };
   }
-  function start(nodeId, at) {
+  function arm(e) { if (endDrag) return false; pending = null; flowState = "armed"; entry = e || "tool"; BR.preview.clear(stage); return true; }
+  function startEntry(nodeId, at, allocS) { entry = "element"; return start(nodeId, at, allocS); }
+  function exit() {
+    pending = null; endDrag = null; lastPickKey = null; lastPickPoint = null; flowState = "idle"; BR.preview.clear(stage);
+    BR.canvas.setMode("select"); if (stage) stage.style.cursor = "default"; if (BR.ui && BR.ui.onToolCancel) BR.ui.onToolCancel();
+    return true;
+  }
+  function start(nodeId, at, allocS) {
     const n = BR.data.get(nodeId); if (!valid(n)) return false;
     const w = BR.data.worldOf(n);
     const inside = last && last.x >= w.x && last.x <= w.x + w.width && last.y >= w.y && last.y <= w.y + w.height;
     const p = at || (inside ? { x: w.x + w.width + 80, y: w.y + w.height / 2 } : last) || { x: w.x + w.width + 80, y: w.y + w.height / 2 };
-    const a = BR.anchor.nearest(w, p);
+    const a = allocS ? BR.anchor.allocate(w, allocS) : BR.anchor.nearest(w, p);
     pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), startSide: a.side, target: null };
+    flowState = "pending";
     const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, p, SHAPE, a.side, null, [n.id]) : 0;
     pending.offset = off;
     BR.preview.connector(stage, pending.start, p, SHAPE, scale(), null, a.side, null, off, BR.data.board, [n.id]);
@@ -38,10 +46,27 @@
   }
   function startSelected() {
     const id = BR.state.selection.size ? [...BR.state.selection][0] : null;
-    return id ? start(id) : false;
+    return id ? startEntry(id) : false;
+  }
+  function completeSegment(pick, p) {
+    if (!pending || !pick || !pick.id) return false;
+    if (!canBind(pick.id, pending.id || "")) { if (BR.ui) BR.ui.toast("段绑定失败：成环或引用链超过 8 层"); return true; }
+    const endRec = { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
+    let startRec;
+    if (pending.freeStart) startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: { x: pending.start.x, y: pending.start.y } };
+    else {
+      const src = BR.data.get(pending.id); if (!src) return true;
+      const sa = BR.anchor.nearest(BR.data.worldOf(src), { x: pick.x, y: pick.y });
+      startRec = { attached_object: { id: pending.id, snap_to: sa.side, position: sa.position } };
+    }
+    const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
+    BR.data.add(n); BR.anchor.spread(pick.id); BR.data.save();
+    finishFlow(n);
+    return true;
   }
   function clickNode(node, p) {
     if (!valid(node)) {
+      if (pending && p) { const pick = pickSnap(p, null); if (pick && pick.kind === "segment") { completeSegment(pick, p); return true; } }
       if (!pending && p) { const pick = pickSnap(p, null); if (pick) { startFromPick(pick, p); return true; } }
       return true;
     }
@@ -52,16 +77,24 @@
   function startFromPick(pick, p) {
     if (pick.kind === "element") return start(pick.id, p);
     const q = { x: Math.round(pick.x), y: Math.round(pick.y) };
-    if (pick.kind === "segment" && pick.id) {
-      const host = BR.data.get(pick.id);
-      if (host && host.connector) {
-        const turns = Array.isArray(host.connector.turning_point) ? host.connector.turning_point : [];
-        if (!turns.some((t) => Math.hypot(t.x - q.x, t.y - q.y) < 1.5)) host.connector.turning_point = turns.concat([{ x: q.x, y: q.y }]);
-      }
-    }
-    pending = { freeStart: true, start: q, startSide: null, host: pick.id, target: null };
+    pending = { freeStart: true, start: q, startSide: null, host: pick.id, target: null, segStart: pick.kind === "segment" ? { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6, position: q } : null };
+    flowState = "pending";
     BR.preview.connector(stage, q, p || q, SHAPE, scale(), null, null, null, 0, BR.data.board, []);
     return true;
+  }
+  function finishFlow(n) {
+    pending = null; BR.preview.clear(stage); BR.canvas.state.suppressClick = true;
+    if (entry === "tool") {
+      flowState = "armed";
+      BR.canvas.state.selection.clear();
+      BR.canvas.setMode("connector");
+      BR.render.draw();
+      if (BR.ui) BR.ui.status("已创建连线，可继续点击第一端点");
+    } else {
+      flowState = "idle";
+      BR.canvas.setMode("select"); BR.canvas.selectOnly(n.id); BR.render.draw();
+      if (BR.ui) BR.ui.onCreated(n);
+    }
   }
   function clickBlank(p) { if (pending) cancel(); else if (p) { const pick = pickSnap(p, null); if (pick) startFromPick(pick, p); } return true; }
   function nearestFreeSnap(excludeId, p, maxD) {
@@ -69,7 +102,7 @@
     const limit = maxD == null ? 10 : maxD;
     const put = (x, y, kind, id) => { const d = Math.hypot(x - p.x, y - p.y); if (d <= limit && (!best || d < best.d)) best = { x, y, d, kind, id }; };
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
-      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) put(rec.position.x, rec.position.y, "endpoint", n.id); });
+      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object && !rec.seg_ref) put(rec.position.x, rec.position.y, "endpoint", n.id); });
     });
     if (best && best.kind === "endpoint") return best;
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId).forEach((n) => {
@@ -82,16 +115,30 @@
     });
     return best;
   }
+  function segU(points, x, y) {
+    let total = 0, best = { d: Infinity, u: 0 };
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len > 0.001) {
+        const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / (len * len)));
+        const px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t, d = Math.hypot(px - x, py - y);
+        if (d < best.d) best = { d, u: total + len * t };
+      }
+      total += len;
+    }
+    return total > 0 ? Math.max(0, Math.min(1, best.u / total)) : 0;
+  }
   function pickSnap(p, excludeId, excludeEls, prevKey) {
     const lim = 10 / scale(), near = 2 / scale(), cands = [];
     const skip = new Set(excludeEls || []);
+    const contains = (outer, inner) => { const a = BR.data.worldOf(outer), b = BR.data.worldOf(inner); return a.x <= b.x && a.y <= b.y && a.x + a.width >= b.x + b.width && a.y + a.height >= b.y + b.height && (a.width * a.height) > (b.width * b.height); };
     BR.data.board.nodes.filter((n) => valid(n) && n.id !== excludeId && !skip.has(n.id)).forEach((n) => {
       const w = BR.data.worldOf(n), dx = Math.max(w.x - p.x, 0, p.x - (w.x + w.width)), dy = Math.max(w.y - p.y, 0, p.y - (w.y + w.height));
-      const inside = dx === 0 && dy === 0, dist = inside ? 0 : Math.hypot(dx, dy);
-      if (inside || dist <= lim) cands.push({ kind: "element", id: n.id, node: n, dist, pri: 0, z: Number(n.z_index) || 0, area: n.width * n.height, snap: snapFor(n, p) });
+      const inside = dx === 0 && dy === 0, dist = inside ? 0 : Math.hypot(dx, dy), isSec = n.type === "section";
+      if (inside || dist <= lim) cands.push({ kind: isSec ? "container" : "element", id: n.id, node: n, dist, pri: isSec ? 3 : 2, z: Number(n.z_index) || 0, area: n.width * n.height, snap: snapFor(n, p) });
     });
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
-      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) { const d = Math.hypot(rec.position.x - p.x, rec.position.y - p.y); if (d <= lim) cands.push({ kind: "endpoint", id: n.id, dist: d, pri: 1, z: Number(n.z_index) || 0, x: rec.position.x, y: rec.position.y }); } });
+      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object && !rec.seg_ref && !rec.seg_ref) { const d = Math.hypot(rec.position.x - p.x, rec.position.y - p.y); if (d <= lim) cands.push({ kind: "endpoint", id: n.id, dist: d, pri: 0, z: Number(n.z_index) || 0, x: rec.position.x, y: rec.position.y }); } });
       const g = BR.render.connectorGeometry(n, BR.data.board);
       for (let i = 1; i < g.points.length; i++) {
         const a = g.points[i - 1], b = g.points[i];
@@ -100,29 +147,47 @@
         else if (Math.abs(a.x - b.x) < 0.75) { x = a.x; y = Math.max(Math.min(a.y, b.y), Math.min(Math.max(a.y, b.y), p.y)); }
         else continue;
         const d = Math.hypot(x - p.x, y - p.y);
-        if (d <= lim) cands.push({ kind: "segment", id: n.id, dist: d, pri: 2, z: Number(n.z_index) || 0, x, y });
+        if (d <= lim) cands.push({ kind: "segment", id: n.id, dist: d, pri: 1, z: Number(n.z_index) || 0, x, y, u: segU(g.points, x, y) });
       }
     });
     if (!cands.length) return null;
-    cands.sort((a, b) => a.dist - b.dist || a.pri - b.pri || b.z - a.z);
-    const cutoff = cands[0].dist + near;
-    const tied = cands.filter((c) => c.dist <= cutoff);
-    tied.sort((a, b) => a.pri - b.pri || b.z - a.z || (a.area || 0) - (b.area || 0) || a.dist - b.dist);
+    const insideEls = cands.filter((c) => c.kind === "element" && c.dist === 0);
+    let pool = cands;
+    if (insideEls.length) {
+      pool = insideEls.filter((c) => !insideEls.some((o) => o !== c && contains(c.node, o.node)));
+    } else {
+      pool = cands.filter((c) => {
+        if (c.kind !== "element" && c.kind !== "container") return true;
+        return !cands.some((o) => o !== c && (o.kind === "element" || o.kind === "container") && contains(o.node, c.node));
+      });
+    }
+    const dmin = Math.min(...pool.map((c) => c.dist));
+    const tied = pool.filter((c) => c.dist <= dmin + near);
+    tied.sort((a, b) => a.pri - b.pri || b.z - a.z || (a.area || 0) - (b.area || 0) || String(a.id).localeCompare(String(b.id)) || a.dist - b.dist);
     let chosen = tied[0];
     if (prevKey) {
       const prev = tied.find((c) => `${c.kind}:${c.id}` === prevKey);
-      if (prev && prev !== chosen && prev.dist - chosen.dist < 3 / scale()) {
-        if (!(prev.kind === "element" && chosen.kind === "element" && chosen.area < prev.area && Math.abs(prev.dist - chosen.dist) < 0.01)) chosen = prev;
+      if (prev && prev !== chosen) {
+        if (chosen.pri < prev.pri) chosen = chosen;
+        else if (prev.dist - chosen.dist > 3 / scale()) chosen = chosen;
+        else chosen = prev;
       }
     }
     return chosen;
+  }
+  function resolveAnchor(p, ctx) {
+    const pick = pickSnap(p, ctx && ctx.excludeId, ctx && ctx.excludeEls, ctx && ctx.stableKey);
+    if (!pick) return null;
+    if (pick.kind === "element" || pick.kind === "container") return Object.assign({}, pick, { record: { attached_object: { id: pick.id, snap_to: pick.snap.side, position: pick.snap.position } } });
+    if (pick.kind === "endpoint") return Object.assign({}, pick, { record: { position: { x: pick.x, y: pick.y } } });
+    return Object.assign({}, pick, { record: { position: { x: pick.x, y: pick.y } } });
   }
   function moveShared(id, end, old, next) {
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
       ["start", "end"].forEach((k) => {
         if (n.id === id && k === end) return;
         const rec = n.connector[k];
-        if (rec && rec.position && !rec.attached_object && Math.hypot(rec.position.x - old.x, rec.position.y - old.y) < 1.5) rec.position = { x: next.x, y: next.y };
+        if (rec && rec.position && !rec.attached_object && !rec.seg_ref && Math.hypot(rec.position.x - old.x, rec.position.y - old.y) < 1.5) rec.position = { x: next.x, y: next.y };
       });
     });
   }
@@ -134,24 +199,20 @@
       const inSource = !!(aw && p.x >= aw.x && p.x <= aw.x + aw.width && p.y >= aw.y && p.y <= aw.y + aw.height);
       const skipEls = endDrag.skipEls || [];
       const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
-      const cand = pickSnap(p, null, skipEls, nearLast ? lastPickKey : null);
+      const cand = pickSnap(p, endDrag.id, skipEls, nearLast ? lastPickKey : null);
       let pick = cand;
-      if (inSource && (!cand || (cand.kind === "element" && cand.area >= aw.width * aw.height))) pick = { kind: "element", id: attached.id, snap: snapFor(attached, p) };
+      if (inSource && (!cand || ((cand.kind === "element" || cand.kind === "container") && cand.area >= aw.width * aw.height))) pick = { kind: "element", id: attached.id, snap: snapFor(attached, p) };
       lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
       if (pick && pick.kind === "element") {
         const s = pick.snap;
+        endDrag.segPick = null;
         c.connector[endDrag.end] = { attached_object: { id: pick.id, snap_to: s.side, position: s.position } };
         BR.preview.snap(stage, s, scale());
       } else {
         const q = pick ? { x: Math.round(pick.x), y: Math.round(pick.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
-        c.connector[endDrag.end] = { position: q };
-        if (pick && pick.kind === "segment" && pick.id) {
-          const host = BR.data.get(pick.id);
-          if (host && host.connector) {
-            const turns = Array.isArray(host.connector.turning_point) ? host.connector.turning_point : [];
-            if (!turns.some((t) => Math.hypot(t.x - q.x, t.y - q.y) < 1.5)) host.connector.turning_point = turns.concat([{ x: q.x, y: q.y }]);
-          }
-        }
+        endDrag.segPick = pick && pick.kind === "segment" ? pick : null;
+        if (endDrag.segPick && canBind(endDrag.segPick.id, c.id)) c.connector[endDrag.end] = { seg_ref: { connector_id: endDrag.segPick.id, u: Math.round((Number(endDrag.segPick.u) || 0) * 1e6) / 1e6 }, position: q };
+        else c.connector[endDrag.end] = { position: q };
         if (pick) BR.preview.snapPoint(stage, q, scale()); else BR.preview.clear(stage);
       }
       BR.render.draw(); return true;
@@ -186,9 +247,10 @@
     const to = BR.data.get(target.id); if (!to) return;
     if (pending.freeStart) {
       const ta = snapFor(to, p), endRec = { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
-      const n = BR.data.createNode("connector", { start: { position: pending.start }, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
+      const startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: pending.start };
+      const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
       pending = null; BR.preview.clear(stage); BR.data.add(n); BR.anchor.spread(to.id); BR.data.save();
-      BR.canvas.state.suppressClick = true; BR.canvas.setMode("select"); BR.canvas.selectOnly(n.id); BR.render.draw(); if (BR.ui) BR.ui.onCreated(n);
+      finishFlow(n);
       return;
     }
     const startId = pending.id, source = BR.data.get(startId);
@@ -201,27 +263,53 @@
     pending = null; BR.preview.clear(stage);
     const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
     BR.data.add(n); BR.anchor.spread(startId); BR.anchor.spread(to.id); BR.data.save();
-    BR.canvas.state.suppressClick = true;
-    BR.canvas.setMode("select"); BR.canvas.selectOnly(n.id); BR.render.draw(); if (BR.ui) BR.ui.onCreated(n);
+    finishFlow(n);
   }
   function cancel() {
-    if (!pending) return false;
-    pending = null; BR.preview.clear(stage); BR.canvas.setMode("select"); if (BR.ui) BR.ui.status("已取消连线"); return true;
+    if (!pending && flowState === "idle") return false;
+    exit(); if (BR.ui) BR.ui.status("已取消连线");
+    return true;
+  }
+  function canBind(hostId, selfId) {
+    let id = hostId, depth = 0; const seen = new Set();
+    while (id && depth <= 8) {
+      if (id === selfId || seen.has(id)) return false;
+      seen.add(id); depth++;
+      const h = BR.data.get(id); if (!h || !h.connector) return true;
+      id = null;
+      ["start", "end"].forEach((k) => { const r = h.connector[k]; if (r && r.seg_ref) id = r.seg_ref.connector_id; });
+    }
+    return depth <= 8;
+  }
+  function bindSeg(c, end, pick) {
+    if (!pick || !pick.id || pick.id === c.id) return false;
+    if (!canBind(pick.id, c.id)) return false;
+    c.connector[end] = { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
+    return true;
   }
   function finish() {
     if (!endDrag) return false;
-    const d = endDrag; endDrag = null; lastPickKey = null; lastPickPoint = null; BR.preview.clear(stage);
+    const d = endDrag; endDrag = null; lastPickKey = null; lastPickPoint = null; flowState = "idle"; BR.preview.clear(stage);
     const c = BR.data.get(d.id);
-    if (c) { BR.anchor.spread(c.connector.start?.attached_object?.id); BR.anchor.spread(c.connector.end?.attached_object?.id); BR.data.save(); BR.render.draw(); }
+    if (c) {
+      if (d.segPick) {
+        if (!bindSeg(c, d.end, d.segPick)) {
+          if (d.old) c.connector[d.end] = d.old;
+          if (BR.ui) BR.ui.toast("段绑定失败：成环或引用链超过 8 层，已保持原端点");
+        }
+      }
+      BR.anchor.spread(c.connector.start?.attached_object?.id); BR.anchor.spread(c.connector.end?.attached_object?.id); BR.data.save(); BR.render.draw();
+    }
     return true;
   }
   function startEnd(handle, ev) {
     const id = handle.getAttribute("data-owner"), end = handle.getAttribute("data-end");
+    flowState = "hand"; entry = "tool";
     const c = BR.data.get(id), rec = c && c.connector ? c.connector[end] : null;
     const skip = [];
     c && c.connector && ["start", "end"].forEach((k) => { const at = c.connector[k] && c.connector[k].attached_object; if (at && at.id) skip.push(at.id); });
-    endDrag = { id, end, attachedId: rec && rec.attached_object ? rec.attached_object.id : null, skipEls: skip };
+    endDrag = { id, end, attachedId: rec && rec.attached_object ? rec.attached_object.id : null, skipEls: skip, old: rec ? JSON.parse(JSON.stringify(rec)) : null, segPick: null };
     stage.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation();
   }
-  BR.connectorTool = { mount, start, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, findTarget, pickSnap, isPending: () => !!pending, state: () => (pending ? "pending" : "idle") };
+  BR.connectorTool = { mount, arm, exit, start, startEntry, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, findTarget, pickSnap, resolveAnchor, pendingStart: () => pending && { ...pending.start }, pendingSide: () => pending && pending.startSide, isPending: () => !!pending, state: () => flowState, entry: () => entry };
 })();

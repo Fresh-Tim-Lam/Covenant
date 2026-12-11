@@ -25,11 +25,12 @@
     temp(stage).innerHTML = `<rect class="section-preview" x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="#eef4ff" fill-opacity=".35" stroke="#2563eb" stroke-width="${1.5 / scale}" stroke-dasharray="${7 / scale} ${4 / scale}"/><text x="${x + 10}" y="${y + 20}" font-size="12" fill="#2563eb">${Math.round(w)} × ${Math.round(h)}</text>`;
   }
   function snap(stage, s, scale) {
-    if (!s) return;
+    if (!s || !s.node || !s.point || !Number.isFinite(s.point.x) || !Number.isFinite(s.point.y)) return;
     const halo = `<rect class="snap-halo" x="${s.node.x - 3}" y="${s.node.y - 3}" width="${s.node.width + 6}" height="${s.node.height + 6}" rx="8" fill="none" stroke="#16a34a" stroke-width="${2 / scale}" stroke-dasharray="${5 / scale} ${3 / scale}"/><circle class="snap-mark" cx="${s.point.x}" cy="${s.point.y}" r="${6 / scale}" fill="#16a34a" stroke="#fff" stroke-width="${2 / scale}"/>`;
     temp(stage).innerHTML = halo;
   }
   function snapPoint(stage, p, scale) {
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return;
     temp(stage).innerHTML = `<circle class="snap-mark" cx="${p.x}" cy="${p.y}" r="${7 / scale}" fill="#16a34a" fill-opacity=".9" stroke="#fff" stroke-width="${2 / scale}"/><circle class="snap-halo" cx="${p.x}" cy="${p.y}" r="${12 / scale}" fill="none" stroke="#16a34a" stroke-width="${2 / scale}"/>`;
   }
   function draw(stage, spec, x, y, w, h, scale) {

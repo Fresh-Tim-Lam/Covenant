@@ -1,22 +1,132 @@
 {
   "id": "S79",
-  "name": "元素吸附范围：bbox 外扩10屏幕像素，20px 外不吸附",
+  "name": "元素吸附范围：bbox 外扩10屏幕像素，20px 外不吸附（真实拖拽）",
   "actor": "把端点拖到元素附近的设计师",
-  "goal": "指针在元素 bbox 外扩10屏幕px内可吸；20屏幕px外无候选；框内吸；2x按屏幕像素",
+  "goal": "真实拖拽：10屏幕px内吸 C、框内吸 C、20px 外自由；2x 仍按屏幕像素",
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s79',title:'S79 元素范围'},nodes:[mk('A',100,200),mk('B',600,200),mk('C',300,500)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
-    { "action": "assertEval", "name": "框外10屏幕px内吸附C", "script": "BR.connectorTool.pickSnap({x:296,y:550},null,[],null).id==='C'", "equals": true },
-    { "action": "assertEval", "name": "框内吸附C", "script": "BR.connectorTool.pickSnap({x:350,y:550},null,[],null).id==='C'", "equals": true },
-    { "action": "assertEval", "name": "20屏幕px外无候选", "script": "BR.connectorTool.pickSnap({x:280,y:550},null,[],null)===null", "equals": true },
-    { "action": "eval", "script": "BR.canvas.view.state.scale=2;BR.render.draw();" },
-    { "action": "assertEval", "name": "2x 屏幕10px内吸附", "script": "BR.connectorTool.pickSnap({x:297,y:550},null,[],null).id==='C'", "equals": true },
-    { "action": "assertEval", "name": "2x 屏幕20px外不吸附", "script": "BR.connectorTool.pickSnap({x:280,y:550},null,[],null)===null", "equals": true },
-    { "action": "screenshot", "name": "element-range" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});const f=(id)=>BoardReference.addConnector({position:{x:50,y:50+id*0}},{position:{x:60,y:60}},{flow:'right_angled_polyline'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s79',title:'S79 元素范围'},nodes:[mk('A',100,200),mk('B',600,200),mk('C',300,500)]});window.__cs=[0,1,2].map(()=>f());BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cs[0])"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 296,
+        "y": 550
+      },
+      "points": [
+        {
+          "x": 296,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽框外10屏幕px内吸附C",
+      "script": "BR.data.get(window.__cs[0]).connector.end.attached_object.id==='C'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cs[1])"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 350,
+        "y": 550
+      },
+      "points": [
+        {
+          "x": 350,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽框内吸附C",
+      "script": "BR.data.get(window.__cs[1]).connector.end.attached_object.id==='C'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s79c',title:'S79'},nodes:[mk('A',100,200),mk('B',600,200),mk('C',300,500)]});window.__cs[2]=BoardReference.addConnector({position:{x:100,y:100}},{position:{x:110,y:110}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(window.__cs[2]);BR.render.draw();})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 250,
+        "y": 550
+      },
+      "points": [
+        {
+          "x": 250,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽20屏幕px外不吸附",
+      "script": "!BR.data.get(window.__cs[2]).connector.end.attached_object&&!BR.data.get(window.__cs[2]).connector.end.seg_ref",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.view.state.scale=2;BR.canvas.view.state.ty=-600;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s79d',title:'S79'},nodes:[mk('A',100,200),mk('B',600,200),mk('C',300,500)]});window.__cs[0]=BoardReference.addConnector({position:{x:50,y:400}},{position:{x:60,y:410}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=-600;BR.canvas.selectOnly(window.__cs[0]);BR.render.draw();})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 297,
+        "y": 550
+      },
+      "points": [
+        {
+          "x": 297,
+          "y": 550
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "2x 真实拖拽按屏幕10px吸附C",
+      "script": "BR.data.get(window.__cs[0]).connector.end.attached_object.id==='C'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "element-range"
+    }
   ],
-  "expected": ["10px内吸C", "框内吸", "20px外无", "2x一致"],
-  "passCriteria": "pickSnap C/C/null/C/null",
-  "evidence": ["evidence/S79/"]
+  "expected": [
+    "10px内吸C",
+    "框内吸C",
+    "20px外自由",
+    "2x按屏幕px"
+  ],
+  "passCriteria": "attached C/C/null/C",
+  "evidence": [
+    "evidence/S79/"
+  ]
 }

@@ -1,0 +1,28 @@
+{
+  "id": "V19b",
+  "name": "V19b 拥挤四边起点分配不重叠（真实点击+连续创建）",
+  "actor": "在已有锚点密集的元素上发起连线的设计师",
+  "goal": "四边各 2 个锚点；真实工具栏点击后新起点取最宽空隙；连续创建 2 条后新起点与已有同边锚点间距≥12px 且不重叠",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:180,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v19b',title:'V19b'},nodes:[mk('A',300,300),mk('B',700,500)]});const A=BR.data.get('A'),B=BR.data.get('B');[['top',.2],['top',.8],['right',.2],['right',.8],['bottom',.2],['bottom',.8],['left',.2],['left',.8]].forEach(([side,pos])=>{BoardReference.addConnector({attached_object:{id:'A',snap_to:side,position:pos}},{attached_object:{id:'B',snap_to:side,position:pos}},{flow:'right_angled_polyline'});});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__place=()=>{const bar=document.querySelector('#node-toolbar'),btn=bar.querySelector('button[data-action=connect]'),wrap=document.querySelector('#canvas-wrap').getBoundingClientRect(),w=BR.data.worldOf(BR.data.get('A')),c=BR.canvas.view.project(w.x+w.width/2,w.y+w.height/2);bar.style.position='fixed';bar.style.left=(wrap.left+c.x-(btn.getBoundingClientRect().left-bar.getBoundingClientRect().left)-btn.getBoundingClientRect().width/2)+'px';bar.style.top=(wrap.top+c.y-160-(btn.getBoundingClientRect().top-bar.getBoundingClientRect().top)-btn.getBoundingClientRect().height/2)+'px';};window.__open=()=>{BR.canvas.selectOnly('A');BR.ui.showToolbarForSelection();window.__place();};window.__starts=()=>BR.data.board.nodes.filter(n=>n.type==='connector').map(n=>n.connector.start).filter(r=>r.attached_object&&r.attached_object.id==='A'&&r.attached_object.snap_to==='top').map(r=>r.attached_object.position);BR.render.draw();})()" },
+    { "action": "eval", "script": "window.__open()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "第 1 次新起点在 top 最宽空隙(.5)且离已有锚点≥12px", "script": "(()=>{const p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));const pos=(p.x-w.x)/w.width;return BR.connectorTool.pendingSide()==='top'&&Math.abs(pos-.5)<.03&&Math.abs(.2-pos)*w.width>=12&&Math.abs(.8-pos)*w.width>=12;})()", "equals": true },
+    { "action": "click", "selector": ".node[data-node-id=B]" },
+    { "action": "eval", "script": "window.__open()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "第 2 次避开 .5，与已有 top 锚点间距≥12px", "script": "(()=>{const p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));const pos=(p.x-w.x)/w.width;const top=window.__starts();return BR.connectorTool.pendingSide()==='top'&&top.every(o=>Math.abs(o-pos)*w.width>=12);})()", "equals": true },
+    { "action": "click", "selector": ".node[data-node-id=B]" },
+    { "action": "eval", "script": "window.__open()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=connect]" },
+    { "action": "assertEval", "name": "第 3 次仍不重叠（≥12px）", "script": "(()=>{const p=BR.connectorTool.pendingStart(),w=BR.data.worldOf(BR.data.get('A'));const pos=(p.x-w.x)/w.width;const top=window.__starts();return BR.connectorTool.pendingSide()==='top'&&top.every(o=>Math.abs(o-pos)*w.width>=12);})()", "equals": true },
+    { "action": "key", "key": "Escape" },
+    { "action": "screenshot", "name": "v19b-crowded" }
+  ],
+  "expected": ["最宽空隙 .5", "连续创建均≥12px 不重叠"],
+  "passCriteria": "三次 top 起点与已有 top 锚点距离均≥12px",
+  "evidence": ["evidence/V19b/"]
+}

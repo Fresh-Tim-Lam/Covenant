@@ -1,0 +1,24 @@
+{
+  "id": "S87",
+  "name": "端点吸附到连线=真正段绑定 seg_ref",
+  "actor": "把子线端点绑到另一条线上的设计师",
+  "goal": "真实拖拽到线中段 R 内松手：写 seg_ref 且端点=线上最近点<2px、不写 turning_point；移动宿主线子端点跟随；拖走解绑；导出 lossy",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s87',title:'S87 段绑定'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,420),mk('D',700,420)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BoardReference.addConnector({attached_object:{id:'C',snap_to:'right',position:.5}},{attached_object:{id:'D',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;const cs=BR.data.board.nodes.filter(n=>n.type==='connector');BR.canvas.selectOnly(cs[0].id);BR.render.draw();window.__cid=cs[0].id;window.__hid=cs[1].id;window.__turns0=(BR.data.get(cs[1].id).connector.turning_point||[]).length;})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 460 }, "points": [{ "x": 400, "y": 460 }] },
+    { "action": "assertEval", "name": "松手写入 seg_ref 且 u∈[0,1]", "script": "(()=>{const r=BR.data.get(window.__cid).connector.end.seg_ref;return !!r&&r.connector_id===window.__hid&&r.u>=0&&r.u<=1;})()", "equals": true },
+    { "action": "assertEval", "name": "端点坐标=宿主线上最近点<2px，无 turning_point 写入", "script": "(()=>{const c=BR.data.get(window.__cid),h=BR.data.get(window.__hid),g=BR.render.connectorGeometry(h,BR.data.board),r=c.connector.end.seg_ref,p=BR.route.polylinePointAt(g.points,r.u),e=BR.render.connectorGeometry(c,BR.data.board).e;const hit=Math.hypot(e.x-p.x,e.y-p.y)<2;return hit&&(h.connector.turning_point||[]).length===window.__turns0;})()", "equals": true },
+    { "action": "eval", "script": "(()=>{const d=BR.data.get('D');d.x+=80;BR.data.settleAll&&BR.data.settleAll();BR.render.draw();})()" },
+    { "action": "assertEval", "name": "移动宿主元素重路由后子端点跟随且 u 不变", "script": "(()=>{const c=BR.data.get(window.__cid),h=BR.data.get(window.__hid),g=BR.render.connectorGeometry(h,BR.data.board),r=c.connector.end.seg_ref,p=BR.route.polylinePointAt(g.points,r.u),e=BR.render.connectorGeometry(c,BR.data.board).e;return Math.hypot(e.x-p.x,e.y-p.y)<2;})()", "equals": true },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 500, "y": 620 }, "points": [{ "x": 500, "y": 620 }] },
+    { "action": "assertEval", "name": "拖走端点解绑为自由 position", "script": "(()=>{const r=BR.data.get(window.__cid).connector.end;return !r.seg_ref&&!!r.position&&Math.abs(r.position.x-500)<2&&Math.abs(r.position.y-620)<2;})()", "equals": true },
+    { "action": "assertEval", "name": "导出 lossy：seg_ref 降级为 position 且不计入 board-v1", "script": "(()=>{const b=JSON.parse(BoardReference.exportJSON());return b.nodes.every(n=>!n.connector||['start','end'].every(k=>!n.connector[k]||!n.connector[k].seg_ref));})()", "equals": true },
+    { "action": "screenshot", "name": "seg-ref-binding" }
+  ],
+  "expected": ["seg_ref 写入", "端点落线上", "宿主移动跟随", "拖走解绑", "导出 lossy"],
+  "passCriteria": "真实拖拽后 seg_ref；跟随<2px；解绑后无 seg_ref；export 无 seg_ref",
+  "evidence": ["evidence/S87/"]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "V15",
+  "name": "V15 导出/回灌 lossy：seg_ref 降级为 position 后可重新导入",
+  "actor": "导出再导入画板的设计师",
+  "goal": "exportJSON 无 seg_ref、位置落线上；importJSON normalize 通过且端点仍在原线上<2px",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v15',title:'V15'},nodes:[mk('A',100,200),mk('B',700,200),mk('C',100,420),mk('D',700,420)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BoardReference.addConnector({attached_object:{id:'C',snap_to:'right',position:.5}},{attached_object:{id:'D',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const host=cs[0],child=cs[1];child.connector.end={seg_ref:{connector_id:host.id,u:.5},position:{x:400,y:240}};BR.data.save();BR.canvas.selectOnly(child.id);BR.render.draw();window.__cid=child.id;window.__hid=host.id;})()" },
+    { "action": "eval", "script": "window.__json=BoardReference.exportJSON();window.__pt=BR.route.polylinePointAt(BR.render.connectorGeometry(BR.data.get(window.__hid),BR.data.board).points,.5)" },
+    { "action": "assertEval", "name": "导出无 seg_ref 且 position=线上点", "script": "(()=>{const b=JSON.parse(window.__json);const c=b.nodes.find(n=>n.id===window.__cid);return !c.connector.end.seg_ref&&Math.hypot(c.connector.end.position.x-window.__pt.x,c.connector.end.position.y-window.__pt.y)<2;})()", "equals": true },
+    { "action": "eval", "script": "BoardReference.importJSON(window.__json);BR.render.draw()" },
+    { "action": "assertEval", "name": "回灌 normalize 通过，端点仍在原线上<2px", "script": "(()=>{const c=BR.data.get(window.__cid),h=BR.data.get(window.__hid),g=BR.render.connectorGeometry(h,BR.data.board),p=BR.route.polylinePointAt(g.points,c.connector.end.seg_ref?c.connector.end.seg_ref.u:.5),e=BR.render.connectorGeometry(c,BR.data.board).e;return !c.connector.end.seg_ref&&Math.hypot(e.x-p.x,e.y-p.y)<2;})()", "equals": true },
+    { "action": "screenshot", "name": "v15-lossy" }
+  ],
+  "expected": ["export 无 seg_ref", "position 线上", "import 通过"],
+  "passCriteria": "export no seg_ref；import end<2px",
+  "evidence": ["evidence/V15/"]
+}

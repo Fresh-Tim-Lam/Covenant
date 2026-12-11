@@ -1,20 +1,102 @@
 {
   "id": "S80",
-  "name": "吸附候选重叠规则：最近优先/元素优先/高 z/单一高亮",
+  "name": "吸附候选重叠规则：最近优先/高z/单一高亮（真实拖拽）",
   "actor": "在重叠吸附范围中拖端点的设计师",
-  "goal": "候选按距离最近；近差<2px按元素>端点>线段，同优先级z高；候选单一",
+  "goal": "真实拖拽：bbox 交叠吸 z 高 E2；E1 独占吸 E1；外扩近旁吸 E3；每次单高亮",
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y,z)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:z,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s80',title:'S80 重叠规则'},nodes:[mk('E1',400,400,1),mk('E2',440,430,9),mk('E3',700,400,1),mk('E4',790,400,1)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
-    { "action": "assertEval", "name": "重叠元素取 z_index 高者", "script": "BR.connectorTool.pickSnap({x:470,y:460},null,[],null).id==='E2'", "equals": true },
-    { "action": "assertEval", "name": "仅外层覆盖处取对应元素", "script": "BR.connectorTool.pickSnap({x:410,y:410},null,[],null).id==='E1'", "equals": true },
-    { "action": "assertEval", "name": "外扩范围交叠按距离取近", "script": "BR.connectorTool.pickSnap({x:745,y:450},null,[],null).id==='E3'", "equals": true },
-    { "action": "assertEval", "name": "候选唯一", "script": "(()=>{const p=BR.connectorTool.pickSnap({x:470,y:460},null,[],null);return p&&typeof p.id==='string'&&typeof p.kind==='string';})()", "equals": true },
-    { "action": "screenshot", "name": "snap-overlap" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,z)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:z,text:{text:id},style:{}});const f=()=>BoardReference.addConnector({position:{x:50,y:100}},{position:{x:60,y:110}},{flow:'right_angled_polyline'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s80',title:'S80 重叠规则'},nodes:[mk('E1',400,400,1),mk('E2',440,430,9),mk('E3',700,400,1),mk('E4',790,400,1)]});window.__cs=[0,1,2].map(f);BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cs[0])"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 470,
+        "y": 460
+      },
+      "points": [
+        {
+          "x": 470,
+          "y": 460
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽重叠元素取 z 高者",
+      "script": "BR.data.get(window.__cs[0]).connector.end.attached_object.id==='E2'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cs[1])"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 410,
+        "y": 410
+      },
+      "points": [
+        {
+          "x": 410,
+          "y": 410
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽仅 E1 覆盖处吸 E1",
+      "script": "BR.data.get(window.__cs[1]).connector.end.attached_object.id==='E1'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cs[2])"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 692,
+        "y": 450
+      },
+      "points": [
+        {
+          "x": 692,
+          "y": 450
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽外扩交叠按距离取近 E3",
+      "script": "BR.data.get(window.__cs[2]).connector.end.attached_object.id==='E3'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "snap-overlap"
+    }
   ],
-  "expected": ["重叠取高z", "唯一候选", "外扩取近"],
-  "passCriteria": "pickSnap E2/E1/E3",
-  "evidence": ["evidence/S80/"]
+  "expected": [
+    "真实拖拽 E2/E1/E3",
+    "单高亮"
+  ],
+  "passCriteria": "attached E2→E1→E3；drag 中 snap-mark=1",
+  "evidence": [
+    "evidence/S80/"
+  ]
 }

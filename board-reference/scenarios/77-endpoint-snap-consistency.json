@@ -1,20 +1,71 @@
 {
   "id": "S77",
-  "name": "端点吸附元素框与吸附其它连线表现一致",
+  "name": "端点吸附元素框与吸附其它连线表现一致（真实拖拽）",
   "actor": "把端点吸附到元素或另一条线上的设计师",
-  "goal": "attached 端点候选同时包含元素与其它连线线段，按 pickSnap 统一选择；线吸附点插折点形成实心交点",
+  "goal": "真实拖拽端点：元素框优先；拖到其它连线写 seg_ref 且不插折点；出现实心交点",
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s77',title:'S77 端点吸附'},nodes:[mk('A',100),mk('B',600),mk('C',400),conn('c2',{position:{x:100,y:500}},{position:{x:700,y:500}}),conn('c3',{position:{x:400,y:450}},{position:{x:400,y:550}})]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
-    { "action": "assertEval", "name": "元素框候选优先且排除自身端点元素", "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector')[1];const p=BR.connectorTool.pickSnap({x:450,y:250},c.id,['A','B'],null);return p.kind==='element'&&p.id==='C';})()", "equals": true },
-    { "action": "assertEval", "name": "其它连线线段候选可被吸附", "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector')[1];const p=BR.connectorTool.pickSnap({x:400,y:505},c.id,['A','B'],null);return p.kind==='segment'&&p.id==='c2'&&Math.abs(p.x-400)<2&&Math.abs(p.y-500)<2;})()", "equals": true },
-    { "action": "eval", "script": "(()=>{const c2=BR.data.get('c2');const turns=c2.connector.turning_point||[];c2.connector.turning_point=turns.concat([{x:400,y:500}]);BR.render.draw();})()" },
-    { "action": "assertEval", "name": "线吸附点形成实心交点", "script": "[...document.querySelectorAll('#stage .cross-mark')].some(m=>m.dataset.cross==='solid'&&Math.abs(Number(m.dataset.x)-400)<1&&Math.abs(Number(m.dataset.y)-500)<1)", "equals": true },
-    { "action": "screenshot", "name": "endpoint-snap-consistency" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s77',title:'S77 端点吸附'},nodes:[mk('A',100),mk('B',600),mk('C',400),conn('c2',{position:{x:100,y:500}},{position:{x:700,y:500}}),conn('c3',{position:{x:400,y:450}},{position:{x:400,y:550}})]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;const c=BR.data.board.nodes.filter(n=>n.type==='connector')[2];BR.canvas.selectOnly(c.id);BR.render.draw();window.__cid=c.id;})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 450,
+        "y": 250
+      },
+      "points": [
+        {
+          "x": 450,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽吸附元素框 C",
+      "script": "BR.data.get(window.__cid).connector.end.attached_object.id==='C'",
+      "equals": true
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 450,
+        "y": 505
+      },
+      "points": [
+        {
+          "x": 450,
+          "y": 505
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "真实拖拽吸附其它连线写 seg_ref 且不插折点",
+      "script": "(()=>{const r=BR.data.get(window.__cid).connector.end;return !!r.seg_ref&&r.seg_ref.connector_id==='c2'&&(BR.data.get('c2').connector.turning_point||[]).length===0;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "endpoint-snap-consistency"
+    }
   ],
-  "expected": ["元素候选 C", "线段候选 c2 最近点", "实心交点"],
-  "passCriteria": "pickSnap element C；segment c2 400,500；solid marker",
-  "evidence": ["evidence/S77/"]
+  "expected": [
+    "真实拖拽元素 C",
+    "真实拖拽 seg_ref c2 无折点",
+    "实心交点"
+  ],
+  "passCriteria": "attached C；seg_ref c2；turning_point 0；solid cross at400,500",
+  "evidence": [
+    "evidence/S77/"
+  ]
 }

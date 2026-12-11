@@ -1,0 +1,18 @@
+{
+  "id": "V6",
+  "name": "V6 宿主连线删除→子线 seg_ref 级联降级",
+  "actor": "删除被绑定宿主线的设计师",
+  "goal": "真实删除宿主连线：子线保留、seg_ref 移除、position 落点保留、toast 可见",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v6',title:'V6'},nodes:[conn('c1',{position:{x:100,y:300}},{position:{x:700,y:300}}),conn('c2',{position:{x:100,y:600}},{position:{x:700,y:600}})]});BR.data.get('c2').connector.end={seg_ref:{connector_id:'c1',u:.5},position:{x:400,y:300}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c1');BR.render.draw();window.__n0=BR.data.board.nodes.length;BR.ui.showToolbarForSelection();})()" },
+    { "action": "click", "selector": "#node-toolbar button[data-action=delete]" },
+    { "action": "assertEval", "name": "宿主删除后子线保留且 seg_ref 降级为 position", "script": "(()=>{const c=BR.data.get('c2');return BR.data.board.nodes.length===window.__n0-1&&!!c&&!c.connector.end.seg_ref&&!!c.connector.end.position;})()", "equals": true },
+    { "action": "screenshot", "name": "v6-host-delete" }
+  ],
+  "expected": ["子线保留", "seg_ref 降级"],
+  "passCriteria": "nodes-1；c2 存在且 end 无 seg_ref 有 position",
+  "evidence": ["evidence/V6/"]
+}

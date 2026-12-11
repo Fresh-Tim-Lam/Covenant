@@ -163,6 +163,17 @@
   }
   function endpoint(rec, doc) {
     if (!rec) return { x: 0, y: 0 };
+    if (rec.seg_ref && doc.board && BR.route) {
+      const host = doc.get(rec.seg_ref.connector_id);
+      const seen = doc.seen || new Set();
+      if (host && !seen.has(host.id) && (doc.depth || 0) < 8) {
+        seen.add(host.id);
+        const g = connectorGeometry(host, doc.board, seen, (doc.depth || 0) + 1);
+        seen.delete(host.id);
+        const p = BR.route.polylinePointAt(g.points, rec.seg_ref.u);
+        if (p) return p;
+      }
+    }
     if (rec.attached_object && rec.attached_object.id) {
       const n = doc.get(rec.attached_object.id);
       if (n) return portPoint(BR.data.worldOf(n), rec.attached_object.snap_to || "right", rec.attached_object.position);
@@ -170,10 +181,11 @@
     if (rec.position) return { x: Number(rec.position.x) || 0, y: Number(rec.position.y) || 0 };
     return { x: 0, y: 0 };
   }
-  function connectorGeometry(n, board) {
+  function connectorGeometry(n, board, seen, depth) {
     const c = n.connector || {};
-    const s = endpoint(c.start, { get: (id) => board.nodes.find((x) => x.id === id) });
-    const e = endpoint(c.end, { get: (id) => board.nodes.find((x) => x.id === id) });
+    const doc = { get: (id) => board.nodes.find((x) => x.id === id), board, seen: seen || new Set([n.id]), depth: depth || 0 };
+    const s = endpoint(c.start, doc);
+    const e = endpoint(c.end, doc);
     const shape = c.shape || "straight";
     const sideS = c.start && c.start.attached_object ? c.start.attached_object.snap_to : null;
     const sideE = c.end && c.end.attached_object ? c.end.attached_object.snap_to : null;
@@ -201,6 +213,7 @@
     const sides = ["top", "right", "bottom", "left"];
     return `<g class="ports" data-owner="${esc(n.id)}">` + sides.map((side) => {
       const p = portPoint(n, side);
+      if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) return "";
       return `<circle class="port" data-port="${side}" data-owner="${esc(n.id)}" cx="${p.x}" cy="${p.y}" r="${6 / scale}" fill="#fff" stroke="#2563eb" stroke-width="${1.5 / scale}"/>`;
     }).join("") + "</g>";
   }
@@ -234,9 +247,10 @@
       if (!n) continue;
       if (n.type === "connector" && st.selection.size === 1) {
         const g = connectorGeometry(n, BR.data.board || { nodes: [] });
-        out += `<circle class="conn-handle" data-owner="${esc(n.id)}" data-end="start" cx="${g.s.x}" cy="${g.s.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle class="conn-handle" data-owner="${esc(n.id)}" data-end="end" cx="${g.e.x}" cy="${g.e.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
+        if (g.s && g.e && [g.s.x, g.s.y, g.e.x, g.e.y].every(Number.isFinite)) out += `<circle class="conn-handle" data-owner="${esc(n.id)}" data-end="start" cx="${g.s.x}" cy="${g.s.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle class="conn-handle" data-owner="${esc(n.id)}" data-end="end" cx="${g.e.x}" cy="${g.e.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
       }
       if (n.type === "connector") continue;
+      if (![n.x, n.y, nw(n), nh(n)].every(Number.isFinite)) continue;
       if (st.selection.size === 1) out += portsSvg(n, scale);
       if (st.selection.size > 1) continue;
       const hs = 8 / scale;
@@ -313,26 +327,38 @@
       });
     });
     const r = 4 / scale;
-    return [...marks.values()].map((m) => `<circle class="cross-mark${m.solid ? " solid" : " empty"}" data-cross="${m.solid ? "solid" : "empty"}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="${m.solid ? "#2563eb" : "none"}" stroke="#2563eb" stroke-width="${1.3 / scale}" pointer-events="none"/>`).join("");
+    return [...marks.values()].filter((m) => Number.isFinite(m.x) && Number.isFinite(m.y)).map((m) => `<circle class="cross-mark${m.solid ? " solid" : " empty"}" data-cross="${m.solid ? "solid" : "empty"}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="${m.solid ? "#2563eb" : "none"}" stroke="#2563eb" stroke-width="${1.3 / scale}" pointer-events="none"/>`).join("");
   }
   function junctionMarks(nodes, scale) {
-    const map = new Map();
-    nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
+    const map = new Map(), conns = nodes.filter((n) => n.type === "connector" && n.connector), lines = [];
+    conns.forEach((n) => lines.push({ id: n.id, points: connectorGeometry(n, BR.data.board || { nodes }).points }));
+    conns.forEach((n) => {
+      const g = connectorGeometry(n, BR.data.board || { nodes });
+      const add = (x, y, extra) => {
+        const key = `${Math.round(x * 10) / 10},${Math.round(y * 10) / 10}`;
+        const m = map.get(key) || { x, y, count: 0 };
+        m.count += extra; map.set(key, m);
+      };
       ["start", "end"].forEach((k) => {
         const rec = n.connector[k];
-        if (!rec || !rec.position || rec.attached_object) return;
-        const key = `${Math.round(rec.position.x * 10) / 10},${Math.round(rec.position.y * 10) / 10}`;
-        const m = map.get(key) || { x: rec.position.x, y: rec.position.y, count: 0 };
-        m.count += 1; map.set(key, m);
+        if (!rec || rec.attached_object) return;
+        const pt = rec.seg_ref ? (k === "start" ? g.s : g.e) : rec.position;
+        if (!pt) return;
+        add(pt.x, pt.y, 1);
+        if (!rec.seg_ref) return;
+        lines.forEach((ln) => {
+          if (ln.id === n.id) return;
+          for (let i = 1; i < ln.points.length; i++) {
+            const a = ln.points[i - 1], b = ln.points[i];
+            const on = (Math.abs(a.y - b.y) < 0.75 && Math.abs(pt.y - a.y) < 1.2 && pt.x >= Math.min(a.x, b.x) - 0.8 && pt.x <= Math.max(a.x, b.x) + 0.8) || (Math.abs(a.x - b.x) < 0.75 && Math.abs(pt.x - a.x) < 1.2 && pt.y >= Math.min(a.y, b.y) - 0.8 && pt.y <= Math.max(a.y, b.y) + 0.8);
+            if (on) { const n0 = ln.points[0], nl = ln.points[ln.points.length - 1]; const atEnd = Math.hypot(pt.x - n0.x, pt.y - n0.y) < 1.2 || Math.hypot(pt.x - nl.x, pt.y - nl.y) < 1.2; if (!atEnd) add(pt.x, pt.y, 1); break; }
+          }
+        });
       });
-      (Array.isArray(n.connector.turning_point) ? n.connector.turning_point : []).forEach((t) => {
-        const key = `${Math.round(t.x * 10) / 10},${Math.round(t.y * 10) / 10}`;
-        const m = map.get(key) || { x: t.x, y: t.y, count: 0 };
-        m.count += 1; map.set(key, m);
-      });
+      (Array.isArray(n.connector.turning_point) ? n.connector.turning_point : []).forEach((t) => add(Number(t.x) || 0, Number(t.y) || 0, 1));
     });
     const r = 5 / scale;
-    return [...map.values()].filter((m) => m.count >= 2).map((m) => `<circle class="junction-mark solid" data-junction="solid" data-count="${m.count}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="#2563eb" stroke="#fff" stroke-width="${1.2 / scale}"/>`).join("");
+    return [...map.values()].filter((m) => m.count >= 2 && Number.isFinite(m.x) && Number.isFinite(m.y)).map((m) => `<circle class="junction-mark solid" data-junction="solid" data-count="${m.count}" data-x="${m.x}" data-y="${m.y}" cx="${m.x}" cy="${m.y}" r="${r}" fill="#2563eb" stroke="#fff" stroke-width="${1.2 / scale}"/>`).join("");
   }
   function refresh() { draw(); }
 

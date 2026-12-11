@@ -65,6 +65,10 @@
     });
     window.addEventListener("keydown", (ev) => {
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      const cs = BR.connectorTool && BR.connectorTool.state();
+      if (cs && cs !== "idle" && ((ev.ctrlKey || ev.metaKey) && ["z", "y", "d"].includes(ev.key.toLowerCase()) || ev.key === "Delete" || ev.key === "Backspace")) {
+        ev.preventDefault(); if (BR.ui) BR.ui.toast("连线操作中不能撤销/复制/删除"); return;
+      }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "z") { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "y") { ev.preventDefault(); redo(); }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s") { ev.preventDefault(); BR.data.save(); BR.ui.toast("已保存到 localStorage"); }
@@ -72,7 +76,7 @@
     window.addEventListener("beforeunload", () => BR.data.save());
   }
 
-  function getBoard() { return JSON.parse(BR.data.exportJSON()); }
+  function getBoard() { return JSON.parse(JSON.stringify(BR.data.board)); }
   function setBoard(board) {
     BR.data.load(board); BR.data.save();
     const title = BR.data.board.whiteboard.title;
