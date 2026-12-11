@@ -1,0 +1,18 @@
+{
+  "id": "S78",
+  "name": "路由全程横平竖直（turning_point/junction/自环/预览）",
+  "actor": "检查路由的设计师",
+  "goal": "所有连线几何相邻顶点 dx≈0 或 dy≈0，turning_point 斜向输入也插正交拐点",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:90,z_index:1,text:{text:id},style:{}});const conn=(id,s,e,t)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:t||[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s78',title:'S78 正交'},nodes:[mk('A',100,200),mk('B',700,400),mk('C',400,500),conn('c1',{position:{x:100,y:100}},{position:{x:800,y:600}},[{x:300,y:250},{x:500,y:350}]),conn('c2',{position:{x:200,y:650}},{position:{x:650,y:100}}),conn('c3',{position:{x:300,y:700}},{position:{x:300,y:700}},[])]});BR.anchor.spreadAll();BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "assertEval", "name": "所有线段横平竖直", "script": "(()=>BR.data.board.nodes.filter(n=>n.type==='connector').every(c=>{const g=BR.render.connectorGeometry(c,BR.data.board);return g.points.every((p,i)=>i===0||Math.abs(p.x-g.points[i-1].x)<1||Math.abs(p.y-g.points[i-1].y)<1);}))()", "equals": true },
+    { "action": "assertEval", "name": "turning_point 斜向输入已插入正交拐点", "script": "(()=>{const g=BR.render.connectorGeometry(BR.data.get('c1'),BR.data.board);return g.points.length>5&&g.points.some(p=>p.x===500&&p.y===250);})()", "equals": true },
+    { "action": "screenshot", "name": "orthogonal-all" }
+  ],
+  "expected": ["每段水平或垂直", "斜 turning_point 产生 L 拐点"],
+  "passCriteria": "所有 points 相邻 dx/dy 其一≈0",
+  "evidence": ["evidence/S78/"]
+}

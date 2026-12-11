@@ -1,0 +1,24 @@
+{
+  "id": "S79",
+  "name": "元素吸附范围：bbox 外扩10屏幕像素，20px 外不吸附",
+  "actor": "把端点拖到元素附近的设计师",
+  "goal": "指针在元素 bbox 外扩10屏幕px内吸附最近边；20屏幕px外不吸附；框内吸附；2x按屏幕像素",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s79',title:'S79 元素范围'},nodes:[mk('A',100,200),mk('B',600,200),mk('C',300,500)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 296, "y": 550 }, "assertAtEnd": "!!document.querySelector('#cvn-temp .snap-mark')", "endMessage": "外扩10px内应有吸附高亮" },
+    { "action": "assertEval", "name": "外扩10px内吸附到最近边", "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return c.connector.end.attached_object&&c.connector.end.attached_object.id==='C';})()", "equals": true },
+    { "action": "eval", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');cs[0].connector.end={attached_object:{id:'B',snap_to:'left',position:.5}};BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=-500;BR.canvas.view.state.ty=-500;BR.canvas.selectOnly(cs[0].id);BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 290, "y": 550 }, "assertAtEnd": "!document.querySelector('#cvn-temp .snap-mark')", "endMessage": "20屏幕px外不应吸附" },
+    { "action": "assertEval", "name": "20屏幕px外自由放置", "script": "(()=>{const e=BR.data.board.nodes.find(n=>n.type==='connector').connector.end;return !e.attached_object&&e.position.x===290&&e.position.y===550;})()", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 298, "y": 550 }, "assertAtEnd": "!!document.querySelector('#cvn-temp .snap-mark')", "endMessage": "2x 外扩10屏幕px内吸附" },
+    { "action": "assertEval", "name": "2x 按屏幕像素吸附", "script": "(()=>{const e=BR.data.board.nodes.find(n=>n.type==='connector').connector.end;return e.attached_object&&e.attached_object.id==='C';})()", "equals": true },
+    { "action": "screenshot", "name": "element-range" }
+  ],
+  "expected": ["10屏幕px内吸附C", "20屏幕px外自由", "2x仍吸附"],
+  "passCriteria": "attached C vs 自由坐标；2x 吸附成功",
+  "evidence": ["evidence/S79/"]
+}

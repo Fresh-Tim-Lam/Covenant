@@ -65,6 +65,33 @@
     });
     return best;
   }
+  function pickSnap(p, excludeId) {
+    const lim = 10 / scale(), near = 2 / scale(), cands = [];
+    BR.data.board.nodes.filter((n) => valid(n) && n.id !== excludeId).forEach((n) => {
+      const w = BR.data.worldOf(n), dx = Math.max(w.x - p.x, 0, p.x - (w.x + w.width)), dy = Math.max(w.y - p.y, 0, p.y - (w.y + w.height));
+      const inside = dx === 0 && dy === 0, dist = inside ? 0 : Math.hypot(dx, dy);
+      if (inside || dist <= lim) cands.push({ kind: "element", id: n.id, node: n, dist, pri: 0, z: Number(n.z_index) || 0, snap: snapFor(n, p) });
+    });
+    BR.data.board.nodes.filter((n) => n.type === "connector" && n.id !== excludeId && n.connector).forEach((n) => {
+      ["start", "end"].forEach((k) => { const rec = n.connector[k]; if (rec && rec.position && !rec.attached_object) { const d = Math.hypot(rec.position.x - p.x, rec.position.y - p.y); if (d <= lim) cands.push({ kind: "endpoint", id: n.id, dist: d, pri: 1, z: Number(n.z_index) || 0, x: rec.position.x, y: rec.position.y }); } });
+      const g = BR.render.connectorGeometry(n, BR.data.board);
+      for (let i = 1; i < g.points.length; i++) {
+        const a = g.points[i - 1], b = g.points[i];
+        let x, y;
+        if (Math.abs(a.y - b.y) < 0.75) { x = Math.max(Math.min(a.x, b.x), Math.min(Math.max(a.x, b.x), p.x)); y = a.y; }
+        else if (Math.abs(a.x - b.x) < 0.75) { x = a.x; y = Math.max(Math.min(a.y, b.y), Math.min(Math.max(a.y, b.y), p.y)); }
+        else continue;
+        const d = Math.hypot(x - p.x, y - p.y);
+        if (d <= lim) cands.push({ kind: "segment", id: n.id, dist: d, pri: 2, z: Number(n.z_index) || 0, x, y });
+      }
+    });
+    if (!cands.length) return null;
+    cands.sort((a, b) => a.dist - b.dist || a.pri - b.pri || b.z - a.z);
+    const cutoff = cands[0].dist + near;
+    const tied = cands.filter((c) => c.dist <= cutoff);
+    tied.sort((a, b) => a.pri - b.pri || b.z - a.z || a.dist - b.dist);
+    return tied[0];
+  }
   function moveShared(id, end, old, next) {
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
       ["start", "end"].forEach((k) => {
@@ -78,25 +105,24 @@
     if (endDrag) {
       const c = BR.data.get(endDrag.id); if (!c) return false;
       const attached = endDrag.attachedId ? BR.data.get(endDrag.attachedId) : null;
-      const w = attached ? BR.data.worldOf(attached) : null;
-      const overSource = !!(w && p.x >= w.x && p.x <= w.x + w.width && p.y >= w.y && p.y <= w.y + w.height);
-      const target = findTarget(ev.clientX, ev.clientY, null) || (overSource ? attached : null);
-      if (target) {
-        const s = snapFor(target, p);
-        c.connector[endDrag.end] = { attached_object: { id: target.id, snap_to: s.side, position: s.position } };
+      const aw = attached ? BR.data.worldOf(attached) : null;
+      const inSource = !!(aw && p.x >= aw.x && p.x <= aw.x + aw.width && p.y >= aw.y && p.y <= aw.y + aw.height);
+      const pick = inSource ? { kind: "element", id: attached.id, snap: snapFor(attached, p) } : pickSnap(p, null);
+      if (pick && pick.kind === "element") {
+        const s = pick.snap;
+        c.connector[endDrag.end] = { attached_object: { id: pick.id, snap_to: s.side, position: s.position } };
         BR.preview.snap(stage, s, scale());
       } else {
-        const snap = nearestFreeSnap(c.id, p, 10 / scale());
-        const q = snap ? { x: Math.round(snap.x), y: Math.round(snap.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
+        const q = pick ? { x: Math.round(pick.x), y: Math.round(pick.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
         c.connector[endDrag.end] = { position: q };
-        if (snap && snap.kind === "segment" && snap.id) {
-          const host = BR.data.get(snap.id);
+        if (pick && pick.kind === "segment" && pick.id) {
+          const host = BR.data.get(pick.id);
           if (host && host.connector) {
             const turns = Array.isArray(host.connector.turning_point) ? host.connector.turning_point : [];
             if (!turns.some((t) => Math.hypot(t.x - q.x, t.y - q.y) < 1.5)) host.connector.turning_point = turns.concat([{ x: q.x, y: q.y }]);
           }
         }
-        if (snap) BR.preview.snapPoint(stage, q, scale()); else BR.preview.clear(stage);
+        if (pick) BR.preview.snapPoint(stage, q, scale()); else BR.preview.clear(stage);
       }
       BR.render.draw(); return true;
     }

@@ -123,7 +123,13 @@
     const c = n.connector || {}, a = endpoint(c.start, board), b = endpoint(c.end, board);
     const turns = Array.isArray(c.turning_point) ? c.turning_point : [];
     if (turns.length) {
-      const pts = [a.p].concat(turns.map((t) => ({ x: Number(t.x) || 0, y: Number(t.y) || 0 })), [b.p]);
+      const raw = [a.p].concat(turns.map((t) => ({ x: Number(t.x) || 0, y: Number(t.y) || 0 })), [b.p]);
+      const pts = [raw[0]];
+      for (let i = 1; i < raw.length; i++) {
+        const prev = pts[pts.length - 1], q = raw[i];
+        if (Math.abs(prev.x - q.x) > 0.01 && Math.abs(prev.y - q.y) > 0.01) pts.push({ x: q.x, y: prev.y });
+        if (Math.abs(pts[pts.length - 1].x - q.x) > 0.01 || Math.abs(pts[pts.length - 1].y - q.y) > 0.01) pts.push(q);
+      }
       return { d: `M${pts.map((p) => `${p.x},${p.y}`).join(" L")}`, points: pts, s: a.p, e: b.p };
     }
     if (a.id && a.id === b.id && a.side && b.side) {
