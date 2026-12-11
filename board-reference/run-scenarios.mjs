@@ -90,6 +90,30 @@ async function runAction(page, step, shot) {
       await page.mouse.move(a.x, a.y); await page.mouse.down({ button: "right" }); await page.mouse.down({ button: "left" });
       await page.mouse.move(b.x, b.y, { steps: 10 }); await page.mouse.up({ button: "left" }); await page.mouse.up({ button: "right" }); break;
     }
+    case "dragPath": {
+      const box = await page.locator(step.fromSelector).first().boundingBox();
+      const b = await worldToClient(page, step.toWorld);
+      const custom = step.points ? await Promise.all(step.points.map((pt) => worldToClient(page, pt))) : null;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down();
+      const samples = [];
+      for (let i = 1; i <= 8; i++) {
+        if (custom) await page.mouse.move(custom[Math.min(custom.length - 1, i - 1)].x, custom[Math.min(custom.length - 1, i - 1)].y, { steps: 2 });
+        else await page.mouse.move(box.x + box.width / 2 + (b.x - box.x - box.width / 2) * i / 8, box.y + box.height / 2 + (b.y - box.y - box.height / 2) * i / 8, { steps: 2 });
+        await page.waitForTimeout(20);
+        samples.push(await page.evaluate(() => {
+          const c = BR.data.board.nodes.find((n) => n.type === "connector" && BR.state.selection.has(n.id)) || BR.data.board.nodes.filter((n) => n.type === "connector").pop();
+          if (!c) return null;
+          const g = BR.render.connectorGeometry(c, BR.data.board);
+          const ortho = g.points.every((p, i) => i === 0 || Math.abs(p.x - g.points[i - 1].x) < 1 || Math.abs(p.y - g.points[i - 1].y) < 1);
+          const obstacles = BR.data.board.nodes.filter((n) => !["connector", "section"].includes(n.type)).map((n) => BR.data.worldOf(n));
+          const hit = g.points.slice(1).some((p, i) => { const a = g.points[i]; return obstacles.some((o) => (Math.abs(a.y - p.y) < 1 && a.y > o.y && a.y < o.y + o.height && Math.min(Math.max(a.x, p.x), o.x + o.width) > Math.max(Math.min(a.x, p.x), o.x)) || (Math.abs(a.x - p.x) < 1 && a.x > o.x && a.x < o.x + o.width && Math.min(Math.max(a.y, p.y), o.y + o.height) > Math.max(Math.min(a.y, p.y), o.y))); });
+          const end = c.connector.end;
+          return { d: g.d, ortho, hit, target: end && end.attached_object ? end.attached_object.id : null, pos: end && end.position ? { x: end.position.x, y: end.position.y } : null };
+        }));
+      }
+      await page.evaluate((s) => { window.__frames = s; }, samples);
+      await page.mouse.up(); break;
+    }
     case "dragSelector": {
       const a = step.fromWorld ? await worldToClient(page, step.fromWorld) : await centerOf(page, step.selector);
       const b = step.toSelector ? await centerOf(page, step.toSelector) : await worldToClient(page, step.toWorld || { x: 0, y: 0 });

@@ -70,7 +70,7 @@
     if (state.mode === "place" && state.placement) {
       if (BR.sectionTool.down(p)) { ev.preventDefault(); return; }
     }
-    if (state.connectorTool) { if (node) BR.connectorTool.clickNode(node, p); else BR.connectorTool.clickBlank(); ev.preventDefault(); return; }
+    if (state.connectorTool) { if (node) BR.connectorTool.clickNode(node, p); else BR.connectorTool.clickBlank(p); ev.preventDefault(); return; }
     if (connEnd) { BR.connectorTool.startEnd(connEnd, ev); return; }
     if (handle && state.selection.size === 1) { startResize(handle, BR.data.get(handle.getAttribute("data-owner")), p, ev); return; }
     if (node) {

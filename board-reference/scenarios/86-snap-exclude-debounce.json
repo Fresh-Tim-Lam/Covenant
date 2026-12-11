@@ -1,0 +1,23 @@
+{
+  "id": "S86",
+  "name": "真实拖拽排除自身端点元素 + 防抖目标稳定",
+  "actor": "拖端点时避免自吸附的设计师",
+  "goal": "真实拖拽不吸本线两个端点元素；相邻目标之间拖拽按最近目标吸附并可切换",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:200,width:120,height:100,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s86',title:'S86 排除自身'},nodes:[mk('A',100),mk('B',600)]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='connector').id);BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 160, "y": 250 }, "assertAtEnd": "!document.querySelector('#cvn-temp .snap-mark')", "endMessage": "本线另一端点元素不应吸附" },
+    { "action": "assertEval", "name": "真实拖拽排除自身后自由放置", "script": "(()=>{const e=BR.data.board.nodes.find(n=>n.type==='connector').connector.end;return !e.attached_object&&e.position.x===160&&e.position.y===250;})()", "equals": true },
+    { "action": "eval", "script": "(()=>{const conn={id:'c2',type:'connector',z_index:2,connector:{start:{position:{x:50,y:550}},end:{position:{x:50,y:650}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'};const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s86b',title:'S86 防抖'},nodes:[mk('E1',300,200,100,100),mk('E2',404,200,100,100),conn]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=-150;BR.canvas.selectOnly('c2');BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 402, "y": 250 }, "assertAtEnd": "document.querySelectorAll('#cvn-temp .snap-mark').length===1", "endMessage": "单高亮" },
+    { "action": "assertEval", "name": "真实拖拽靠近 E1 吸附 E1", "script": "BR.data.get('c2').connector.end.attached_object.id==='E1'", "equals": true },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 406, "y": 250 }, "assertAtEnd": "document.querySelectorAll('#cvn-temp .snap-mark').length===1", "endMessage": "单高亮" },
+    { "action": "assertEval", "name": "真实拖拽进入 E2 后切换 E2", "script": "BR.data.get('c2').connector.end.attached_object.id==='E2'", "equals": true },
+    { "action": "screenshot", "name": "snap-exclude-debounce" }
+  ],
+  "expected": ["排除自身", "E1 后切换 E2"],
+  "passCriteria": "end自由；attached E1→E2，单高亮",
+  "evidence": ["evidence/S86/"]
+}

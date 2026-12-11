@@ -1,0 +1,25 @@
+{
+  "id": "S81",
+  "name": "连线工具起点吸附预览",
+  "actor": "开始连线前找起点的设计师",
+  "goal": "连线工具 idle 移动时：元素旁/线段旁显示同款吸附高亮，空白无高亮，移出取消，2x 按屏幕像素",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:1,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s81',title:'S81 起点预览'},nodes:[mk('A',300,300),conn('c2',{position:{x:100,y:600}},{position:{x:700,y:600}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.setMode('connector');BR.render.draw();})()" },
+    { "action": "mouseMoveWorld", "world": { "x": 295, "y": 350 } },
+    { "action": "assertEval", "name": "元素旁显示起点吸附预览", "script": "document.querySelectorAll('#cvn-temp .snap-mark').length===1&&!!document.querySelector('#cvn-temp .snap-halo')", "equals": true },
+    { "action": "mouseMoveWorld", "world": { "x": 400, "y": 605 } },
+    { "action": "assertEval", "name": "线段旁显示起点吸附预览", "script": "document.querySelectorAll('#cvn-temp .snap-mark').length===1", "equals": true },
+    { "action": "mouseMoveWorld", "world": { "x": 800, "y": 200 } },
+    { "action": "assertEval", "name": "空白无吸附预览", "script": "document.querySelectorAll('#cvn-temp .snap-mark').length===0", "equals": true },
+    { "action": "eval", "script": "BR.canvas.view.state.scale=2;BR.canvas.view.state.tx=-500;BR.canvas.view.state.ty=-500;BR.render.draw();" },
+    { "action": "mouseMoveWorld", "world": { "x": 295, "y": 350 } },
+    { "action": "assertEval", "name": "2x 按屏幕像素显示预览", "script": "document.querySelectorAll('#cvn-temp .snap-mark').length===1", "equals": true },
+    { "action": "screenshot", "name": "start-preview" }
+  ],
+  "expected": ["元素/线段旁有高亮", "空白无", "2x仍吸附"],
+  "passCriteria": "snap-mark 数量 1/1/0/1",
+  "evidence": ["evidence/S81/"]
+}

@@ -1,0 +1,22 @@
+{
+  "id": "S84",
+  "name": "吸附范围嵌套：A内B内C逐层可吸（真实拖拽）",
+  "actor": "在嵌套元素中拖端点的设计师",
+  "goal": "真实鼠标拖拽端点：C内吸C、B内C外吸B、A内B外吸A",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn={id:'c1',type:'connector',z_index:2,connector:{start:{position:{x:50,y:50}},end:{position:{x:50,y:150}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'};const mk=(id,x,y,w,h,z)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:z,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s84',title:'S84 嵌套'},nodes:[mk('A',100,100,600,600,1),mk('B',200,200,400,400,2),mk('C',300,300,200,200,3),conn]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c1');BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 400, "y": 400 }, "assertAtEnd": "!!document.querySelector('#cvn-temp .snap-mark')" },
+    { "action": "assertEval", "name": "真实拖拽 C 内吸 C", "script": "BR.data.get('c1').connector.end.attached_object.id==='C'", "equals": true },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 250, "y": 250 }, "assertAtEnd": "!!document.querySelector('#cvn-temp .snap-mark')" },
+    { "action": "assertEval", "name": "真实拖拽 B 内 C 外吸 B", "script": "BR.data.get('c1').connector.end.attached_object.id==='B'", "equals": true },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 150, "y": 150 }, "assertAtEnd": "!!document.querySelector('#cvn-temp .snap-mark')" },
+    { "action": "assertEval", "name": "真实拖拽 A 内 B 外吸 A", "script": "BR.data.get('c1').connector.end.attached_object.id==='A'", "equals": true },
+    { "action": "screenshot", "name": "snap-nested" }
+  ],
+  "expected": ["C/B/A 逐层吸附"],
+  "passCriteria": "真实拖拽后 attached 依次 C→B→A",
+  "evidence": ["evidence/S84/"]
+}

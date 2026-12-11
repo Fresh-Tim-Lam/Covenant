@@ -1,0 +1,22 @@
+{
+  "id": "S85",
+  "name": "吸附范围重叠：真实拖拽交叠按距离/z/单高亮",
+  "actor": "在重叠吸附范围拖端点的设计师",
+  "goal": "真实拖拽：bbox交叠取z高、独占取对应元素、外扩交叠取近；单高亮",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const conn={id:'c1',type:'connector',z_index:2,connector:{start:{position:{x:50,y:50}},end:{position:{x:50,y:150}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'};const mk=(id,x,y,w,h,z)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:z,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s85b',title:'S85 重叠'},nodes:[mk('E1',300,300,200,200,1),mk('E2',450,350,200,200,9),mk('E3',700,300,100,100,1),mk('E4',815,300,100,100,1),conn]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c1');BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 470, "y": 450 }, "assertAtEnd": "document.querySelectorAll('#cvn-temp .snap-mark').length===1", "endMessage": "交叠只显示单高亮" },
+    { "action": "assertEval", "name": "真实拖拽交叠处取 z 高者", "script": "BR.data.get('c1').connector.end.attached_object.id==='E2'", "equals": true },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 320, "y": 400 } },
+    { "action": "assertEval", "name": "真实拖拽仅 E1 覆盖处吸 E1", "script": "BR.data.get('c1').connector.end.attached_object.id==='E1'", "equals": true },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 757.5, "y": 350 } },
+    { "action": "assertEval", "name": "真实拖拽外扩交叠按距离取近 E3", "script": "BR.data.get('c1').connector.end.attached_object.id==='E3'", "equals": true },
+    { "action": "screenshot", "name": "snap-overlap" }
+  ],
+  "expected": ["E2/E1/E3"],
+  "passCriteria": "真实拖拽 attached E2→E1→E3，单高亮",
+  "evidence": ["evidence/S85/"]
+}

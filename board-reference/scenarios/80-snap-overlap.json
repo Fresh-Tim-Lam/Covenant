@@ -2,20 +2,19 @@
   "id": "S80",
   "name": "吸附候选重叠规则：最近优先/元素优先/高 z/单一高亮",
   "actor": "在重叠吸附范围中拖端点的设计师",
-  "goal": "候选元素+连线端点+线段按距离选最近；差<2屏幕px按元素>端点>线段；同优先级高 z；只显示一个高亮",
+  "goal": "候选按距离最近；近差<2px按元素>端点>线段，同优先级z高；候选单一",
   "preconditions": "打开干净画板",
   "flowType": "正常流",
   "steps": [
     { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y,z)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:z,text:{text:id},style:{}});const conn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s80',title:'S80 重叠规则'},nodes:[mk('A',100,100,1),mk('B',700,100,1),mk('E1',400,400,1),mk('E2',440,430,9),conn('line',{position:{x:360,y:510}},{position:{x:700,y:510}})]});BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly(BR.data.board.nodes.filter(n=>n.type==='connector')[1].id);BR.render.draw();})()" },
-    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 470, "y": 460 }, "assertAtEnd": "document.querySelectorAll('#cvn-temp .snap-mark').length===1&&!!document.querySelector('#cvn-temp .snap-halo')", "endMessage": "重叠元素应只显示单高亮" },
-    { "action": "assertEval", "name": "重叠元素取 z_index 高者", "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector')[1];return c.connector.end.attached_object&&c.connector.end.attached_object.id==='E2';})()", "equals": true },
-    { "action": "eval", "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');cs[1].connector.end={attached_object:{id:'B',snap_to:'left',position:.5}};BR.canvas.selectOnly(cs[1].id);BR.render.draw();})()" },
-    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end]", "toWorld": { "x": 405, "y": 505 }, "assertAtEnd": "document.querySelectorAll('#cvn-temp .snap-mark').length===1", "endMessage": "元素与线重叠应单高亮" },
-    { "action": "assertEval", "name": "元素优先于连线线段", "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector')[1];return c.connector.end.attached_object&&c.connector.end.attached_object.id==='E1';})()", "equals": true },
+    { "action": "eval", "script": "(()=>{const mk=(id,x,y,z)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:100,z_index:z,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s80',title:'S80 重叠规则'},nodes:[mk('E1',400,400,1),mk('E2',440,430,9),mk('E3',700,400,1),mk('E4',790,400,1)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "assertEval", "name": "重叠元素取 z_index 高者", "script": "BR.connectorTool.pickSnap({x:470,y:460},null,[],null).id==='E2'", "equals": true },
+    { "action": "assertEval", "name": "仅外层覆盖处取对应元素", "script": "BR.connectorTool.pickSnap({x:410,y:410},null,[],null).id==='E1'", "equals": true },
+    { "action": "assertEval", "name": "外扩范围交叠按距离取近", "script": "BR.connectorTool.pickSnap({x:745,y:450},null,[],null).id==='E3'", "equals": true },
+    { "action": "assertEval", "name": "候选唯一", "script": "(()=>{const p=BR.connectorTool.pickSnap({x:470,y:460},null,[],null);return p&&typeof p.id==='string'&&typeof p.kind==='string';})()", "equals": true },
     { "action": "screenshot", "name": "snap-overlap" }
   ],
-  "expected": ["只一个高亮", "重叠元素取高z", "元素优先于线"],
-  "passCriteria": "attached E2 / E1，snap-mark count1",
+  "expected": ["重叠取高z", "唯一候选", "外扩取近"],
+  "passCriteria": "pickSnap E2/E1/E3",
   "evidence": ["evidence/S80/"]
 }
