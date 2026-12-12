@@ -1,0 +1,26 @@
+{
+  "id": "S129",
+  "name": "S129 段文本编辑窗外点关闭、内点保持（并入 S108）",
+  "actor": "编辑段文字后点击外部关闭的设计师",
+  "goal": "段文本复用 #text-dialog：外点取消零写入，内点不关闭，保存才写入",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:300,width:80,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s129',title:'S129 外点'},nodes:[mk('A',100),mk('B',700),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[],segment_texts:[{u:0,text:'前'},{u:.5,text:'后'}]},flow:'straight',arrow:'triangle_arrow'},{id:'a',type:'connector',z_index:2,connector:{start:{position:{x:100,y:500}},end:{seg_ref:{connector_id:'c',u:.5},position:{x:400,y:340}},shape:'straight',arrow_style:'none',turning_point:[],segment_texts:[]},flow:'straight',arrow:'none'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__before=JSON.stringify(BR.data.get('c').connector.segment_texts);BR.render.draw();})()" },
+    { "action": "dblclick", "selector": ".connector-segment-text[data-seg-u=\"0.000000\"]" },
+    { "action": "assertEval", "name": "段窗打开标题", "script": "document.querySelector('#text-dialog').open&&document.querySelector('#text-title').textContent.includes('第 1 段')", "equals": true },
+    { "action": "fill", "selector": "#text-input", "value": "不该保存" },
+    { "action": "clickAt", "x": 8, "y": 8 },
+    { "action": "assertEval", "name": "外点关闭且零写入", "script": "!document.querySelector('#text-dialog').open&&JSON.stringify(BR.data.get('c').connector.segment_texts)===window.__before", "equals": true },
+    { "action": "dblclick", "selector": ".connector-segment-text[data-seg-u=\"0.000000\"]" },
+    { "action": "click", "selector": "#text-input" },
+    { "action": "assertEval", "name": "点内部不关闭", "script": "document.querySelector('#text-dialog').open", "equals": true },
+    { "action": "click", "selector": "#text-dialog button[value=cancel]" },
+    { "action": "assertEval", "name": "取消零写入", "script": "JSON.stringify(BR.data.get('c').connector.segment_texts)===window.__before", "equals": true },
+    { "action": "screenshot", "name": "s129-segment-outside" }
+  ],
+  "expected": ["外点关闭", "零写入", "内点保持"],
+  "passCriteria": "dialog.open 与数据快照",
+  "evidence": ["evidence/S129/"]
+}

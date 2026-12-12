@@ -1,0 +1,72 @@
+{
+  "id": "S126",
+  "name": "S126 段数变化按 u 锚定迁移不丢条",
+  "actor": "增删锚点改变分段数的设计师",
+  "goal": "先合并后新增锚点，segment_texts 的 u 不重写、条目数不丢，标签按当前段重新归组",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:300,width:80,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s126',title:'S126 迁移'},nodes:[mk('A',100),mk('B',700),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[],segment_texts:[{u:.1,text:'甲'},{u:.6,text:'乙'}]},flow:'straight',arrow:'triangle_arrow'},{id:'a',type:'connector',z_index:2,connector:{start:{position:{x:100,y:500}},end:{position:{x:700,y:500}},shape:'straight',arrow_style:'none',turning_point:[],segment_texts:[]},flow:'straight',arrow:'none'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__u0=JSON.stringify(BR.data.get('c').connector.segment_texts.map(e=>e.u));BR.render.draw();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "初始 1 段两条堆叠",
+      "script": "document.querySelectorAll('.connector-segment-text').length===2&&[...document.querySelectorAll('.connector-segment-text')].every(t=>t.dataset.segU==='0.000000')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('a');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=a]",
+      "toWorld": {
+        "x": 400,
+        "y": 340
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "新增锚点后 u 不重写且按段归组",
+      "script": "(()=>{const s=BR.data.get('c').connector.segment_texts,ts=[...document.querySelectorAll('.connector-segment-text')],u=BR.data.get('a').connector.end.seg_ref.u.toFixed(6);return s.length===2&&JSON.stringify(s.map(e=>e.u))===window.__u0&&ts.length===2&&ts[0].dataset.segU==='0.000000'&&ts[1].dataset.segU===u;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('a');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=a]",
+      "toWorld": {
+        "x": 400,
+        "y": 500
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "移除锚点合并后两条仍保留",
+      "script": "(()=>{const s=BR.data.get('c').connector.segment_texts,ts=[...document.querySelectorAll('.connector-segment-text')];return s.length===2&&JSON.stringify(s.map(e=>e.u))===window.__u0&&ts.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s126-migration"
+    }
+  ],
+  "expected": [
+    "合并/新增迁移不丢条",
+    "u 不重写"
+  ],
+  "passCriteria": "u 数组不变；标签数保持2",
+  "evidence": [
+    "evidence/S126/"
+  ]
+}

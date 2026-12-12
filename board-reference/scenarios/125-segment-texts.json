@@ -1,0 +1,82 @@
+{
+  "id": "S125",
+  "name": "S125 两段各自文本：显示、双击编辑、回显、导出",
+  "actor": "给同一连线不同段分别写文字的设计师",
+  "goal": "锚点把线分两段，两个 .connector-segment-text 按 u 显示；双击各自编辑并回显；导出保留 segment_texts",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:300,width:80,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s125',title:'S125 分段'},nodes:[mk('A',100),mk('B',700),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[],segment_texts:[{u:0,text:'前段'},{u:0.5,text:'后段'}]},flow:'straight',arrow:'triangle_arrow'},{id:'a',type:'connector',z_index:2,connector:{start:{position:{x:100,y:500}},end:{seg_ref:{connector_id:'c',u:.5},position:{x:400,y:340}},shape:'straight',arrow_style:'none',turning_point:[],segment_texts:[]},flow:'straight',arrow:'none'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "两段文字节点且顺序正确",
+      "script": "(()=>{const ts=[...document.querySelectorAll('.connector-segment-text')];return ts.length===2&&ts[0].textContent==='前段'&&ts[1].textContent==='后段'&&ts[0].dataset.segU==='0.000000';})()",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": ".connector-segment-text[data-seg-u=\"0.000000\"]"
+    },
+    {
+      "action": "assertEval",
+      "name": "段窗标题与预填",
+      "script": "document.querySelector('#text-dialog').open&&document.querySelector('#text-title').textContent.includes('第 1 段')&&document.querySelector('#text-input').value==='前段'",
+      "equals": true
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "前段2"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "assertEval",
+      "name": "段1 写盘并显示",
+      "script": "(()=>{const t=[...document.querySelectorAll('.connector-segment-text')].find(x=>x.dataset.segU==='0.000000');const s=BR.data.get('c').connector.segment_texts;return t&&t.textContent==='前段2'&&s.length===2&&s.find(e=>Math.abs(e.u)<1e-6).text==='前段2';})()",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": ".connector-segment-text[data-owner=c][data-seg-u=\"0.500000\"]"
+    },
+    {
+      "action": "assertEval",
+      "name": "段2 回显预填",
+      "script": "document.querySelector('#text-input').value==='后段'&&document.querySelector('#text-title').textContent.includes('第 2 段')",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#text-dialog button[value=cancel]"
+    },
+    {
+      "action": "assertEval",
+      "name": "导出保留两条 u",
+      "script": "(()=>{const j=JSON.parse(BoardReference.exportJSON()),c=j.nodes.find(n=>n.id==='c');return c.connector.segment_texts.length===2&&Math.abs(c.connector.segment_texts[1].u-0.5)<1e-9;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s125-segment-texts"
+    }
+  ],
+  "expected": [
+    "2 段标签",
+    "双击编辑回显",
+    "导出保留"
+  ],
+  "passCriteria": "标签数量/内容/data-seg-u；数据；导出",
+  "evidence": [
+    "evidence/S125/"
+  ]
+}

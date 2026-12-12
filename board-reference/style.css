@@ -185,3 +185,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 .prop-grid input,.prop-grid select{height:28px;border:1px solid var(--line);border-radius:6px;padding:0 8px;min-width:0}
 #prop-dialog .dialog-actions{display:flex;justify-content:flex-end;gap:8px}
 
+
+.connector-segment-text { font-family: inherit; }
+.prop-segments { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow: auto; margin: 8px 0; }
+.prop-segment-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.prop-segment-row .seg-preview { flex: 1; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

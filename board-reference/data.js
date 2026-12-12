@@ -104,6 +104,7 @@
         arrow_style: o.arrow || "triangle_arrow",
         arrow_style_end: o.arrowEnd || undefined,
         turning_point: o.turning_point || [],
+        segment_texts: [],
       };
       node.style.border_color = o.color || "#64748b";
       node.style.fill_color = "transparent";
@@ -174,6 +175,42 @@
     const bad = list.some((n) => n && n.type === "connector" && (!n.connector || ["start", "end"].some((k) => { const rec = n.connector[k]; return !rec || !rec.attached_object || rec.seg_ref; })));
     return { ok: !bad, reason: bad ? reason : "" };
   }
+  function normalizeSegmentTexts(connector) {
+    const UQ = 1e-6, src = connector && Array.isArray(connector.segment_texts) ? connector.segment_texts : [];
+    const out = [];
+    src.forEach((e) => {
+      if (!e || typeof e !== "object") return;
+      let u = Number(e.u);
+      if (!Number.isFinite(u)) return;
+      u = Math.round(Math.max(0, Math.min(1 - UQ, u)) / UQ) * UQ;
+      let text = String(e.text == null ? "" : e.text);
+      text = text.split(/\r?\n/).slice(0, 10).join("\n").slice(0, 500).trim();
+      if (!text) return;
+      if (out.some((x) => Math.abs(x.u - u) < UQ)) return;
+      out.push({ u, text });
+    });
+    out.sort((a, b) => a.u - b.u);
+    connector.segment_texts = out.slice(0, 64);
+    return connector.segment_texts;
+  }
+  function setSegmentText(id, u, text) {
+    const n = get(id); if (!n || n.type !== "connector" || !n.connector) return false;
+    if (n.locked) { if (BR.ui) BR.ui.toast("连线已锁定，先解锁再编辑"); return false; }
+    const UQ = 1e-6, q = Math.round(Math.max(0, Math.min(1 - UQ, Number(u) || 0)) / UQ) * UQ;
+    let value = String(text == null ? "" : text).replace(/\r/g, "");
+    const lines = value.split("\n");
+    if (lines.length > 10 || value.length > 500) { value = lines.slice(0, 10).join("\n").slice(0, 500); if (BR.ui) BR.ui.toast("分段文字已截断到 500 字符 / 10 行"); }
+    value = value.trim();
+    const list = (Array.isArray(n.connector.segment_texts) ? n.connector.segment_texts : []).map((e) => ({ u: Number(e.u), text: String(e.text || "") }));
+    const i = list.findIndex((e) => Math.abs(e.u - q) < UQ);
+    if (!value) { if (i >= 0) list.splice(i, 1); }
+    else if (i >= 0) list[i] = { u: q, text: value };
+    else { if (list.length >= 64) { if (BR.ui) BR.ui.toast("每条连线最多 64 条分段文字"); return false; } list.push({ u: q, text: value }); }
+    const conn = Object.assign({}, n.connector, { segment_texts: list });
+    normalizeSegmentTexts(conn);
+    update(id, { connector: conn }); save(); if (BR.render) BR.render.draw();
+    return true;
+  }
   function normalizeSegRefs(b) {
     let count = 0;
     b.nodes.forEach((n) => {
@@ -232,6 +269,7 @@
     b.nodes.forEach((n, i) => { if (!n.z_index) n.z_index = i + 1; });
     const out = migrateContainers(b);
     normalizeSegRefs(out);
+    out.nodes.forEach((n) => { if (n.type === "connector" && n.connector) normalizeSegmentTexts(n.connector); });
     return out;
   }
   function migrateContainers(b) {
@@ -394,7 +432,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, copyGuard, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, copyGuard, normalizeSegmentTexts, setSegmentText, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

@@ -3,7 +3,7 @@
   "use strict";
   const BR = (window.BR = window.BR || {});
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  let wrap, menu = null, submenu = null, target = null, point = { x: 0, y: 0 }, clipboard = null, gridOn = true;
+  let wrap, menu = null, submenu = null, target = null, point = { x: 0, y: 0 }, clipboard = null, gridOn = true, contextSegU = null;
   const ARROWS = () => BR.data.ARROWS;
   const FLOWS = () => BR.data.FLOWS;
   function mount(wrapEl) {
@@ -25,6 +25,15 @@
     let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
     if (!n && BR.render.connectorAt) { const w = BR.canvas.view.unproject(point.x, point.y); const c = BR.render.connectorAt(w, 12); if (c) n = BR.data.get(c.id); }
     target = n;
+    contextSegU = null;
+    if (n && n.type === "connector" && BR.segmentText) {
+      try {
+        const w = BR.canvas.view.unproject(point.x, point.y), g = BR.render.connectorGeometry(n, BR.data.board);
+        const u = BR.route.polylineUAt(g.points, w.x, w.y), idx = BR.segmentText.segIndexAt(n, BR.data.board, u);
+        const info = BR.segmentText.segmentBounds(n, BR.data.board);
+        if (idx >= 0 && info.segments[idx]) contextSegU = info.segments[idx].u0;
+      } catch (e) { contextSegU = null; }
+    }
     if (n) {
       if (!BR.state.selection.has(n.id)) BR.canvas.selectOnly(n.id);
       BR.ui.hideToolbar();
@@ -67,6 +76,7 @@
   function connectorItems(n) {
     return [
       { key: "edit", label: "编辑文字", icon: "edit" },
+      { key: "segmentEdit", label: "编辑分段文本…", icon: "edit" },
       { key: "arrow", label: `箭头样式：${arrowLabel(n.connector?.arrow_style)}`, icon: "arrow", sub: "arrow" },
       { key: "flow", label: `走线：${flowLabel(n.connector?.shape)}`, icon: "flow", sub: "flow" },
       { sep: true }, { key: "copy", label: "复制", icon: "copy" }, { key: "delete", label: "删除", icon: "delete" },
@@ -83,6 +93,7 @@
     if (key === "grid") { gridOn = !gridOn; wrap.classList.toggle("cvn-no-grid", !gridOn); return close(); }
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
+    if (key === "segmentEdit") { const u = contextSegU; close(); BR.ui.editSegmentText(n.id, Number(u)); return; }
     if (key === "copy") {
       const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id];
       const nodes = ids.map(BR.data.get).filter(Boolean);

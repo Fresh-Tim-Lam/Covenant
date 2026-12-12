@@ -1,0 +1,26 @@
+{
+  "id": "S127",
+  "name": "S127 空文本删条、锁定拒绝、键盘不弹窗",
+  "actor": "清空段文字/锁定连线的设计师",
+  "goal": "清空段文本删除条目；锁定后双击段标签拒绝并 toast；选中线按字符键不弹窗",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:300,width:80,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s127',title:'S127 清空'},nodes:[mk('A',100),mk('B',700),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[],segment_texts:[{u:0,text:'前'},{u:.5,text:'后'}]},flow:'straight',arrow:'triangle_arrow'},{id:'a',type:'connector',z_index:2,connector:{start:{position:{x:100,y:500}},end:{seg_ref:{connector_id:'c',u:.5},position:{x:400,y:340}},shape:'straight',arrow_style:'none',turning_point:[],segment_texts:[]},flow:'straight',arrow:'none'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "dblclick", "selector": ".connector-segment-text[data-seg-u=\"0.000000\"]" },
+    { "action": "fill", "selector": "#text-input", "value": "" },
+    { "action": "click", "selector": "#text-save" },
+    { "action": "assertEval", "name": "清空删除条目且无首段标签", "script": "(()=>{const s=BR.data.get('c').connector.segment_texts,ts=[...document.querySelectorAll('.connector-segment-text')];return s.length===1&&s[0].text==='后'&&!ts.some(t=>t.dataset.segU==='0.000000');})()", "equals": true },
+    { "action": "eval", "script": "BR.data.update('c',{locked:true});BR.render.draw()" },
+    { "action": "dblclick", "selector": ".connector-segment-text[data-seg-u=\"0.500000\"]" },
+    { "action": "assertEval", "name": "锁定双击拒绝且 toast", "script": "!document.querySelector('#text-dialog').open&&document.querySelector('#toast').textContent.includes('锁定')", "equals": true },
+    { "action": "eval", "script": "BR.data.update('c',{locked:false});BR.canvas.selectOnly('c');BR.render.draw()" },
+    { "action": "key", "key": "x" },
+    { "action": "assertEval", "name": "选中线按字符键不弹窗", "script": "!document.querySelector('#text-dialog').open&&!document.querySelector('#prop-dialog').open", "equals": true },
+    { "action": "screenshot", "name": "s127-empty-lock" }
+  ],
+  "expected": ["空删条", "锁定拒绝", "键盘不弹窗"],
+  "passCriteria": "数据长度/标签/toast/dialog",
+  "evidence": ["evidence/S127/"]
+}

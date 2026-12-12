@@ -220,6 +220,16 @@
   }
   function onDbl(ev) {
     if (BR.connectorTool && BR.connectorTool.state() !== "idle") return;
+    const segEl = ev.target.closest && ev.target.closest("[data-seg-u]");
+    if (segEl && BR.ui && BR.ui.editSegmentText) { BR.ui.editSegmentText(segEl.getAttribute("data-owner"), Number(segEl.getAttribute("data-seg-u")), segEl.getAttribute("data-text-u") == null ? null : Number(segEl.getAttribute("data-text-u"))); return; }
+    const dblP = toWorld(ev);
+    let segHit = null;
+    document.querySelectorAll(".connector-segment-text").forEach((el) => {
+      if (segHit) return;
+      const b = el.getBBox();
+      if (dblP.x >= b.x - 4 && dblP.x <= b.x + b.width + 4 && dblP.y >= b.y - 4 && dblP.y <= b.y + b.height + 4) segHit = el;
+    });
+    if (segHit && BR.ui && BR.ui.editSegmentText) { BR.ui.editSegmentText(segHit.getAttribute("data-owner"), Number(segHit.getAttribute("data-seg-u")), segHit.getAttribute("data-text-u") == null ? null : Number(segHit.getAttribute("data-text-u"))); return; }
     const el = ev.target.closest && ev.target.closest("[data-node-id]");
     let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
     if (!n) {

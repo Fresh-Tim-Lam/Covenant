@@ -1,0 +1,30 @@
+{
+  "id": "S130",
+  "name": "S130 整线标签与分段文本共存（Q1=A 条件切换）",
+  "actor": "从整线文本切换到分段文字的设计师",
+  "goal": "无分段文本时显示整线标签；属性窗分段列表编辑该段后整线标签隐藏；清空后整线标签恢复",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:300,width:80,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s130',title:'S130 共存'},nodes:[mk('A',100),mk('B',700),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[],segment_texts:[]},text:{text:'整线标签',font_size:14,font_weight:'normal',text_color:'#0f172a'},flow:'straight',arrow:'triangle_arrow'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()" },
+    { "action": "assertEval", "name": "无分段时整线标签显示", "script": "(()=>{const t=document.querySelector('.connector-text');return !!t&&t.textContent==='整线标签'&&document.querySelectorAll('.connector-segment-text').length===0;})()", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly('c');BR.ui.showToolbarForSelection();BR.render.draw()" },
+    { "action": "click", "selector": "#node-toolbar [data-action=edit]" },
+    { "action": "assertEval", "name": "属性窗分段列表一行", "script": "document.querySelector('#prop-dialog').open&&document.querySelectorAll('#prop-segments .prop-seg-edit').length===1", "equals": true },
+    { "action": "click", "selector": "#prop-segments .prop-seg-edit" },
+    { "action": "eval", "script": "new Promise(r=>setTimeout(r,60))" },
+    { "action": "assertEval", "name": "分段列表编辑打开段窗", "script": "document.querySelector('#text-dialog').open&&document.querySelector('#text-title').textContent.includes('第 1 段')", "equals": true },
+    { "action": "fill", "selector": "#text-input", "value": "段一" },
+    { "action": "click", "selector": "#text-save" },
+    { "action": "assertEval", "name": "有分段时整线标签隐藏", "script": "(()=>{const t=document.querySelector('.connector-segment-text');return !!t&&t.textContent==='段一'&&!document.querySelector('.connector-text')&&BR.data.get('c').connector.segment_texts.length===1;})()", "equals": true },
+    { "action": "dblclick", "selector": ".connector-segment-text[data-seg-u=\"0.000000\"]" },
+    { "action": "fill", "selector": "#text-input", "value": "" },
+    { "action": "click", "selector": "#text-save" },
+    { "action": "assertEval", "name": "清空后整线标签恢复", "script": "(()=>{const t=document.querySelector('.connector-text');return !!t&&t.textContent==='整线标签'&&document.querySelectorAll('.connector-segment-text').length===0&&BR.data.get('c').connector.segment_texts.length===0;})()", "equals": true },
+    { "action": "screenshot", "name": "s130-coexist" }
+  ],
+  "expected": ["整线/分段条件显示", "属性列表编辑", "清空恢复"],
+  "passCriteria": "DOM 标签与 segment_texts 条件",
+  "evidence": ["evidence/S130/"]
+}

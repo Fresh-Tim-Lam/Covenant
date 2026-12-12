@@ -105,6 +105,10 @@
       "key": "ArrowDown"
     },
     {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
       "action": "assertEval",
       "name": "连线 ↓ 只移动焦点不移连线",
       "script": "BR.data.get('conn_1').y===window.__cy && document.querySelector('#cvn-context')!==null && document.activeElement.dataset.key==='arrow'",
@@ -155,6 +159,10 @@
       "name": "右键打开后焦点首项",
       "script": "document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.key==='edit'",
       "equals": true
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
     },
     {
       "action": "key",

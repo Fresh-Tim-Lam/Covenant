@@ -68,7 +68,7 @@
 
   <dialog id="text-dialog" class="dialog">
     <form method="dialog">
-      <h2>编辑文字</h2>
+      <h2 id="text-title">编辑文字</h2>
       <textarea id="text-input" rows="5" placeholder="输入节点文字"></textarea>
       <div class="dialog-actions"><button value="cancel">取消</button><button id="text-save" value="ok" class="primary">保存</button></div>
     </form>
@@ -89,6 +89,7 @@
       <label>宽<input id="prop-w" type="number" min="24"></label>
       <label>高<input id="prop-h" type="number" min="24"></label>
     </div>
+    <div id="prop-segments" class="prop-segments"></div>
     <div class="dialog-actions"><button type="button" id="prop-cancel">取消</button><button type="button" id="prop-ok" class="primary">确定</button></div>
   </dialog>
 
@@ -117,7 +118,7 @@
   <script src="./anchor.js"></script>
   <script src="./route.js"></script>
   <script src="./preview.js"></script>
-  <script src="./render.js"></script>
+  <script src="./segment-text.js"></script>\n  <script src="./render.js"></script>
   <script src="./canvas.js"></script>
   <script src="./connector-tool.js"></script>
   <script src="./section-tool.js"></script>

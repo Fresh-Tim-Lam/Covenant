@@ -108,6 +108,11 @@
     els.toolbar.addEventListener("click", onToolbarClick);
     els.wrap.addEventListener("pointerdown", (ev) => { if (!pinned && !(ev.target.closest && ev.target.closest("#node-toolbar"))) hideToolbar(); }, true);
     els.dialog.addEventListener("close", () => {
+      if (els.dialog.dataset.mode === "segment") {
+        if (els.dialog.returnValue === "ok") BR.data.setSegmentText(els.dialog.dataset.ownerId, Number(els.dialog.dataset.segU), els.textInput.value);
+        delete els.dialog.dataset.mode; delete els.dialog.dataset.ownerId; delete els.dialog.dataset.segU;
+        return;
+      }
       if (els.dialog.returnValue === "ok") {
         const id = els.dialog.dataset.nodeId;
         const n = id ? BR.data.get(id) : null;
@@ -198,8 +203,29 @@
   }
   function editText(id) {
     const n = BR.data.get(id); if (!n) return; if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+    delete els.dialog.dataset.mode; delete els.dialog.dataset.ownerId; delete els.dialog.dataset.segU;
+    const title = document.getElementById("text-title"); if (title) title.textContent = "编辑文字";
+    els.textInput.placeholder = "输入节点文字";
     const value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
     els.dialog.dataset.nodeId = id; els.textInput.value = value; els.dialog.showModal(); els.textInput.focus();
+  }
+  function editSegmentText(id, segU, entryU) {
+    const n = BR.data.get(id); if (!n || n.type !== "connector" || !BR.segmentText) return;
+    if (n.locked) { toast("连线已锁定，先解锁再编辑"); return; }
+    const info = BR.segmentText.segmentBounds(n, BR.data.board);
+    const idx = BR.segmentText.segIndexAt(n, BR.data.board, Number(segU));
+    if (idx < 0 || !info.segments[idx]) return;
+    const seg = info.segments[idx];
+    const entries = (n.connector.segment_texts || []).slice().sort((x, y) => x.u - y.u);
+    const targetU = Number.isFinite(entryU) ? entryU : seg.u0;
+    const cur = entries.find((e) => Math.abs(Number(e.u) - targetU) < 1e-6);
+    const title = document.getElementById("text-title");
+    if (title) title.textContent = `编辑文字 · 第 ${idx + 1} 段（共 ${info.segments.length} 段）`;
+    els.textInput.placeholder = `输入第 ${idx + 1} 段文字（留空则清除）`;
+    els.dialog.dataset.mode = "segment"; els.dialog.dataset.ownerId = id; els.dialog.dataset.segU = String(targetU);
+    els.dialog.dataset.nodeId = "";
+    els.textInput.value = cur ? cur.text : "";
+    els.dialog.showModal(); els.textInput.focus(); els.textInput.setSelectionRange(els.textInput.value.length, els.textInput.value.length);
   }
   let propId = null, propOld = null;
   function openProperty(id) {
@@ -216,7 +242,24 @@
     els.propLine.value = s.border_style === "dashed" || s.border_style === "dotted" ? s.border_style : "solid";
     els.propX.value = Math.round(w.x); els.propY.value = Math.round(w.y);
     els.propW.value = Math.round(n.width); els.propH.value = Math.round(n.height);
+    renderSegmentList(n);
     els.propDialog.showModal();
+  }
+  function renderSegmentList(n) {
+    const box = document.getElementById("prop-segments"); if (!box) return;
+    box.innerHTML = "";
+    if (n.type !== "connector" || !BR.segmentText) return;
+    const info = BR.segmentText.segmentBounds(n, BR.data.board);
+    if (info.degenerate) { box.textContent = "连线退化，暂不能编辑分段文本"; return; }
+    const entries = (n.connector.segment_texts || []).slice().sort((a, b) => a.u - b.u);
+    if (!info.segments.length) return;
+    info.segments.forEach((seg, i) => {
+      const cur = entries.filter((e) => Number(e.u) >= seg.u0 - 1e-9 && Number(e.u) < seg.u1 - 1e-9);
+      const preview = cur.length ? cur.map((e) => String(e.text).replace(/\n/g, " ").slice(0, 12)).join(" / ") : "（空）";
+      const row = document.createElement("div"); row.className = "prop-segment-row";
+      row.innerHTML = `<span>第 ${i + 1} 段</span><span class="seg-preview">u ${seg.u0.toFixed(3)}–${seg.u1.toFixed(3)} · ${BR.esc ? BR.esc(preview) : preview}</span><button type="button" class="prop-seg-edit" data-owner="${n.id}" data-seg-u="${seg.u0}">编辑</button>`;
+      box.appendChild(row);
+    });
   }
   function applyProperty() {
     const n = BR.data.get(propId); if (!n) return;
@@ -251,6 +294,12 @@
       BR.data.update(propId, { connector: Object.assign({}, n.connector, { arrow_style: els.propArrowEnd.value || "none", arrow_style_start: els.propArrowStart.value === "none" ? undefined : els.propArrowStart.value }) });
       BR.render.draw();
     };
+    document.getElementById("prop-segments").addEventListener("click", (ev) => {
+      const b = ev.target.closest && ev.target.closest(".prop-seg-edit"); if (!b) return;
+      const owner = b.dataset.owner, u = Number(b.dataset.segU);
+      els.propDialog.close("cancel");
+      setTimeout(() => editSegmentText(owner, u), 0);
+    });
     els.propArrowStart.addEventListener("change", previewArrow);
     els.propArrowEnd.addEventListener("change", previewArrow);
     $("#prop-cancel").addEventListener("click", () => els.propDialog.close("cancel"));
@@ -359,6 +408,6 @@
   function status(text) { els.status.textContent = text; }
   let toastTimer = 0;
   function toast(text) { els.toast.textContent = text; els.toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800); }
-  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast, onToolCancel, openProperty };
+  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast, onToolCancel, openProperty, editText, editSegmentText };
   window.addEventListener("resize", () => { if (toolbarTarget) { const n = BR.data.get(toolbarTarget); if (n) positionToolbar(n); } });
 })();

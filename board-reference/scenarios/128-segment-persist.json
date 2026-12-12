@@ -1,0 +1,94 @@
+{
+  "id": "S128",
+  "name": "S128 分段文本导出/导入/复制/撤销重做",
+  "actor": "需要持久化与回退分段文字的设计师",
+  "goal": "编辑段文本后 undo/redo 一致；复制保留 u；导出导入原样保留",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y:300,width:80,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s128',title:'S128 持久'},nodes:[mk('A',100),mk('B',700),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[],segment_texts:[{u:.2,text:'甲'},{u:.7,text:'乙'}]},flow:'straight',arrow:'triangle_arrow'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "dblclick",
+      "selector": ".connector-segment-text[data-seg-u=\"0.000000\"]"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "新甲"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "assertEval",
+      "name": "编辑写入",
+      "script": "BR.data.get('c').connector.segment_texts.find(e=>Math.abs(e.u-.2)<1e-6).text==='新甲'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 恢复旧文本",
+      "script": "BR.data.get('c').connector.segment_texts.find(e=>Math.abs(e.u-.2)<1e-6).text==='甲'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+Shift+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "redo 恢复新文本",
+      "script": "BR.data.get('c').connector.segment_texts.find(e=>Math.abs(e.u-.2)<1e-6).text==='新甲'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Control+d"
+    },
+    {
+      "action": "assertEval",
+      "name": "复制深拷贝 u 不变",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');if(cs.length!==2)return false;const o=cs.find(n=>n.id==='c'),cp=cs.find(n=>n.id!=='c');return JSON.stringify(o.connector.segment_texts)===JSON.stringify(cp.connector.segment_texts)&&Math.abs(cp.connector.segment_texts[0].u-.2)<1e-9;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "导出导入原样保留",
+      "script": "(()=>{const s=BR.data.get('c').connector.segment_texts,own=[...document.querySelectorAll('.connector-segment-text')].filter(t=>t.dataset.owner==='c');return s.length===2&&Math.abs(s[0].u-.2)<1e-9&&Math.abs(s[1].u-.7)<1e-9&&s[0].text==='新甲'&&own.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s128-persist"
+    }
+  ],
+  "expected": [
+    "undo/redo",
+    "复制 u",
+    "导出导入"
+  ],
+  "passCriteria": "数据文本/u；副本；标签数",
+  "evidence": [
+    "evidence/S128/"
+  ]
+}
