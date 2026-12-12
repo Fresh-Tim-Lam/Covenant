@@ -33,7 +33,9 @@
     const inside = last && last.x >= w.x && last.x <= w.x + w.width && last.y >= w.y && last.y <= w.y + w.height;
     const p = at || (inside ? { x: w.x + w.width + 80, y: w.y + w.height / 2 } : last) || { x: w.x + w.width + 80, y: w.y + w.height / 2 };
     const a = allocS ? BR.anchor.allocate(w, allocS) : BR.anchor.nearest(w, p);
-    pending = { id: n.id, start: BR.anchor.point(w, a.side, a.position), startSide: a.side, startRecord: { attached_object: { id: n.id, snap_to: a.side, position: a.position } }, target: null };
+    const startP = BR.anchor.point(w, a.side, a.position);
+    const startPick = resolveAnchor(startP, { anchor: { kind: n.type === "section" ? "container" : "element", id: n.id, snap: { node: w, side: a.side, position: a.position, point: startP } } });
+    pending = { id: n.id, start: startP, startSide: a.side, startRecord: startPick.record, target: null };
     flowState = "pending";
     const off = BR.route ? BR.route.avoidOffset(BR.data.board, pending.start, p, SHAPE, a.side, null, [n.id]) : 0;
     pending.offset = off;
@@ -47,23 +49,17 @@
   function completeSegment(pick, p) {
     if (!pending || !pick || !pick.id) return false;
     if (!canBind(pick.id, pending.id || "")) { if (BR.ui) BR.ui.toast("不能绑定：会形成循环引用（A → B → A）"); return true; }
-    const endRec = pick.record || { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
-    let startRec;
-    if (pending.freeStart) startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: { x: pending.start.x, y: pending.start.y } };
-    else {
-      const src = BR.data.get(pending.id); if (!src) return true;
-      startRec = pending.startRecord ? JSON.parse(JSON.stringify(pending.startRecord)) : (() => { const sa = BR.anchor.nearest(BR.data.worldOf(src), { x: pick.x, y: pick.y }); return { attached_object: { id: pending.id, snap_to: sa.side, position: sa.position } }; })();
-    }
+    if (!pick.record || !pending.startRecord) return false;
+    const endRec = pick.record;
+    const startRec = JSON.parse(JSON.stringify(pending.startRecord));
     const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
     BR.data.add(n); BR.anchor.spread(pick.id); BR.data.save();
     finishFlow(n);
     return true;
   }
   function completeAnchor(pick, p) {
-    if (!pending || !pick || !pick.record) return false;
-    let startRec;
-    if (pending.freeStart) startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: { x: pending.start.x, y: pending.start.y } };
-    else startRec = pending.startRecord ? JSON.parse(JSON.stringify(pending.startRecord)) : { position: { x: pick.x, y: pick.y } };
+    if (!pending || !pick || !pick.record || !pending.startRecord) return false;
+    const startRec = JSON.parse(JSON.stringify(pending.startRecord));
     const n = BR.data.createNode("connector", { start: startRec, end: pick.record, flow: SHAPE, arrow: "triangle_arrow" });
     pending = null; BR.preview.clear(stage); BR.data.add(n); BR.data.save();
     finishFlow(n);
@@ -82,7 +78,7 @@
   function startFromPick(pick, p) {
     if (pick.kind === "element" || pick.kind === "container") return start(pick.id, p);
     const q = { x: Math.round(pick.x), y: Math.round(pick.y) };
-    pending = { freeStart: true, start: q, startSide: null, host: pick.id, target: null, segStart: pick.kind === "segment" ? { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6, position: q } : null };
+    pending = { freeStart: true, start: q, startSide: null, host: pick.id, target: null, startRecord: pick.record };
     flowState = "pending";
     BR.preview.connector(stage, q, p || q, SHAPE, scale(), null, null, null, 0, BR.data.board, []);
     return true;
@@ -179,11 +175,17 @@
     return chosen;
   }
   function resolveAnchor(p, ctx) {
-    const pick = pickSnap(p, ctx && ctx.excludeId, ctx && ctx.excludeEls, ctx && ctx.stableKey);
+    let pick;
+    if (ctx && ctx.pick) pick = ctx.pick;
+    else if (ctx && ctx.anchor) pick = { kind: ctx.anchor.kind || "element", id: ctx.anchor.id, snap: ctx.anchor.snap };
+    else if (ctx && ctx.free) pick = { kind: "free", x: p.x, y: p.y };
+    else pick = pickSnap(p, ctx && ctx.excludeId, ctx && ctx.excludeEls, ctx && ctx.stableKey);
     if (!pick) return null;
-    if (pick.kind === "element" || pick.kind === "container") return Object.assign({}, pick, { record: { attached_object: { id: pick.id, snap_to: pick.snap.side, position: pick.snap.position } } });
-    if (pick.kind === "segment") return Object.assign({}, pick, { record: { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } } });
-    return Object.assign({}, pick, { record: { position: { x: pick.x, y: pick.y } } });
+    let record;
+    if (pick.kind === "element" || pick.kind === "container") record = { attached_object: { id: pick.id, snap_to: pick.snap.side, position: pick.snap.position } };
+    else if (pick.kind === "segment") record = { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
+    else record = { position: { x: pick.x, y: pick.y } };
+    return Object.assign({}, pick, { record });
   }
   function moveShared(id, end, old, next) {
     BR.data.board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
@@ -204,21 +206,20 @@
       const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
       const cand = resolveAnchor(p, { excludeId: endDrag.id, excludeEls: skipEls, stableKey: nearLast ? lastPickKey : null });
       let pick = cand;
-      if (inSource && (!cand || cand.kind === "segment" || cand.kind === "endpoint" || ((cand.kind === "element" || cand.kind === "container") && cand.area >= aw.width * aw.height))) pick = { kind: "element", id: attached.id, snap: snapFor(attached, p) };
+      if (inSource && (!cand || cand.kind === "segment" || cand.kind === "endpoint" || ((cand.kind === "element" || cand.kind === "container") && cand.area >= aw.width * aw.height))) pick = resolveAnchor(p, { anchor: { kind: attached.type === "section" ? "container" : "element", id: attached.id, snap: snapFor(attached, p) } });
       lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
       let rec = null, rejected = false, pvPoint = null, pvSide = null, marker = null;
       if (pick && (pick.kind === "element" || pick.kind === "container")) {
         const s = pick.snap;
         endDrag.segPick = null;
-        rec = { attached_object: { id: pick.id, snap_to: s.side, position: s.position } };
+        rec = pick.record;
         pvPoint = s.point; pvSide = s.side; marker = pick;
       } else {
         const q = pick ? { x: Math.round(pick.x), y: Math.round(pick.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
         endDrag.segPick = pick && pick.kind === "segment" ? pick : null;
-        if (endDrag.segPick) {
-          if (canBind(endDrag.segPick.id, c.id)) rec = { seg_ref: { connector_id: endDrag.segPick.id, u: Math.round((Number(endDrag.segPick.u) || 0) * 1e6) / 1e6 }, position: q };
-          else { rejected = true; rec = { position: q }; }
-        } else rec = { position: q };
+        if (endDrag.segPick) { rec = pick.record; if (!canBind(endDrag.segPick.id, c.id)) rejected = true; }
+        else if (pick) rec = pick.record;
+        else rec = resolveAnchor(p, { free: true }).record;
         pvPoint = q; marker = pick ? Object.assign({}, pick, q) : null;
       }
       endDrag.preview = { end: endDrag.end, rec }; endDrag.rejected = rejected;
@@ -248,7 +249,7 @@
     if (pick && (pick.kind === "element" || pick.kind === "container")) { target = BR.data.get(pick.id); snap = snapFor(target, p); end = snap.point; }
     else if (pick) end = { x: pick.x, y: pick.y };
     const start = pending.start, startSide = pending.startSide;
-    pending.target = target; pending.end = end; pending.snap = snap;
+    pending.target = target; pending.end = end; pending.snap = snap; pending.targetPick = pick;
     const ignore = [pending.id, snap ? snap.node.id : null].filter(Boolean);
     const off = BR.route ? BR.route.avoidOffset(BR.data.board, start, end, SHAPE, startSide, snap ? snap.side : null, ignore) : 0;
     pending.offset = off;
@@ -258,21 +259,23 @@
   function complete(target, p) {
     const to = BR.data.get(target.id); if (!to) return;
     if (pending.freeStart) {
-      const ta = snapFor(to, p), endRec = { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
-      const startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: pending.start };
-      const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
+      const ep = pending.targetPick && pending.targetPick.id === to.id ? pending.targetPick : resolveAnchor(p, { anchor: { kind: to.type === "section" ? "container" : "element", id: to.id, snap: snapFor(to, p) } });
+      if (!ep || !ep.record || !pending.startRecord) return;
+      const n = BR.data.createNode("connector", { start: JSON.parse(JSON.stringify(pending.startRecord)), end: ep.record, flow: SHAPE, arrow: "triangle_arrow" });
       pending = null; BR.preview.clear(stage); BR.data.add(n); BR.anchor.spread(to.id); BR.data.save();
       finishFlow(n);
       return;
     }
     const startId = pending.id, source = BR.data.get(startId);
-    if (!source || !to) return;
+    if (!source || !to || !pending.startRecord) return;
     const hit = resolveAnchor(p, { excludeId: pending.id });
     const ta = hit && (hit.kind === "element" || hit.kind === "container") && hit.id === to.id ? hit.snap : snapFor(to, p);
-    const startRec = pending.startRecord ? JSON.parse(JSON.stringify(pending.startRecord)) : (() => { const sa = BR.anchor.nearest(BR.data.worldOf(source), ta.point); return { attached_object: { id: startId, snap_to: sa.side, position: sa.position } }; })();
+    const startRec = JSON.parse(JSON.stringify(pending.startRecord));
     const sra = startRec.attached_object;
     if (startId === to.id && sra && sra.snap_to === ta.side && Math.abs(sra.position - ta.position) < 0.16) { ta.side = { top: "bottom", bottom: "top", left: "right", right: "left" }[sra.snap_to]; ta.position = 0.5; }
-    const endRec = hit && (hit.kind === "element" || hit.kind === "container") && hit.id === to.id ? hit.record : { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
+    const endPick = hit && (hit.kind === "element" || hit.kind === "container") && hit.id === to.id ? hit : resolveAnchor(p, { anchor: { kind: to.type === "section" ? "container" : "element", id: to.id, snap: ta } });
+    const endRec = endPick && endPick.record;
+    if (!endRec) return;
     pending = null; BR.preview.clear(stage);
     const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
     BR.data.add(n); BR.anchor.spread(startId); BR.anchor.spread(to.id); BR.data.save();
@@ -284,12 +287,6 @@
     return true;
   }
   function canBind(hostId, selfId) { return !BR.data.wouldCycle(selfId, hostId); }
-  function bindSeg(c, end, pick) {
-    if (!pick || !pick.id || pick.id === c.id) return false;
-    if (!canBind(pick.id, c.id)) return false;
-    c.connector[end] = { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
-    return true;
-  }
   function finish() {
     if (!endDrag) return false;
     const d = endDrag; endDrag = null; lastPickKey = null; lastPickPoint = null; flowState = "idle"; BR.preview.clear(stage);
