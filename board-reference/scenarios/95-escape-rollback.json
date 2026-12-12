@@ -6,15 +6,51 @@
   "preconditions": "一条自由端点连线；记录拖拽前 DOM d 与端点 JSON",
   "flowType": "异常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const ln={id:'c',type:'connector',z_index:2,connector:{start:{position:{x:100,y:200}},end:{position:{x:700,y:200}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'};BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s95',title:'S95 回滚'},nodes:[ln]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c');BR.render.draw();window.__d0=document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('d');window.__e0=JSON.stringify(BR.data.get('c').connector.end);})()" },
-    { "action": "dragSampled", "hold": true, "fromSelector": ".conn-handle[data-end=end][data-owner=c]", "toWorld": { "x": 500, "y": 400 }, "assertAtEnd": "document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('d')!==window.__d0", "endMessage": "拖拽中可见路径应确实变化（否则本红灯无意义）" },
-    { "action": "key", "key": "Escape" },
-    { "action": "assertEval", "name": "红灯判据：Esc 后可见 d 恢复原状", "script": "document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('d')===window.__d0", "equals": true },
-    { "action": "assertEval", "name": "红灯判据：Esc 后端点数据恢复原状", "script": "JSON.stringify(BR.data.get('c').connector.end)===window.__e0", "equals": true },
-    { "action": "screenshot", "name": "s95-escape-rollback" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const ln={id:'c',type:'connector',z_index:2,connector:{start:{position:{x:100,y:200}},end:{position:{x:700,y:200}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'};BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s95',title:'S95 回滚'},nodes:[ln]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c');BR.render.draw();window.__d0=document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('d');window.__e0=JSON.stringify(BR.data.get('c').connector.end);})()"
+    },
+    {
+      "action": "dragSampled",
+      "hold": true,
+      "fromSelector": ".conn-handle[data-end=end][data-owner=c]",
+      "toWorld": {
+        "x": 500,
+        "y": 400
+      },
+      "assertAtEnd": "(()=>{const p=document.querySelector('#cvn-temp path.route-preview');return !!p&&p.getAttribute('d')!==window.__d0;})()",
+      "endMessage": "拖拽中可见路径应确实变化（否则本红灯无意义）"
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "assertEval",
+      "name": "红灯判据：Esc 后可见 d 恢复原状",
+      "script": "document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('d')===window.__d0",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "红灯判据：Esc 后端点数据恢复原状",
+      "script": "JSON.stringify(BR.data.get('c').connector.end)===window.__e0",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s95-escape-rollback"
+    }
   ],
-  "expected": ["取消后可见与数据双向原子回滚"],
+  "expected": [
+    "取消后可见与数据双向原子回滚"
+  ],
   "passCriteria": "DOM d 与端点 JSON 均与拖拽前一致",
-  "evidence": ["evidence/S95/"]
+  "evidence": [
+    "evidence/S95/"
+  ]
 }

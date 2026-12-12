@@ -117,19 +117,7 @@
     });
     return best;
   }
-  function segU(points, x, y) {
-    let total = 0, best = { d: Infinity, u: 0 };
-    for (let i = 1; i < points.length; i++) {
-      const a = points[i - 1], b = points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
-      if (len > 0.001) {
-        const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / (len * len)));
-        const px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t, d = Math.hypot(px - x, py - y);
-        if (d < best.d) best = { d, u: total + len * t };
-      }
-      total += len;
-    }
-    return total > 0 ? Math.max(0, Math.min(1, best.u / total)) : 0;
-  }
+  function segU(points, x, y) { return BR.route.polylineUAt(points, x, y); }
   function pickSnap(p, excludeId, excludeEls, prevKey) {
     const lim = 10 / scale(), near = 2 / scale(), cands = [];
     const skip = new Set(excludeEls || []);
@@ -204,16 +192,16 @@
       const inSource = !!(aw && p.x >= aw.x - 1.5 && p.x <= aw.x + aw.width + 1.5 && p.y >= aw.y - 1.5 && p.y <= aw.y + aw.height + 1.5);
       const skipEls = endDrag.skipEls || [];
       const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
-      const cand = pickSnap(p, endDrag.id, skipEls, nearLast ? lastPickKey : null);
+      const cand = resolveAnchor(p, { excludeId: endDrag.id, excludeEls: skipEls, stableKey: nearLast ? lastPickKey : null });
       let pick = cand;
       if (inSource && (!cand || cand.kind === "segment" || cand.kind === "endpoint" || ((cand.kind === "element" || cand.kind === "container") && cand.area >= aw.width * aw.height))) pick = { kind: "element", id: attached.id, snap: snapFor(attached, p) };
       lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
-      let rec = null, rejected = false;
+      let rec = null, rejected = false, pvPoint = null, pvSide = null, marker = null;
       if (pick && (pick.kind === "element" || pick.kind === "container")) {
         const s = pick.snap;
         endDrag.segPick = null;
         rec = { attached_object: { id: pick.id, snap_to: s.side, position: s.position } };
-        BR.preview.snap(stage, s, scale());
+        pvPoint = s.point; pvSide = s.side; marker = pick;
       } else {
         const q = pick ? { x: Math.round(pick.x), y: Math.round(pick.y) } : { x: Math.round(p.x), y: Math.round(p.y) };
         endDrag.segPick = pick && pick.kind === "segment" ? pick : null;
@@ -221,23 +209,30 @@
           if (canBind(endDrag.segPick.id, c.id)) rec = { seg_ref: { connector_id: endDrag.segPick.id, u: Math.round((Number(endDrag.segPick.u) || 0) * 1e6) / 1e6 }, position: q };
           else { rejected = true; rec = { position: q }; }
         } else rec = { position: q };
-        if (pick) BR.preview.snapPoint(stage, q, scale()); else BR.preview.clear(stage);
+        pvPoint = q; marker = pick ? Object.assign({}, pick, q) : null;
       }
       endDrag.preview = { end: endDrag.end, rec }; endDrag.rejected = rejected;
+      const otherKey = endDrag.end === "end" ? "start" : "end";
+      const other = BR.route.resolveEndpoint(c.connector[otherKey], BR.data.board);
+      let from = other.p, to = pvPoint, sideA = other.side, sideB = pvSide;
+      if (endDrag.end === "start") { from = pvPoint; to = other.p; sideA = pvSide; sideB = other.side; }
+      const ignore = [c.id, pick && pick.snap && pick.snap.node ? pick.snap.node.id : null].filter(Boolean);
+      const previewBoard = Object.assign({}, BR.data.board, { nodes: BR.data.board.nodes.map((n) => n.id === c.id ? Object.assign({}, c, { connector: Object.assign({}, c.connector, { [endDrag.end]: rec }) }) : n) });
+      const off = BR.route.layout ? (BR.route.layout(previewBoard).get(c.id) || 0) : 0;
+      BR.preview.connector(stage, from, to, SHAPE, scale(), null, sideA, sideB, off, BR.data.board, ignore, marker);
       BR.render.draw(); return true;
     }
     if (!pending) {
       if (!BR.canvas.state.connectorTool) return false;
       const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
-      const pick = pickSnap(p, null, null, nearLast ? lastPickKey : null);
+      const pick = resolveAnchor(p, { stableKey: nearLast ? lastPickKey : null });
       lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
-      if (pick && (pick.kind === "element" || pick.kind === "container")) BR.preview.snap(stage, pick.snap, scale());
-      else if (pick) BR.preview.snapPoint(stage, { x: pick.x, y: pick.y }, scale());
+      if (pick) BR.preview.markAt(stage, pick, scale());
       else BR.preview.clear(stage);
       return !!pick;
     }
     const nearLast = !!(lastPickPoint && Math.hypot(p.x - lastPickPoint.x, p.y - lastPickPoint.y) < 3 / scale());
-    const pick = pickSnap(p, pending.id, null, nearLast ? lastPickKey : null);
+    const pick = resolveAnchor(p, { excludeId: pending.id, stableKey: nearLast ? lastPickKey : null });
     lastPickKey = pick ? `${pick.kind}:${pick.id}` : null; lastPickPoint = pick ? p : null;
     let end = p, snap = null, target = null;
     if (pick && (pick.kind === "element" || pick.kind === "container")) { target = BR.data.get(pick.id); snap = snapFor(target, p); end = snap.point; }
@@ -247,7 +242,7 @@
     const ignore = [pending.id, snap ? snap.node.id : null].filter(Boolean);
     const off = BR.route ? BR.route.avoidOffset(BR.data.board, start, end, SHAPE, startSide, snap ? snap.side : null, ignore) : 0;
     pending.offset = off;
-    BR.preview.connector(stage, start, end, SHAPE, scale(), snap, startSide, snap ? snap.side : null, off, BR.data.board, ignore, pick && (pick.kind === "segment" || pick.kind === "endpoint") ? pick : null);
+    BR.preview.connector(stage, start, end, SHAPE, scale(), snap, startSide, snap ? snap.side : null, off, BR.data.board, ignore, pick || null);
     return true;
   }
   function complete(target, p) {
@@ -309,6 +304,6 @@
     endDrag = { id, end, attachedId: rec && rec.attached_object ? rec.attached_object.id : null, skipEls: skip, old: rec ? JSON.parse(JSON.stringify(rec)) : null, segPick: null };
     stage.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation();
   }
-  function previewRecord(id) { return endDrag && endDrag.id === id && endDrag.preview ? endDrag.preview : null; }
-  BR.connectorTool = { mount, arm, exit, start, startEntry, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, pickSnap, resolveAnchor, previewRecord, pendingStart: () => pending && { ...pending.start }, pendingSide: () => pending && pending.startSide, isPending: () => !!pending, state: () => flowState, entry: () => entry };
+  function draggingId() { return endDrag ? endDrag.id : null; }
+  BR.connectorTool = { mount, arm, exit, start, startEntry, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, pickSnap, resolveAnchor, draggingId, pendingStart: () => pending && { ...pending.start }, pendingSide: () => pending && pending.startSide, isPending: () => !!pending, state: () => flowState, entry: () => entry };
 })();

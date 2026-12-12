@@ -173,9 +173,7 @@
   }
   function connectorGeometry(n, board, seen, depth, usePreview) {
     const c = n.connector || {};
-    const pv = usePreview !== false && BR.connectorTool && BR.connectorTool.previewRecord ? BR.connectorTool.previewRecord(n.id) : null;
-    const startRec = pv && pv.end === "start" ? pv.rec : c.start;
-    const endRec = pv && pv.end === "end" ? pv.rec : c.end;
+    const startRec = c.start, endRec = c.end;
     const a = BR.route && BR.route.resolveEndpoint ? BR.route.resolveEndpoint(startRec, board) : { p: endpoint(startRec, { board, get: (id) => board.nodes.find((x) => x.id === id) }), side: null, id: null };
     const b = BR.route && BR.route.resolveEndpoint ? BR.route.resolveEndpoint(endRec, board) : { p: endpoint(endRec, { board, get: (id) => board.nodes.find((x) => x.id === id) }), side: null, id: null };
     const s = a.p, e = b.p;
@@ -215,7 +213,8 @@
     const board = BR.data.board;
     const scale = BR.view ? BR.view.state.scale : 1;
     const groups = { section: [], connector: [], main: [] };
-    const nodes = board.nodes.map((n) => BR.data.worldOf(n));
+    const hidden = BR.connectorTool && BR.connectorTool.draggingId ? BR.connectorTool.draggingId() : null;
+    const nodes = board.nodes.map((n) => BR.data.worldOf(n)).filter((n) => !(n.type === "connector" && n.id === hidden));
     for (const n of nodes) {
       if (n.type === "section") groups.section.push(n);
       else if (n.type === "connector") groups.connector.push(n);

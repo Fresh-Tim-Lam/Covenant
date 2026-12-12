@@ -1,0 +1,209 @@
+{
+  "id": "V20",
+  "name": "V20 四类候选×armed/pending/hand 三状态吸附预览矩阵（DOM data 断言）",
+  "actor": "核对三状态吸附预览一致性的设计师",
+  "goal": "元素/连线段/自由端点/分区容器四类候选，在 armed/pending/hand 三状态均出现 .snap-mark，data-kind/data-target-id/data-side|data-u 正确，坐标与候选锚点≤0.5px",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w,h)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});const cn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:{position:s},end:{position:e},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v20',title:'V20 矩阵'},nodes:[mk('A',100,200,120,80),mk('B',500,200,120,80),mk('S',100,420,300,160),cn('h',{x:100,y:300},{x:700,y:300}),cn('ep',{x:650,y:500},{x:650,y:400}),cn('c1',{x:100,y:600},{x:700,y:600}),cn('c2',{x:180,y:600},{x:700,y:600}),cn('c3',{x:260,y:600},{x:700,y:600}),cn('c4',{x:340,y:600},{x:700,y:600})]});BR.data.get('S').type='section';BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__check=(kind,id,x,y,side)=>{const m=[...document.querySelectorAll('.snap-mark')].pop();if(!m)return false;const dx=Number(m.dataset.x),dy=Number(m.dataset.y);return m.dataset.kind===kind&&m.dataset.targetId===id&&Math.abs(dx-x)<=.5&&Math.abs(dy-y)<=.5&&(!side||m.dataset.side===side);};window.__u=()=>{const m=[...document.querySelectorAll('.snap-mark')].pop();return m?Number(m.dataset.u):-1;};BR.render.draw();})()"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 620,
+        "y": 240
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "armed 元素 B",
+      "script": "window.__check('element','B',620,240,'right')",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 300,
+        "y": 300
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "armed 连线段 h",
+      "script": "window.__check('segment','h',300,300)&&window.__u()>=0&&window.__u()<=1",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 650,
+        "y": 400
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "armed 自由端点 ep",
+      "script": "window.__check('endpoint','ep',650,400)",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 250,
+        "y": 420
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "armed 分区容器 S",
+      "script": "window.__check('container','S',250,420,'top')",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 620,
+        "y": 240
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 元素 B",
+      "script": "window.__check('element','B',620,240,'right')",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 300,
+        "y": 300
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 连线段 h",
+      "script": "window.__check('segment','h',300,300)&&window.__u()>=0&&window.__u()<=1",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 650,
+        "y": 400
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 自由端点 ep",
+      "script": "window.__check('endpoint','ep',650,400)",
+      "equals": true
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 250,
+        "y": 420
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 分区容器 S",
+      "script": "window.__check('container','S',250,420,'top')",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c1');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=c1]",
+      "toWorld": {
+        "x": 620,
+        "y": 240
+      },
+      "assertAtEnd": "window.__check('element','B',620,240,'right')",
+      "endMessage": "hand 元素 B"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c2');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=c2]",
+      "toWorld": {
+        "x": 300,
+        "y": 300
+      },
+      "assertAtEnd": "window.__check('segment','h',300,300)&&window.__u()>=0&&window.__u()<=1",
+      "endMessage": "hand 连线段 h"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c3');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=c3]",
+      "toWorld": {
+        "x": 650,
+        "y": 400
+      },
+      "assertAtEnd": "window.__check('endpoint','ep',650,400)",
+      "endMessage": "hand 自由端点 ep"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c4');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end][data-owner=c4]",
+      "toWorld": {
+        "x": 250,
+        "y": 420
+      },
+      "assertAtEnd": "window.__check('container','S',250,420,'top')",
+      "endMessage": "hand 分区容器 S"
+    },
+    {
+      "action": "screenshot",
+      "name": "v20-matrix"
+    }
+  ],
+  "expected": [
+    "12 格预览 data/坐标一致"
+  ],
+  "passCriteria": "每格 .snap-mark kind/id/坐标≤0.5；段含 data-u；元素/分区含 data-side",
+  "evidence": [
+    "evidence/V20/"
+  ]
+}

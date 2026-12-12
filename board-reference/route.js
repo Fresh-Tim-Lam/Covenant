@@ -293,6 +293,20 @@
     return 0;
   }
   function polylineLength(points) { let total = 0; for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y); return total; }
+  function polylineUAt(points, x, y) {
+    if (!Array.isArray(points) || points.length < 2) return 0;
+    let total = polylineLength(points), acc = 0, best = { d: Infinity, u: 0 };
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (len > 0.001) {
+        const t = Math.max(0, Math.min(1, ((x - a.x) * (b.x - a.x) + (y - a.y) * (b.y - a.y)) / (len * len)));
+        const px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t, d = Math.hypot(px - x, py - y);
+        if (d < best.d) best = { d, u: (acc + len * t) / (total || 1) };
+      }
+      acc += len;
+    }
+    return Math.max(1e-6, Math.min(1 - 1e-6, best.u));
+  }
   function polylinePointAt(points, u) {
     if (!Array.isArray(points) || points.length < 2) return null;
     const total = polylineLength(points), target = Math.max(0, Math.min(1, Number(u) || 0)) * total;
@@ -304,5 +318,5 @@
     }
     return points[points.length - 1];
   }
-  BR.route = { path, d, previewPath, build, pairOffset, offsetFor, layout, avoidOffset, STUB, GAP, LOOP, MIN_GAP, polylineLength, polylinePointAt, resolveEndpoint, endpoint };
+  BR.route = { path, d, previewPath, build, pairOffset, offsetFor, layout, avoidOffset, STUB, GAP, LOOP, MIN_GAP, polylineLength, polylinePointAt, polylineUAt, resolveEndpoint, endpoint };
 })();

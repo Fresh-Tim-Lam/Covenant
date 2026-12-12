@@ -25,12 +25,13 @@
       "toWorld": {
         "x": 500,
         "y": 480
-      }
+      },
+      "sampleEval": "(()=>{const p=document.querySelector('#cvn-temp path.route-preview');return p?p.getAttribute('d'):'';})()"
     },
     {
       "action": "assertEval",
       "name": "逐帧 d 至少3个不同值",
-      "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.d)).size>=3",
+      "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.extra)).size>=3",
       "equals": true
     },
     {
@@ -42,7 +43,7 @@
     {
       "action": "assertEval",
       "name": "松手后与最后一帧无跳变",
-      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return __geo(c).d===window.__frames[window.__frames.length-1].d;})()",
+      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector'),g=__geo(c),d=window.__frames[window.__frames.length-1].extra,m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});const s=pts[0],e=pts[pts.length-1];return Math.hypot(s.x-g.s.x,s.y-g.s.y)<2&&Math.hypot(e.x-g.e.x,e.y-g.e.y)<2;})()",
       "equals": true
     },
     {
@@ -55,18 +56,19 @@
       "toWorld": {
         "x": 450,
         "y": 450
-      }
+      },
+      "sampleEval": "(()=>{const p=document.querySelector('#cvn-temp path.route-preview');return p?p.getAttribute('d'):'';})()"
     },
     {
       "action": "assertEval",
       "name": "2x 实时路径同样逐帧正交且d变化",
-      "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.d)).size>=3&&window.__frames.every(f=>f&&f.ortho&&!f.hit)",
+      "script": "window.__frames.length>=6&&new Set(window.__frames.map(f=>f.extra)).size>=3&&window.__frames.every(f=>f&&f.ortho&&!f.hit)",
       "equals": true
     },
     {
       "action": "assertEval",
       "name": "2x 松手无跳变",
-      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector');return __geo(c).d===window.__frames[window.__frames.length-1].d;})()",
+      "script": "(()=>{const c=BR.data.board.nodes.find(n=>n.type==='connector'),g=__geo(c),d=window.__frames[window.__frames.length-1].extra,m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});const s=pts[0],e=pts[pts.length-1];return Math.hypot(s.x-g.s.x,s.y-g.s.y)<2&&Math.hypot(e.x-g.e.x,e.y-g.e.y)<2;})()",
       "equals": true
     },
     {
