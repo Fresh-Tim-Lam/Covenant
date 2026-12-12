@@ -3,6 +3,14 @@
   "use strict";
   const BR = (window.BR = window.BR || {});
   const P = {
+    table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M9 4v16M15 4v16"/>',
+    group: '<rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="3 3"/><path d="M7 8h10M7 12h6"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+    svg: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 15l4-6 2 3 2-2"/>',
+    lifeLine: '<rect x="6" y="3" width="12" height="7" rx="1"/><path d="M12 10v11"/>',
+    activation: '<rect x="9" y="3" width="6" height="18" rx="1"/><path d="M7 3h10M7 21h10"/>',
+    fragment: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 4v5"/><path d="M7 13h5"/>',
+    mindMap: '<rect x="9" y="9" width="6" height="6" rx="1"/><path d="M12 3v6M12 15v6M3 12h6M15 12h6"/>',
     logo: '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>',
     edit: '<path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M14 5l5 5"/>',
     connect: '<path d="M5 19l6-6"/><path d="M13 5h6v6"/><path d="M19 5l-6 6"/>',

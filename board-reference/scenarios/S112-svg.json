@@ -1,0 +1,171 @@
+{
+  "id": "S112",
+  "name": "S112 svg 节点创建渲染编辑",
+  "actor": "使用复杂节点的设计师",
+  "goal": "svg 创建、渲染、文字、连线、移动缩放、删除",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_nodes',title:'节点场景'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=svg]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 180,
+        "y": 120
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 440,
+        "y": 300
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "创建节点与默认尺寸",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='svg');return !!n&&n.width===260&&n.height===180;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "SVG 渲染可见",
+      "script": "(()=>{const g=document.querySelector('g[data-type=svg]');return !!g&&g.getBBox().width>5&&g.getBBox().height>5;})()",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": "g[data-type=svg]"
+    },
+    {
+      "action": "assertEval",
+      "name": "双击打开属性窗",
+      "script": "document.querySelector('#prop-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-text",
+      "value": "SVG 说明"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "文字写入节点",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='svg');return !!n&&n.text&&n.text.text==='SVG 说明';})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "文字渲染",
+      "script": "document.querySelector('g[data-type=svg]').textContent.includes('SVG 说明')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "if(!BR.data.get('B'))BoardReference.addNode({id:'B',type:'composite_shape',x:650,y:150,width:120,height:80,text:'对端'});"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='svg').id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=connect]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=B]"
+    },
+    {
+      "action": "assertEval",
+      "name": "可连线并附着",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='svg');return BR.data.board.nodes.some(c=>c.type==='connector'&&c.connector.start&&c.connector.start.attached_object&&c.connector.start.attached_object.id===n.id);})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__x0=BR.data.board.nodes.find(n=>n.type==='svg').x;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='svg').id);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": "g[data-type=svg]",
+      "toWorld": {
+        "x": 400,
+        "y": 300
+      },
+      "points": [
+        {
+          "x": 300,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "移动位置变化",
+      "script": "BR.data.board.nodes.find(n=>n.type==='svg').x!==window.__x0",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__w0=BR.data.board.nodes.find(n=>n.type==='svg').width;BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='svg').id);BR.render.draw()"
+    },
+    {
+      "action": "dragSelector",
+      "selector": ".handle[data-handle=se]",
+      "dx": 40,
+      "dy": 30
+    },
+    {
+      "action": "assertEval",
+      "name": "缩放尺寸变化",
+      "script": "BR.data.board.nodes.find(n=>n.type==='svg').width>window.__w0",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='svg').id);BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Delete"
+    },
+    {
+      "action": "assertEval",
+      "name": "删除后节点消失",
+      "script": "!BR.data.board.nodes.find(n=>n.type==='svg')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s-svg"
+    }
+  ],
+  "expected": [
+    "创建/默认尺寸",
+    "SVG 可见",
+    "文字",
+    "连线",
+    "移动缩放",
+    "删除"
+  ],
+  "passCriteria": "DOM+数据断言全真",
+  "evidence": [
+    "evidence/S112/"
+  ]
+}

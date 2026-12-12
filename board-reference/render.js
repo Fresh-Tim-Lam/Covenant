@@ -117,6 +117,44 @@
     };
   }
 
+  const NODE_LABEL = { table: "表格", group: "分组", table_uml: "UML 类表", table_er: "ER 表", image: "图片", svg: "SVG", life_line: "生命线", activation: "激活块", combined_fragment: "组合片段", mind_map: "思维导图" };
+  function specialBody(n, st) {
+    const x = n.x, y = n.y, w = nw(n), h = nh(n), label = esc((n.text && n.text.text) || NODE_LABEL[n.type] || n.type);
+    const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${st.fill}" fill-opacity="${n.type === "group" || n.type === "combined_fragment" ? ".25" : st.fillOpacity}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}" stroke-dasharray="${n.type === "group" ? "8 4" : st.dash}"/>`;
+    if (n.type === "table" || n.type === "table_uml" || n.type === "table_er") {
+      const cols = n.type === "table_uml" ? 2 : n.type === "table_er" ? 3 : 3;
+      const rows = Math.max(3, Math.min(10, (String((n.text && n.text.text) || "").split("\n").length || 0) + 2));
+      let out = box;
+      for (let r = 1; r < rows; r++) out += `<line x1="${x}" y1="${y + h * r / rows}" x2="${x + w}" y2="${y + h * r / rows}" stroke="${st.stroke}" stroke-width="1"/>`;
+      for (let c = 1; c < cols; c++) out += `<line x1="${x + w * c / cols}" y1="${y}" x2="${x + w * c / cols}" y2="${y + h}" stroke="${st.stroke}" stroke-width="1"/>`;
+      out += `<rect x="${x}" y="${y}" width="${w}" height="${h / rows}" fill="${st.fill}" fill-opacity=".55"/>`;
+      const cells = String((n.text && n.text.text) || NODE_LABEL[n.type] || "").split("\n");
+      out += `<text x="${x + 8}" y="${y + h / rows / 2 + 4}" font-size="12" font-weight="600" fill="#334155">${label}</text>`;
+      cells.forEach((line, i) => { if (i === 0) return; String(line).split("|").slice(0, cols).forEach((cell, c) => { if (cell.trim()) out += `<text x="${x + w * c / cols + 7}" y="${y + h * (i + 1) / rows + 15}" font-size="11" fill="#475569">${esc(cell.trim())}</text>`; }); });
+      return out;
+    }
+    if (n.type === "group") {
+      return box + `<line x1="${x}" y1="${y + 30}" x2="${x + w}" y2="${y + 30}" stroke="${st.stroke}" stroke-width="1"/><text x="${x + 12}" y="${y + 21}" font-size="13" font-weight="600" fill="#334155">${label}</text>`;
+    }
+    if (n.type === "image" || n.type === "svg") {
+      return box + `<path d="M${x + w * .22},${y + h * .72} L${x + w * .42},${y + h * .45} L${x + w * .55},${y + h * .62} L${x + w * .65},${y + h * .5} L${x + w * .8},${y + h * .72}" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="${x + w * .72}" cy="${y + h * .28}" r="6" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="${x + w / 2}" y="${y + h - 12}" text-anchor="middle" font-size="12" fill="#64748b">${label}</text>`;
+    }
+    if (n.type === "life_line") {
+      return `<rect x="${x}" y="${y}" width="${w}" height="46" rx="4" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}"/><text x="${x + w / 2}" y="${y + 28}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${label}</text><line x1="${x + w / 2}" y1="${y + 46}" x2="${x + w / 2}" y2="${y + h}" stroke="${st.stroke}" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+    }
+    if (n.type === "activation") return box;
+    if (n.type === "combined_fragment") {
+      return box + `<path d="M${x},${y} L${x + 90},${y} L${x + 100},${y + 18} L${x},${y + 18} Z" fill="${st.fill}" stroke="${st.stroke}" stroke-width="1"/><text x="${x + 10}" y="${y + 13}" font-size="11" font-weight="600" fill="#334155">${label}</text>`;
+    }
+    if (n.type === "mind_map") {
+      const cw = Math.min(90, w * .26), ch = 34, cx = x + w / 2, cy = y + h / 2;
+      let out = `<rect x="${cx - cw / 2}" y="${cy - ch / 2}" width="${cw}" height="${ch}" rx="8" fill="${st.fill}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}"/><text x="${cx}" y="${cy + 4}" text-anchor="middle" font-size="12" font-weight="600" fill="#334155">${label}</text>`;
+      const branches = [[x + 40, y + 40], [x + w - 40, y + 40], [x + 40, y + h - 40], [x + w - 40, y + h - 40]];
+      branches.forEach(([bx, by], i) => { out += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${st.stroke}" stroke-width="1.2"/><circle cx="${bx}" cy="${by}" r="5" fill="#fff" stroke="${st.stroke}" stroke-width="1.2"/><text x="${bx}" y="${by - 9}" text-anchor="middle" font-size="10" fill="#64748b">分支${i + 1}</text>`; });
+      return out;
+    }
+    return box;
+  }
   function nodeSvg(n, select) {
     const rot = Number(n.angle) || 0;
     const tf = rot ? `rotate(${rot} ${cx(n)} ${cy(n)})` : "";
@@ -126,7 +164,7 @@
     if (n.type === "paint") return paintSvg(n, sel);
     if (n.type === "connector") return connectorSvg(n, sel);
     const st = styleOf(n);
-    let body = "";
+    let body = "", noText = false;
     if (n.type === "section") {
       body = `<rect x="${n.x}" y="${n.y}" width="${nw(n)}" height="${nh(n)}" rx="12" fill="${st.fill}" fill-opacity=".55" stroke="${st.stroke}" stroke-width="1.5" stroke-dasharray="8 4"/>` +
         `<rect x="${n.x}" y="${n.y}" width="${nw(n)}" height="34" rx="12" fill="${st.fill}" fill-opacity=".8"/>` +
@@ -136,11 +174,13 @@
         `<path d="M${n.x + nw(n) - 26},${n.y + nh(n)} L${n.x + nw(n)},${n.y + nh(n) - 26} L${n.x + nw(n)},${n.y + nh(n)} z" fill="#f2d98b"/>`;
     } else if (n.type === "text_shape") {
       body = `<rect x="${n.x}" y="${n.y}" width="${nw(n)}" height="${nh(n)}" fill="transparent" stroke="none"/>`;
+    } else if (BR.data.SPECIAL_TYPES && BR.data.SPECIAL_TYPES.includes(n.type)) {
+      body = specialBody(n, st); noText = true;
     } else {
       const shape = (n.composite_shape && n.composite_shape.type) || "rect";
       body = `<path d="${shapePath(shape, n.x, n.y, nw(n), nh(n))}" fill="${st.fill}" fill-opacity="${st.fillOpacity}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}" stroke-dasharray="${st.dash}" stroke-opacity="${st.opacity}"/>`;
     }
-    return `<g class="node${sel}${lock}" data-node-id="${esc(n.id)}" data-type="${esc(n.type)}" transform="${tf}" tabindex="0" role="button" aria-label="${label}">${body}${textSvg(n, n.text && n.text.text_color)}${n.locked ? lockBadge(n) : ""}</g>`;
+    return `<g class="node${sel}${lock}" data-node-id="${esc(n.id)}" data-type="${esc(n.type)}" transform="${tf}" tabindex="0" role="button" aria-label="${label}">${body}${noText ? "" : textSvg(n, n.text && n.text.text_color)}${n.locked ? lockBadge(n) : ""}</g>`;
   }
   function lockBadge(n) {
     return `<g class="lock-badge" transform="translate(${n.x + nw(n) - 16},${n.y + 8})"><circle r="8" fill="#fff" stroke="#94a3b8"/><g transform="translate(-5,-5) scale(.42)" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${BR.icons ? BR.icons.path("lock") : ""}</g></g>`;

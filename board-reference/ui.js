@@ -30,6 +30,18 @@
         { type: "text_shape", label: "文字", icon: "text" },
         { type: "sticky_note", label: "便签", icon: "sticky" },
       ]],
+      ["复杂节点", [
+        { type: "table", label: "表格", icon: "table" },
+        { type: "group", label: "分组", icon: "group" },
+        { type: "table_uml", label: "UML 类表", icon: "table" },
+        { type: "table_er", label: "ER 表", icon: "table" },
+        { type: "image", label: "图片", icon: "image" },
+        { type: "svg", label: "SVG", icon: "svg" },
+        { type: "life_line", label: "生命线", icon: "lifeLine" },
+        { type: "activation", label: "激活块", icon: "activation" },
+        { type: "combined_fragment", label: "组合片段", icon: "fragment" },
+        { type: "mind_map", label: "思维导图", icon: "mindMap" },
+      ]],
       ["连线 / 分区", [
         { type: "connector", label: "连线", icon: "connector" },
         { type: "section", label: "分区", icon: "section" },

@@ -51,7 +51,16 @@
   const nowText = () => ({ text: "", font_weight: "regular", font_size: 14, horizontal_align: "center", vertical_align: "mid" });
   const baseStyle = (fill) => ({ fill_color: fill || "#ffffff", fill_opacity: 100, border_style: "solid", border_width: "narrow", border_color: "#2563eb", border_opacity: 100 });
 
+  const SPECIAL_TYPES = ["table", "group", "table_uml", "table_er", "image", "svg", "life_line", "activation", "combined_fragment", "mind_map"];
   function defaultSize(type, shape) {
+    if (type === "table") return [420, 180];
+    if (type === "table_uml" || type === "table_er") return [340, 200];
+    if (type === "group") return [320, 220];
+    if (type === "image" || type === "svg") return [260, 180];
+    if (type === "life_line") return [120, 260];
+    if (type === "activation") return [24, 120];
+    if (type === "combined_fragment") return [360, 240];
+    if (type === "mind_map") return [360, 240];
     if (type === "section") return [360, 240];
     if (type === "sticky_note") return [180, 140];
     if (type === "text_shape") return [180, 44];
@@ -96,6 +105,7 @@
         node.paint.lines = pts.map((q) => ({ x: (Number(q.x) || 0) - node.x, y: (Number(q.y) || 0) - node.y }));
       } else node.paint.lines = pts.map((q) => ({ x: Number(q.x) || 0, y: Number(q.y) || 0 }));
     }
+    if (SPECIAL_TYPES.includes(type)) { node.style.fill_color = type === "activation" ? "#dbeafe" : "transparent"; node.style.border_color = "#64748b"; node.style.border_width = "narrow"; }
     if (type === "connector") {
       node.connector = {
         start: o.start || { position: { x: o.x, y: o.y } },
@@ -429,7 +439,7 @@
   }
 
   BR.data = {
-    VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
+    VERSION, STORAGE_KEY, SHAPES, ARROWS, SPECIAL_TYPES, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
     maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, copyGuard, normalizeSegmentTexts, setSegmentText, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
