@@ -1,0 +1,108 @@
+{
+  "id": "S107",
+  "name": "S107 连线起点/终点箭头编辑：预览、确定、取消回滚、导出",
+  "actor": "编辑连线箭头样式的设计师",
+  "goal": "属性窗口 start/end 箭头选择实时预览、OK 生效、取消恢复、导出保留",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s107',title:'S107 箭头'},nodes:[mk('A',100,200),mk('B',600,200),{id:'c',type:'connector',z_index:2,connector:{start:{attached_object:{id:'A',snap_to:'right',position:.5}},end:{attached_object:{id:'B',snap_to:'left',position:.5}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[]},flow:'straight',arrow:'triangle_arrow'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__orig=JSON.stringify(BR.data.get('c').connector);BR.canvas.selectOnly('c');BR.ui.showToolbarForSelection();BR.render.draw();})()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗口出现箭头选择",
+      "script": "document.querySelector('#prop-dialog').open&&document.querySelectorAll('#prop-arrow-start option').length>5&&document.querySelectorAll('#prop-arrow-end option').length>5",
+      "equals": true
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-arrow-end",
+      "value": "empty_circle_arrow"
+    },
+    {
+      "action": "assertEval",
+      "name": "实时预览终点箭头",
+      "script": "(document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('marker-end')||'').includes('empty_circle_arrow')",
+      "equals": true
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-arrow-start",
+      "value": "line_arrow"
+    },
+    {
+      "action": "assertEval",
+      "name": "实时预览起点箭头",
+      "script": "(document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line').getAttribute('marker-start')||'').includes('line_arrow')",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#prop-cancel"
+    },
+    {
+      "action": "assertEval",
+      "name": "取消回滚数据与 SVG",
+      "script": "(()=>{const l=document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line');return JSON.stringify(BR.data.get('c').connector)===window.__orig&&/triangle_arrow/.test(l.getAttribute('marker-end')||'')&&!l.hasAttribute('marker-start');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-arrow-end",
+      "value": "circle_arrow"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-arrow-start",
+      "value": "diamond_arrow"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "确定后数据与 SVG 生效",
+      "script": "(()=>{const c=BR.data.get('c').connector,l=document.querySelector('#layer-connectors g[data-node-id=c] path.connector-line');return c.arrow_style==='circle_arrow'&&c.arrow_style_start==='diamond_arrow'&&/circle_arrow/.test(l.getAttribute('marker-end')||'')&&/diamond_arrow/.test(l.getAttribute('marker-start')||'');})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "导出保留箭头",
+      "script": "(()=>{const j=JSON.parse(BoardReference.exportJSON());const c=j.nodes.find(n=>n.id==='c');return c.connector.arrow_style==='circle_arrow'&&c.connector.arrow_style_start==='diamond_arrow';})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s107-arrow-edit"
+    }
+  ],
+  "expected": [
+    "实时预览",
+    "取消回滚",
+    "确定生效",
+    "导出保留"
+  ],
+  "passCriteria": "marker-end/start、connector 字段、导出字段",
+  "evidence": [
+    "evidence/S107/"
+  ]
+}

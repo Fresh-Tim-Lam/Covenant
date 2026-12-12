@@ -227,6 +227,7 @@
       n = [...BR.data.board.nodes].filter((x) => x.type !== "connector" && x.type !== "paint" && x.type !== "section").map((x) => BR.data.worldOf(x)).filter((x) => p.x >= x.x && p.x <= x.x + x.width && p.y >= x.y && p.y <= x.y + x.height).sort((a, b) => (b.z_index || 0) - (a.z_index || 0))[0] || null;
       const raw = n ? BR.data.get(n.id) : null; n = raw || n;
     }
+    if (!n && BR.render.connectorAt) { const c = BR.render.connectorAt(toWorld(ev), 12); if (c) n = BR.data.get(c.id); }
     if (!n || n.type === "paint") return;
     if (BR.ui) BR.ui.openProperty(n.id);
   }

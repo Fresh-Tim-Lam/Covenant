@@ -1,0 +1,76 @@
+{
+  "id": "S106",
+  "name": "S106 连线文字编辑后线上显示、回显、导出保留",
+  "actor": "给连线加文字说明的设计师",
+  "goal": "双击线输入文字确定后线上出现 .connector-text 且内容正确、再次打开回显、导出 JSON 保留 text",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s106',title:'S106 文字'},nodes:[{id:'c',type:'connector',z_index:2,connector:{start:{position:{x:200,y:200}},end:{position:{x:600,y:400}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[]},flow:'straight',arrow:'triangle_arrow'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__orig=JSON.stringify(BR.data.get('c').connector);BR.render.draw();})()"
+    },
+    {
+      "action": "dblclick",
+      "selector": ".node[data-node-id=c]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-text",
+      "value": "设计说明"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "线上文字节点与内容",
+      "script": "(()=>{const t=document.querySelector('#layer-connectors .connector-text');const b=t&&t.getBBox();return !!t&&t.textContent==='设计说明'&&b&&b.width>20&&b.height>6;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "数据写入 connector.text",
+      "script": "BR.data.get('c').text&&BR.data.get('c').text.text==='设计说明'",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": ".node[data-node-id=c]"
+    },
+    {
+      "action": "assertEval",
+      "name": "再次打开回显",
+      "script": "document.querySelector('#prop-dialog').open&&document.querySelector('#prop-text').value==='设计说明'",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#prop-cancel"
+    },
+    {
+      "action": "assertEval",
+      "name": "导出保留文字",
+      "script": "(()=>{const j=JSON.parse(BoardReference.exportJSON());const c=j.nodes.find(n=>n.id==='c');return !!c&&c.text&&c.text.text==='设计说明';})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s106-connector-text"
+    }
+  ],
+  "expected": [
+    "线上文字显示",
+    "回显",
+    "导出保留"
+  ],
+  "passCriteria": ".connector-text 内容/尺寸；数据；导出",
+  "evidence": [
+    "evidence/S106/"
+  ]
+}

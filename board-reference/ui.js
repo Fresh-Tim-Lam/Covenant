@@ -13,7 +13,7 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
-      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
     els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
@@ -201,10 +201,14 @@
     const value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
     els.dialog.dataset.nodeId = id; els.textInput.value = value; els.dialog.showModal(); els.textInput.focus();
   }
-  let propId = null;
+  let propId = null, propOld = null;
   function openProperty(id) {
     const n = BR.data.get(id); if (!n || n.type === "paint") return;
     propId = id; const s = n.style || {}, w = BR.data.worldOf(n);
+    const conn = n.connector || {};
+    if (n.type === "connector") { els.propArrowStart.innerHTML = BR.data.ARROWS.map((a) => `<option value="${a.id}">${a.label}</option>`).join(""); els.propArrowEnd.innerHTML = els.propArrowStart.innerHTML; els.propArrowStart.value = conn.arrow_style_start || "none"; els.propArrowEnd.value = conn.arrow_style || "none"; }
+    document.querySelectorAll(".arrow-field").forEach((el) => { el.hidden = n.type !== "connector"; });
+    propOld = n.type === "connector" ? JSON.parse(JSON.stringify(conn)) : null;
     els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
     els.propFill.value = s.fill_color || "#ffffff";
     els.propStroke.value = s.border_color || "#2563eb";
@@ -219,7 +223,11 @@
     const style = Object.assign({}, n.style, { fill_color: els.propFill.value, border_color: els.propStroke.value, border_width: String(Math.max(1, Number(els.propWidth.value) || 2)), border_style: els.propLine.value });
     const patch = { style };
     if (n.type === "section") patch.section = Object.assign({}, n.section, { title: els.propText.value || "分区" });
-    else if (n.type !== "connector") patch.text = els.propText.value;
+    else if (n.type === "connector") {
+      patch.text = Object.assign({}, n.text, { text: els.propText.value });
+      patch.connector = Object.assign({}, n.connector, { arrow_style: els.propArrowEnd.value || "none", arrow_style_start: els.propArrowStart.value === "none" ? undefined : els.propArrowStart.value });
+    }
+    else patch.text = els.propText.value;
     if (n.type !== "connector") {
       const off = BR.data.parentOffset(n.id);
       const x = Math.round(Number(els.propX.value) || 0), y = Math.round(Number(els.propY.value) || 0);
@@ -232,9 +240,22 @@
     BR.data.save(); BR.render.draw();
   }
   function bindProperty() {
-    els.propDialog.addEventListener("close", () => { if (els.propDialog.returnValue === "ok") applyProperty(); propId = null; });
+    const restore = () => { if (propOld && propId) { const n = BR.data.get(propId); if (n && n.type === "connector") { BR.data.update(propId, { connector: JSON.parse(JSON.stringify(propOld)) }); BR.render.draw(); } } };
+    els.propDialog.addEventListener("close", () => {
+      if (els.propDialog.returnValue === "ok") applyProperty();
+      else restore();
+      propId = null; propOld = null;
+    });
+    const previewArrow = () => {
+      if (!propId) return; const n = BR.data.get(propId); if (!n || n.type !== "connector") return;
+      BR.data.update(propId, { connector: Object.assign({}, n.connector, { arrow_style: els.propArrowEnd.value || "none", arrow_style_start: els.propArrowStart.value === "none" ? undefined : els.propArrowStart.value }) });
+      BR.render.draw();
+    };
+    els.propArrowStart.addEventListener("change", previewArrow);
+    els.propArrowEnd.addEventListener("change", previewArrow);
     $("#prop-cancel").addEventListener("click", () => els.propDialog.close("cancel"));
     $("#prop-ok").addEventListener("click", () => els.propDialog.close("ok"));
+    for (const [dlg, val] of [[els.dialog, "cancel"], [els.propDialog, "cancel"], [els.help, "cancel"]]) dlg.addEventListener("pointerdown", (ev) => { if (ev.target === dlg) dlg.close(val); });
   }
   function bindControls() {
     $("#zoom-in").addEventListener("click", () => zoomBy(1.2));

@@ -192,9 +192,20 @@
     const color = (n.style && n.style.border_color) || "#64748b";
     const width = Number(n.style && n.style.border_width) || ((n.style && n.style.border_width === "bold") ? 3 : 2);
     const dash = n.style && n.style.border_style === "dashed" ? ' stroke-dasharray="8 5"' : n.style && n.style.border_style === "dotted" ? ' stroke-dasharray="2 4"' : "";
+    let label = "";
+    const lt = n.text && n.text.text ? String(n.text.text) : "";
+    if (lt && g.points.length > 1) {
+      let best = null;
+      for (let i = 1; i < g.points.length; i++) {
+        const a = g.points[i - 1], b = g.points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
+        if (!best || len > best.len) best = { len, x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      }
+      const fs2 = Number(n.text && n.text.font_size) || 14;
+      label = `<text class="connector-text" data-owner="${esc(n.id)}" x="${best.x}" y="${best.y}" text-anchor="middle" dominant-baseline="middle" font-size="${fs2}" fill="${esc((n.text && n.text.text_color) || "#0f172a")}" paint-order="stroke" stroke="#fff" stroke-width="3" pointer-events="none">${esc(lt)}</text>`;
+    }
     return `<g class="node connector${sel}" data-node-id="${esc(n.id)}" data-type="connector" tabindex="0" role="button" aria-label="连线">` +
       `<path d="${g.d}" fill="none" stroke="transparent" stroke-width="18"/>` +
-      `<path class="connector-line" d="${g.d}" fill="none" stroke="${esc(color)}" stroke-width="${width}"${dash}${marker}${markerStart} stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path class="connector-line" d="${g.d}" fill="none" stroke="${esc(color)}" stroke-width="${width}"${dash}${marker}${markerStart} stroke-linecap="round" stroke-linejoin="round"/>` + label +
       "</g>";
   }
 
@@ -352,5 +363,19 @@
   }
   function refresh() { draw(); }
 
-  BR.render = { mount, draw, refresh, connectorGeometry, portPoint, bounds, nodeSvg, applyView, shapePath, textSvg, textW };
+  function connectorAt(p, limit) {
+    const board = BR.data.board || { nodes: [] };
+    let best = null;
+    board.nodes.filter((n) => n.type === "connector" && n.connector).forEach((n) => {
+      const g = connectorGeometry(n, board);
+      for (let i = 1; i < g.points.length; i++) {
+        const a = g.points[i - 1], b = g.points[i], dx = b.x - a.x, dy = b.y - a.y, l = dx * dx + dy * dy || 1;
+        const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / l));
+        const d = Math.hypot(p.x - (a.x + dx * t), p.y - (a.y + dy * t));
+        if (d <= limit && (!best || d < best.d)) best = { d, node: n };
+      }
+    });
+    return best ? best.node : null;
+  }
+  BR.render = { mount, draw, refresh, connectorGeometry, connectorAt, portPoint, bounds, nodeSvg, applyView, shapePath, textSvg, textW };
 })();

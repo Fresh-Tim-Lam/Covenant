@@ -22,7 +22,8 @@
     const r = wrap.getBoundingClientRect();
     point = { x: ev.clientX - r.left, y: ev.clientY - r.top };
     const el = ev.target.closest && ev.target.closest("[data-node-id]");
-    const n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
+    let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
+    if (!n && BR.render.connectorAt) { const w = BR.canvas.view.unproject(point.x, point.y); const c = BR.render.connectorAt(w, 12); if (c) n = BR.data.get(c.id); }
     target = n;
     if (n) {
       if (!BR.state.selection.has(n.id)) BR.canvas.selectOnly(n.id);
@@ -65,6 +66,7 @@
   }
   function connectorItems(n) {
     return [
+      { key: "edit", label: "编辑文字", icon: "edit" },
       { key: "arrow", label: `箭头样式：${arrowLabel(n.connector?.arrow_style)}`, icon: "arrow", sub: "arrow" },
       { key: "flow", label: `走线：${flowLabel(n.connector?.shape)}`, icon: "flow", sub: "flow" },
       { sep: true }, { key: "copy", label: "复制", icon: "copy" }, { key: "delete", label: "删除", icon: "delete" },

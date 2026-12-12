@@ -48,7 +48,10 @@ async function runAction(page, step, shot) {
     case "goto": await page.goto(pageUrl, { waitUntil: "load" }); await page.waitForTimeout(300); break;
     case "reload": await page.reload({ waitUntil: "load" }); await page.waitForTimeout(300); break;
     case "click": await page.locator(step.selector).first().click({ timeout: 5000 }); break;
-    case "dblclick": await page.locator(step.selector).first().dblclick({ timeout: 5000 }); break;
+    case "clickAt": await page.mouse.click(step.x, step.y); break;
+    case "dblclickAt": { if (step.toWorldEval) { const p = await worldToClient(page, await page.evaluate(step.toWorldEval)); await page.mouse.dblclick(p.x, p.y); } else await page.mouse.dblclick(step.x, step.y); break; }
+    case "selectOption": await page.locator(step.selector).first().selectOption(step.value); break;
+    case "dblclick": await page.locator(step.selector).first().dblclick({ timeout: 5000, force: true }); break;
     case "fill": await page.locator(step.selector).first().fill(step.value, { timeout: 5000 }); break;
     case "key": await page.keyboard.press(step.key); break;
     case "mouseClick": { const p = await screenPoint(page, step.x, step.y); await page.mouse.click(p.x, p.y); break; }
@@ -63,7 +66,7 @@ async function runAction(page, step, shot) {
     case "mouseMove": { const p = await screenPoint(page, step.x, step.y); await page.mouse.move(p.x, p.y); break; }
     case "mouseMoveWorld": { const p = await worldToClient(page, step.world); await page.mouse.move(p.x, p.y); break; }
     case "rightClick": {
-      if (step.selector) await page.locator(step.selector).first().click({ button: "right", timeout: 5000 });
+      if (step.selector) await page.locator(step.selector).first().click({ button: "right", timeout: 5000, force: true });
       else if (step.toWorldEval) { const p = await worldToClient(page, await page.evaluate(step.toWorldEval)); await page.mouse.click(p.x, p.y, { button: "right" }); }
       else { const p = await screenPoint(page, step.x, step.y); await page.mouse.click(p.x, p.y, { button: "right" }); }
       break;

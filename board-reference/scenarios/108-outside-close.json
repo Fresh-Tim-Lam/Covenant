@@ -1,0 +1,124 @@
+{
+  "id": "S108",
+  "name": "S108 所有编辑窗口点击外部关闭、点击内部不关闭",
+  "actor": "编辑文字/属性后想快速关闭窗口的设计师",
+  "goal": "text-dialog 与 prop-dialog 点外部立即关闭（取消），点内部保持打开",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s108',title:'S108 外点'},nodes:[{id:'c',type:'connector',z_index:2,connector:{start:{position:{x:200,y:200}},end:{position:{x:600,y:400}},shape:'straight',arrow_style:'triangle_arrow',turning_point:[]},flow:'straight',arrow:'triangle_arrow'}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();})()"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=c]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "文字窗口打开",
+      "script": "document.querySelector('#text-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "clickAt",
+      "x": 8,
+      "y": 8
+    },
+    {
+      "action": "assertEval",
+      "name": "文字窗口点外关闭",
+      "script": "!document.querySelector('#text-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=c]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=edit]"
+    },
+    {
+      "action": "click",
+      "selector": "#text-input"
+    },
+    {
+      "action": "assertEval",
+      "name": "文字窗口点内不关闭",
+      "script": "document.querySelector('#text-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#text-dialog button[value=cancel]"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗口打开",
+      "script": "document.querySelector('#prop-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "clickAt",
+      "x": 8,
+      "y": 8
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗口点外关闭",
+      "script": "!document.querySelector('#prop-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('c');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-text"
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗口点内不关闭",
+      "script": "document.querySelector('#prop-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#prop-cancel"
+    },
+    {
+      "action": "screenshot",
+      "name": "s108-outside-close"
+    }
+  ],
+  "expected": [
+    "外点关闭",
+    "内点不关闭"
+  ],
+  "passCriteria": "dialog.open 状态",
+  "evidence": [
+    "evidence/S108/"
+  ]
+}

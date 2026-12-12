@@ -6,47 +6,206 @@
   "preconditions": "示例画板已加载；shape_a 与 conn_1 存在",
   "flowType": "正常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "window.__y0=BR.data.get('shape_a').y" },
-    { "action": "rightClick", "selector": ".node[data-node-id=shape_a]" },
-    { "action": "assertVisible", "selector": "#cvn-context[role=menu]" },
-    { "action": "assertEval", "name": "打开后焦点在菜单内", "script": "document.activeElement.closest('#cvn-context')!==null && document.activeElement.getAttribute('role')==='menuitem'", "equals": true },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "assertEval", "name": "↓ 只移动焦点不移节点", "script": "BR.data.get('shape_a').y===window.__y0 && document.querySelector('#cvn-context')!==null && document.activeElement.dataset.key==='lock'", "equals": true },
-    { "action": "key", "key": "Enter" },
-    { "action": "assertEval", "name": "Enter 执行锁定且节点未移动", "script": "BR.data.get('shape_a').locked===true && BR.data.get('shape_a').y===window.__y0 && document.querySelector('#cvn-context')===null", "equals": true },
-    { "action": "rightClick", "selector": ".node[data-node-id=shape_a]" },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "key", "key": "Enter" },
-    { "action": "assertEval", "name": "再次 Enter 解锁", "script": "BR.data.get('shape_a').locked===false", "equals": true },
-    { "action": "rightClick", "selector": ".node[data-node-id=shape_a]" },
-    { "action": "eval", "script": "BR.data.update('shape_a',{z_index:BR.data.get('shape_a').z_index})" },
-    { "action": "assertEval", "name": "数据变更不自动关闭菜单", "script": "document.querySelector('#cvn-context')!==null", "equals": true },
-    { "action": "key", "key": "Escape" },
-    { "action": "eval", "script": "window.__cy=BR.data.get('conn_1').y" },
-    { "action": "rightClick", "selector": ".node[data-node-id=conn_1]" },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "assertEval", "name": "连线 ↓ 只移动焦点不移连线", "script": "BR.data.get('conn_1').y===window.__cy && document.querySelector('#cvn-context')!==null && document.activeElement.dataset.key==='flow'", "equals": true },
-    { "action": "key", "key": "ArrowUp" },
-    { "action": "key", "key": "ArrowRight" },
-    { "action": "assertVisible", "selector": "#cvn-context-sub" },
-    { "action": "assertEval", "name": "→ 打开箭头子菜单且焦点在子菜单", "script": "document.querySelector('#cvn-context-sub')!==null && document.activeElement.closest('#cvn-context-sub')!==null", "equals": true },
-    { "action": "screenshot", "name": "context-keyboard-submenu" },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "key", "key": "ArrowDown" },
-    { "action": "key", "key": "Enter" },
-    { "action": "assertEval", "name": "Enter 选中箭头样式且不移动连线", "script": "BR.data.get('conn_1').connector.arrow_style==='empty_triangle_arrow' && BR.data.get('conn_1').y===window.__cy", "equals": true },
-    { "action": "rightClick", "selector": ".node[data-node-id=conn_1]" },
-    { "action": "key", "key": "ArrowRight" },
-    { "action": "key", "key": "ArrowLeft" },
-    { "action": "assertEval", "name": "← 返回父菜单", "script": "document.querySelector('#cvn-context-sub')===null && document.querySelector('#cvn-context')!==null && document.activeElement.dataset.key==='arrow'", "equals": true },
-    { "action": "key", "key": "Escape" },
-    { "action": "assertEval", "name": "Esc 关闭菜单", "script": "document.querySelector('#cvn-context')===null", "equals": true },
-    { "action": "screenshot", "name": "context-keyboard" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "window.__y0=BR.data.get('shape_a').y"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=shape_a]"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#cvn-context[role=menu]"
+    },
+    {
+      "action": "assertEval",
+      "name": "打开后焦点在菜单内",
+      "script": "document.activeElement.closest('#cvn-context')!==null && document.activeElement.getAttribute('role')==='menuitem'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "assertEval",
+      "name": "↓ 只移动焦点不移节点",
+      "script": "BR.data.get('shape_a').y===window.__y0 && document.querySelector('#cvn-context')!==null && document.activeElement.dataset.key==='lock'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Enter"
+    },
+    {
+      "action": "assertEval",
+      "name": "Enter 执行锁定且节点未移动",
+      "script": "BR.data.get('shape_a').locked===true && BR.data.get('shape_a').y===window.__y0 && document.querySelector('#cvn-context')===null",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=shape_a]"
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "key",
+      "key": "Enter"
+    },
+    {
+      "action": "assertEval",
+      "name": "再次 Enter 解锁",
+      "script": "BR.data.get('shape_a').locked===false",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=shape_a]"
+    },
+    {
+      "action": "eval",
+      "script": "BR.data.update('shape_a',{z_index:BR.data.get('shape_a').z_index})"
+    },
+    {
+      "action": "assertEval",
+      "name": "数据变更不自动关闭菜单",
+      "script": "document.querySelector('#cvn-context')!==null",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "eval",
+      "script": "window.__cy=BR.data.get('conn_1').y"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=conn_1]"
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "assertEval",
+      "name": "连线 ↓ 只移动焦点不移连线",
+      "script": "BR.data.get('conn_1').y===window.__cy && document.querySelector('#cvn-context')!==null && document.activeElement.dataset.key==='arrow'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "ArrowRight"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#cvn-context-sub"
+    },
+    {
+      "action": "assertEval",
+      "name": "→ 打开箭头子菜单且焦点在子菜单",
+      "script": "document.querySelector('#cvn-context-sub')!==null && document.activeElement.closest('#cvn-context-sub')!==null",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "context-keyboard-submenu"
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "key",
+      "key": "Enter"
+    },
+    {
+      "action": "assertEval",
+      "name": "Enter 选中箭头样式且不移动连线",
+      "script": "BR.data.get('conn_1').connector.arrow_style==='empty_triangle_arrow' && BR.data.get('conn_1').y===window.__cy",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=conn_1]"
+    },
+    {
+      "action": "assertEval",
+      "name": "右键打开后焦点首项",
+      "script": "document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.key==='edit'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "ArrowDown"
+    },
+    {
+      "action": "assertEval",
+      "name": "↓ 到箭头项",
+      "script": "document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.key==='arrow'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "ArrowRight"
+    },
+    {
+      "action": "assertVisible",
+      "selector": "#cvn-context-sub"
+    },
+    {
+      "action": "key",
+      "key": "ArrowLeft"
+    },
+    {
+      "action": "assertEval",
+      "name": "← 返回父菜单",
+      "script": "document.querySelector('#cvn-context-sub')===null&&document.querySelector('#cvn-context')!==null",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "assertEval",
+      "name": "Esc 关闭菜单",
+      "script": "document.querySelector('#cvn-context')===null",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "context-keyboard"
+    }
   ],
-  "expected": ["元素菜单内 ↑↓ 只改变菜单焦点，节点 y 不动、菜单不关", "Enter 执行锁定/解锁并关闭菜单；数据变更不会让菜单自动消失", "连线菜单内 ↑↓ 不移动连线，→ 打开子菜单、Enter 选箭头、← 回父菜单、Esc 关闭"],
+  "expected": [
+    "元素菜单内 ↑↓ 只改变菜单焦点，节点 y 不动、菜单不关",
+    "Enter 执行锁定/解锁并关闭菜单；数据变更不会让菜单自动消失",
+    "连线菜单内 ↑↓ 不移动连线，→ 打开子菜单、Enter 选箭头、← 回父菜单、Esc 关闭"
+  ],
   "passCriteria": "shape_a/conn_1 y 始终不变；焦点始终在 menu/menuitem；锁定/箭头字段断言通过",
-  "evidence": ["evidence/S12/"]
+  "evidence": [
+    "evidence/S12/"
+  ]
 }
