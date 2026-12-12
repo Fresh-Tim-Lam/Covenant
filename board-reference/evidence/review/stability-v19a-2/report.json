@@ -1,0 +1,139 @@
+{
+  "runner": "board-reference/run-scenarios.mjs",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "startedAt": "2026-12-12T12:25:22.328Z",
+  "scenarios": [
+    {
+      "id": "V19a",
+      "name": "V19a 起点分配四方向（setup 摆工具栏+真实点击）",
+      "actor": "从元素四个方向发起连线的设计师",
+      "goal": "setup 将工具栏按钮摆到 A 的上/下/左/右，真实点击连线：pending 起点分别落在 top/bottom/left/right 边，position 在 0.04–0.96",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 411,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 32,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 59,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 68,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 27,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 24,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 43,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 20,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 30,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 39,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 29,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 24,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 24,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "finishedAt": "2026-12-12T12:25:23.847Z"
+}

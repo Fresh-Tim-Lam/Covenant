@@ -1,0 +1,140 @@
+{
+  "id": "S103",
+  "name": "S103 pending 段/元素候选预览与完成（与 armed/hand 同位置一致）",
+  "actor": "已点击第一个点再选择第二个点的设计师",
+  "goal": "pending 移到连线段/元素/端点均有 snap-mark/halo；点击段完成写 seg_ref 且实心交点；armed/hand 同位置高亮一致",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w=120,h=80)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});const cn=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s103',title:'S103 pending'},nodes:[mk('S',100,200),mk('T',400,100),cn('h',500),cn('c',300)]});window.__h='h';window.__c='c';BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__mark=()=>{const m=[...document.querySelectorAll('.snap-mark')].pop();if(!m)return null;return {cx:Number(m.getAttribute('cx')),cy:Number(m.getAttribute('cy'))};};window.__solid=()=>[...document.querySelectorAll('#stage .cross-mark.solid')].length;BR.render.draw();})()"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 300,
+        "y": 500
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "armed 悬停段出现 snap-mark 且在段上<2px",
+      "script": "(()=>{const m=window.__mark();return m&&Math.abs(m.cy-500)<2&&m.cx>=100&&m.cx<=700;})()",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__c);BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 400,
+        "y": 500
+      },
+      "assertAtEnd": "document.querySelectorAll('.snap-mark').length>0",
+      "endMessage": "hand 拖拽时应有 snap-mark"
+    },
+    {
+      "action": "assertEval",
+      "name": "hand 松手完成段绑定",
+      "script": "BR.data.get(window.__c).connector.end.seg_ref&&BR.data.get(window.__c).connector.end.seg_ref.connector_id===window.__h",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=S]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 300,
+        "y": 500
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 悬停段出现 snap-mark 且在段上<2px",
+      "script": "(()=>{const m=window.__mark();return m&&Math.abs(m.cy-500)<2&&m.cx>=100&&m.cx<=700;})()",
+      "equals": true
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 300,
+        "y": 500
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 点击段完成 seg_ref 且实心交点",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');const c=cs.find(n=>n.id!==window.__h&&n.id!==window.__c&&n.connector.start.attached_object&&n.connector.start.attached_object.id==='S');return !!c&&!!c.connector.end.seg_ref&&c.connector.end.seg_ref.connector_id===window.__h&&window.__solid()>0;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=S]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 460,
+        "y": 140
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 悬停元素出现 snap-halo 与 snap-mark",
+      "script": "document.querySelectorAll('.snap-halo').length>0&&document.querySelectorAll('.snap-mark').length>0",
+      "equals": true
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 460,
+        "y": 140
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "pending 点击元素完成 attached T",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='connector');return cs.some(c=>c.connector.start.attached_object&&c.connector.start.attached_object.id==='S'&&c.connector.end.attached_object&&c.connector.end.attached_object.id==='T');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s103-pending-preview"
+    }
+  ],
+  "expected": [
+    "armed/pending/hand 段预览",
+    "pending seg_ref 完成",
+    "pending 元素 halo 完成"
+  ],
+  "passCriteria": "snap-mark 在段上<2px；seg_ref h；solid>0；halo+mark；attached T",
+  "evidence": [
+    "evidence/S103/"
+  ]
+}

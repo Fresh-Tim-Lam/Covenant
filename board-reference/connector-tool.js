@@ -91,7 +91,14 @@
       if (BR.ui) BR.ui.onCreated(n);
     }
   }
-  function clickBlank(p) { if (pending) cancel(); else if (p) { const pick = pickSnap(p, null); if (pick) startFromPick(pick, p); } return true; }
+  function clickBlank(p) {
+    if (pending) {
+      if (p) { const pick = pickSnap(p, null); if (pick && pick.kind === "segment") { completeSegment(pick, p); return true; } }
+      cancel(); return true;
+    }
+    if (p) { const pick = pickSnap(p, null); if (pick) { startFromPick(pick, p); } }
+    return true;
+  }
   function nearestFreeSnap(excludeId, p, maxD) {
     let best = null;
     const limit = maxD == null ? 10 : maxD;
@@ -240,7 +247,7 @@
     const ignore = [pending.id, snap ? snap.node.id : null].filter(Boolean);
     const off = BR.route ? BR.route.avoidOffset(BR.data.board, start, end, SHAPE, startSide, snap ? snap.side : null, ignore) : 0;
     pending.offset = off;
-    BR.preview.connector(stage, start, end, SHAPE, scale(), snap, startSide, snap ? snap.side : null, off, BR.data.board, ignore);
+    BR.preview.connector(stage, start, end, SHAPE, scale(), snap, startSide, snap ? snap.side : null, off, BR.data.board, ignore, pick && (pick.kind === "segment" || pick.kind === "endpoint") ? pick : null);
     return true;
   }
   function complete(target, p) {

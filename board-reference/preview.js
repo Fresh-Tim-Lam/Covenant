@@ -5,13 +5,23 @@
   const NS = "http://www.w3.org/2000/svg";
   function temp(stage) {
     let g = stage.querySelector("#cvn-temp");
-    if (!g) { g = document.createElementNS(NS, "g"); g.id = "cvn-temp"; (stage.querySelector("#world") || stage).appendChild(g); }
+    if (!g) { g = document.createElementNS(NS, "g"); g.id = "cvn-temp"; (stage.querySelector("#world") || stage).appendChild(g); } g.setAttribute("pointer-events", "none");
     return g;
   }
-  function connector(stage, a, b, shape, scale, snap, sideA, sideB, offset, board, ignore) {
+  function markHtml(pick, scale) {
+    if (!pick) return "";
+    const s = scale || 1;
+    if (pick.kind === "element" || pick.kind === "container") {
+      const sn = pick.snap; if (!sn || !sn.node || !sn.point) return "";
+      return `<rect class="snap-halo" x="${sn.node.x - 3}" y="${sn.node.y - 3}" width="${sn.node.width + 6}" height="${sn.node.height + 6}" rx="8" fill="none" stroke="#16a34a" stroke-width="${2 / s}" stroke-dasharray="${5 / s} ${3 / s}"/><circle class="snap-mark" cx="${sn.point.x}" cy="${sn.point.y}" r="${6 / s}" fill="#16a34a" stroke="#fff" stroke-width="${2 / s}"/>`;
+    }
+    if (!Number.isFinite(pick.x) || !Number.isFinite(pick.y)) return "";
+    return `<circle class="snap-mark" cx="${pick.x}" cy="${pick.y}" r="${7 / s}" fill="#16a34a" fill-opacity=".9" stroke="#fff" stroke-width="${2 / s}"/><circle class="snap-halo" cx="${pick.x}" cy="${pick.y}" r="${12 / s}" fill="none" stroke="#16a34a" stroke-width="${2 / s}"/>`;
+  }
+  function connector(stage, a, b, shape, scale, snap, sideA, sideB, offset, board, ignore, marker) {
     const d = (BR.route.previewPath ? BR.route.previewPath(a, b, shape || "right_angled_polyline", sideA, sideB, offset || 0, board || BR.data.board, ignore) : BR.route.path(a, b, shape || "right_angled_polyline", [], sideA, sideB, 20, offset || 0)).d;
     const halo = snap ? `<rect class="snap-halo" x="${snap.node.x - 3}" y="${snap.node.y - 3}" width="${snap.node.width + 6}" height="${snap.node.height + 6}" rx="8" fill="none" stroke="#16a34a" stroke-width="${2 / scale}" stroke-dasharray="${5 / scale} ${3 / scale}"/><circle class="snap-mark" cx="${snap.point.x}" cy="${snap.point.y}" r="${6 / scale}" fill="#16a34a" stroke="#fff" stroke-width="${2 / scale}"/>` : "";
-    temp(stage).innerHTML = `<path class="route-preview" d="${d}" fill="none" stroke="#2563eb" stroke-width="${2 / scale}" stroke-dasharray="${7 / scale} ${4 / scale}" marker-end="url(#arrow-triangle_arrow)"/>` + halo;
+    temp(stage).innerHTML = `<path class="route-preview" d="${d}" fill="none" stroke="#2563eb" stroke-width="${2 / scale}" stroke-dasharray="${7 / scale} ${4 / scale}" marker-end="url(#arrow-triangle_arrow)"/>` + halo + markHtml(marker, scale);
   }
   function paint(stage, points, type, scale) {
     const pts = points.map((q) => `${q.x},${q.y}`).join(" ");

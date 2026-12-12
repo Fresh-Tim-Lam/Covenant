@@ -1,0 +1,115 @@
+{
+  "runner": "board-reference/run-scenarios.mjs",
+  "browser": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+  "startedAt": "2026-12-12T12:25:38.620Z",
+  "scenarios": [
+    {
+      "id": "V19b",
+      "name": "V19b 拥挤四边起点分配不重叠（真实点击+连续创建）",
+      "actor": "在已有锚点密集的元素上发起连线的设计师",
+      "goal": "四边各 2 个锚点；真实工具栏点击后新起点取最宽空隙；连续创建 2 条后新起点与已有同边锚点间距≥12px 且不重叠",
+      "flowType": "正常流",
+      "status": "passed",
+      "error": null,
+      "pageErrors": [],
+      "steps": [
+        {
+          "desc": "打开画板",
+          "action": "goto",
+          "ms": 408,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 59,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 76,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 65,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 25,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 50,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 24,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 42,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 21,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 55,
+          "ok": true
+        },
+        {
+          "desc": "eval",
+          "action": "eval",
+          "ms": 34,
+          "ok": true
+        },
+        {
+          "desc": "click",
+          "action": "click",
+          "ms": 41,
+          "ok": true
+        },
+        {
+          "desc": "assertEval",
+          "action": "assertEval",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "key",
+          "action": "key",
+          "ms": 33,
+          "ok": true
+        },
+        {
+          "desc": "screenshot",
+          "action": "screenshot",
+          "ms": 22,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "total": 1,
+    "passed": 1,
+    "failed": 0
+  },
+  "finishedAt": "2026-12-12T12:25:40.125Z"
+}

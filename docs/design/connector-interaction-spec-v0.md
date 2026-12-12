@@ -1,8 +1,8 @@
-# 连线交互规范 v0.3（connector-interaction-spec-v0）
+# 连线交互规范 v0.4（connector-interaction-spec-v0）
 
-> **状态/依据**：**v0.3 已生效（2026-12-11，G2 最终复核批准；Lead 追认两文件：主文件 300 行 + 附录 80 行，附录非规范）**。engineering-expert 已核实 M1–M11 全过、R1–R7 落文；G3 实现据此开工。依据：用户 2026-12-11 原话与追加裁决（逐字见附录 D）；Q1–Q8 见 §5，**M1–M11 对照见附录 A、R1–R7 对照见附录 A.2**。
+> **状态/依据**：**v0.4 已生效（2026-12-12，G2 最终复核批准；R1–R6 落文核实通过）**。本版关闭 G8（去层数上限、只防真正的环）与 G12 规范侧（u=1e-6、唯一弧长权威、禁再乘 L）；吸收用户裁决与 S101/S102 垂直插入、三路径预览统一；依据：用户 2026-12-11/12 原话与追加裁决（逐字见附录 D）；Q1–Q8 见 §5，M1–M11/R1–R7 对照见附录 A，G1–G12 对照见附录 A.3。v0.3 历史保留（附录 D 变更历史）。
 > **范围**：`board-reference/` 的连线创建、端点重定位、锚点判定、段绑定及其数据/复制/junction 语义；不含路由形状、样式、交点绘制算法（S23/S51/S66/S78 另行锁定）。**关系**：细化 interaction-usecases-v0.md §UC-3。
-> **基线/用语/结构**：读码基线 connector-tool/anchor/route/render/canvas/ui/context/preview/data/app（2026-12-11）；必须/禁止=可测硬约束；建议=非验收项；待裁决=Qn。本文件=规范正文（自洽可实施）；附录 [connector-interaction-spec-v0.2-appendix.md](connector-interaction-spec-v0.2-appendix.md)：A G2 对照 / B 验收场景 V1–V19 / C 场景回归矩阵 / D 用户原话与裁决；附录非规范，冲突以本文件为准。
+> **基线/用语/结构**：读码基线 connector-tool/anchor/route/render/canvas/ui/context/preview/data/app（2026-12-11/12）；必须/禁止=可测硬约束；建议=非验收项；待裁决=Qn。本文件=规范正文（自洽可实施，**300 行**）；附录 [connector-interaction-spec-v0.2-appendix.md](connector-interaction-spec-v0.2-appendix.md)（**106 行，非规范**）：A G2 对照（A.1 M1–M11 / A.2 R1–R7 / A.3 G1–G12）/ B 验收场景 V1–V22 / C 场景回归矩阵 / D 用户原话与裁决；冲突以本文件为准。
 
 ## 0. 术语与常量
 
@@ -10,7 +10,7 @@
 |---|---|---|
 | P | 世界坐标 | 指针位置 = `view.unproject(clientX−rect.left, clientY−rect.top)` |
 | R / T / H | **10 / 2 / 3 屏幕 px** | 吸附半径 / 并列容差 / 切换滞后；世界阈值 = 除以 scale |
-| M / scale / u | **12 世界px / 0.2–4 / 0–1** | 同边锚点最小间距（与 spread gap 同源）/ 画布缩放 / 段绑定归一化弧长（量化 1e-4） |
+| M / scale / u | **12 世界px / 0.2–4 / 0–1** | 同边锚点最小间距（与 spread gap 同源）/ 画布缩放 / 段绑定归一化弧长（量化 **1e-6**，v0.4 统一） |
 | 命中 | — | 内部命中 = P 在目标形状/bbox 内（**闭区间，边界算内**）；范围命中 = 非内部但 d ≤ R/scale |
 | 换算律 | — | 所有阈值"屏幕 px ÷ scale"，**不随元素尺寸变化**；禁止世界常数硬编码 |
 
@@ -45,7 +45,7 @@ R-1.1a 第三态只能是 S3（端点重定位），不能从工具栏进入，�
 | S3 | E13 | S0 | 按 §2.7 四分支提交 | 写记录 + spread(pin) + save |
 | S3 | E7 / E9 / E10 | S0 | 回滚到拖拽前快照并退出 | 不弹菜单 |
 
-R-1.2a **提交失败可见**：目标已删除/记录非法/成环/**引用链深度超限** → 保持 S2/S3、不写盘、toast（S3 改绑前的检测失败同此）；所有退出走同一 `exit({rollback})`；S1/S2/S3 的失焦与 pointercancel 一律 exit（S3 先回滚）；S2 期间再点 E1 丢弃 pending 回 S1（状态栏复位）。
+R-1.2a **提交失败可见**：目标已删除/记录非法/**成环** → 保持 S2/S3、不写盘、toast「不能绑定：会形成循环引用（A → B → A），已保持原端点」（S3 改绑前的检测失败同此）；所有退出走同一 `exit({rollback})`；S1/S2/S3 的失焦与 pointercancel 一律 exit（S3 先回滚）；S2 期间再点 E1 丢弃 pending 回 S1（状态栏复位）。
 
 ### 1.3 入口规则
 
@@ -183,7 +183,7 @@ R-2.6a **第一端点锁定**：S1 点击或 E2 进入后第一端点记录即�
 | D 自由端点 | `{position:{x,y}}`=端点坐标 | 无（坐标重合→junction count≥2） |
 | 无候选 | `{position:{x,y}}`=量化坐标 | 无 |
 
-R-2.7a **段绑定结构**：`seg_ref={connector_id,u}`，u=沿宿主 `connectorGeometry(host).points` 折线归一化弧长∈[0,1]（量化 1e-4）；`position` 是最后已知坐标缓存（导出降级/解析失败用）。解析纯函数 `segPoint(hostId,u)=polylinePointAt(host.points,u*L)`，宿主 points 与渲染同源（route.build）；渲染期只读、不写盘、不刷新缓存。
+R-2.7a **段绑定结构（v0.4 统一 u）**：`seg_ref={connector_id,u}`，u = 沿宿主 **解析后** `points` 折线的归一化弧长 ∈[0,1]，**量化 1e-6**（`Math.round(u*1e6)/1e6`，与实现一致；v0.3 精度作废）。**唯一权威弧长数学 = `route.polylineLength` / `route.polylinePointAt`**（单套）；`connector-tool::segU` 必须删除或改为对同一函数的薄包装，禁止第二套弧长实现（G12）。`position` 是最后已知坐标缓存（0.1 精度；导出降级/解析失败用）。解析纯函数 **`segPoint = polylinePointAt(host.points, u)`**（入参是**归一化 u**，函数内部乘总长 L；**禁止再乘 L**——否则 u*L 被 clamp 到 1，所有段锚点落到宿主末端），宿主 points 与渲染同源（route.build）；渲染期只读、不写盘、不刷新缓存。**跨段语义**：u 为弧长比例参数，宿主拓扑变化（段数 3→5 等）时按新路径等比映射，**允许跨段不连续**（v0 语义；列 S7 排期）；硬约束 = 解析点必落在宿主路径上（误差≤0.5px）、u 越界 clamp 到 [0,1]、解析不得抛错。
 
 | 生命周期事件 | 行为 |
 |---|---|
@@ -191,13 +191,14 @@ R-2.7a **段绑定结构**：`seg_ref={connector_id,u}`，u=沿宿主 `connector
 | 宿主端点移动 / 整拖 / 改属性 / 宿主重路由 | 解析纯函数逐帧重算 → 子线端点自动跟随；u 不变；长度变化按 u 等比映射 |
 | 宿主几何退化（points<2 或 L<0.5 世界px）/ 宿主被删除 | 降级：删 seg_ref、position 作自由端点 + toast；宿主删除为**级联降级**（§3 remove）：引用子线端点转 position + 删 seg_ref + toast；**不**删子线 |
 | 子线端点被拖走 / 子线被删除 | 拖走：按下方 S3 决策表改绑/解除；删除子线：无副作用 |
-| 成环 / 引用链深度超限 | 创建与改绑时 DFS 同时校验**成环**与**引用链深度 ≤8**（宿主自身计 1；新链深 = 1 + maxDepth(宿主)）；成环或超限 → 拒绝吸附（toast，降级自由端）；运行期解析 visited+深度上限 8 仅防御旧数据，超限按退化 |
+| 成环（**只防真环**） | 绑定图 = **有向图：子线→宿主线**（每个端点一条出边，出度 ≤2）。`canBind(host, child)` = 从候选宿主出发，沿其**两端** seg_ref 边做**迭代 DFS/BFS**（显式栈、visited 去重；E≤2V，单次绑定 ≤3V），若可达子线 → 成环拒绝；**无深度上限、无层数限制**。创建 / S3 改绑 / 粘贴 / 导入 normalize 统一调用同一函数；失败统一文案「不能绑定：会形成循环引用（A → B → A），已保持原端点」，**源码与 toast 文案禁止任何层数上限提示**（验收 grep 限定**源码/toast 文案**、排除文档中对用户裁决的引用；计数=0）。渲染端 visited 防环 + memo（`Map<connectorId,geometry>`，data.rev 变更即失效）：旧数据含环/悬空 ref 时回退 `position`、不写盘、仅由结算步骤降级（R-2.7e） |
 | undo / redo / 导入导出 | 快照含 seg_ref+position 恢复即一致（无影子状态）；导入导出见 §3 数据层 |
 
-R-2.7b **禁止宿主折点写入**：现行 endDrag hover 写宿主 turning_point、`turns.concat` 末尾追加整体作废；segment 锚定只写子线记录。R-2.7c **提交原子性**：hover/预览零写入，记录在 E11/E13 一次写入，取消/右键退出不留绑定或折点。R-2.7d **自环与 pin**：同元素同 side 且 |Δposition|<0.16 → 终点改对边 0.5（预览=提交）；提交锚点一律 pinned，spread 只调同边其它锚点。
-R-2.7e **退化降级写点（R1）**：退化/级联降级是**数据写操作**，由数据变更后的**结算步骤**执行——`data.js::degradeBrokenSegRefs()`，在宿主端点移动/整拖/属性改动/undo/remove 后调用；**渲染与解析期只返回降级落点（不抛错）、不写盘**（受 I2 约束）；V6 的降级断言必须在结算步骤执行后检查。
+R-2.7b **禁止宿主折点写入**：现行 endDrag hover 写宿主 turning_point、`turns.concat` 末尾追加整体作废；segment 锚定只写子线记录。R-2.7c **提交原子性**：hover/预览零写入，记录在 E11/E13 一次写入，取消/右键退出不留绑定或折点。**S3 渲染规则**：被拖连线在 S3 期间**只允许**由统一 preview 入口产出的 route-preview 代表其显示——主渲染必须剔除该连线（或改用同一 preview geometry），**禁止主路径与 preview 同时渲染**（防止双线/旧 `d` 残留）；`render.previewRecord` 私有预览分支随 C2 移除。R-2.7d **自环与 pin**：同元素同 side 且 |Δposition|<0.16 → 终点改对边 0.5（预览=提交）；提交锚点一律 pinned，spread 只调同边其它锚点。
+R-2.7e **退化降级写点（R1）**：退化/级联降级是**数据写操作**，由数据变更后的**结算步骤**执行——`data.js::degradeBrokenSegRefs()`，在宿主端点拖动结束 / 元素拖拽与缩放结束 / 属性变更 / undo/redo restore / remove 后调用（一次 `save`）；**渲染与解析期只返回降级落点（不抛错）、不写盘**（受 I2 约束）；V6 的降级断言必须在结算步骤执行后检查。
+R-2.7f **垂直插入（v0.4，吸收 S101/S102）**：seg_ref 端点的出线 stub 必须**垂直于宿主所在段**——宿主段方向为水平（`segDir=h`）时 stub 取 `top/bottom`，垂直（`segDir=v`）时取 `left/right`；**两条垂直侧择优**：按子线另一端相对落点方位（`other.y ≥ p.y` 优先 `bottom`，否则 `top`；`other.x ≥ p.x` 优先 `right`，否则 `left`）；**冲突换侧**：择优侧产生障碍穿越/180° 折返/与宿主段共线重叠时改用另一垂直侧。**禁止沿宿主段方向出 stub**（共线重叠）。验收：首段与宿主段方向向量 `|dot|<0.1`、首段长度 ≥8 世界px、多子线首段互不共线重叠（S101/S102）。实现映射：`route.resolveEndpoint` 返回 `segDir`，`route.build` 对 seg_ref 端点用两垂直侧组合择优（障碍优先/折点数次优）。**边界（R5）**：u 恰在折点（两段共用端点）取**沿路径前进方向的后一段**作为 segDir；u=0/1 取首段/末段；落点在宿主 stub 段（元素锚点引出的垂直短段）时 segDir 取该 stub 方向但**禁止**子线沿 stub 共线，改取与 stub 垂直的主段方向；**两垂直侧都冲突时回退序**：①改用另一垂直侧 → ②改取与宿主**最长段**垂直的两侧（取障碍/折点更少者）→ ③仍冲突则取①侧并强制最小 stub 8 世界px（不再改侧，不抛错）；**禁止**回退为沿宿主段方向。
 
-**S3 提交四分支（M5）**：S3 开始时快照原记录；拖拽期间不解除绑定（预览=指针/候选）。**改绑前必须执行与创建相同的成环/深度检测（R3）**：失败 → 保持 S3 + toast + 不写盘（并入 R-1.2a）。提交按下表。
+**S3 提交四分支（M5）**：S3 开始时快照原记录；拖拽期间不解除绑定（预览=指针/候选）。**改绑前必须执行与创建相同的环检测（R3，只防环）**：失败 → 保持 S3 + 统一成环文案（R-1.2a）+ 不写盘。提交按下表。
 
 | 提交落点 | 记录变更 | 断言点 |
 |---|---|---|
@@ -235,10 +236,10 @@ R-2.7e **退化降级写点（R1）**：退化/级联降级是**数据写操作*
 
 | 编号 | 约束 |
 |---|---|
-| C1 | **唯一判定入口** `resolveAnchor(P,ctx)→{kind,id,point,record,side,position,d}`；hover 高亮/点击提交/存盘记录全部取同一返回值（ctx 只含状态、排除集合、当前候选） |
-| C2 | **禁止第二套命中**：禁止用 `elementFromPoint`/`closest("[data-node-id]")` 做连线目标判定（现行 `findTarget` DOM 0px 与 `pickSnap` 几何 10 屏幕px 并存，导致 S1 hover 有高亮、S2 点击落空/反向）；findTarget 连线用途删除 |
-| C3 | 预览与提交同值：最后一帧预览落点===提交落点===存盘记录（含 seg_ref 解析落点）；hover 高亮 `(kind,id,snap_to,position/point/u)`===随后点击记录 |
-| C4 | 测试钩子 `pickSnap(P,excludeId,excludeIds,stableKey[,opts])` 保持 4+1 签名，返回 `{kind,id,dist,x,y,snap?,u?}`（S77/S79/S80/S81/S84–S86 依赖）；类型优先级按 §2.4 修正（现实现相反，见 §4-G12） |
+| C1 | **唯一判定入口（三路径同判定）**：`resolveAnchor(P,ctx)` 必须被 armed hover / pending 第二点 / hand 拖端点**三条路径真实调用**（禁止直调 `pickSnap` 构造业务记录；`pickSnap` 仅内部实现与调试）；record 由返回值驱动，禁止各路径自行复制 record 构造（G3） |
+| C2 | **单一预览渲染（三路径同渲染）**：`.snap-mark`/`.snap-halo` 的 HTML **只允许在 `preview.markHtml(pick,scale)` 一处产生**（`preview.snap`/`snapPoint`/`connector` 必须复用之；验收 grep 产生处=1）；**mark 必须输出 `data-kind` 与 `data-target-id`**（元素/容器另带 `data-side`/`data-position`，段可带 `data-u`），供 V20 只读 DOM 断言、禁止读内部状态；三路径调同一 preview 入口；路由预览同源（pending/hand 均取 resolve 后端点 + `route.previewPath`），**移除 `render.previewRecord` 私有预览分支**（G1/G2/G4/G5） |
+| C3 | **三路径矩阵**：同一候选点（元素框/段中点/自由端点/分区边）在 armed/pending/hand 触发 → 高亮 class 相同、坐标差 ≤0.5px、**DOM `data-target-id` 相同**（V20 只读 DOM，不读内部状态）；预览落点 === 提交落点 === 存盘记录（含 seg_ref 解析落点）（G5 验收硬项） |
+| C4 | **测试判据（G9/G10）**：`pickSnap`/`connectorGeometry`/`segPoint` 仅允许诊断用途、**不得作为唯一 PASS 判据**；断言取 DOM `path.connector-line` 的 `d` + 数据双判据；G5 复验报告必须逐项列"未覆盖项"，放行须显式三选一（接受/排期/阻塞）；`.snap-mark` 产生处计数与"层数上限"字样计数纳入验收（grep 断言） |
 
 ### 2.12 起点位置分配（E2，M7）
 
@@ -265,10 +266,9 @@ R-2.7e **退化降级写点（R1）**：退化/级联降级是**数据写操作*
 
 ## 4. 现状差距（M9；读码结论，必须修）
 
-1. **G1 双套判定 + G3**：`findTarget`（DOM 0px）与 `pickSnap`（几何 10 屏幕px）并存；S2 点击其它连线段/端点被静默吞掉（`clickNode` 对 connector 无有效分支）——违反 C1/C2/§2。**G2 + G11**：`pickSnap` 把 section 当普通元素、inside=0、并列按 z 抢占元素；裁定只删 `nearestFreeSnap` 死代码、不扩 D 候选（与 R-2.1a 一致）。
-2. **G4 + G5 + G10**：左栏工具用选中元素自动进 S2；连线态右键=平移+弹菜单不退出；`state()` 无 hand/entry、切工具后 pending 残留并吞 pointermove。
-3. **G6～G9 + G12**：S2 每帧按 end 重算起点 side；endDrag hover 写宿主 turning_point + append 顺序错（改 seg_ref 后整体删除）；`spread` 无 pin 挪走锚点；`pickSnap` 现 pri=元素(0)<端点(1)<段(2) 与 §2.4 **相反** → 必改，S77/S80 跨类并列断言同步。
-4. **G13 + G14 + G15**：`junctionMarks`/`junctionDrag`/`moveShared` 把"有 position 且无 attached"当 junction，seg_ref 的 position 缓存被误当自由端并写坏绑定（按 §2.8 加排除）；`duplicateSelection`/`context.copy` 对非 attached 端点一律拒绝且文案错（按 §2.9 改）；`remove` 不级联降级 seg_ref 子线、`exportJSON` 原样导出（应降级）、`normalize` 未校验（按 §3 改）。
+1. **三路径未收口（G1/G2/G3/G4/G5）**：`resolveAnchor` 仍 0 业务调用、三路径直调 `pickSnap`；`.snap-mark` 仍有 4 处 HTML 拷贝（markHtml + snap + snapPoint + connector halo）；pending/hand 路由预览双实现 → 按 §2.11 C1/C2/C3 收口。
+2. **数据与交互接线（G6/G7/G11）**：junction 命中用 `rec.position` 缓存而渲染用解析点（重路由后可能点不中）；`degradeBrokenSegRefs` 仍无调用点 → 按 §2.8 / R-2.7e / §3 接线；复制文案两处不一致（§2.9 统一）。
+3. **已关闭与剩余（G8/G12/G9/G10）**：G8（深度条款）与 G12（u 量化 / 双套弧长）由 v0.4 关闭（§2.7 / R-2.7a）；剩余 G9（S103 **已去 throw、待入库**）、G10（复验未列未覆盖项）按 §2.11 C4 + 附录 B/C 收口；`wouldCycleIn` 已是双侧迭代 DFS，需补创建 / S3 / 粘贴 / 导入统一调用点。
 
 ## 5. 裁决记录
 
@@ -284,17 +284,17 @@ R-5a **M8 场景回归**：S82/S67/S73 改为断言 `seg_ref`+宿主 `turning_po
 
 | 文件 | 必改点 |
 |---|---|
-| `connector-tool.js` | 四值 `state()`+`entry`；`resolveAnchor()`；第一端点锁定；§2.12 起点分配；提交按 entry 分流；seg_ref 写入/解除；§2.7 S3 四分支；§2.8 junction/moveShared 排除；`exit({rollback})` |
-| `route.js` + `render.js` | 纯函数 `polylinePointAt(points,u)`；seg_ref 端点解析（visited+深度 8+退化降级）；junction 语义顶点集合加入 seg_ref 落点（实心 T）；禁止渲染期写宿主折点 |
-| `canvas.js` + `context.js` | `onDown/onMove/onUp` 只认 `state()`；§1.5 事件通道（禁 undo/redo/复制/双击/右键菜单，允许 wheel/平移）；右键点击 vs 拖拽分流；切工具前 `exit()`；junctionDrag 排除 seg_ref；复制判定（§2.9） |
-| `ui.js` + `anchor.js` + `preview.js` | 左栏只进 S1（删自动 start）、元素工具栏进 S2 调 §2.12、S1/S2/S3 禁 hover 工具栏；`spread(id,{pinned})`、间距 M=12 供 §2.12；端点/段落点统一 `snapPoint`、只画 1 个候选；`pickSnap` 签名保持、类型优先级按 §2.4 修正 |
-| **`data.js`（M6）** | normalize 保留+校验；exportJSON 降级 lossy+toast；remove 级联降级 seg_ref 子线+toast；save/boot 保留内部格式 |
-| **`app.js`（M6）** | undo/redo 经 normalize 保留 seg_ref 的验证点；快照含 position 缓存；`getBoard()` 无损快照（R5）；无影子状态 |
+| `connector-tool.js` | 四值 `state()`+`entry`；**三路径统一调 `resolveAnchor`（C1）**；第一端点锁定；§2.12 起点分配；提交按 entry 分流；seg_ref 写入/解除；§2.7 S3 四分支；§2.8 junction/moveShared 排除；环检测统一 `data.wouldCycle`（双端迭代）；**删除 `segU`**（改用 `route.polylinePointAt`）；`exit({rollback})` |
+| `route.js` + `render.js` | 纯函数 `polylineLength/polylinePointAt` 为**唯一弧长权威**（入参归一化 u，内部乘 L）；seg_ref 端点解析 visited 防环 + geometry **memo**（data.rev 失效）；**segDir + 两垂直侧 stub 择优/换侧/回退序**（R-2.7f）；junction 语义顶点加入 seg_ref 落点（实心 T）；**移除 `render.previewRecord` 私有预览（C2/R2）**；**删除所有层数条款**；禁止渲染期写宿主折点 |
+| `canvas.js` + `context.js` | `onDown/onMove/onUp` 只认 `state()`；§1.5 事件通道；右键点击 vs 拖拽分流；切工具前 `exit()`；junction 命中改用**解析点**（G6）；junctionDrag 排除 seg_ref；复制判定与文案统一（§2.9，G11） |
+| `ui.js` + `anchor.js` + `preview.js` | 左栏只进 S1、元素工具栏进 S2 调 §2.12、S1/S2/S3 禁 hover 工具栏；`spread(id,{pinned})`、M=12；**`.snap-mark/.snap-halo` 只在 `preview.markHtml` 一处产生（C2），三路径调同一 preview 入口**；`pickSnap` 仅内部/调试 |
+| **`data.js`（M6）** | normalize 保留+校验（用**传入 board**，不读全局）；exportJSON 降级 lossy+toast；remove 级联降级+toast；`wouldCycleIn` 双端迭代 DFS（无深度）；**`degradeBrokenSegRefs` 接入结算点调用** |
+| **`app.js`（M6）** | undo/redo 经 normalize 保留 seg_ref；快照含 position 缓存；`getBoard()` 无损快照；**restore/拖动结束后调用结算步骤**；无影子状态 |
 
 ## 7. 非目标 / 回退 / 变更记录（M10）
 
 | 类别 | 内容 |
 |---|---|
-| 非目标 | N1 端点-端点锚定不跟随（只有段绑定跟随）；N2 seg_ref 不落 board-v1 持久格式（Q8 默认 A，导出降级）；N3 历史 turning_point 不迁移、新写不再产生（旧数据照旧渲染）；N4 斜段绑定不做（当前路由恒正交）；N5 不做多选批量连线 |
-| 回退方案 | 本批改动集中在 `board-reference/` 8 个文件；回退 = revert 本批提交 + 旧场景（S22/S17/S23/S25/S43 等）恢复旧版；数据层无迁移（旧 turning_point 原样保留、seg_ref 仅新写产生），无数据迁移回退；导出降级只影响导出文本、不写盘 |
-| 变更记录 | v0（2026-12-11 初版，7 项待裁决）→ v0.1（Q1–Q7 裁决：seg_ref / §2.12 起点分配 / 连续画线）→ **v0.2（G2 M1–M11 修订：事件通道、包含剔除收窄、junction、复制、数据层、S3 四分支、§2.12 定序、冲突/差距补齐、模板补齐）** |
+| 非目标 | N1 端点-端点锚定不跟随（只有段绑定跟随）；N2 seg_ref 不落 board-v1 持久格式（Q8 默认 A，导出降级）；N3 历史 turning_point 不迁移、新写不再产生；N4 斜段绑定不做（当前路由恒正交）；N5 不做多选批量连线；**N6 不做深度/层数上限（用户裁决只防环）；u 跨段连续不保证（弧长比例语义，列 S7 排期）** |
+| 回退方案 | 本批改动集中在 `board-reference/` 核心 8 文件；回退 = revert 本批提交 + 旧场景恢复；**不得回退到 v0.3 的深度限制**（与用户裁决冲突，回退需 Lead 裁决并重新评审）；数据层无迁移（旧 turning_point 原样保留、seg_ref 仅新写产生），无数据迁移回退；导出降级只影响导出文本、不写盘 |
+| 变更记录 | v0（2026-12-11 初版）→ v0.1（Q1–Q7 裁决）→ v0.2（G2 M1–M11）→ v0.3（R1–R7 生效）→ **v0.4（2026-12-12 S9：关闭 G8 去深度/只防真环、G12 统一 u=1e-6 与单套弧长、垂直插入 R-2.7f、三路径统一 C1–C3、degrade 结算点、测试口径 C4；待 G2 复审批准后生效）** |

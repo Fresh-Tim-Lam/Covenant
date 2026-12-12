@@ -1,46 +1,55 @@
-# 独立评审报告：段绑定垂直插入复验（112 场景）
+# 独立评审报告：pending 段吸附预览 + 三路径统一（113 场景，V19 稳定化后）
 
 > 评审人：scenario-tester｜依据 `docs/audits/interaction/scenario-testing-standard.md`
-> 历史：上批 110/110（S97 判据已修）→ 新增 S101/S102 → **本轮 112/112 绿，两项用户重点 DOM-only 真实验证通过**。
-> 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手。
+> 历史：上批 112/112 → 新增 S103，首轮 1/4 全量因 V19a/V19b 时序 flake 失败 → 稳定化后 **4/4 全量 113/113**。
+> 写域：`scenarios/`（仅 V19a/V19b 稳定化）与 `evidence/review/`；未改源码、未 commit/push。开发者已停手。
 
 ## 一、结论：**PASS，可以放行**
 
-- 独立取证（两次）：`board-reference/evidence/review/retake34-2026-12-12/report.json`、`retake34-2026-12-12-b/report.json`。
-- 两次均 **112/112 passed / 1476 步**，`pageErrors=0`，retake34 目录无 failure 截图；S1–S100 无回归（S97/S98/S99/S100/S93/S91/S92/S94/S95/S96/S87/S88/S89/S22/V14/V18/V19 全绿）。
-- 自证检查：grep `connectorGeometry|pickSnap|resolveAnchor|segPoint|findTarget|polylinePointAt` 于 `scenarios/*.json` → **0 命中**（S97 修复保持）。
+- **稳定化后四次全量**：`retake36-2026-12-12`、`-b`、`-c`、`-d` 均 **113/113 passed / 1520 步**，`pageErrors=0`，无 failure 截图。
+- 自证检查：grep `connectorGeometry|pickSnap|resolveAnchor|segPoint|findTarget|polylinePointAt` 于 `scenarios/*.json` → **0 命中**。
+- S1–S112 无回归（S101/S102/S98/S99/S100/S97/S93/S91/S92/S94/S95/S96/S87/S88/S89/S22/V14/V18/V19）。
 
-## 二、用户重点：垂直插入（探针 `probe-batch31.mjs` / `-result.json`）
+## 二、S103 用户重点（DOM-only 真实验证，`probe-batch33.mjs` / `-result.json`）
 
-判据只读 DOM `.connector-line` 的 `d`（自写折线解析）与端点数据，未调任何被测几何函数。
+同一候选点 (400,500) 在宿主线 h 可见段上：
 
-### S101 三处落点
-真实把子线端点绑到宿主水平段的近端 (250,540)、中点 (400,540)、近另一端 (550,540)：
+| 状态 | `.snap-mark` class | 坐标 | halo |
+|---|---|---|---|
+| armed | snap-mark | (400,500) | snap-halo |
+| pending | snap-mark | (400,500) | snap-halo |
+| hand | snap-mark | (400,500) | snap-halo |
 
-| 落点 | 首段方向 dot | 首段长 | 与宿主共线 | 端点距宿主可见 d |
-|---|---|---|---|---|
-| (250,540) | **0** | 20px | 否 | 0px |
-| (400,540) | **0** | 20px | 否 | 0px |
-| (550,540) | **0** | 20px | 否 | 0px |
+- 三路径 **同 class、同 halo、坐标差 0px**；pending 预览到宿主可见 `d` 距离 **0px**；点击完成写 `seg_ref={h,u:.5}` 且 `.cross-mark.solid` 在 (400,500)。
+- 用户反馈的"pending 段上预览不显示 / 没复用"未复现。
 
-真实拖动宿主端点元素 B (+70,-50) 后重测三条：dot 仍全为 **0**、段长 20px、不共线、端点仍在宿主可见 d 上。用户反馈的"靠近端点 A 的那段与宿主段重合"未复现。
+## 三、V19a/V19b 稳定化（单列）
 
-### S102 三条子线绑同一宿主段
-三个绑定点 (260,540)/(410,540)/(560,540)：每条首段 dot=0、长 20px、不共线；绑定点两两间距 **150px ≥8**，三点互不重叠。
+### 改法（只改剧本，未改产品）
+- **V19a**：`__open(dir)` 中先 `if (connectorTool.state()!=='idle') connectorTool.exit()`，再 `setMode('select')`→`selectOnly('A')`→`showToolbarForSelection()`→摆按钮；每轮 `eval` 后加 `wait 120ms` + `assertVisible(#node-toolbar button[data-action=connect])` 才点击；Escape 后也加 120ms 等待。失败步骤"按钮不可见导致 click 超时"消除。
+- **V19b**：`__open()` 同样显式退出连线态并等待；每次点击完成 B 后加 `wait 180ms` 结算，读 pendingStart 前再 `wait 150ms`，并在工具栏点击前 `assertVisible`。失败步骤"第 2 次避开 .5 断言"消除。
+- 步骤数 V19a 19→30、V19b 15→26；未引入重试次数上限之外的逻辑（实际 0 次重试）。
 
-## 三、剩余 P1 缺口（S4–S7 未做）
+### 稳定化前 / 后结果
+| 阶段 | 全量轮次 | 结果 |
+|---|---|---|
+| 前 | retake35 ×4 | 111/113、113/113、113/113、113/113（V19a 1/6 单跑失败；V19b 全量偶发 1 次） |
+| 后 | retake36 ×4 | **113/113 ×4**，无偶发 |
 
-1. **S4 数据结算**：宿主删除/属性改动/undo 后 `degradeBrokenSegRefs` 未验证（V6 仅覆盖删除）。
-2. **S5 junction 同源**：含 seg_ref 汇入点的计数/实心判定未与可见 d 做一致性验证。
-3. **S6 性能 memo**：长链/多条绑定重路由的缓存与性能未测。
-4. **S7 u 语义**：跨段拆分后 u 的语义稳定性未测。
+- 归因维持：测试侧 setup/结算时序 flake，不是产品逻辑回归；稳定化后 4 次无偶发。
 
-## 四、复现命令
+## 四、剩余 P1 缺口（S4–S7 未做）
+
+1. S4 数据结算：宿主删除/属性改动/undo 后 `degradeBrokenSegRefs` 未验证。
+2. S5 junction 同源：含 seg_ref 汇入点的计数/实心判定未与可见 d 一致性验证。
+3. S6 性能 memo：长链/多条绑定重路由的缓存与性能未测。
+4. S7 u 语义：跨段拆分后 u 的语义稳定性未测。
+
+## 五、复现命令
 
 ```
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake34-2026-12-12
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake34-2026-12-12-b
-node board-reference/evidence/review/probe-batch31.mjs
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake36-2026-12-12{,-b,-c,-d}
+node board-reference/evidence/review/probe-batch33.mjs
 ```
 
-**放行建议：可以放行本批**；S4–S7 P1 另排期。
+**放行建议：可以放行本批**（S103 三路径 PASS、全量稳定 4/4 113/113、自证 0）。
