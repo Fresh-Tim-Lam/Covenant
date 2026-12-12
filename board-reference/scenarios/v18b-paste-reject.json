@@ -6,15 +6,46 @@
   "preconditions": "打开干净画板",
   "flowType": "异常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v18b',title:'V18b'},nodes:[mk('A',100,200),mk('B',700,200)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__n0=BR.data.board.nodes.length;BR.context.setClipboard([{id:'oldfree',type:'connector',connector:{start:{position:{x:0,y:0}},end:{position:{x:100,y:100}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'}]);})()" },
-    { "action": "rightClick", "x": 50, "y": 500 },
-    { "action": "assertEval", "name": "空白右键出现粘贴项", "script": "!!document.querySelector('#cvn-context button[data-key=paste]')", "equals": true },
-    { "action": "click", "selector": "#cvn-context button[data-key=paste]" },
-    { "action": "assertEval", "name": "旧剪贴板自由端点粘贴被拒绝且无新增", "script": "BR.data.board.nodes.length===window.__n0&&document.querySelector('#toast').textContent.includes('不能粘贴')", "equals": true },
-    { "action": "screenshot", "name": "v18b-paste-reject" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v18b',title:'V18b'},nodes:[mk('A',100,200),mk('B',700,200)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__n0=BR.data.board.nodes.length;BR.context.setClipboard([{id:'oldfree',type:'connector',connector:{start:{position:{x:0,y:0}},end:{position:{x:100,y:100}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'}]);})()"
+    },
+    {
+      "action": "rightClick",
+      "x": 50,
+      "y": 500
+    },
+    {
+      "action": "assertEval",
+      "name": "空白右键出现粘贴项",
+      "script": "!!document.querySelector('#cvn-context button[data-key=paste]')",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context button[data-key=paste]"
+    },
+    {
+      "action": "assertEval",
+      "name": "旧剪贴板自由端点粘贴被拒绝且无新增",
+      "script": "BR.data.board.nodes.length===window.__n0&&document.querySelector('#toast').textContent.includes('不能复制')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "v18b-paste-reject"
+    }
   ],
-  "expected": ["粘贴拒绝", "节点不变"],
-  "passCriteria": "nodes 不变，toast 含不能粘贴",
-  "evidence": ["evidence/V18b/"]
+  "expected": [
+    "粘贴拒绝",
+    "节点不变"
+  ],
+  "passCriteria": "nodes 不变，toast 含不能复制",
+  "evidence": [
+    "evidence/V18b/"
+  ]
 }

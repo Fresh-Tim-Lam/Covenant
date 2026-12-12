@@ -194,7 +194,7 @@
       ids.forEach((id, i) => BR.data.update(id, { z_index: base + i }));
       BR.data.save(); BR.render.draw(); status(action === "front" ? "已置顶" : "已置底"); return;
     }
-    if (action === "duplicate") { BR.canvas.duplicateSelection(); hideToolbar(); status("已复制"); }
+    if (action === "duplicate") { if (BR.canvas.duplicateSelection()) status("已复制"); hideToolbar(); }
   }
   function editText(id) {
     const n = BR.data.get(id); if (!n) return; if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }

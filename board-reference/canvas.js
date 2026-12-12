@@ -259,14 +259,17 @@
   }
   function onKeyUp(ev) { if (ev.key === " ") { state.space = false; stage.style.cursor = state.mode === "select" ? "default" : "crosshair"; } }
   function duplicateSelection() {
+    const nodes = selectedNodes();
+    const guard = BR.data.copyGuard(nodes);
+    if (!guard.ok) { if (BR.ui) BR.ui.toast(guard.reason); return false; }
     const newIds = [];
-    selectedNodes().forEach((n) => {
+    nodes.forEach((n) => {
       const c = JSON.parse(JSON.stringify(n)); c.id = BR.data.uid(n.type); c.x += 24; c.y += 24; c.z_index = BR.data.maxZ() + 1;
-      if (c.connector) { const a = c.connector.start && c.connector.start.attached_object, b = c.connector.end && c.connector.end.attached_object; if (!a || !b) { if (BR.ui) BR.ui.toast("自由端点的连线不能复制，请先把两端连接到元素"); return; } }
       BR.data.add(c); newIds.push(c.id);
     });
     if (newIds.length && BR.anchor) BR.anchor.spreadAll();
     state.selection = new Set(newIds); save(); redraw();
+    return true;
   }
   function clearTemp() { const g = document.getElementById("cvn-temp"); if (g) g.innerHTML = ""; }
   function updateGhost(p) {

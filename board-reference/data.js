@@ -168,6 +168,12 @@
     return false;
   }
   function wouldCycle(childId, hostId) { return board ? wouldCycleIn(board, childId, hostId) : false; }
+  function copyGuard(nodes) {
+    const list = Array.isArray(nodes) ? nodes : [nodes].filter(Boolean);
+    const reason = "不能复制：连线端点未完全固定在元素上（自由端/段绑定），已拒绝整批";
+    const bad = list.some((n) => n && n.type === "connector" && (!n.connector || ["start", "end"].some((k) => { const rec = n.connector[k]; return !rec || !rec.attached_object || rec.seg_ref; })));
+    return { ok: !bad, reason: bad ? reason : "" };
+  }
   function normalizeSegRefs(b) {
     let count = 0;
     b.nodes.forEach((n) => {
@@ -388,7 +394,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
+    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, copyGuard, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();

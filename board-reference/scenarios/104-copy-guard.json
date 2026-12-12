@@ -1,0 +1,124 @@
+{
+  "id": "S104",
+  "name": "S104 复制/粘贴拒绝判定与文案统一（自由端/段绑定）",
+  "actor": "复制含自由端或段绑定连线的设计师",
+  "goal": "工具栏复制、右键复制、旧剪贴板粘贴三处同一 copyGuard 判定与同文案拒绝，整批不新增节点",
+  "preconditions": "打开干净画板",
+  "flowType": "异常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});const cn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:s,end:e,turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s104',title:'S104 复制'},nodes:[mk('A',100,200),mk('B',500,200),cn('h',{attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}}),cn('f',{position:{x:100,y:400}},{position:{x:700,y:400}}),cn('s',{attached_object:{id:'A',snap_to:'right',position:.8}},{seg_ref:{connector_id:'h',u:.5},position:{x:400,y:240}})]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__n0=BR.data.board.nodes.length;BR.render.draw();})()"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('f');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=duplicate]"
+    },
+    {
+      "action": "assertText",
+      "selector": "#toast",
+      "contains": "不能复制：连线端点未完全固定在元素上（自由端/段绑定），已拒绝整批"
+    },
+    {
+      "action": "eval",
+      "script": "window.__t1=document.querySelector('#toast').textContent.trim();window.__n1=BR.data.board.nodes.length"
+    },
+    {
+      "action": "rightClick",
+      "toWorldEval": "({x:400,y:400})"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=copy]"
+    },
+    {
+      "action": "assertText",
+      "selector": "#toast",
+      "contains": "不能复制：连线端点未完全固定在元素上（自由端/段绑定），已拒绝整批"
+    },
+    {
+      "action": "assertEval",
+      "name": "工具栏与右键文案相同且整批未新增",
+      "script": "document.querySelector('#toast').textContent.trim()===window.__t1&&BR.data.board.nodes.length===window.__n1&&window.__n1===window.__n0",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('s');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=duplicate]"
+    },
+    {
+      "action": "assertText",
+      "selector": "#toast",
+      "contains": "不能复制：连线端点未完全固定在元素上（自由端/段绑定），已拒绝整批"
+    },
+    {
+      "action": "eval",
+      "script": "window.__t2=document.querySelector('#toast').textContent.trim()"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const d=document.querySelector('#layer-connectors g[data-node-id=s] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});let best={len:-1,p:null};for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len>best.len)best={len,p:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};}window.__sp=best.p;})()"
+    },
+    {
+      "action": "rightClick",
+      "toWorldEval": "window.__sp"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=copy]"
+    },
+    {
+      "action": "assertEval",
+      "name": "seg_ref 工具栏/右键同文案",
+      "script": "document.querySelector('#toast').textContent.trim()===window.__t2&&window.__t2===window.__t1",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.context.setClipboard([JSON.parse(JSON.stringify(BR.data.get('s')))]);window.__n2=BR.data.board.nodes.length;BR.context.close()"
+    },
+    {
+      "action": "rightClick",
+      "toWorldEval": "({x:50,y:50})"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=paste]"
+    },
+    {
+      "action": "assertText",
+      "selector": "#toast",
+      "contains": "不能复制：连线端点未完全固定在元素上（自由端/段绑定），已拒绝整批"
+    },
+    {
+      "action": "assertEval",
+      "name": "旧剪贴板粘贴同文案且拒绝整批",
+      "script": "document.querySelector('#toast').textContent.trim()===window.__t1&&BR.data.board.nodes.length===window.__n2",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s104-copy-guard"
+    }
+  ],
+  "expected": [
+    "三处同文案拒绝",
+    "整批无新增"
+  ],
+  "passCriteria": "toast 文本一致；nodes 数不变",
+  "evidence": [
+    "evidence/S104/"
+  ]
+}
