@@ -47,7 +47,7 @@
   function completeSegment(pick, p) {
     if (!pending || !pick || !pick.id) return false;
     if (!canBind(pick.id, pending.id || "")) { if (BR.ui) BR.ui.toast("不能绑定：会形成循环引用（A → B → A）"); return true; }
-    const endRec = { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
+    const endRec = pick.record || { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } };
     let startRec;
     if (pending.freeStart) startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: { x: pending.start.x, y: pending.start.y } };
     else {
@@ -59,10 +59,20 @@
     finishFlow(n);
     return true;
   }
+  function completeAnchor(pick, p) {
+    if (!pending || !pick || !pick.record) return false;
+    let startRec;
+    if (pending.freeStart) startRec = pending.segStart ? { seg_ref: { connector_id: pending.segStart.connector_id, u: pending.segStart.u }, position: pending.segStart.position } : { position: { x: pending.start.x, y: pending.start.y } };
+    else startRec = pending.startRecord ? JSON.parse(JSON.stringify(pending.startRecord)) : { position: { x: pick.x, y: pick.y } };
+    const n = BR.data.createNode("connector", { start: startRec, end: pick.record, flow: SHAPE, arrow: "triangle_arrow" });
+    pending = null; BR.preview.clear(stage); BR.data.add(n); BR.data.save();
+    finishFlow(n);
+    return true;
+  }
   function clickNode(node, p) {
     if (!valid(node)) {
-      if (pending && p) { const pick = pickSnap(p, null); if (pick && pick.kind === "segment") { completeSegment(pick, p); return true; } }
-      if (!pending && p) { const pick = pickSnap(p, null); if (pick) { startFromPick(pick, p); return true; } }
+      if (pending && p) { const pick = resolveAnchor(p, { excludeId: pending.id }); if (pick && pick.kind === "segment") { completeSegment(pick, p); return true; } if (pick && pick.kind === "endpoint") { completeAnchor(pick, p); return true; } }
+      if (!pending && p) { const pick = resolveAnchor(p, {}); if (pick) { startFromPick(pick, p); return true; } }
       return true;
     }
     if (!pending) { start(node.id, p); return true; }
@@ -93,10 +103,10 @@
   }
   function clickBlank(p) {
     if (pending) {
-      if (p) { const pick = pickSnap(p, null); if (pick && pick.kind === "segment") { completeSegment(pick, p); return true; } }
+      if (p) { const pick = resolveAnchor(p, { excludeId: pending.id }); if (pick && pick.kind === "segment") { completeSegment(pick, p); return true; } if (pick && pick.kind === "endpoint") { completeAnchor(pick, p); return true; } }
       cancel(); return true;
     }
-    if (p) { const pick = pickSnap(p, null); if (pick) { startFromPick(pick, p); } }
+    if (p) { const pick = resolveAnchor(p, {}); if (pick) { startFromPick(pick, p); } }
     return true;
   }
   function nearestFreeSnap(excludeId, p, maxD) {
@@ -172,7 +182,7 @@
     const pick = pickSnap(p, ctx && ctx.excludeId, ctx && ctx.excludeEls, ctx && ctx.stableKey);
     if (!pick) return null;
     if (pick.kind === "element" || pick.kind === "container") return Object.assign({}, pick, { record: { attached_object: { id: pick.id, snap_to: pick.snap.side, position: pick.snap.position } } });
-    if (pick.kind === "endpoint") return Object.assign({}, pick, { record: { position: { x: pick.x, y: pick.y } } });
+    if (pick.kind === "segment") return Object.assign({}, pick, { record: { seg_ref: { connector_id: pick.id, u: Math.round((Number(pick.u) || 0) * 1e6) / 1e6 }, position: { x: Math.round(pick.x), y: Math.round(pick.y) } } });
     return Object.assign({}, pick, { record: { position: { x: pick.x, y: pick.y } } });
   }
   function moveShared(id, end, old, next) {
@@ -257,11 +267,12 @@
     }
     const startId = pending.id, source = BR.data.get(startId);
     if (!source || !to) return;
-    const ta = pending.snap && pending.snap.node.id === to.id ? pending.snap : snapFor(to, p);
+    const hit = resolveAnchor(p, { excludeId: pending.id });
+    const ta = hit && (hit.kind === "element" || hit.kind === "container") && hit.id === to.id ? hit.snap : snapFor(to, p);
     const startRec = pending.startRecord ? JSON.parse(JSON.stringify(pending.startRecord)) : (() => { const sa = BR.anchor.nearest(BR.data.worldOf(source), ta.point); return { attached_object: { id: startId, snap_to: sa.side, position: sa.position } }; })();
     const sra = startRec.attached_object;
     if (startId === to.id && sra && sra.snap_to === ta.side && Math.abs(sra.position - ta.position) < 0.16) { ta.side = { top: "bottom", bottom: "top", left: "right", right: "left" }[sra.snap_to]; ta.position = 0.5; }
-    const endRec = { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
+    const endRec = hit && (hit.kind === "element" || hit.kind === "container") && hit.id === to.id ? hit.record : { attached_object: { id: to.id, snap_to: ta.side, position: ta.position } };
     pending = null; BR.preview.clear(stage);
     const n = BR.data.createNode("connector", { start: startRec, end: endRec, flow: SHAPE, arrow: "triangle_arrow" });
     BR.data.add(n); BR.anchor.spread(startId); BR.anchor.spread(to.id); BR.data.save();
@@ -305,5 +316,5 @@
     stage.setPointerCapture(ev.pointerId); ev.preventDefault(); ev.stopPropagation();
   }
   function draggingId() { return endDrag ? endDrag.id : null; }
-  BR.connectorTool = { mount, arm, exit, start, startEntry, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, pickSnap, resolveAnchor, draggingId, pendingStart: () => pending && { ...pending.start }, pendingSide: () => pending && pending.startSide, isPending: () => !!pending, state: () => flowState, entry: () => entry };
+  BR.connectorTool = { mount, arm, exit, start, startEntry, startSelected, clickNode, clickBlank, move, finish, cancel, startEnd, resolveAnchor, draggingId, pendingStart: () => pending && { ...pending.start }, pendingSide: () => pending && pending.startSide, isPending: () => !!pending, state: () => flowState, entry: () => entry };
 })();

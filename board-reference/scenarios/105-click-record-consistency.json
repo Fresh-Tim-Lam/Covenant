@@ -1,0 +1,157 @@
+{
+  "id": "S105",
+  "name": "S105 点击完成 record 与点击前预览 DOM 一致（四类候选）",
+  "actor": "点击完成第二端点的设计师",
+  "goal": "pending 预览四类候选后点击完成，写入 attached_object/seg_ref/position 与预览 data-kind/data-target-id/data-side|u/坐标一致≤0.5px",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y,w=120,h=80)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:w,height:h,z_index:1,text:{text:id},style:{}});const cn=(id,s,e)=>({id,type:'connector',z_index:2,connector:{start:{position:s},end:{position:e},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s105',title:'S105 点击完成'},nodes:[mk('A',100,200),mk('B',500,200),mk('S',100,420,300,160),cn('h',{x:100,y:300},{x:700,y:300}),cn('ep',{x:650,y:520},{x:650,y:400})]});BR.data.get('S').type='section';BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__snap=()=>{const m=[...document.querySelectorAll('.snap-mark')].pop();return m?{kind:m.dataset.kind,target:m.dataset.targetId,side:m.dataset.side,u:m.dataset.u,x:Number(m.dataset.x),y:Number(m.dataset.y)}:null;};window.__start=()=>{BR.canvas.selectOnly('A');BR.render.draw();BR.ui.showToolbarForSelection();};BR.render.draw();})()"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 620,
+        "y": 240
+      }
+    },
+    {
+      "action": "eval",
+      "script": "window.__pre=window.__snap();if(!window.__pre)throw new Error('no preview B')"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 560,
+        "y": 240
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "元素 B：attached_object 与预览 data 一致",
+      "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector').pop(),r=c.connector.end.attached_object,p=window.__pre;return p.kind==='element'&&r.id===p.target&&r.snap_to===p.side&&Math.abs((500+(p.side==='right'?120:0))-p.x)<.5&&Math.abs(200+40-p.y)<.5;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 300,
+        "y": 300
+      }
+    },
+    {
+      "action": "eval",
+      "script": "window.__pre=window.__snap();if(!window.__pre)throw new Error('no preview h')"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 300,
+        "y": 300
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "连线段 h：seg_ref/u/position 与预览一致",
+      "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector').pop(),r=c.connector.end,p=window.__pre;return p.kind==='segment'&&r.seg_ref&&r.seg_ref.connector_id===p.target&&Math.abs(r.seg_ref.u-Number(p.u))<1e-6&&Math.abs(r.position.x-p.x)<.5&&Math.abs(r.position.y-p.y)<.5;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 650,
+        "y": 400
+      }
+    },
+    {
+      "action": "eval",
+      "script": "window.__pre=window.__snap();if(!window.__pre)throw new Error('no preview ep')"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 650,
+        "y": 400
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "自由端点 ep：position 与预览一致",
+      "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector').pop(),r=c.connector.end,p=window.__pre;return p.kind==='endpoint'&&!r.attached_object&&!r.seg_ref&&Math.abs(r.position.x-p.x)<.5&&Math.abs(r.position.y-p.y)<.5;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=connector]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=A]"
+    },
+    {
+      "action": "mouseMoveWorld",
+      "world": {
+        "x": 250,
+        "y": 420
+      }
+    },
+    {
+      "action": "eval",
+      "script": "window.__pre=window.__snap();if(!window.__pre)throw new Error('no preview S')"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 250,
+        "y": 420
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "分区 S：attached_object 与预览 data 一致",
+      "script": "(()=>{const c=BR.data.board.nodes.filter(n=>n.type==='connector').pop(),r=c.connector.end.attached_object,p=window.__pre;return p.kind==='container'&&r.id===p.target&&r.snap_to===p.side&&Math.abs(250-p.x)<.5&&Math.abs(420-p.y)<.5;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s105-click-record"
+    }
+  ],
+  "expected": [
+    "四类候选 click record 与预览 DOM 一致"
+  ],
+  "passCriteria": "kind/target/side|u/坐标≤0.5px 全真",
+  "evidence": [
+    "evidence/S105/"
+  ]
+}
