@@ -1,0 +1,63 @@
+{
+  "id": "S150",
+  "name": "S150 解组成员上移世界坐标不变",
+  "actor": "分组用户",
+  "goal": "S150 解组成员上移世界坐标不变",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S150',title:'S150'},nodes:[{\"id\":\"g\",\"type\":\"group\",\"x\":100,\"y\":100,\"width\":300,\"height\":220,\"z_index\":0,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":20,\"y\":30,\"width\":120,\"height\":80,\"z_index\":1,\"text\":{\"text\":\"a\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}},{\"id\":\"b\",\"type\":\"composite_shape\",\"x\":160,\"y\":100,\"width\":120,\"height\":80,\"z_index\":2,\"text\":{\"text\":\"b\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__w=Object.fromEntries(['a','b'].map(id=>[id,BR.data.worldOf(BR.data.get(id))]));BR.canvas.selectOnly('g');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Control+Shift+g"
+    },
+    {
+      "action": "assertEval",
+      "name": "组删除成员上移",
+      "script": "!BR.data.get('g')&&['a','b'].every(id=>!BR.data.get(id).parent_id)",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "世界坐标不变",
+      "script": "['a','b'].every(id=>{const w=BR.data.worldOf(BR.data.get(id));return Math.abs(w.x-window.__w[id].x)<1&&Math.abs(w.y-window.__w[id].y)<1;})",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 还原组",
+      "script": "!!BR.data.get('g')&&BR.data.get('a').parent_id==='g'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S150"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S150/"
+  ]
+}

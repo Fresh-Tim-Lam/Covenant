@@ -111,12 +111,13 @@
   }
 
   const NODE_LABEL = { table: "表格", group: "分组", table_uml: "UML 类表", table_er: "ER 表", image: "图片", svg: "SVG", life_line: "生命线", activation: "激活块", combined_fragment: "组合片段", mind_map: "思维导图" };
+  function row0(n, box, x, y, w, label) { return box + `<text class="group-name" x="${x + 2}" y="${y - 6}" font-size="12" font-weight="600" fill="#2563eb" pointer-events="none">${label}</text>`; }
   function specialBody(n, st) {
     const x = n.x, y = n.y, w = nw(n), h = nh(n), label = esc((n.text && n.text.text) || NODE_LABEL[n.type] || n.type);
     const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${st.fill}" fill-opacity="${n.type === "group" || n.type === "combined_fragment" ? ".25" : st.fillOpacity}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}" stroke-dasharray="${n.type === "group" ? "8 4" : st.dash}"/>`;
     if (BR.table && BR.table.isTable(n)) return BR.table.render(n, st);
     if (n.type === "group") {
-      return box + `<line x1="${x}" y1="${y + 30}" x2="${x + w}" y2="${y + 30}" stroke="${st.stroke}" stroke-width="1"/><text x="${x + 12}" y="${y + 21}" font-size="13" font-weight="600" fill="#334155">${label}</text>`;
+      return row0(n, box, x, y, w, label);
     }
     if (n.type === "image" || n.type === "svg") {
       return box + `<path d="M${x + w * .22},${y + h * .72} L${x + w * .42},${y + h * .45} L${x + w * .55},${y + h * .62} L${x + w * .65},${y + h * .5} L${x + w * .8},${y + h * .72}" fill="none" stroke="#94a3b8" stroke-width="2"/><circle cx="${x + w * .72}" cy="${y + h * .28}" r="6" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="${x + w / 2}" y="${y + h - 12}" text-anchor="middle" font-size="12" fill="#64748b">${label}</text>`;
@@ -262,6 +263,7 @@
         const g = connectorGeometry(n, BR.data.board || { nodes: [] });
         if (g.s && g.e && [g.s.x, g.s.y, g.e.x, g.e.y].every(Number.isFinite)) out += `<circle class="conn-handle" data-owner="${esc(n.id)}" data-end="start" cx="${g.s.x}" cy="${g.s.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/><circle class="conn-handle" data-owner="${esc(n.id)}" data-end="end" cx="${g.e.x}" cy="${g.e.y}" r="6" fill="#fff" stroke="#2563eb" stroke-width="2"/>`;
       }
+      if (n.type === "group" && BR.data && BR.data.membersOf) { BR.data.membersOf(n.id).forEach((m) => { const w = BR.data.worldOf(m); out += `<rect class="group-member-outline" x="${w.x - 2}" y="${w.y - 2}" width="${m.width + 4}" height="${m.height + 4}" fill="none" stroke="#2563eb" stroke-width="1" stroke-dasharray="4 3" pointer-events="none"/>`; }); }
       if (n.type === "connector") continue;
       if (![n.x, n.y, nw(n), nh(n)].every(Number.isFinite)) continue;
       if (st.selection.size === 1) out += portsSvg(n, scale);

@@ -1,0 +1,112 @@
+{
+  "id": "S148",
+  "name": "S148 组移动带走/缩放位置等比尺寸不变",
+  "actor": "分组用户",
+  "goal": "S148 组移动带走/缩放位置等比尺寸不变",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S148',title:'S148'},nodes:[{\"id\":\"g\",\"type\":\"group\",\"x\":100,\"y\":100,\"width\":300,\"height\":220,\"z_index\":0,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":20,\"y\":30,\"width\":120,\"height\":80,\"z_index\":1,\"text\":{\"text\":\"a\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}},{\"id\":\"b\",\"type\":\"composite_shape\",\"x\":160,\"y\":100,\"width\":120,\"height\":80,\"z_index\":2,\"text\":{\"text\":\"b\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__rel=BR.data.board.nodes.filter(n=>n.parent_id==='g').map(n=>({id:n.id,x:n.x,y:n.y}));window.__world=Object.fromEntries(BR.data.board.nodes.map(n=>[n.id,BR.data.worldOf(n)]));BR.canvas.selectOnly('g');BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=g]",
+      "toWorld": {
+        "x": 200,
+        "y": 200
+      },
+      "points": [
+        {
+          "x": 150,
+          "y": 150
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "移动成员相对不变世界跟随",
+      "script": "(()=>{const rel=window.__rel.every(r=>{const n=BR.data.get(r.id);return n.x===r.x&&n.y===r.y;}),mw=BR.data.worldOf(BR.data.get('a'));return rel&&mw.x!==window.__world.a.x;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__gw=BR.data.get('g').width;window.__aw=BR.data.get('a').width;BR.canvas.selectOnly('g');BR.render.draw()"
+    },
+    {
+      "action": "dragSelector",
+      "selector": ".handle[data-handle=se]",
+      "dx": 80,
+      "dy": 40
+    },
+    {
+      "action": "assertEval",
+      "name": "缩放成员位置等比尺寸不变",
+      "script": "(()=>{const g=BR.data.get('g'),a=BR.data.get('a');return g.width>window.__gw&&a.width===window.__aw&&a.x!==window.__rel[0].x;})()",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 还原缩放",
+      "script": "BR.data.get('g').width===window.__gw",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('g');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗成员数/深度",
+      "script": "document.querySelector('#prop-dialog').open&&document.querySelector('#prop-members').value==='2'&&document.querySelector('#prop-depth').value==='0'",
+      "equals": true
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-text",
+      "value": "新组名"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "组名写入 text",
+      "script": "BR.data.get('g').text.text==='新组名'&&document.querySelector('g[data-node-id=g] .group-name').textContent==='新组名'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S148"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S148/"
+  ]
+}

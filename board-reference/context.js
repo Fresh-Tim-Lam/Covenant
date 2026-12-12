@@ -48,7 +48,9 @@
     menu.id = "cvn-context";
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", n ? `元素操作 ${n.id}` : "画布操作");
-    const items = n ? (n.type === "connector" ? connectorItems(n) : (BR.table && BR.table.isTable(n) ? tableItems(n) : elementItems(n))) : blankItems();
+    let items = n ? (n.type === "connector" ? connectorItems(n) : (BR.table && BR.table.isTable(n) ? tableItems(n) : elementItems(n))) : blankItems();
+    if (BR.state.selection.size >= 2) items = items.concat([{ sep: true }, { key: "group", label: "成组 Ctrl+G", icon: "group" }]);
+    if (n && n.type === "group") items = items.concat([{ sep: true }, { key: "ungroup", label: "解组 Ctrl+Shift+G", icon: "group" }]);
     menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${BR.icons.svg(it.icon, 16)}<span class="cvn-ctx-label">${esc(it.label)}</span>${it.sub ? BR.icons.svg("chevron", 14) : ""}</button>`).join("");
     wrap.appendChild(menu);
     const rect = menu.getBoundingClientRect();
@@ -111,6 +113,8 @@
     if (key === "grid") { gridOn = !gridOn; wrap.classList.toggle("cvn-no-grid", !gridOn); return close(); }
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
+    if (key === "group") { const g = BR.data.groupSelection([...BR.state.selection]); close(); if (g) { BR.canvas.selectOnly(g.id); BR.ui.showToolbarForSelection(); } return; }
+    if (key === "ungroup") { const g = n.type === "group" ? n : null; close(); if (g && BR.data.ungroup(g.id)) { BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); } return; }
     if (key === "segmentEdit") { const u = contextSegU; close(); BR.ui.editSegmentText(n.id, Number(u)); return; }
     if (["insRow","delRow","insCol","delCol","mergeR","mergeD","unmerge"].includes(key)) {
       const cell = contextCell; if (!cell || cell.owner !== n.id) return close();
@@ -133,7 +137,7 @@
       return close();
     }
     if (key === "lock") { if (n.locked && n.type === "section") {} BR.data.update(n.id, { locked: !n.locked }); BR.data.save(); BR.render.draw(); return close(); }
-    if (key === "front" || key === "back") { BR.data.update(n.id, { z_index: key === "front" ? BR.data.maxZ() + 1 : -1 }); BR.data.save(); BR.render.draw(); return close(); }
+    if (key === "front" || key === "back") { BR.data.shiftZ([n.id], key); BR.render.draw(); return close(); }
     if (key === "delete") {
       const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id];
       const locked = ids.map(BR.data.get).filter((x) => x && x.locked);

@@ -1,0 +1,49 @@
+{
+  "id": "S155",
+  "name": "S155 嵌套组导出导入 parent/world 保留",
+  "actor": "分组用户",
+  "goal": "S155 嵌套组导出导入 parent/world 保留",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S155',title:'S155'},nodes:[{\"id\":\"g\",\"type\":\"group\",\"x\":100,\"y\":100,\"width\":300,\"height\":220,\"z_index\":0,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":20,\"y\":30,\"width\":120,\"height\":80,\"z_index\":1,\"text\":{\"text\":\"a\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__w=BR.data.worldOf(BR.data.get('a'));window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "导入 parent/世界保留",
+      "script": "(()=>{const a=BR.data.get('a'),g=BR.data.get('g'),w=BR.data.worldOf(a);return !!g&&a.parent_id==='g'&&Math.abs(w.x-window.__w.x)<1&&Math.abs(w.y-window.__w.y)<1;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "DOM 组可见",
+      "script": "!!document.querySelector('.node[data-type=group]')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S155"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S155/"
+  ]
+}

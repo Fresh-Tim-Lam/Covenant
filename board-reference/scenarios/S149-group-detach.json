@@ -1,0 +1,73 @@
+{
+  "id": "S149",
+  "name": "S149 拖入 group/拖出解绑",
+  "actor": "分组用户",
+  "goal": "S149 拖入 group/拖出解绑",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S149',title:'S149'},nodes:[{\"id\":\"g\",\"type\":\"group\",\"x\":100,\"y\":100,\"width\":300,\"height\":220,\"z_index\":0,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":600,\"y\":100,\"width\":100,\"height\":60,\"z_index\":1,\"text\":{\"text\":\"a\"},\"style\":{},\"composite_shape\":{\"type\":\"rect\"}},{\"id\":\"b\",\"type\":\"composite_shape\",\"x\":130,\"y\":140,\"width\":80,\"height\":50,\"z_index\":2,\"text\":{\"text\":\"b\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=a]",
+      "toWorld": {
+        "x": 200,
+        "y": 180
+      },
+      "points": [
+        {
+          "x": 400,
+          "y": 160
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "拖入归属 group",
+      "script": "BR.data.get('a').parent_id==='g'",
+      "equals": true
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=a]",
+      "toWorld": {
+        "x": 700,
+        "y": 450
+      },
+      "points": [
+        {
+          "x": 500,
+          "y": 300
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "拖出解除归属回世界",
+      "script": "(()=>{const n=BR.data.get('a'),w=BR.data.worldOf(n);return !n.parent_id&&w.x>400;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S149"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S149/"
+  ]
+}

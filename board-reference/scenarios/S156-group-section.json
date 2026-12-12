@@ -1,0 +1,59 @@
+{
+  "id": "S156",
+  "name": "S156 与 section 共存：成员挂 group、组挂 section",
+  "actor": "分组用户",
+  "goal": "S156 与 section 共存：成员挂 group、组挂 section",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S156',title:'S156'},nodes:[{\"id\":\"s\",\"type\":\"section\",\"x\":50,\"y\":50,\"width\":800,\"height\":500,\"z_index\":0,\"section\":{\"title\":\"分区\"},\"text\":{\"text\":\"分区\"},\"style\":{}},{\"id\":\"g\",\"type\":\"group\",\"parent_id\":\"s\",\"x\":30,\"y\":30,\"width\":300,\"height\":220,\"z_index\":1,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":20,\"y\":30,\"width\":120,\"height\":80,\"z_index\":2,\"text\":{\"text\":\"a\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}},{\"id\":\"b\",\"type\":\"composite_shape\",\"x\":500,\"y\":100,\"width\":80,\"height\":50,\"z_index\":3,\"text\":{\"text\":\"b\"},\"style\":{},\"parent_id\":\"s\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "assertEval",
+      "name": "树内只有一条边",
+      "script": "BR.data.get('a').parent_id==='g'&&BR.data.get('g').parent_id==='s'&&BR.data.get('b').parent_id==='s'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__before=BR.data.get('a').parent_id;BR.data.update('a',{x:90,y:90});BR.data.settleContainer('a');BR.data.save();BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "组内元素仍是 group 成员",
+      "script": "BR.data.get('a').parent_id==='g'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "导入后组仍挂 section",
+      "script": "BR.data.get('g').parent_id==='s'&&BR.data.get('a').parent_id==='g'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S156"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S156/"
+  ]
+}

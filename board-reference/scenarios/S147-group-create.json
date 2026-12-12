@@ -1,0 +1,23 @@
+{
+  "id": "S147",
+  "name": "S147 多选成组：bbox/相对坐标/z/undo",
+  "actor": "给多元素成组的设计师",
+  "goal": "真实 Ctrl+G 生成 group，3 成员 parent_id，世界坐标不变，z=minZ-1，undo 一步还原",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s147',title:'S147'},nodes:[{id:'a',type:'composite_shape',composite_shape:{type:'rect'},x:100,y:100,width:120,height:80,z_index:1,text:{text:'A'},style:{}},{id:'b',type:'composite_shape',composite_shape:{type:'rect'},x:260,y:120,width:120,height:80,z_index:2,text:{text:'B'},style:{}},{id:'c',type:'composite_shape',composite_shape:{type:'rect'},x:180,y:240,width:120,height:80,z_index:3,text:{text:'C'},style:{}}]});window.__w=Object.fromEntries(BR.data.board.nodes.map(n=>[n.id,BR.data.worldOf(n)]));BR.state.selection=new Set(['a','b','c']);BR.canvas.redraw();" },
+    { "action": "key", "key": "Control+g" },
+    { "action": "assertEval", "name": "生成 group 且 3 成员", "script": "(()=>{const g=BR.data.board.nodes.find(n=>n.type==='group');return !!g&&['a','b','c'].every(id=>BR.data.get(id).parent_id===g.id);})()", "equals": true },
+    { "action": "assertEval", "name": "bbox 与 z", "script": "(()=>{const g=BR.data.board.nodes.find(n=>n.type==='group');return g.x===100&&g.y===100&&g.width===280&&g.height===220&&g.z_index===0;})()", "equals": true },
+    { "action": "assertEval", "name": "成员世界坐标不变", "script": "(()=>{return ['a','b','c'].every(id=>{const w=BR.data.worldOf(BR.data.get(id)),o=window.__w[id];return Math.abs(w.x-o.x)<1&&Math.abs(w.y-o.y)<1;});})()", "equals": true },
+    { "action": "assertEval", "name": "DOM 组虚线/成员轮廓", "script": "!!document.querySelector('.node[data-type=group]')&&document.querySelectorAll('.group-member-outline').length===3", "equals": true },
+    { "action": "key", "key": "Control+z" },
+    { "action": "assertEval", "name": "undo 一步还原", "script": "!BR.data.board.nodes.some(n=>n.type==='group')&&BR.data.board.nodes.every(n=>!n.parent_id)", "equals": true },
+    { "action": "screenshot", "name": "s147-group" }
+  ],
+  "expected": ["成组原子", "bbox/z", "世界坐标", "undo"],
+  "passCriteria": "DOM+数据",
+  "evidence": ["evidence/S147/"]
+}

@@ -1,0 +1,81 @@
+{
+  "id": "S154",
+  "name": "S154 成员优先选择/锁定级联/z 同步",
+  "actor": "分组用户",
+  "goal": "S154 成员优先选择/锁定级联/z 同步",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S154',title:'S154'},nodes:[{\"id\":\"g\",\"type\":\"group\",\"x\":100,\"y\":100,\"width\":300,\"height\":220,\"z_index\":0,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":20,\"y\":30,\"width\":120,\"height\":80,\"z_index\":1,\"text\":{\"text\":\"a\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=a]"
+    },
+    {
+      "action": "assertEval",
+      "name": "点成员选成员",
+      "script": "BR.state.selection.size===1&&BR.state.selection.has('a')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.data.update('g',{locked:true});BR.data.save();BR.render.draw();window.__ax=BR.data.get('a').x;BR.canvas.selectOnly('a');BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=a]",
+      "toWorld": {
+        "x": 400,
+        "y": 400
+      },
+      "points": [
+        {
+          "x": 300,
+          "y": 300
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "锁定组级联禁拖",
+      "script": "BR.data.get('a').x===window.__ax",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.data.update('g',{locked:false});BR.data.save();BR.render.draw();window.__gz=BR.data.get('g').z_index;window.__az=BR.data.get('a').z_index;BR.canvas.selectOnly('g');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=front]"
+    },
+    {
+      "action": "assertEval",
+      "name": "组+后代 z 同步偏移且组在成员下",
+      "script": "(()=>{const g=BR.data.get('g'),a=BR.data.get('a');return g.z_index>window.__gz&&a.z_index===window.__az+(g.z_index-window.__gz)&&g.z_index<a.z_index;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S154"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S154/"
+  ]
+}

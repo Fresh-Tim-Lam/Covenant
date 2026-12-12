@@ -13,7 +13,7 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
-      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
     els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
@@ -153,6 +153,7 @@
     els.toolbar.dataset.target = id;
     els.toolbar.querySelector('[data-action="edit"]').hidden = n.type === "paint";
     els.toolbar.querySelector('[data-action="connect"]').hidden = n.type === "paint" || n.type === "connector";
+    const gb = els.toolbar.querySelector('[data-action="group"]'), ugb = els.toolbar.querySelector('[data-action="ungroup"]'); if (gb) gb.hidden = true; if (ugb) ugb.hidden = n.type !== "group";
     const lockBtn = els.toolbar.querySelector('[data-action="lock"]'); BR.icons.set(lockBtn, n.locked ? "unlock" : "lock");
     lockBtn.setAttribute("aria-label", n.locked ? "解锁" : "锁定");
     positionToolbar(n);
@@ -186,6 +187,7 @@
     else if (ids.length > 1) {
       const b = BR.render.bounds(BR.data.board, BR.state.selection);
       showToolbar(ids[0], false);
+      const gb = els.toolbar.querySelector('[data-action="group"]'), ugb = els.toolbar.querySelector('[data-action="ungroup"]'); if (gb) gb.hidden = false; if (ugb) ugb.hidden = true;
       const bs = BR.canvas.view.project(b.x, b.y), be = BR.canvas.view.project(b.x + b.w, b.y + b.h);
       els.toolbar.style.left = `${Math.max(8, (bs.x + be.x) / 2 - 88)}px`;
       els.toolbar.style.top = `${Math.max(8, bs.y - 42)}px`;
@@ -198,10 +200,12 @@
     const action = b.dataset.action;
     const ids = BR.state.selection.size ? [...BR.state.selection] : toolbarTarget ? [toolbarTarget] : [];
     if (!ids.length) return;
+    if (action === "group") { const g = BR.data.groupSelection(ids); if (g) { BR.canvas.selectOnly(g.id); BR.ui.showToolbarForSelection(); } return; }
+    if (action === "ungroup") { const g = ids.map(BR.data.get).find((n) => n && n.type === "group"); if (g && BR.data.ungroup(g.id)) { BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); hideToolbar(); } return; }
     if (action === "edit") { BR.ui.openProperty(ids[0]); return; }
     if (action === "connect") { const br = b.getBoundingClientRect(), wrap = document.querySelector("#canvas-wrap").getBoundingClientRect(); const s = BR.canvas.view.unproject(br.left + br.width / 2 - wrap.left, br.top + br.height / 2 - wrap.top); BR.canvas.selectOnly(ids[0]); BR.canvas.setMode("connector"); BR.connectorTool.startEntry(ids[0], null, s); hideToolbar(); status("已选起点：点击目标元素完成；点空白/Esc 取消"); return; }
     if (action === "delete") {
-      const locked = ids.map(BR.data.get).filter((n) => n && n.locked);
+      const locked = ids.map(BR.data.get).filter((n) => n && (n.locked || BR.data.isLockedByAncestor(n.id)));
       if (locked.length) { status(`已锁定 ${locked.length} 个节点，无法删除`); toast("锁定节点不能删除"); return; }
       ids.forEach((id) => BR.data.remove(id));
       BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); hideToolbar(); return;
@@ -211,15 +215,13 @@
       BR.data.save(); BR.render.draw(); status(ids.length > 1 ? "已切换锁定状态" : (BR.data.get(ids[0]).locked ? "已锁定" : "已解锁")); return;
     }
     if (action === "front" || action === "back") {
-      const all = BR.data.board.nodes.map((n) => n.z_index || 0);
-      const base = action === "front" ? Math.max(...all) + 1 : Math.min(...all) - 1;
-      ids.forEach((id, i) => BR.data.update(id, { z_index: base + i }));
-      BR.data.save(); BR.render.draw(); status(action === "front" ? "已置顶" : "已置底"); return;
+      BR.data.shiftZ(ids, action);
+      BR.render.draw(); status(action === "front" ? "已置顶" : "已置底"); return;
     }
     if (action === "duplicate") { if (BR.canvas.duplicateSelection()) status("已复制"); hideToolbar(); }
   }
   function editText(id) {
-    const n = BR.data.get(id); if (!n) return; if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+    const n = BR.data.get(id); if (!n) return; if (n.locked || BR.data.isLockedByAncestor(n.id)) { toast("已锁定，先解锁再编辑"); return; }
     delete els.dialog.dataset.mode; delete els.dialog.dataset.ownerId; delete els.dialog.dataset.segU;
     const title = document.getElementById("text-title"); if (title) title.textContent = "编辑文字";
     els.textInput.placeholder = "输入节点文字";
@@ -228,7 +230,7 @@
   }
   function editSegmentText(id, segU, entryU) {
     const n = BR.data.get(id); if (!n || n.type !== "connector" || !BR.segmentText) return;
-    if (n.locked) { toast("连线已锁定，先解锁再编辑"); return; }
+    if (n.locked || BR.data.isLockedByAncestor(n.id)) { toast("已锁定，先解锁再编辑"); return; }
     const info = BR.segmentText.segmentBounds(n, BR.data.board);
     const idx = BR.segmentText.segIndexAt(n, BR.data.board, Number(segU));
     if (idx < 0 || !info.segments[idx]) return;
@@ -246,7 +248,7 @@
   }
   function editCell(id, r, c) {
     const n = BR.data.get(id); if (!n || !BR.table || !BR.table.isTable(n)) return;
-    if (n.locked) { toast("表格已锁定，先解锁再编辑"); return; }
+    if (n.locked || BR.data.isLockedByAncestor(n.id)) { toast("已锁定，先解锁再编辑"); return; }
     const t = BR.table.normalize(n), rec = (t.cells || []).find((x) => x.row_index === r && x.col_index === c);
     const title = document.getElementById("text-title"); if (title) title.textContent = `编辑单元格 ${r},${c}`;
     els.textInput.placeholder = `输入单元格 ${r},${c} 文字（留空则清除）`;
@@ -265,6 +267,7 @@
     const isTbl = !!(BR.table && BR.table.isTable(n)), tb = isTbl ? BR.table.normalize(n) : null;
     document.querySelectorAll(".table-field").forEach((el) => { el.hidden = !isTbl; });
     if (isTbl) { els.propRows.value = tb.row_sizes.length; els.propCols.value = tb.col_sizes.length; els.propColSizes.value = tb.col_sizes.join(","); }
+    const isGrp = n.type === "group"; document.querySelectorAll(".group-field").forEach((el) => { el.hidden = !isGrp; }); if (isGrp) { els.propMembers.value = BR.data.membersOf(n.id).length; els.propDepth.value = BR.data.depthOf(n.id); }
     propOld = n.type === "connector" ? JSON.parse(JSON.stringify(conn)) : null;
     els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
     els.propFill.value = s.fill_color || "#ffffff";

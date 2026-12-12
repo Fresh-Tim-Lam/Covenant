@@ -49,6 +49,8 @@
     <div id="ghost-hint" class="ghost-hint" hidden></div>
     <div id="node-toolbar" class="node-toolbar" role="toolbar" aria-label="元素工具栏" hidden>
       <button data-action="edit" title="编辑文字" aria-label="编辑文字"><span data-icon="edit"></span></button>
+      <button data-action="group" title="成组 Ctrl+G" aria-label="成组" hidden><span data-icon="group"></span></button>
+      <button data-action="ungroup" title="解组 Ctrl+Shift+G" aria-label="解组" hidden><span data-icon="group"></span></button>
       <button data-action="connect" class="primary" title="从该元素连线" aria-label="连线"><span data-icon="connect"></span></button>
       <button data-action="duplicate" title="复制" aria-label="复制"><span data-icon="duplicate"></span></button>
       <button data-action="lock" title="锁定/解锁" aria-label="锁定"><span data-icon="lock"></span></button>
@@ -87,6 +89,8 @@
       <label class="table-field" hidden>行数<input id="prop-rows" type="number" min="1" max="50"></label>
       <label class="table-field" hidden>列数<input id="prop-cols" type="number" min="1" max="20"></label>
       <label class="table-field" hidden>列宽<input id="prop-colsizes" type="text" placeholder="120,160,140"></label>
+      <label class="group-field" hidden>成员数<input id="prop-members" type="text" readonly></label>
+      <label class="group-field" hidden>嵌套深度<input id="prop-depth" type="text" readonly></label>
       <label>X<input id="prop-x" type="number"></label>
       <label>Y<input id="prop-y" type="number"></label>
       <label>宽<input id="prop-w" type="number" min="24"></label>

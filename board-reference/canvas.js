@@ -79,8 +79,8 @@
     if (node) {
       if (!ev.shiftKey && !state.selection.has(node.id)) selectOnly(node.id);
       else if (ev.shiftKey) toggleSelect(node.id);
-      if (!node.locked && !state.connectorTool) {
-        state.drag = { sx: ev.clientX, sy: ev.clientY, nodes: selectedNodes().filter((n) => !n.locked).map((n) => { const w = BR.data.worldOf(n); return { id: n.id, x: n.x, y: n.y, wx: w.x, wy: w.y, lines: n.type === "paint" && n.paint ? n.paint.lines.map((q) => ({ x: q.x, y: q.y })) : null }; }), moved: false };
+      if (!node.locked && !BR.data.isLockedByAncestor(node.id) && !state.connectorTool) {
+        state.drag = { sx: ev.clientX, sy: ev.clientY, nodes: selectedNodes().filter((n) => !n.locked && !BR.data.isLockedByAncestor(n.id)).map((n) => { const w = BR.data.worldOf(n); return { id: n.id, x: n.x, y: n.y, wx: w.x, wy: w.y, lines: n.type === "paint" && n.paint ? n.paint.lines.map((q) => ({ x: q.x, y: q.y })) : null }; }), moved: false };
         stage.setPointerCapture(ev.pointerId);
       }
       ev.preventDefault(); return;
@@ -155,7 +155,8 @@
     if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
     if (BR.connectorTool.finish(toWorld(ev), ev)) return;
     if (state.drag) { const moved = state.drag.moved, ids = state.drag.nodes.map((s) => s.id); state.drag = null; if (moved) { if (ids.some((id) => BR.data.get(id) && BR.data.get(id).type === "section")) BR.data.settleAll(); else ids.forEach((id) => BR.data.settleContainer(id)); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); } else if (BR.ui && state.selection.size === 1) BR.ui.showToolbarForSelection(); }
-    if (state.resize) { const id = state.resize.id, rz = state.resize, nd = BR.data.get(id), was = nd && nd.type === "section"; state.resize = null; if (nd && BR.table && BR.table.isTable(nd)) BR.table.ops.fit(id, nd.width, nd.height, rz.w, rz.h); if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
+    if (state.resize) { const id = state.resize.id, rz = state.resize, nd = BR.data.get(id), was = nd && nd.type === "section"; state.resize = null; if (nd && BR.table && BR.table.isTable(nd)) BR.table.ops.fit(id, nd.width, nd.height, rz.w, rz.h);
+      if (nd && nd.type === "group") BR.data.scaleGroupMembers(id, rz.w, rz.h, nd.width, nd.height); if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
     if (state.marquee) { finishMarquee(); }
     if (state.paint) { finishPaint(); }
   }
@@ -271,17 +272,28 @@
     if (ev.key === " ") { state.space = true; stage.style.cursor = "grab"; ev.preventDefault(); }
     if (state.selection.size && !state.mode.match(/paint|place|connector/)) {
       if (ev.key === "Delete" || ev.key === "Backspace") {
-        const locked = selectedNodes().filter((n) => n.locked);
+        const locked = selectedNodes().filter((n) => n.locked || BR.data.isLockedByAncestor(n.id));
         if (locked.length) { if (BR.ui) BR.ui.status(`已锁定 ${locked.length} 个节点，无法删除`); return; }
         [...state.selection].forEach((id) => BR.data.remove(id));
         state.selection.clear(); save(); redraw(); if (BR.ui) BR.ui.hideToolbar(); ev.preventDefault(); return;
       }
       if (ev.key === "ArrowLeft" || ev.key === "ArrowRight" || ev.key === "ArrowUp" || ev.key === "ArrowDown") {
         const d = ev.shiftKey ? 10 : 1; const dx = ev.key === "ArrowLeft" ? -d : ev.key === "ArrowRight" ? d : 0; const dy = ev.key === "ArrowUp" ? -d : ev.key === "ArrowDown" ? d : 0;
-        selectedNodes().filter((n) => !n.locked).forEach((n) => BR.data.update(n.id, { x: n.x + dx, y: n.y + dy }));
+        selectedNodes().filter((n) => !n.locked && !BR.data.isLockedByAncestor(n.id)).forEach((n) => BR.data.update(n.id, { x: n.x + dx, y: n.y + dy }));
         save(); redraw(); ev.preventDefault();
       }
       if (ev.key === "]" || ev.key === "[") { const delta = ev.key === "]" ? 1 : -1; selectedNodes().forEach((n) => BR.data.update(n.id, { z_index: (n.z_index || 0) + delta })); save(); redraw(); }
+      if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "g") {
+        ev.preventDefault();
+        if (ev.shiftKey) {
+          const g = selectedNodes().find((n) => n.type === "group");
+          if (g && BR.data.ungroup(g.id)) { state.selection.clear(); save(); redraw(); if (BR.ui) BR.ui.hideToolbar(); if (BR.ui) BR.ui.status("已解组"); }
+        } else {
+          const g = BR.data.groupSelection([...state.selection]);
+          if (g) { state.selection = new Set([g.id]); save(); redraw(); if (BR.ui) BR.ui.showToolbarForSelection(); }
+        }
+        return;
+      }
       if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "d") { duplicateSelection(); ev.preventDefault(); }
     }
   }
@@ -290,11 +302,19 @@
     const nodes = selectedNodes();
     const guard = BR.data.copyGuard(nodes);
     if (!guard.ok) { if (BR.ui) BR.ui.toast(guard.reason); return false; }
-    const newIds = [];
-    nodes.forEach((n) => {
-      const c = JSON.parse(JSON.stringify(n)); c.id = BR.data.uid(n.type); c.x += 24; c.y += 24; c.z_index = BR.data.maxZ() + 1;
-      BR.data.add(c); newIds.push(c.id);
+    const selectedSet = new Set(nodes.map((n) => n.id));
+    const roots = nodes.filter((n) => { let p = n.parent_id, seen = new Set([n.id]); while (p && !seen.has(p)) { if (selectedSet.has(p)) return false; seen.add(p); const par = BR.data.get(p); p = par && par.parent_id; } return true; });
+    const subtree = BR.data.collectSubtree(nodes.map((n) => n.id));
+    const map = {}; subtree.forEach((n) => { map[n.id] = BR.data.uid(n.type); });
+    const rootIds = new Set(roots.map((n) => n.id));
+    const base = BR.data.maxZ() + 1;
+    subtree.forEach((n) => {
+      const c = JSON.parse(JSON.stringify(n)); c.id = map[n.id]; c.parent_id = n.parent_id && map[n.parent_id] ? map[n.parent_id] : null;
+      if (rootIds.has(n.id)) { c.x += 24; c.y += 24; }
+      c.z_index = base + (Number(n.z_index) || 0);
+      BR.data.add(c);
     });
+    const newIds = roots.map((n) => map[n.id]);
     if (newIds.length && BR.anchor) BR.anchor.spreadAll();
     state.selection = new Set(newIds); save(); redraw();
     return true;

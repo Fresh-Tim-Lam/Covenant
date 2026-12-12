@@ -1,0 +1,53 @@
+{
+  "id": "S153",
+  "name": "S153 复制组递归子树/parent 重映射",
+  "actor": "分组用户",
+  "goal": "S153 复制组递归子树/parent 重映射",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_g',title:'分组'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S153',title:'S153'},nodes:[{\"id\":\"g\",\"type\":\"group\",\"x\":100,\"y\":100,\"width\":300,\"height\":220,\"z_index\":0,\"text\":{\"text\":\"分组\"},\"style\":{}},{\"id\":\"a\",\"type\":\"composite_shape\",\"x\":20,\"y\":30,\"width\":120,\"height\":80,\"z_index\":1,\"text\":{\"text\":\"a\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}},{\"id\":\"b\",\"type\":\"composite_shape\",\"x\":160,\"y\":100,\"width\":120,\"height\":80,\"z_index\":2,\"text\":{\"text\":\"b\"},\"style\":{},\"parent_id\":\"g\",\"composite_shape\":{\"type\":\"rect\"}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('g');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Control+d"
+    },
+    {
+      "action": "assertEval",
+      "name": "组+全部后代副本",
+      "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='group');return gs.length===2&&BR.data.board.nodes.filter(n=>n.parent_id&&n.id!=='a'&&n.id!=='b'&&n.type==='composite_shape').length>=2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "新 parent 重映射且原组不变",
+      "script": "(()=>{const gs=BR.data.board.nodes.filter(n=>n.type==='group');return gs.some(g=>g.id!=='g'&&BR.data.membersOf(g.id).length===2);})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S153"
+    }
+  ],
+  "expected": [
+    "group 归属树"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S153/"
+  ]
+}

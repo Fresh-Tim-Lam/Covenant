@@ -1,6 +1,7 @@
 # group 归属 / 成组 + M3 归属树机制规范 v0.1
 
-> **状态**：v0.1（2026-12-13，设计稿）——**待 Lead/用户确认后生效**；确认前不得据此开工实现。实现按 §6「R-01…R-20」逐条勾选。
+> **状态**：v0.1 **已生效**（2026-12-13，用户裁决 Q1–Q7 全部按默认；Lead 2026-12-13 确认）。实现按 §6「R-01…R-21」逐条勾选交付。
+> **用户裁决（2026-12-13，逐字结论）**：Q1 删除组级联（同 section）；Q2 缩放组成员位置等比/尺寸不变；Q3 锁定级联；Q4 成员优先单选（组=归属边界）；Q5 层级对组+后代同步；Q6 成组过滤连线与画笔；Q7 group 拖出门槛 0.5（section 保持现状）。
 > **依据**：`docs/design/complex-node-gap-analysis-v0.md`（P0-2：`group`/`life_line` 官方为容器类型，`parent_id` 现仅服务 section）；飞书 board-v1 [数据结构](https://open.feishu.cn/document/docs/board-v1/data-structure.md)（容器类型 `section/table/group/life_line`；节点 `parent_id` + 只读 `children`）；`atom-model-v0.md`（Region + contain + attach）；现状读码 `board-reference/{data,canvas,context,ui,render}.js`。
 > **范围**：M3 归属树（Region 容器统一 + 自动归属管线）+ group 成组/解组与其移动/缩放/删除/复制/层级语义 + UI 入口；`life_line` 挂 `activation` 仅**预留接口**（P1-5 实现）。**不含**：table 单元格 children（另一机制，见 table-m1-spec）、真实时序自动布局。
 > **基线**：section 现有归属管线为**必须保持**的回归（`S10/S38/S43/S109` 等现有场景不回归）；`ownershipMode` 先占有/后来者 两种模式语义不变。
@@ -186,6 +187,7 @@
 | ☐ | R-18 | 导出/导入/undo roundtrip（parent_id/嵌套/成组原子 undo） | `data.js` 全链路 + `app.js` | S148/S155 |
 | ☐ | R-19 | `attachRule(type)` 表驱动接口 + `life_line` 预留（不接线、不改行为） | `data.js` 常量/接口 | 静态检查 + P1-5 |
 | ☐ | R-20 | 场景入库 S147–S156 + 全量场景计数只增（S109 等不回归） | `board-reference/scenarios` | 全部 |
+| ☐ | R-21 | **锁定 group 级联锁（Q3-A）**：`group.locked` 时其直接/间接成员按锁定语义拒绝拖动/编辑（选中查看允许）；解锁逐级恢复；不写成员 `locked` 字段（用祖先链判定） | `canvas.js::onDown` 拖拽过滤 + `data.js::isLockedByAncestor` + `ui.js` 守卫 | S154/S145 系列 |
 
 ## 7. 验收场景（S147+；断言读 DOM + 数据，禁内部函数自证）
 
@@ -202,17 +204,19 @@
 | **S155** | 导出/导入 | 嵌套 group + 成员 → export→import | `parent_id`/嵌套/世界坐标保留；导入后成组关系完整；不产生孤父；旧数据无 parent 的 group 顶层 |
 | **S156** | 与 section 共存 | 元素同时落在 section 与 group 内；group 整体在 section 内 | 元素挂最内层（group）；group 挂 section；成员不直挂 section；S109/S10/S38/S43 等现有归属场景不回归 |
 
-## 8. 裁决记录（Q1–Q7，**待用户裁决**，默认可先实现）
+## 8. 裁决记录（Q1–Q7，**已裁决**）
 
-| # | 问题 | 选项 | 默认 |
-|---|---|---|---|
-| Q1 | 删除 group 时成员 | **A 级联删除（与 section 一致）** / B 保留成员（解散） | **A** |
-| Q2 | group 缩放语义 | **A 边界缩放 + 成员位置等比 + 成员尺寸不变** / B 位置与尺寸都等比 / C 仅边界（成员不动） | **A** |
-| Q3 | 锁定 group | **A 级联锁（成员禁拖/禁编辑）** / B 仅锁组自身 | **A** |
-| Q4 | 组内成员点击 | **A 成员优先单选（组=归属边界，与 section 一致）** / B 组锁定模式（点成员选整组，双击进组） | **A** |
-| Q5 | 层级 front/back | **A 组+全部后代同步偏移** / B 仅组自身 | **A** |
-| Q6 | 选中含连线/画笔时成组 | **A 忽略连线/画笔（toast 提示，仅图形参与）** / B 拒绝整次成组 | **A** |
-| Q7 | 拖出判定门槛 | **A 仅 group 用 `DETACH_RATIO/center` 门槛、section 保持现状（防回归）** / B 统一改 settleContainer（需全量归属场景回归） | **A** |
+用户 2026-12-13 确认：**Q1–Q7 全部按默认选项生效**（无修改）。实现者按"生效值"执行。
+
+| # | 问题 | 用户裁决（生效值） |
+|---|---|---|
+| Q1 | 删除 group 时成员 | **A 级联删除**（与 section 一致） |
+| Q2 | group 缩放语义 | **A 边界缩放 + 成员位置等比 + 成员尺寸不变** |
+| Q3 | 锁定 group | **A 级联锁**（成员禁拖/禁编辑，选中查看允许） |
+| Q4 | 组内成员点击 | **A 成员优先单选**（组=归属边界，与 section 一致） |
+| Q5 | 层级 front/back | **A 组+全部后代同步偏移** |
+| Q6 | 选中含连线/画笔时成组 | **A 忽略连线/画笔**（toast 提示，仅图形参与） |
+| Q7 | 拖出判定门槛 | **A 仅 group 用 `DETACH_RATIO=0.5`/中心门槛，section 保持现状**（防回归） |
 
 ## 9. 非目标
 

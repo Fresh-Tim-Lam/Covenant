@@ -7,6 +7,8 @@
   const VERSION = "covenant/board-reference/v1";
   const STORAGE_KEY = "covenant.board-reference.v1";
   const SETTINGS_KEY = "covenant.board-reference.settings.v1";
+  const REGION_TYPES = ["section", "group"];
+  const DETACH_RATIO = 0.5, MAX_DEPTH = 5, GROUP_MIN_SIZE = 24;
   const settings = { ownershipMode: "first" };
   try { const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); if (saved && (saved.ownershipMode === "first" || saved.ownershipMode === "later")) settings.ownershipMode = saved.ownershipMode; } catch (e) { /* ignore */ }
 
@@ -140,6 +142,7 @@
     if (type === "composite_shape") node.composite_shape = { type: shape };
     if (type === "sticky_note") { node.sticky_note = { show_author_info: true }; node.style.fill_color = o.fill || "#fff3b0"; }
     if (type === "section") { node.section = { title: o.title || "分区" }; node.style.fill_color = o.fill || "#eef4ff"; node.style.border_color = "#8ab4f8"; }
+    if (type === "group") { node.style.fill_color = o.fill || "#eef4ff"; node.style.fill_opacity = 10; node.style.border_color = "#2563eb"; node.style.border_style = "dashed"; node.text.text = o.text || "分组"; }
     if (type === "text_shape") { node.style.border_style = "none"; node.style.fill_color = "transparent"; }
     if (type === "paint") {
       node.paint = { type: o.paintType || "highlight", lines: o.lines || [], width: o.paintWidth || (o.paintType === "marker" ? 6 : 18), color: o.color || (o.paintType === "marker" ? "#2563eb" : "#fbbf24") };
@@ -336,14 +339,29 @@
         if (looksLegacy) { delete n.table; BR.table.migrate(n); } else BR.table.normalize(n);
       }
     });
+    out.nodes.filter((g) => g.type === "group").forEach((g) => { const ms = out.nodes.filter((n) => n.parent_id === g.id); if (ms.length) { const min = Math.min(...ms.map((n) => Number(n.z_index) || 0)); if ((Number(g.z_index) || 0) >= min) g.z_index = min - 1; } });
     return out;
   }
   function migrateContainers(b) {
-    const sections = b.nodes.filter((n) => n.type === "section");
+    const regions = b.nodes.filter((n) => REGION_TYPES.includes(n.type));
+    const area = (n) => n.width * n.height;
+    const contains = (r, n) => { const cx = n.x + n.width / 2, cy = n.y + n.height / 2; return cx >= r.x && cx <= r.x + r.width && cy >= r.y && cy <= r.y + r.height; };
+    const sorted = regions.slice().sort((x, y) => area(y) - area(x));
+    for (const r of sorted) {
+      if (r.type !== "group" || r.parent_id) continue;
+      const parent = sorted.filter((p) => p !== r && contains(p, r) && !(p.width <= r.width && p.height <= r.height)).filter((p) => p.width * p.height > r.width * r.height).sort((x, y) => area(x) - area(y))[0];
+      if (parent) { r.parent_id = parent.id; r.x -= parent.x; r.y -= parent.y; }
+    }
     for (const n of b.nodes) {
-      if (n.type === "section" || n.type === "connector" || n.parent_id) continue;
-      const sec = sections.filter((s) => n.x + n.width / 2 >= s.x && n.x + n.width / 2 <= s.x + s.width && n.y + n.height / 2 >= s.y && n.y + n.height / 2 <= s.y + s.height).sort((a, c) => a.width * a.height - c.width * c.height)[0];
-      if (sec) { n.parent_id = sec.id; n.x -= sec.x; n.y -= sec.y; }
+      if (REGION_TYPES.includes(n.type) || n.type === "connector" || n.parent_id) continue;
+      const cands = sorted.filter((r) => contains(r, n)).sort((x, y) => area(x) - area(y));
+      const parent = cands[0];
+      if (parent) { n.parent_id = parent.id; n.x -= parent.x; n.y -= parent.y; }
+    }
+    for (const n of b.nodes) {
+      let p = n.parent_id, seen = new Set([n.id]);
+      while (p && !seen.has(p)) { seen.add(p); const par = b.nodes.find((x) => x.id === p); p = par && par.parent_id; }
+      if (p) { delete n.parent_id; }
     }
     return b;
   }
@@ -368,7 +386,7 @@
   }
   function sectionAt(x, y, excludeId) {
     if (!board) return null;
-    return board.nodes.filter((n) => n.type === "section" && n.id !== excludeId && x >= worldOf(n).x && x <= worldOf(n).x + n.width && y >= worldOf(n).y && y <= worldOf(n).y + n.height).sort((a, b) => a.width * a.height - b.width * b.height)[0] || null;
+    return board.nodes.filter((n) => REGION_TYPES.includes(n.type) && n.id !== excludeId && x >= worldOf(n).x && x <= worldOf(n).x + n.width && y >= worldOf(n).y && y <= worldOf(n).y + n.height).sort((a, b) => a.width * a.height - b.width * b.height)[0] || null;
   }
   function overlapInfo(w, sw) {
     const x1 = Math.max(w.x, sw.x), y1 = Math.max(w.y, sw.y), x2 = Math.min(w.x + w.width, sw.x + sw.width), y2 = Math.min(w.y + w.height, sw.y + sw.height);
@@ -382,10 +400,15 @@
     const w = worldOf(n), area = Math.max(1, w.width * w.height);
     const cands = [];
     board.nodes.forEach((s, idx) => {
-      if (s.type !== "section" || s.id === n.id) return;
-      if (n.type === "section") { let p = s.parent_id, seen = new Set([s.id]); while (p && !seen.has(p)) { if (p === n.id) return; seen.add(p); const ps = get(p); p = ps && ps.parent_id; } }
+      if (!REGION_TYPES.includes(s.type) || s.id === n.id) return;
+      let p = s.parent_id, seen = new Set([s.id]);
+      while (p && !seen.has(p)) { if (p === n.id) return; seen.add(p); const ps = get(p); p = ps && ps.parent_id; }
       const sw = worldOf(s), hit = overlapInfo(w, sw);
-      if (hit.area > 0 && (n.type !== "section" || hit.area / area >= 0.995)) cands.push({ sec: s, sw, ratio: hit.area / area, z: Number(s.z_index) || 0, idx });
+      const ratio = hit.area / area;
+      if (REGION_TYPES.includes(n.type) && ratio < 0.995) return;
+      if (s.type === "group" && !(hit.center || ratio >= DETACH_RATIO)) return;
+      if (hit.area <= 0) return;
+      cands.push({ sec: s, sw, ratio, z: Number(s.z_index) || 0, idx, rank: s.type === "group" ? 1 : 0 });
     });
     if (!cands.length) {
       if (n.parent_id) { delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y); }
@@ -394,8 +417,8 @@
     const max = Math.max(...cands.map((c) => c.ratio));
     const full = cands.filter((c) => c.ratio >= 0.995);
     const top = full.length ? full : cands.filter((c) => max - c.ratio < 0.05);
-    const chosen = top.sort((a, b) => b.z - a.z || b.idx - a.idx)[0];
-    if (n.type === "section" && depthOf(chosen.sec.id) >= 5) {
+    const chosen = top.sort((a, b) => b.rank - a.rank || b.z - a.z || b.idx - a.idx)[0];
+    if (depthOf(chosen.sec.id) + 1 > MAX_DEPTH) {
       if (n.parent_id) { delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y); }
       return n;
     }
@@ -413,6 +436,68 @@
     const all = settings.ownershipMode === "later";
     board.nodes.slice().forEach((n) => { if (n.type !== "connector" && (all || !n.parent_id)) settleContainer(n.id); });
   }
+  function isLockedByAncestor(id) {
+    let p = get(id) && get(id).parent_id, seen = new Set([id]);
+    while (p && !seen.has(p)) { seen.add(p); const n = get(p); if (n && n.locked) return true; p = n && n.parent_id; }
+    return false;
+  }
+  function membersOf(id) { return board ? board.nodes.filter((n) => n.parent_id === id) : []; }
+  function descendantsOf(id) { const out = [], stack = [id], seen = new Set(); while (stack.length) { const cur = stack.pop(); membersOf(cur).forEach((n) => { if (seen.has(n.id)) return; seen.add(n.id); out.push(n); stack.push(n.id); }); } return out; }
+  function collectSubtree(ids) {
+    if (!board) return [];
+    const set = new Set(ids), roots = ids.filter((id) => { let p = get(id) && get(id).parent_id, seen = new Set([id]); while (p && !seen.has(p)) { if (set.has(p)) return false; seen.add(p); const n = get(p); p = n && n.parent_id; } return true; });
+    const out = [], seen = new Set();
+    roots.forEach((id) => { const n = get(id); if (!n) return; const addOne = (x) => { if (seen.has(x.id)) return; seen.add(x.id); out.push(x); membersOf(x.id).forEach(addOne); }; addOne(n); });
+    return out;
+  }
+  function groupSelection(ids) {
+    if (!board) return null;
+    if (BR.history && BR.history.pushNow) BR.history.pushNow();
+    const all = (ids || []).map(get).filter(Boolean);
+    const ignored = all.filter((n) => n.type === "connector" || n.type === "paint");
+    let list = all.filter((n) => n.type !== "connector" && n.type !== "paint");
+    const picked = new Set(list.map((n) => n.id));
+    list = list.filter((n) => { let p = n.parent_id, seen = new Set([n.id]); while (p && !seen.has(p)) { if (picked.has(p)) return false; seen.add(p); const par = get(p); p = par && par.parent_id; } return true; });
+    if (list.length < 2) { if (BR.ui) BR.ui.toast(ignored.length ? "连线/画笔不参与成组" : "至少选择 2 个元素"); return null; }
+    if (ignored.length && BR.ui) BR.ui.toast("连线/画笔不参与成组");
+    const worlds = list.map(worldOf), minX = Math.min(...worlds.map((w) => w.x)), minY = Math.min(...worlds.map((w) => w.y));
+    const maxX = Math.max(...worlds.map((w) => w.x + w.width)), maxY = Math.max(...worlds.map((w) => w.y + w.height));
+    if (Math.max(depthOf(list[0].id), ...list.map((n) => depthOf(n.id))) + 1 > MAX_DEPTH) { if (BR.ui) BR.ui.toast("嵌套层级超过 5 层，不能成组"); return null; }
+    const g = createNode("group", { x: Math.round(minX), y: Math.round(minY), width: Math.max(GROUP_MIN_SIZE, Math.round(maxX - minX)), height: Math.max(GROUP_MIN_SIZE, Math.round(maxY - minY)), text: "分组" });
+    g.z_index = Math.min(...list.map((n) => Number(n.z_index) || 0)) - 1;
+    add(g);
+    settleContainer(g.id);
+    const gw = worldOf(g);
+    list.forEach((n) => { const w = worldOf(n); n.parent_id = g.id; n.x = Math.round(w.x - gw.x); n.y = Math.round(w.y - gw.y); });
+    save();
+    return g;
+  }
+  function ungroup(id) {
+    const g = get(id); if (!g || g.type !== "group") return false;
+    if (BR.history && BR.history.pushNow) BR.history.pushNow();
+    const parent = g.parent_id ? get(g.parent_id) : null;
+    const po = parent ? worldOf(parent) : { x: 0, y: 0 };
+    membersOf(id).forEach((n) => { const w = worldOf(n); n.parent_id = parent ? parent.id : null; n.x = Math.round(w.x - po.x); n.y = Math.round(w.y - po.y); });
+    board.nodes = board.nodes.filter((n) => n.id !== id);
+    save();
+    return true;
+  }
+  function shiftZ(ids, action) {
+    if (!board) return;
+    const roots = collectSubtree(ids);
+    const all = board.nodes.map((n) => Number(n.z_index) || 0);
+    const sel = roots.map((n) => Number(n.z_index) || 0);
+    const base = action === "front" ? Math.max(...all) + 1 : Math.min(...all) - 1;
+    const delta = action === "front" ? base - Math.min(...sel) : base - Math.max(...sel);
+    roots.forEach((n) => { n.z_index = (Number(n.z_index) || 0) + delta; });
+    save();
+  }
+  function scaleGroupMembers(id, oldW, oldH, newW, newH) {
+    const g = get(id); if (!g || g.type !== "group" || !oldW || !oldH) return;
+    const sx = newW / oldW, sy = newH / oldH;
+    membersOf(id).forEach((n) => { n.x = Math.round(n.x * sx); n.y = Math.round(n.y * sy); if (n.type === "group") scaleGroupMembers(n.id, oldW, oldH, newW, newH); });
+  }
+  function attachRule(type) { return type === "life_line" ? { axis: "y", x: "center-of-lifeline", y: "relative-to-head" } : null; }
   function setOwnershipMode(mode) {
     if (mode !== "first" && mode !== "later") return settings.ownershipMode;
     settings.ownershipMode = mode;
@@ -498,7 +583,7 @@
     VERSION, STORAGE_KEY, SHAPES, ARROWS, SPECIAL_TYPES, FLOWS, brushes,
     get board() { return board; },
     createNode, sampleBoard, normalize, boot, createDefault, uid, clamp,
-    maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, copyGuard, normalizeSegmentTexts, setSegmentText, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
+    REGION_TYPES, DETACH_RATIO, MAX_DEPTH, GROUP_MIN_SIZE, isLockedByAncestor, membersOf, descendantsOf, collectSubtree, groupSelection, ungroup, shiftZ, scaleGroupMembers, attachRule, maxZ, get, add, update, remove, load, save, importJSON, exportJSON, degradeBrokenSegRefs, wouldCycle, copyGuard, normalizeSegmentTexts, setSegmentText, subscribe, stats, worldOf, parentOffset, sectionAt, settleContainer, settleAll, depthOf, setOwnershipMode, settings,
     get whiteboard() { return board && board.whiteboard; },
   };
 })();
