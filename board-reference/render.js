@@ -45,15 +45,8 @@
   }
 
   function shapePath(type, x, y, w, h) {
-    const r = Math.min(16, w / 4, h / 4);
-    if (type === "rect") return `M${x},${y} h${w} v${h} h${-w} z`;
-    if (type === "round_rect") return `M${x + r},${y} h${w - 2 * r} a${r},${r} 0 0 1 ${r},${r} v${h - 2 * r} a${r},${r} 0 0 1 ${-r},${r} h${-(w - 2 * r)} a${r},${r} 0 0 1 ${-r},${-r} v${-(h - 2 * r)} a${r},${r} 0 0 1 ${r},${-r} z`;
-    if (type === "ellipse") return `M${x},${y + h / 2} a${w / 2},${h / 2} 0 1 0 ${w},0 a${w / 2},${h / 2} 0 1 0 ${-w},0 z`;
-    if (type === "diamond") return `M${x + w / 2},${y} L${x + w},${y + h / 2} L${x + w / 2},${y + h} L${x},${y + h / 2} z`;
-    if (type === "triangle") return `M${x + w / 2},${y} L${x + w},${y + h} L${x},${y + h} z`;
-    if (type === "hexagon") { const k = w * .25; return `M${x + k},${y} L${x + w - k},${y} L${x + w},${y + h / 2} L${x + w - k},${y + h} L${x + k},${y + h} L${x},${y + h / 2} z`; }
-    if (type === "star") { const p = starPoints(x + w / 2, y + h / 2, w / 2, h / 2); return `M${p[0]},${p[1]} ${p.slice(2).join(" ")} z`; }
-    return shapePath("rect", x, y, w, h);
+    if (BR.shapes && BR.shapes.path) return BR.shapes.path(type, x, y, w, h);
+    return `M${x},${y} h${w} v${h} h${-w} z`;
   }
   function starPoints(cx0, cy0, rx, ry) {
     const out = [];

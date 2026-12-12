@@ -25,7 +25,7 @@
   function buildTypes() {
     const groups = [
       ["工具", [{ type: "select", label: "选取", icon: "cursor" }]],
-      ["基础图形", BR.data.SHAPES.map((s) => ({ type: "composite_shape", shape: s.type, label: s.label, icon: s.icon }))],
+      ...["基础", "内容", "箭头", "符号"].map((g) => [g + "形状", BR.data.SHAPES.filter((s) => (s.group || "基础") === g).map((s) => ({ type: "composite_shape", shape: s.type, label: s.label, icon: s.icon }))]),
       ["文字 / 便签", [
         { type: "text_shape", label: "文字", icon: "text" },
         { type: "sticky_note", label: "便签", icon: "sticky" },

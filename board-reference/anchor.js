@@ -12,6 +12,7 @@
   }
   function polygon(n, kind) {
     const x = n.x, y = n.y, w = n.width, h = n.height, cx = x + w / 2, cy = y + h / 2;
+    if (BR.shapes && BR.shapes.polygon) { const p = BR.shapes.polygon(kind, x, y, w, h); if (p) return p; }
     if (kind === "diamond") return [{ x: cx, y }, { x: x + w, y: cy }, { x: cx, y: y + h }, { x, y: cy }];
     if (kind === "triangle") return [{ x: cx, y }, { x: x + w, y: y + h }, { x, y: y + h }];
     if (kind === "hexagon") { const k = w * 0.25; return [{ x: x + k, y }, { x: x + w - k, y }, { x: x + w, y: cy }, { x: x + w - k, y: y + h }, { x: x + k, y: y + h }, { x, y: cy }]; }

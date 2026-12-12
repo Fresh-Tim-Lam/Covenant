@@ -1,0 +1,77 @@
+{
+  "id": "S137",
+  "name": "S137 8 个形状边界锚定（端点不在 bbox 上）",
+  "actor": "检查形状边界锚定的设计师",
+  "goal": "8 种非矩形形状右侧 .3 锚点落在边界而非 bbox",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s137',title:'S137 边界'},nodes:[{\"id\":\"s0\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"triangle\"},\"x\":120,\"y\":120,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"triangle\"},\"style\":{}},{\"id\":\"s1\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"diamond\"},\"x\":380,\"y\":120,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"diamond\"},\"style\":{}},{\"id\":\"s2\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"hexagon\"},\"x\":640,\"y\":120,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"hexagon\"},\"style\":{}},{\"id\":\"s3\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"pentagon\"},\"x\":900,\"y\":120,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"pentagon\"},\"style\":{}},{\"id\":\"s4\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"star\"},\"x\":120,\"y\":340,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"star\"},\"style\":{}},{\"id\":\"s5\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"parallelogram\"},\"x\":380,\"y\":340,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"parallelogram\"},\"style\":{}},{\"id\":\"s6\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"trapezoid\"},\"x\":640,\"y\":340,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"right_triangle\"},\"style\":{}},{\"id\":\"s7\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"cross\"},\"x\":900,\"y\":340,\"width\":150,\"height\":110,\"z_index\":1,\"text\":{\"text\":\"cross\"},\"style\":{}},{\"id\":\"k0\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s0\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k1\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s1\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k2\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s2\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k3\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s3\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k4\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s4\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k5\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s5\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k6\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s6\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"k7\",\"type\":\"connector\",\"z_index\":2,\"connector\":{\"start\":{\"attached_object\":{\"id\":\"s7\",\"snap_to\":\"right\",\"position\":0.3}},\"end\":{\"attached_object\":{\"id\":\"B\",\"snap_to\":\"left\",\"position\":0.5}},\"shape\":\"straight\",\"arrow_style\":\"none\",\"turning_point\":[]},\"flow\":\"straight\",\"arrow\":\"none\"},{\"id\":\"B\",\"type\":\"composite_shape\",\"composite_shape\":{\"type\":\"rect\"},\"x\":1120,\"y\":170,\"width\":100,\"height\":60,\"z_index\":1,\"text\":{\"text\":\"B\"},\"style\":{}}]});BR.canvas.view.state.scale=.7;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "triangle 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s0'),d=document.querySelector('#layer-connectors g[data-node-id=\"k0\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "diamond 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s1'),d=document.querySelector('#layer-connectors g[data-node-id=\"k1\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "hexagon 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s2'),d=document.querySelector('#layer-connectors g[data-node-id=\"k2\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "pentagon 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s3'),d=document.querySelector('#layer-connectors g[data-node-id=\"k3\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "star 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s4'),d=document.querySelector('#layer-connectors g[data-node-id=\"k4\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "parallelogram 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s5'),d=document.querySelector('#layer-connectors g[data-node-id=\"k5\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "right_triangle 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s6'),d=document.querySelector('#layer-connectors g[data-node-id=\"k6\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "cross 边界锚点偏离 bbox",
+      "script": "(()=>{const n=BR.data.get('s7'),d=document.querySelector('#layer-connectors g[data-node-id=\"k7\"] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),x=m[0],y=m[1],bx=n.x+n.width,by=n.y+n.height*.3;return Math.hypot(x-bx,y-by)>2;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s137-boundary"
+    }
+  ],
+  "expected": [
+    "8 形状边界偏离 bbox"
+  ],
+  "passCriteria": "每个连接线起点与 bbox 右 .3 距离>2",
+  "evidence": [
+    "evidence/S137/"
+  ]
+}

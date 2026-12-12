@@ -11,13 +11,54 @@
   try { const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); if (saved && (saved.ownershipMode === "first" || saved.ownershipMode === "later")) settings.ownershipMode = saved.ownershipMode; } catch (e) { /* ignore */ }
 
   const SHAPES = [
-    { type: "rect", label: "矩形", icon: "shapeRect" },
-    { type: "round_rect", label: "圆角矩形", icon: "shapeRound" },
-    { type: "ellipse", label: "椭圆", icon: "shapeEllipse" },
-    { type: "diamond", label: "菱形", icon: "shapeDiamond" },
-    { type: "triangle", label: "三角形", icon: "shapeTriangle" },
-    { type: "hexagon", label: "六边形", icon: "shapeHexagon" },
-    { type: "star", label: "五角星", icon: "shapeStar" },
+    { type: "rect", label: "矩形", icon: "shapeRect", group: "基础" },
+    { type: "round_rect", label: "圆角矩形", icon: "shapeRound", group: "基础" },
+    { type: "ellipse", label: "椭圆", icon: "shapeEllipse", group: "基础" },
+    { type: "circle", label: "圆形", icon: "shapeEllipse", group: "基础" },
+    { type: "diamond", label: "菱形", icon: "shapeDiamond", group: "基础" },
+    { type: "triangle", label: "三角形", icon: "shapeTriangle", group: "基础" },
+    { type: "right_triangle", label: "直角三角形", icon: "shapeTriangle", group: "基础" },
+    { type: "hexagon", label: "六边形", icon: "shapeHexagon", group: "基础" },
+    { type: "pentagon", label: "五边形", icon: "shapeHexagon", group: "基础" },
+    { type: "star", label: "五角星", icon: "shapeStar", group: "基础" },
+    { type: "cross", label: "十字", icon: "shapeRect", group: "基础" },
+    { type: "octagon", label: "八边形", icon: "shapeHexagon", group: "基础" },
+    { type: "parallelogram", label: "平行四边形", icon: "shapeRect", group: "基础" },
+    { type: "trapezoid", label: "梯形", icon: "shapeRect", group: "基础" },
+    { type: "cylinder", label: "圆柱", icon: "shapeRect", group: "基础" },
+    { type: "cube", label: "立方体", icon: "shapeRect", group: "基础" },
+    { type: "cloud", label: "云", icon: "shapeRect", group: "基础" },
+    { type: "heart", label: "心形", icon: "shapeRect", group: "基础" },
+    { type: "moon", label: "月亮", icon: "shapeRect", group: "基础" },
+    { type: "sun", label: "太阳", icon: "shapeStar", group: "基础" },
+    { type: "lightning", label: "闪电", icon: "shapeTriangle", group: "基础" },
+    { type: "wave", label: "波浪", icon: "shapeRect", group: "基础" },
+    { type: "shield", label: "盾牌", icon: "shapeRect", group: "基础" },
+    { type: "speech_bubble", label: "对话气泡", icon: "shapeRound", group: "内容" },
+    { type: "thought_bubble", label: "思考气泡", icon: "shapeRound", group: "内容" },
+    { type: "document", label: "文档", icon: "shapeRect", group: "内容" },
+    { type: "folder", label: "文件夹", icon: "shapeRect", group: "内容" },
+    { type: "page", label: "页面", icon: "shapeRect", group: "内容" },
+    { type: "note", label: "便签", icon: "shapeRect", group: "内容" },
+    { type: "card", label: "卡片", icon: "shapeRect", group: "内容" },
+    { type: "banner", label: "横幅", icon: "shapeRect", group: "内容" },
+    { type: "ribbon", label: "丝带", icon: "shapeRect", group: "内容" },
+    { type: "pin", label: "图钉", icon: "shapeRect", group: "内容" },
+    { type: "flag", label: "旗帜", icon: "shapeRect", group: "内容" },
+    { type: "target", label: "靶心", icon: "shapeEllipse", group: "内容" },
+    { type: "gear", label: "齿轮", icon: "shapeStar", group: "内容" },
+    { type: "arrow_right", label: "右箭头", icon: "shapeTriangle", group: "箭头" },
+    { type: "arrow_left", label: "左箭头", icon: "shapeTriangle", group: "箭头" },
+    { type: "arrow_up", label: "上箭头", icon: "shapeTriangle", group: "箭头" },
+    { type: "arrow_down", label: "下箭头", icon: "shapeTriangle", group: "箭头" },
+    { type: "double_arrow", label: "双向箭头", icon: "shapeTriangle", group: "箭头" },
+    { type: "chevron", label: "折角箭头", icon: "shapeTriangle", group: "箭头" },
+    { type: "plus", label: "加号", icon: "plus", group: "符号" },
+    { type: "minus", label: "减号", icon: "minus", group: "符号" },
+    { type: "times", label: "乘号", icon: "times", group: "符号" },
+    { type: "check", label: "对勾", icon: "check", group: "符号" },
+    { type: "question", label: "问号", icon: "question", group: "符号" },
+    { type: "exclamation", label: "感叹号", icon: "exclamation", group: "符号" }
   ];
   const ARROWS = [
     { id: "none", label: "无箭头" },
@@ -65,7 +106,13 @@
     if (type === "sticky_note") return [180, 140];
     if (type === "text_shape") return [180, 44];
     if (type === "paint") return [1, 1];
-    if (shape === "ellipse" || shape === "star") return [120, 120];
+    if (shape === "ellipse" || shape === "circle" || shape === "star" || shape === "sun") return [120, 120];
+    if (shape === "pentagon" || shape === "octagon" || shape === "gear" || shape === "target") return [140, 140];
+    if (shape === "arrow_right" || shape === "arrow_left" || shape === "arrow_up" || shape === "arrow_down" || shape === "double_arrow" || shape === "chevron") return [170, 90];
+    if (shape === "plus" || shape === "minus" || shape === "times" || shape === "check" || shape === "question" || shape === "exclamation") return [110, 110];
+    if (shape === "cylinder" || shape === "cube") return [150, 130];
+    if (shape === "lightning") return [100, 150];
+    if (shape === "banner" || shape === "ribbon") return [220, 110];
     if (shape === "diamond" || shape === "hexagon") return [160, 100];
     return [170, 88];
   }

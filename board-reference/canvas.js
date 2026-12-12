@@ -205,7 +205,13 @@
     if (type === "section") return [360, 240];
     if (type === "sticky_note") return [180, 140];
     if (type === "text_shape") return [180, 44];
-    if (shape === "ellipse" || shape === "star") return [120, 120];
+    if (shape === "ellipse" || shape === "circle" || shape === "star" || shape === "sun") return [120, 120];
+    if (shape === "pentagon" || shape === "octagon" || shape === "gear" || shape === "target") return [140, 140];
+    if (shape === "arrow_right" || shape === "arrow_left" || shape === "arrow_up" || shape === "arrow_down" || shape === "double_arrow" || shape === "chevron") return [170, 90];
+    if (shape === "plus" || shape === "minus" || shape === "times" || shape === "check" || shape === "question" || shape === "exclamation") return [110, 110];
+    if (shape === "cylinder" || shape === "cube") return [150, 130];
+    if (shape === "lightning") return [100, 150];
+    if (shape === "banner" || shape === "ribbon") return [220, 110];
     if (shape === "diamond" || shape === "hexagon") return [160, 100];
     return [170, 88];
   }

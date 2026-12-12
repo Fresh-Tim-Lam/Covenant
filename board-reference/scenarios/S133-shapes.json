@@ -1,0 +1,254 @@
+{
+  "id": "S133",
+  "name": "S133 基础形状：矩形/圆/心形/盾牌",
+  "actor": "使用形状库的设计师",
+  "goal": "rect/circle/heart/shield 创建渲染文字连线移动缩放删除",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_shapes',title:'形状场景'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-shape=rect]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 120
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 290,
+        "y": 208
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "rect 创建与尺寸",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='rect');return !!n&&n.width===170&&n.height===88;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "rect path 渲染",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='rect');const g=n&&document.querySelector('g[data-node-id=\"'+n.id+'\"]');return !!g&&!!g.querySelector('path')&&g.querySelector('path').getAttribute('d').length>10;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-shape=circle]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 410,
+        "y": 120
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 530,
+        "y": 240
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "circle 创建与尺寸",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='circle');return !!n&&n.width===120&&n.height===120;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "circle path 渲染",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='circle');const g=n&&document.querySelector('g[data-node-id=\"'+n.id+'\"]');return !!g&&!!g.querySelector('path')&&g.querySelector('path').getAttribute('d').length>10;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-shape=heart]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 700,
+        "y": 120
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 870,
+        "y": 208
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "heart 创建与尺寸",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='heart');return !!n&&n.width===170&&n.height===88;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "heart path 渲染",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='heart');const g=n&&document.querySelector('g[data-node-id=\"'+n.id+'\"]');return !!g&&!!g.querySelector('path')&&g.querySelector('path').getAttribute('d').length>10;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-shape=shield]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 330
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 290,
+        "y": 418
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "shield 创建与尺寸",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='shield');return !!n&&n.width===170&&n.height===88;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "shield path 渲染",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='composite_shape'&&x.composite_shape&&x.composite_shape.type==='shield');const g=n&&document.querySelector('g[data-node-id=\"'+n.id+'\"]');return !!g&&!!g.querySelector('path')&&g.querySelector('path').getAttribute('d').length>10;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.composite_shape&&x.composite_shape.type==='rect');window.__sid=n.id;BR.canvas.selectOnly(n.id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "双击/编辑打开属性窗",
+      "script": "document.querySelector('#prop-dialog').open",
+      "equals": true
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-text",
+      "value": "形状文字"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "文字写入并渲染",
+      "script": "(()=>{const n=BR.data.get(window.__sid);return n.text.text==='形状文字'&&document.querySelector('g[data-node-id=\"'+n.id+'\"]').textContent.includes('形状文字');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "if(!BR.data.get('B'))BoardReference.addNode({id:'B',type:'composite_shape',x:900,y:120,width:120,height:80,text:'对端'});BR.canvas.selectOnly(window.__sid);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=connect]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=B]"
+    },
+    {
+      "action": "assertEval",
+      "name": "可连线",
+      "script": "BR.data.board.nodes.some(c=>c.type==='connector'&&c.connector.start&&c.connector.start.attached_object&&c.connector.start.attached_object.id===window.__sid)",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__x0=BR.data.get(window.__sid).x;BR.canvas.selectOnly(window.__sid);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node.selected",
+      "toWorld": {
+        "x": 450,
+        "y": 260
+      },
+      "points": [
+        {
+          "x": 400,
+          "y": 250
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "移动",
+      "script": "BR.data.get(window.__sid).x!==window.__x0",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__w0=BR.data.get(window.__sid).width;BR.canvas.selectOnly(window.__sid);BR.render.draw()"
+    },
+    {
+      "action": "dragSelector",
+      "selector": ".handle[data-handle=se]",
+      "dx": 30,
+      "dy": 20
+    },
+    {
+      "action": "assertEval",
+      "name": "缩放",
+      "script": "BR.data.get(window.__sid).width>window.__w0",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__sid);BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Delete"
+    },
+    {
+      "action": "assertEval",
+      "name": "删除",
+      "script": "!BR.data.get(window.__sid)",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S133-shapes"
+    }
+  ],
+  "expected": [
+    "创建/尺寸/path",
+    "文字",
+    "连线",
+    "移动缩放",
+    "删除"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S133/"
+  ]
+}
