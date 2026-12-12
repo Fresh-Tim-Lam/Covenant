@@ -1,0 +1,118 @@
+{
+  "id": "S102",
+  "name": "S102 多线绑同一宿主段：首段均垂直且互不重叠",
+  "actor": "把多条子线绑到同一宿主段的设计师",
+  "goal": "3 条子线分别绑到同一宿主段三个位置：首段均垂直宿主、互不共线重叠、间距≥8；移动宿主后保持",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s102',title:'S102 多线同宿主'},nodes:[mk('A',100,500),mk('B',700,500)]});const h=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});window.__hid=h;const mkLine=(i)=>BoardReference.addConnector({position:{x:100,y:180+i*90}},{position:{x:700,y:220+i*90}},{flow:'right_angled_polyline'});window.__cids=[0,1,2].map(i=>mkLine(i));BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__parse=(id)=>{const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d'):'';const m=d.match(/-?\\d+(?:\\.\\d+)?/g);if(!m)return[];const pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:+m[i],y:+m[i+1]});return pts;};window.__first=(id)=>{const p=window.__parse(id);return p.length<2?null:{a:p[p.length-1],b:p[p.length-2]};};window.__dot=(cid)=>{const c=window.__parse(cid),h=window.__parse(window.__hid);if(c.length<2||h.length<2)return 9;const a=c[c.length-1],b=c[c.length-2],v={x:b.x-a.x,y:b.y-a.y},L=Math.hypot(v.x,v.y)||1;let best={d:1e9,dot:9,len:L};for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dx=q.x-p.x,dy=q.y-p.y,ll=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((a.x-p.x)*dx+(a.y-p.y)*dy)/ll));const dd=Math.hypot(a.x-(p.x+dx*t),a.y-(p.y+dy*t));if(dd<best.d)best={d:dd,dot:Math.abs(v.x*dx+v.y*dy)/(L*(Math.hypot(dx,dy)||1)),len:L};}return best;};BR.render.draw();})()"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cids[0]);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 360,
+        "y": 540
+      },
+      "points": [
+        {
+          "x": 360,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cids[1]);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 460,
+        "y": 540
+      },
+      "points": [
+        {
+          "x": 460,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cids[2]);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 560,
+        "y": 540
+      },
+      "points": [
+        {
+          "x": 560,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "三条首段均垂直宿主且长度≥8",
+      "script": "window.__cids.every(id=>{const x=window.__dot(id);return !!BR.data.get(id).connector.end.seg_ref&&x.dot<.1&&x.len>=8;})",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "三条首段互不共线重叠且水平间距≥8",
+      "script": "(()=>{const fs=window.__cids.map(window.__first);for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++){const a=fs[i],b=fs[j];if(!a||!b)return false;if(Math.abs(a.a.x-b.a.x)<8)return false;}return true;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('B');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromWorld": {
+        "x": 760,
+        "y": 540
+      },
+      "toWorld": {
+        "x": 760,
+        "y": 400
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "移动宿主后仍垂直且互不重叠",
+      "script": "(()=>{const fs=window.__cids.map(window.__first);if(!window.__cids.every(id=>{const x=window.__dot(id);return x.dot<.1&&x.len>=8;}))return false;for(let i=0;i<fs.length;i++)for(let j=i+1;j<fs.length;j++)if(Math.abs(fs[i].a.x-fs[j].a.x)<8)return false;return true;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s102-multi-bind"
+    }
+  ],
+  "expected": [
+    "首段均垂直",
+    "互不重叠",
+    "移动后保持"
+  ],
+  "passCriteria": "dot<0.1、len≥8、首段端 x 间距≥8",
+  "evidence": [
+    "evidence/S102/"
+  ]
+}

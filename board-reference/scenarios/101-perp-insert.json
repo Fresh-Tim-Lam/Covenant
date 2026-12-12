@@ -1,0 +1,123 @@
+{
+  "id": "S101",
+  "name": "S101 段绑定垂直插入：三处落点第一段与宿主段正交",
+  "actor": "把子线端点绑到宿主段的设计师",
+  "goal": "真实拖子线端点到宿主段近端点/中点/近另一端：第一段与宿主段 dot≈0、无共线段、长度≥8；移动宿主端点元素后仍正交",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s101',title:'S101 垂直插入'},nodes:[mk('A',100,500),mk('B',700,500)]});const h=BoardReference.addConnector({attached_object:{id:'A',snap_to:'right',position:.5}},{attached_object:{id:'B',snap_to:'left',position:.5}},{flow:'right_angled_polyline'});window.__hid=h;const mkLine=(i)=>BoardReference.addConnector({position:{x:100,y:180+i*90}},{position:{x:700,y:220+i*90}},{flow:'right_angled_polyline'});window.__cids=[0,1,2].map(i=>mkLine(i));BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;window.__parse=(id)=>{const el=document.querySelector('#layer-connectors g[data-node-id=\"'+id+'\"] path.connector-line');const d=el?el.getAttribute('d'):'';const m=d.match(/-?\\d+(?:\\.\\d+)?/g);if(!m)return[];const pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:+m[i],y:+m[i+1]});return pts;};window.__dot=(cid)=>{const c=window.__parse(cid),h=window.__parse(window.__hid);if(c.length<2||h.length<2)return 9;const a=c[c.length-1],b=c[c.length-2],v={x:b.x-a.x,y:b.y-a.y},L=Math.hypot(v.x,v.y)||1;let best={d:1e9,dot:9,len:L};for(let i=1;i<h.length;i++){const p=h[i-1],q=h[i],dx=q.x-p.x,dy=q.y-p.y,ll=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((a.x-p.x)*dx+(a.y-p.y)*dy)/ll));const dd=Math.hypot(a.x-(p.x+dx*t),a.y-(p.y+dy*t));if(dd<best.d)best={d:dd,dot:Math.abs(v.x*dx+v.y*dy)/(L*(Math.hypot(dx,dy)||1)),len:L};}return best;};BR.render.draw();})()"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cids[0]);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 240,
+        "y": 540
+      },
+      "points": [
+        {
+          "x": 240,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "近端点落点：第一段垂直宿主",
+      "script": "(()=>{const x=window.__dot(window.__cids[0]);return !!BR.data.get(window.__cids[0]).connector.end.seg_ref&&x.dot<.1&&x.len>=8;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cids[1]);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 460,
+        "y": 540
+      },
+      "points": [
+        {
+          "x": 460,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "中点落点：第一段垂直宿主",
+      "script": "(()=>{const x=window.__dot(window.__cids[1]);return !!BR.data.get(window.__cids[1]).connector.end.seg_ref&&x.dot<.1&&x.len>=8;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__cids[2]);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".conn-handle[data-end=end]",
+      "toWorld": {
+        "x": 660,
+        "y": 540
+      },
+      "points": [
+        {
+          "x": 660,
+          "y": 540
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "近另一端落点：第一段垂直宿主",
+      "script": "(()=>{const x=window.__dot(window.__cids[2]);return !!BR.data.get(window.__cids[2]).connector.end.seg_ref&&x.dot<.1&&x.len>=8;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('B');BR.render.draw()"
+    },
+    {
+      "action": "dragSampled",
+      "fromWorld": {
+        "x": 760,
+        "y": 540
+      },
+      "toWorld": {
+        "x": 760,
+        "y": 380
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "移动宿主后三条子线第一段仍垂直宿主可见段",
+      "script": "window.__cids.every(id=>{const x=window.__dot(id);return x.dot<.1&&x.len>=8;})",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s101-perp-insert"
+    }
+  ],
+  "expected": [
+    "三处落点均垂直",
+    "移动后仍垂直"
+  ],
+  "passCriteria": "首段 dot<0.1、len≥8",
+  "evidence": [
+    "evidence/S101/"
+  ]
+}

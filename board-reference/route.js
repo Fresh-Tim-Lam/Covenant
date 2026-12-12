@@ -13,6 +13,17 @@
   }
   function push(out, p) { const l = out[out.length - 1]; if (!l || Math.abs(l.x - p.x) > 0.01 || Math.abs(l.y - p.y) > 0.01) out.push(p); }
   const resolving = new Set();
+  function segDirAt(points, u) {
+    if (!Array.isArray(points) || points.length < 2) return null;
+    let total = 0; for (let i = 1; i < points.length; i++) total += Math.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y);
+    let target = Math.max(0, Math.min(1, Number(u) || 0)) * total, acc = 0;
+    for (let i = 1; i < points.length; i++) {
+      const a = points[i - 1], b = points[i], len = Math.hypot(b.x - a.x, b.y - a.y);
+      if (acc + len >= target - 0.001 || i === points.length - 1) return Math.abs(b.x - a.x) >= Math.abs(b.y - a.y) ? "h" : "v";
+      acc += len;
+    }
+    return null;
+  }
   function resolveEndpoint(rec, board, seen) {
     if (!rec) return { p: { x: 0, y: 0 }, side: null, id: null };
     if (rec.attached_object && rec.attached_object.id) {
@@ -25,7 +36,7 @@
       if (host && !resolving.has(key) && !(seen && seen.has(key))) {
         const active = seen || resolving;
         active.add(key);
-        try { const g = BR.render.connectorGeometry(host, board, undefined, 0, false); const pt = BR.route.polylinePointAt(g.points, rec.seg_ref.u); if (pt) return { p: pt, side: null, id: null }; } finally { active.delete(key); }
+        try { const g = BR.render.connectorGeometry(host, board, undefined, 0, false); const pt = BR.route.polylinePointAt(g.points, rec.seg_ref.u); if (pt) return { p: pt, side: null, id: null, segDir: segDirAt(g.points, rec.seg_ref.u) }; } finally { active.delete(key); }
       }
     }
     if (rec.position) return { p: { x: Number(rec.position.x) || 0, y: Number(rec.position.y) || 0 }, side: null, id: null };
@@ -172,7 +183,20 @@
       }
       return p;
     }
-    return clearPath(a.p, b.p, c.shape || "straight", a.side, b.side, offset, board, [a.id, b.id].filter(Boolean));
+    const sidesOf = (ep, other) => {
+      if (ep.segDir === "h") { const pref = other.p.y >= ep.p.y ? "bottom" : "top"; return [pref, pref === "top" ? "bottom" : "top"]; }
+      if (ep.segDir === "v") { const pref = other.p.x >= ep.p.x ? "right" : "left"; return [pref, pref === "left" ? "right" : "left"]; }
+      return [ep.side || null];
+    };
+    const ss = sidesOf(a, b), es = sidesOf(b, a), ignore = [a.id, b.id].filter(Boolean), obs = boxes(board, ignore);
+    let best = null, bestScore = 1e9;
+    for (const s0 of ss) for (const e0 of es) {
+      const p = clearPath(a.p, b.p, c.shape || "straight", s0, e0, offset, board, ignore);
+      const bad = obs.some((box) => hits(p.points, box));
+      const score = (bad ? 1000 : 0) + p.points.length;
+      if (score < bestScore) { best = p; bestScore = score; }
+    }
+    return best || clearPath(a.p, b.p, c.shape || "straight", a.side, b.side, offset, board, ignore);
   }
   function segs(points) {
     const out = [];

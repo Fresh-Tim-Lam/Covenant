@@ -1,98 +1,22 @@
 {
   "id": "V14",
-  "name": "V14 段绑定长链允许（10 层）与成环拒绝",
-  "actor": "构造长段绑定链与环的设计师",
-  "goal": "真实拖拽：10 层无环链绑定允许；A→B 后 B 回绑 A 成环拒绝并保持原端点",
+  "name": "V14 段绑定成环拒绝（长链允许见 S94）",
+  "actor": "构造 A↔B 环形段绑定的设计师",
+  "goal": "真实拖拽建立 A→B 后，B 端点回绑 A 可见段必须拒绝，B 可见 d 与端点数据保持",
   "preconditions": "打开干净画板",
   "flowType": "异常流",
   "steps": [
-    {
-      "action": "goto",
-      "desc": "打开画板"
-    },
-    {
-      "action": "eval",
-      "script": "(()=>{const conn=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});const nodes=[];for(let i=1;i<=10;i++)nodes.push(conn('c'+i,100+i*40));BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v14',title:'V14 链'},nodes});for(let i=2;i<=8;i++){BR.data.get('c'+i).connector.end={seg_ref:{connector_id:'c'+(i-1),u:0},position:{x:100,y:100+(i-1)*40}};}BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('c9');BR.render.draw();window.__old10=JSON.stringify(BR.data.get('c10').connector.end);})()"
-    },
-    {
-      "action": "dragPath",
-      "fromSelector": ".conn-handle[data-end=end]",
-      "toWorld": {
-        "x": 100,
-        "y": 400
-      },
-      "points": [
-        {
-          "x": 100,
-          "y": 400
-        }
-      ]
-    },
-    {
-      "action": "assertEval",
-      "name": "第 8 层段绑定允许",
-      "script": "BR.data.get('c9').connector.end.seg_ref&&BR.data.get('c9').connector.end.seg_ref.connector_id==='c8'",
-      "equals": true
-    },
-    {
-      "action": "eval",
-      "script": "BR.canvas.selectOnly('c10')"
-    },
-    {
-      "action": "dragPath",
-      "fromSelector": ".conn-handle[data-end=end]",
-      "toWorld": {
-        "x": 100,
-        "y": 440
-      },
-      "points": [
-        {
-          "x": 100,
-          "y": 440
-        }
-      ]
-    },
-    {
-      "action": "assertEval",
-      "name": "第 9/10 层长链允许（无环）",
-      "script": "(()=>{const r=BR.data.get('c10').connector.end;return !!r.seg_ref&&r.seg_ref.connector_id==='c9';})()",
-      "equals": true
-    },
-    {
-      "action": "eval",
-      "script": "(()=>{const conn=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v14b',title:'V14 环'},nodes:[conn('A',300),conn('B',300)]});BR.data.get('B').connector.end={seg_ref:{connector_id:'A',u:.5},position:{x:400,y:300}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();window.__oldA=JSON.stringify(BR.data.get('A').connector.end);})()"
-    },
-    {
-      "action": "dragPath",
-      "fromSelector": ".conn-handle[data-end=end]",
-      "toWorld": {
-        "x": 250,
-        "y": 300
-      },
-      "points": [
-        {
-          "x": 250,
-          "y": 300
-        }
-      ]
-    },
-    {
-      "action": "assertEval",
-      "name": "成环拒绝且 A 端点保持",
-      "script": "(()=>{const r=BR.data.get('A').connector.end;return !r.seg_ref&&JSON.stringify(r)===window.__oldA;})()",
-      "equals": true
-    },
-    {
-      "action": "screenshot",
-      "name": "v14-depth-cycle"
-    }
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "(()=>{const ln=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_v14',title:'V14 成环'},nodes:[ln('A',300),ln('B',500)]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();})()" },
+    { "action": "dragPath", "fromSelector": ".conn-handle[data-end=end][data-owner=A]", "toWorld": { "x": 400, "y": 500 }, "points": [{ "x": 400, "y": 500 }] },
+    { "action": "assertEval", "name": "A 已绑 B", "script": "BR.data.get('A').connector.end.seg_ref&&BR.data.get('A').connector.end.seg_ref.connector_id==='B'", "equals": true },
+    { "action": "eval", "script": "(()=>{window.__bd=document.querySelector('#layer-connectors g[data-node-id=B] path.connector-line').getAttribute('d');window.__be=JSON.stringify(BR.data.get('B').connector.end);const d=document.querySelector('#layer-connectors g[data-node-id=A] path.connector-line').getAttribute('d'),m=d.match(/-?\\d+(?:\\.\\d+)?/g).map(Number),pts=[];for(let i=0;i<m.length;i+=2)pts.push({x:m[i],y:m[i+1]});let best={len:-1,pt:null};for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],len=Math.hypot(b.x-a.x,b.y-a.y);if(len>best.len)best={len,pt:{x:(a.x+b.x)/2,y:(a.y+b.y)/2}};}window.__t=best.pt;BR.canvas.selectOnly('B');BR.render.draw();})()" },
+    { "action": "dragSampled", "fromSelector": ".conn-handle[data-end=end][data-owner=B]", "toWorldEval": "window.__t" },
+    { "action": "assertEval", "name": "成环拒绝且 B 可见 d 不变", "script": "document.querySelector('#layer-connectors g[data-node-id=B] path.connector-line').getAttribute('d')===window.__bd", "equals": true },
+    { "action": "assertEval", "name": "成环拒绝且 B 端点数据不变", "script": "JSON.stringify(BR.data.get('B').connector.end)===window.__be", "equals": true },
+    { "action": "screenshot", "name": "v14-cycle" }
   ],
-  "expected": [
-    "10 层允许",
-    "成环拒绝"
-  ],
-  "passCriteria": "c9 seg c8；c10 seg c9；A 无 seg 原值",
-  "evidence": [
-    "evidence/V14/"
-  ]
+  "expected": ["成环拒绝", "可见与数据保持"],
+  "passCriteria": "B d 与端点 JSON 拖前一致",
+  "evidence": ["evidence/V14/"]
 }

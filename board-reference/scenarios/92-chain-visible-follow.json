@@ -6,13 +6,53 @@
   "preconditions": "链式 seg_ref 由 setup 写入；后续全部真实 pointer 拖拽",
   "flowType": "异常流",
   "steps": [
-    { "action": "goto", "desc": "打开画板" },
-    { "action": "eval", "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});const ln=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s92',title:'S92 链式'},nodes:[mk('A',100,200),mk('X',300,300),mk('Y',500,400),ln('c1',200),ln('c2',300),ln('c3',400)]});BR.data.get('c2').connector.end={seg_ref:{connector_id:'c1',u:.5},position:{x:400,y:200}};BR.data.get('c3').connector.end={seg_ref:{connector_id:'c2',u:.5},position:{x:400,y:300}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();window.__c2=[];window.__c3=[];})()" },
-    { "action": "dragPath", "fromSelector": ".node[data-node-id=A]", "toWorld": { "x": 150, "y": 520 }, "points": [{ "x": 120, "y": 320 }, { "x": 140, "y": 430 }, { "x": 150, "y": 520 }], "sampleEval": "(()=>{(window.__c2||(window.__c2=[])).push(document.querySelector('#layer-connectors g[data-node-id=c2] path.connector-line')?.getAttribute('d')||'');(window.__c3||(window.__c3=[])).push(document.querySelector('#layer-connectors g[data-node-id=c3] path.connector-line')?.getAttribute('d')||'');return true})()" },
-    { "action": "assertEval", "name": "红灯判据：c2 与 c3 可见路径均至少 3 个不同 d 值", "script": "(()=>{const a=new Set((window.__c2||[]).filter(Boolean)),b=new Set((window.__c3||[]).filter(Boolean));return a.size>=3&&b.size>=3})()", "equals": true },
-    { "action": "screenshot", "name": "s92-chain-visible-follow" }
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const mk=(id,x,y)=>({id,type:'composite_shape',composite_shape:{type:'round_rect'},x,y,width:120,height:80,z_index:1,text:{text:id},style:{}});const ln=(id,y)=>({id,type:'connector',z_index:2,connector:{start:{position:{x:100,y}},end:{position:{x:700,y}},turning_point:[]},flow:'right_angled_polyline',arrow:'triangle_arrow'});BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s92',title:'S92 链式'},nodes:[mk('A',100,200),mk('X',300,300),mk('Y',500,400),ln('c1',200),ln('c2',300),ln('c3',400)]});BR.data.get('c1').connector.start={attached_object:{id:'A',snap_to:'right',position:.5}};BR.data.get('c2').connector.end={seg_ref:{connector_id:'c1',u:.5},position:{x:400,y:200}};BR.data.get('c3').connector.end={seg_ref:{connector_id:'c2',u:.5},position:{x:400,y:300}};BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('A');BR.render.draw();window.__c2=[];window.__c3=[];})()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=A]",
+      "toWorld": {
+        "x": 150,
+        "y": 520
+      },
+      "points": [
+        {
+          "x": 120,
+          "y": 320
+        },
+        {
+          "x": 140,
+          "y": 430
+        },
+        {
+          "x": 150,
+          "y": 520
+        }
+      ],
+      "sampleEval": "(()=>{(window.__c2||(window.__c2=[])).push(document.querySelector('#layer-connectors g[data-node-id=c2] path.connector-line')?.getAttribute('d')||'');(window.__c3||(window.__c3=[])).push(document.querySelector('#layer-connectors g[data-node-id=c3] path.connector-line')?.getAttribute('d')||'');return true})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "红灯判据：c2 与 c3 可见路径均至少 3 个不同 d 值",
+      "script": "(()=>{const a=new Set((window.__c2||[]).filter(Boolean)),b=new Set((window.__c3||[]).filter(Boolean));return a.size>=3&&b.size>=3})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s92-chain-visible-follow"
+    }
   ],
-  "expected": ["链式两层可见路径都跟随最外层"],
+  "expected": [
+    "链式两层可见路径都跟随最外层"
+  ],
   "passCriteria": "DOM d 集合 c2>=3、c3>=3",
-  "evidence": ["evidence/S92/"]
+  "evidence": [
+    "evidence/S92/"
+  ]
 }
