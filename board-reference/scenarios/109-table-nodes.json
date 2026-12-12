@@ -79,7 +79,7 @@
     {
       "action": "assertEval",
       "name": "创建节点与默认尺寸",
-      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='table');return !!n&&n.width===420&&n.height===180;})()",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return !!n&&n.width===420&&n.height===180;})()",
       "equals": true
     },
     {
@@ -113,8 +113,12 @@
       "equals": true
     },
     {
-      "action": "dblclick",
-      "selector": "g[data-type=table]"
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.type==='table');window.__tid=n.id;BR.canvas.selectOnly(n.id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
     },
     {
       "action": "assertEval",
@@ -134,7 +138,7 @@
     {
       "action": "assertEval",
       "name": "文字写入节点",
-      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='table');return !!n&&n.text&&n.text.text==='人员表';})()",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return !!n&&n.text&&n.text.text==='人员表';})()",
       "equals": true
     },
     {

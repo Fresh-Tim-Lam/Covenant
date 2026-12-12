@@ -190,3 +190,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 .prop-segments { display: flex; flex-direction: column; gap: 6px; max-height: 160px; overflow: auto; margin: 8px 0; }
 .prop-segment-row { display: flex; align-items: center; gap: 8px; font-size: 12px; }
 .prop-segment-row .seg-preview { flex: 1; color: #475569; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+#cvn-context, #cvn-context-sub { max-height: calc(100vh - 24px); overflow-y: auto; }
+

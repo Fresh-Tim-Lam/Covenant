@@ -45,8 +45,12 @@
       "equals": true
     },
     {
-      "action": "dblclick",
-      "selector": "g[data-type=combined_fragment]"
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.type==='combined_fragment');window.__fid=n.id;BR.canvas.selectOnly(n.id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
     },
     {
       "action": "assertEval",

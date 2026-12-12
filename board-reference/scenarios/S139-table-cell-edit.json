@@ -1,0 +1,94 @@
+{
+  "id": "S139",
+  "name": "S139 表格单元格编辑/回显（mode=cell，标题权威）",
+  "actor": "编辑表格单元格的设计师",
+  "goal": "创建 table→双击 (2,1) 输入订单号→DOM 单元格文本→数据 cells→node.text 不变→再次双击预填",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s139',title:'S139'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();window.__dbl=null;document.addEventListener('dblclick',(e)=>{const c=e.target.closest&&e.target.closest('[data-cell]');window.__dbl={tag:e.target.tagName,cell:c&&c.getAttribute('data-cell')};},true);"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "dblclickAt",
+      "toWorldEval": "({x:200,y:210})"
+    },
+    {
+      "action": "assertEval",
+      "name": "单元格窗标题/预填",
+      "script": "document.querySelector('#text-dialog').open&&document.querySelector('#text-title').textContent.includes('编辑单元格 2,1')&&document.querySelector('#text-input').value===''",
+      "equals": true
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "订单号"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "assertEval",
+      "name": "DOM 文本与 data-cell",
+      "script": "(()=>{const t=document.querySelector('.table-cell-text[data-cell=\"2,1\"]');return !!t&&t.textContent==='订单号';})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "cells 记录且 title 不变",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table'),c=(n.table.cells||[]).find(x=>x.row_index===2&&x.col_index===1);return !!c&&c.text.text==='订单号'&&n.text.text==='表格'&&n.table.title==='表格';})()",
+      "equals": true
+    },
+    {
+      "action": "dblclickAt",
+      "toWorldEval": "({x:200,y:210})"
+    },
+    {
+      "action": "assertEval",
+      "name": "再次双击预填",
+      "script": "document.querySelector('#text-input').value==='订单号'",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#text-dialog button[value=cancel]"
+    },
+    {
+      "action": "screenshot",
+      "name": "s139-cell"
+    }
+  ],
+  "expected": [
+    "单元格编辑/回显",
+    "cells 记录",
+    "title 不变"
+  ],
+  "passCriteria": "DOM+data",
+  "evidence": [
+    "evidence/S139/"
+  ]
+}

@@ -114,18 +114,7 @@
   function specialBody(n, st) {
     const x = n.x, y = n.y, w = nw(n), h = nh(n), label = esc((n.text && n.text.text) || NODE_LABEL[n.type] || n.type);
     const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${st.fill}" fill-opacity="${n.type === "group" || n.type === "combined_fragment" ? ".25" : st.fillOpacity}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}" stroke-dasharray="${n.type === "group" ? "8 4" : st.dash}"/>`;
-    if (n.type === "table" || n.type === "table_uml" || n.type === "table_er") {
-      const cols = n.type === "table_uml" ? 2 : n.type === "table_er" ? 3 : 3;
-      const rows = Math.max(3, Math.min(10, (String((n.text && n.text.text) || "").split("\n").length || 0) + 2));
-      let out = box;
-      for (let r = 1; r < rows; r++) out += `<line x1="${x}" y1="${y + h * r / rows}" x2="${x + w}" y2="${y + h * r / rows}" stroke="${st.stroke}" stroke-width="1"/>`;
-      for (let c = 1; c < cols; c++) out += `<line x1="${x + w * c / cols}" y1="${y}" x2="${x + w * c / cols}" y2="${y + h}" stroke="${st.stroke}" stroke-width="1"/>`;
-      out += `<rect x="${x}" y="${y}" width="${w}" height="${h / rows}" fill="${st.fill}" fill-opacity=".55"/>`;
-      const cells = String((n.text && n.text.text) || NODE_LABEL[n.type] || "").split("\n");
-      out += `<text x="${x + 8}" y="${y + h / rows / 2 + 4}" font-size="12" font-weight="600" fill="#334155">${label}</text>`;
-      cells.forEach((line, i) => { if (i === 0) return; String(line).split("|").slice(0, cols).forEach((cell, c) => { if (cell.trim()) out += `<text x="${x + w * c / cols + 7}" y="${y + h * (i + 1) / rows + 15}" font-size="11" fill="#475569">${esc(cell.trim())}</text>`; }); });
-      return out;
-    }
+    if (BR.table && BR.table.isTable(n)) return BR.table.render(n, st);
     if (n.type === "group") {
       return box + `<line x1="${x}" y1="${y + 30}" x2="${x + w}" y2="${y + 30}" stroke="${st.stroke}" stroke-width="1"/><text x="${x + 12}" y="${y + 21}" font-size="13" font-weight="600" fill="#334155">${label}</text>`;
     }

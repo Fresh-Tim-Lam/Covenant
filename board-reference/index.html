@@ -84,6 +84,9 @@
       <label>线型<select id="prop-line"><option value="solid">实线</option><option value="dashed">虚线</option><option value="dotted">点线</option></select></label>
       <label class="arrow-field">起点箭头<select id="prop-arrow-start"></select></label>
       <label class="arrow-field">终点箭头<select id="prop-arrow-end"></select></label>
+      <label class="table-field" hidden>行数<input id="prop-rows" type="number" min="1" max="50"></label>
+      <label class="table-field" hidden>列数<input id="prop-cols" type="number" min="1" max="20"></label>
+      <label class="table-field" hidden>列宽<input id="prop-colsizes" type="text" placeholder="120,160,140"></label>
       <label>X<input id="prop-x" type="number"></label>
       <label>Y<input id="prop-y" type="number"></label>
       <label>宽<input id="prop-w" type="number" min="24"></label>
@@ -116,6 +119,7 @@
   <script src="./icons.js"></script>
   <script src="./data.js"></script>
   <script src="./shapes.js"></script>
+  <script src="./table.js"></script>
   <script src="./anchor.js"></script>
   <script src="./route.js"></script>
   <script src="./preview.js"></script>

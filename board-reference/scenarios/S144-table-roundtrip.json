@@ -1,0 +1,88 @@
+{
+  "id": "S144",
+  "name": "S144 表格导出导入与旧数据迁移",
+  "actor": "表格设计师",
+  "goal": "S144 表格导出导入与旧数据迁移",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "dblclick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "甲"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=mergeR]"
+    },
+    {
+      "action": "eval",
+      "script": "window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "导入保留 cells/merge",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table'),a=(n.table.cells||[]).find(c=>c.row_index===2&&c.col_index===1);return !!a&&a.merge_info&&a.merge_info.col_span===2&&!!document.querySelector('.table-cell-text[data-cell=\"2,1\"]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_legacy',title:'旧表'},nodes:[{id:'old',type:'table',x:80,y:80,width:420,height:180,z_index:1,text:{text:'旧表\\nA|B\\nC|D'},style:{}}]});BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "旧文本迁移后 cells 可编辑",
+      "script": "(()=>{const n=BR.data.get('old');return !!n.table&&n.table.cells.length>=4&&document.querySelectorAll('.table-cell').length>=6;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S144"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S144/"
+  ]
+}

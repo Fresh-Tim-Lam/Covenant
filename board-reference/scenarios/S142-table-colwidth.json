@@ -1,0 +1,70 @@
+{
+  "id": "S142",
+  "name": "S142 表格属性窗列宽",
+  "actor": "表格设计师",
+  "goal": "S142 表格属性窗列宽",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.type==='table');BR.canvas.selectOnly(n.id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-colsizes",
+      "value": "100,150,170"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "列宽生效且和=宽",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return JSON.stringify(n.table.col_sizes)==='[100,150,170]'&&n.table.col_sizes.reduce((a,b)=>a+b,0)===n.width;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S142"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S142/"
+  ]
+}

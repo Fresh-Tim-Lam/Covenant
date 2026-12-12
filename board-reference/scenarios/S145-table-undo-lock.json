@@ -1,0 +1,108 @@
+{
+  "id": "S145",
+  "name": "S145 表格 undo/redo/锁定/删除",
+  "actor": "表格设计师",
+  "goal": "S145 表格 undo/redo/锁定/删除",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "dblclick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "甲"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 恢复空 cells",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return !!n&&!n.table.cells.some(c=>c.row_index===2&&c.col_index===1);})()",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+Shift+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "redo 恢复",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return n.table.cells.some(c=>c.row_index===2&&c.col_index===1&&c.text.text==='甲');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.type==='table');BR.data.update(n.id,{locked:true});BR.render.draw()"
+    },
+    {
+      "action": "dblclick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "assertEval",
+      "name": "锁定拒编辑+toast",
+      "script": "!document.querySelector('#text-dialog').open&&document.querySelector('#toast').textContent.includes('锁定')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.type==='table');BR.data.update(n.id,{locked:false});BR.canvas.selectOnly(n.id);BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Delete"
+    },
+    {
+      "action": "assertEval",
+      "name": "Delete 删整表",
+      "script": "!BR.data.board.nodes.some(n=>n.type==='table')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S145"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S145/"
+  ]
+}

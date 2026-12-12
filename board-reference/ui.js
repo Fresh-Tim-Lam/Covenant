@@ -13,7 +13,7 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
-      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
     els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
@@ -120,6 +120,11 @@
     els.toolbar.addEventListener("click", onToolbarClick);
     els.wrap.addEventListener("pointerdown", (ev) => { if (!pinned && !(ev.target.closest && ev.target.closest("#node-toolbar"))) hideToolbar(); }, true);
     els.dialog.addEventListener("close", () => {
+      if (els.dialog.dataset.mode === "cell") {
+        if (els.dialog.returnValue === "ok") BR.data.tableOps.setCell(els.dialog.dataset.ownerId, Number(els.dialog.dataset.cellR), Number(els.dialog.dataset.cellC), els.textInput.value);
+        delete els.dialog.dataset.mode; delete els.dialog.dataset.ownerId; delete els.dialog.dataset.cellR; delete els.dialog.dataset.cellC;
+        return;
+      }
       if (els.dialog.dataset.mode === "segment") {
         if (els.dialog.returnValue === "ok") BR.data.setSegmentText(els.dialog.dataset.ownerId, Number(els.dialog.dataset.segU), els.textInput.value);
         delete els.dialog.dataset.mode; delete els.dialog.dataset.ownerId; delete els.dialog.dataset.segU;
@@ -239,6 +244,17 @@
     els.textInput.value = cur ? cur.text : "";
     els.dialog.showModal(); els.textInput.focus(); els.textInput.setSelectionRange(els.textInput.value.length, els.textInput.value.length);
   }
+  function editCell(id, r, c) {
+    const n = BR.data.get(id); if (!n || !BR.table || !BR.table.isTable(n)) return;
+    if (n.locked) { toast("表格已锁定，先解锁再编辑"); return; }
+    const t = BR.table.normalize(n), rec = (t.cells || []).find((x) => x.row_index === r && x.col_index === c);
+    const title = document.getElementById("text-title"); if (title) title.textContent = `编辑单元格 ${r},${c}`;
+    els.textInput.placeholder = `输入单元格 ${r},${c} 文字（留空则清除）`;
+    els.dialog.dataset.mode = "cell"; els.dialog.dataset.ownerId = id; els.dialog.dataset.cellR = String(r); els.dialog.dataset.cellC = String(c);
+    els.dialog.dataset.nodeId = "";
+    els.textInput.value = rec && rec.text ? rec.text.text || "" : "";
+    els.dialog.showModal(); els.textInput.focus(); els.textInput.setSelectionRange(els.textInput.value.length, els.textInput.value.length);
+  }
   let propId = null, propOld = null;
   function openProperty(id) {
     const n = BR.data.get(id); if (!n || n.type === "paint") return;
@@ -246,6 +262,9 @@
     const conn = n.connector || {};
     if (n.type === "connector") { els.propArrowStart.innerHTML = BR.data.ARROWS.map((a) => `<option value="${a.id}">${a.label}</option>`).join(""); els.propArrowEnd.innerHTML = els.propArrowStart.innerHTML; els.propArrowStart.value = conn.arrow_style_start || "none"; els.propArrowEnd.value = conn.arrow_style || "none"; }
     document.querySelectorAll(".arrow-field").forEach((el) => { el.hidden = n.type !== "connector"; });
+    const isTbl = !!(BR.table && BR.table.isTable(n)), tb = isTbl ? BR.table.normalize(n) : null;
+    document.querySelectorAll(".table-field").forEach((el) => { el.hidden = !isTbl; });
+    if (isTbl) { els.propRows.value = tb.row_sizes.length; els.propCols.value = tb.col_sizes.length; els.propColSizes.value = tb.col_sizes.join(","); }
     propOld = n.type === "connector" ? JSON.parse(JSON.stringify(conn)) : null;
     els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
     els.propFill.value = s.fill_color || "#ffffff";
@@ -275,6 +294,12 @@
   }
   function applyProperty() {
     const n = BR.data.get(propId); if (!n) return;
+    if (BR.table && BR.table.isTable(n)) {
+      BR.data.tableOps.apply(propId, { title: els.propText.value, rows: els.propRows.value, cols: els.propCols.value, colSizes: String(els.propColSizes.value || "").split(",").map((v) => Number(v.trim())).filter((v) => Number.isFinite(v)) });
+      const n2 = BR.data.get(propId) || n;
+      const st2 = Object.assign({}, n2.style, { fill_color: els.propFill.value, border_color: els.propStroke.value, border_width: String(Math.max(1, Number(els.propWidth.value) || 2)), border_style: els.propLine.value });
+      BR.data.update(propId, { style: st2, text: String(els.propText.value || "") }); BR.data.save(); BR.render.draw(); return;
+    }
     const style = Object.assign({}, n.style, { fill_color: els.propFill.value, border_color: els.propStroke.value, border_width: String(Math.max(1, Number(els.propWidth.value) || 2)), border_style: els.propLine.value });
     const patch = { style };
     if (n.type === "section") patch.section = Object.assign({}, n.section, { title: els.propText.value || "分区" });
@@ -420,6 +445,6 @@
   function status(text) { els.status.textContent = text; }
   let toastTimer = 0;
   function toast(text) { els.toast.textContent = text; els.toast.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => els.toast.classList.remove("show"), 1800); }
-  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast, onToolCancel, openProperty, editText, editSegmentText };
+  BR.ui = { mount, refreshList, refreshProperties, refreshToolbar, refreshZoom, hideToolbar, showToolbarForSelection, setModeHint, onHover, onCreated, editText, status, toast, onToolCancel, openProperty, editText, editSegmentText, editCell };
   window.addEventListener("resize", () => { if (toolbarTarget) { const n = BR.data.get(toolbarTarget); if (n) positionToolbar(n); } });
 })();

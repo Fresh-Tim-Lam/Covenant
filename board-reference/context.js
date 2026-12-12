@@ -3,7 +3,7 @@
   "use strict";
   const BR = (window.BR = window.BR || {});
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  let wrap, menu = null, submenu = null, target = null, point = { x: 0, y: 0 }, clipboard = null, gridOn = true, contextSegU = null;
+  let wrap, menu = null, submenu = null, target = null, point = { x: 0, y: 0 }, clipboard = null, gridOn = true, contextSegU = null, contextCell = null;
   const ARROWS = () => BR.data.ARROWS;
   const FLOWS = () => BR.data.FLOWS;
   function mount(wrapEl) {
@@ -25,6 +25,8 @@
     let n = el ? BR.data.get(el.getAttribute("data-node-id")) : null;
     if (!n && BR.render.connectorAt) { const w = BR.canvas.view.unproject(point.x, point.y); const c = BR.render.connectorAt(w, 12); if (c) n = BR.data.get(c.id); }
     target = n;
+    contextCell = null;
+    if (n && BR.table && BR.table.isTable(n)) { const cellEl = ev.target.closest && ev.target.closest("[data-cell]"); if (cellEl) { const parts = cellEl.getAttribute("data-cell").split(","); contextCell = { owner: n.id, r: Number(parts[0]), c: Number(parts[1]) }; } }
     contextSegU = null;
     if (n && n.type === "connector" && BR.segmentText) {
       try {
@@ -46,7 +48,7 @@
     menu.id = "cvn-context";
     menu.setAttribute("role", "menu");
     menu.setAttribute("aria-label", n ? `元素操作 ${n.id}` : "画布操作");
-    const items = n ? (n.type === "connector" ? connectorItems(n) : elementItems(n)) : blankItems();
+    const items = n ? (n.type === "connector" ? connectorItems(n) : (BR.table && BR.table.isTable(n) ? tableItems(n) : elementItems(n))) : blankItems();
     menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${BR.icons.svg(it.icon, 16)}<span class="cvn-ctx-label">${esc(it.label)}</span>${it.sub ? BR.icons.svg("chevron", 14) : ""}</button>`).join("");
     wrap.appendChild(menu);
     const rect = menu.getBoundingClientRect();
@@ -73,6 +75,22 @@
       { sep: true }, { key: "delete", label: "删除", icon: "delete" },
     ];
   }
+  function tableItems(n) {
+    const base = elementItems(n).slice();
+    if (contextCell && contextCell.owner === n.id) {
+      const r = contextCell.r, c = contextCell.c;
+      base.splice(2, 0,
+        { key: "insRow", label: "在下方插入行", icon: "plus" },
+        { key: "delRow", label: "删除本行", icon: "minus" },
+        { key: "insCol", label: "在右侧插入列", icon: "plus" },
+        { key: "delCol", label: "删除本列", icon: "minus" },
+        { sep: true },
+        { key: "mergeR", label: "向右合并", icon: "shapeRect" },
+        { key: "mergeD", label: "向下合并", icon: "shapeRect" },
+        { key: "unmerge", label: "取消合并", icon: "shapeRect" });
+    }
+    return base;
+  }
   function connectorItems(n) {
     return [
       { key: "edit", label: "编辑文字", icon: "edit" },
@@ -94,6 +112,18 @@
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
     if (key === "segmentEdit") { const u = contextSegU; close(); BR.ui.editSegmentText(n.id, Number(u)); return; }
+    if (["insRow","delRow","insCol","delCol","mergeR","mergeD","unmerge"].includes(key)) {
+      const cell = contextCell; if (!cell || cell.owner !== n.id) return close();
+      const ops = BR.data.tableOps;
+      if (key === "insRow") ops.insertRow(n.id, cell.r);
+      if (key === "delRow") ops.deleteRow(n.id, cell.r);
+      if (key === "insCol") ops.insertCol(n.id, cell.c);
+      if (key === "delCol") ops.deleteCol(n.id, cell.c);
+      if (key === "mergeR") ops.merge(n.id, cell.r, cell.c, "right");
+      if (key === "mergeD") ops.merge(n.id, cell.r, cell.c, "down");
+      if (key === "unmerge") ops.unmerge(n.id, cell.r, cell.c);
+      return close();
+    }
     if (key === "copy") {
       const ids = BR.state.selection.has(n.id) ? [...BR.state.selection] : [n.id];
       const nodes = ids.map(BR.data.get).filter(Boolean);

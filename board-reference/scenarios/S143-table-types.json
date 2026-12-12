@@ -1,0 +1,113 @@
+{
+  "id": "S143",
+  "name": "S143 表格四类默认映射",
+  "actor": "表格设计师",
+  "goal": "S143 表格四类默认映射",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 460,
+        "y": 300
+      }
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table_uml]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 420,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 760,
+        "y": 300
+      }
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table_er]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 320
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 460,
+        "y": 520
+      }
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=combined_fragment]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 420,
+        "y": 320
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 760,
+        "y": 520
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "四类默认列数与标题条",
+      "script": "(()=>{const want={table:3,table_uml:2,table_er:3,combined_fragment:2};return Object.keys(want).every(t=>{const n=BR.data.board.nodes.find(x=>x.type===t);return !!n&&n.table&&n.table.col_sizes.length===want[t]&&!!n.table.title;});})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "四类均渲染标题条/网格",
+      "script": "document.querySelectorAll('.table-title').length===4&&document.querySelectorAll('.table-grid').length>=8",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S143"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S143/"
+  ]
+}

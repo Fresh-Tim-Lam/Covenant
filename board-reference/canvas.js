@@ -155,7 +155,7 @@
     if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
     if (BR.connectorTool.finish(toWorld(ev), ev)) return;
     if (state.drag) { const moved = state.drag.moved, ids = state.drag.nodes.map((s) => s.id); state.drag = null; if (moved) { if (ids.some((id) => BR.data.get(id) && BR.data.get(id).type === "section")) BR.data.settleAll(); else ids.forEach((id) => BR.data.settleContainer(id)); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); } else if (BR.ui && state.selection.size === 1) BR.ui.showToolbarForSelection(); }
-    if (state.resize) { const id = state.resize.id, was = BR.data.get(id) && BR.data.get(id).type === "section"; state.resize = null; if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
+    if (state.resize) { const id = state.resize.id, rz = state.resize, nd = BR.data.get(id), was = nd && nd.type === "section"; state.resize = null; if (nd && BR.table && BR.table.isTable(nd)) BR.table.ops.fit(id, nd.width, nd.height, rz.w, rz.h); if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
     if (state.marquee) { finishMarquee(); }
     if (state.paint) { finishPaint(); }
   }
@@ -226,6 +226,17 @@
   }
   function onDbl(ev) {
     if (BR.connectorTool && BR.connectorTool.state() !== "idle") return;
+    const cellEl = ev.target.closest && ev.target.closest("[data-cell]");
+    if (cellEl && BR.table && BR.ui && BR.ui.editCell) { const owner = cellEl.closest("[data-node-id]"); const parts = cellEl.getAttribute("data-cell").split(","); BR.ui.editCell(owner && owner.getAttribute("data-node-id"), Number(parts[0]), Number(parts[1])); return; }
+    if (BR.table && BR.ui && BR.ui.editCell) {
+      const dblP2 = toWorld(ev);
+      let hitCell = null;
+      document.querySelectorAll(".table-cell[data-cell]").forEach((el) => {
+        if (hitCell) return; const b = el.getBBox();
+        if (dblP2.x >= b.x && dblP2.x <= b.x + b.width && dblP2.y >= b.y && dblP2.y <= b.y + b.height) hitCell = el;
+      });
+      if (hitCell) { const owner = hitCell.closest("[data-node-id]"); const parts = hitCell.getAttribute("data-cell").split(","); BR.ui.editCell(owner && owner.getAttribute("data-node-id"), Number(parts[0]), Number(parts[1])); return; }
+    }
     const segEl = ev.target.closest && ev.target.closest("[data-seg-u]");
     if (segEl && BR.ui && BR.ui.editSegmentText) { BR.ui.editSegmentText(segEl.getAttribute("data-owner"), Number(segEl.getAttribute("data-seg-u")), segEl.getAttribute("data-text-u") == null ? null : Number(segEl.getAttribute("data-text-u"))); return; }
     const dblP = toWorld(ev);

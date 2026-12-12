@@ -1,0 +1,144 @@
+{
+  "id": "S140",
+  "name": "S140 表格行列增删与属性窗行列数",
+  "actor": "表格设计师",
+  "goal": "S140 表格行列增删与属性窗行列数",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "dblclick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "A"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=insRow]"
+    },
+    {
+      "action": "assertEval",
+      "name": "插入行",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return n.table.row_sizes.length===4;})()",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=delRow]"
+    },
+    {
+      "action": "assertEval",
+      "name": "删除行",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return n.table.row_sizes.length===3;})()",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=insCol]"
+    },
+    {
+      "action": "assertEval",
+      "name": "插入列",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return n.table.col_sizes.length===4;})()",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=delCol]"
+    },
+    {
+      "action": "assertEval",
+      "name": "删除列",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return n.table.col_sizes.length===3;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "const n=BR.data.board.nodes.find(x=>x.type==='table');BR.canvas.selectOnly(n.id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-rows",
+      "value": "4"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-cols",
+      "value": "2"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗行列数",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table');return n.table.row_sizes.length===4&&n.table.col_sizes.length===2&&n.table.cells.every(c=>c.row_index<=4&&c.col_index<=2);})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S140"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S140/"
+  ]
+}

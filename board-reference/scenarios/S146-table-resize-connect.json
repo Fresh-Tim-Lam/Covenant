@@ -1,0 +1,105 @@
+{
+  "id": "S146",
+  "name": "S146 表格移动/缩放/连线回归",
+  "actor": "表格设计师",
+  "goal": "S146 表格移动/缩放/连线回归",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "eval",
+      "script": "window.__t=BR.data.board.nodes.find(x=>x.type==='table');window.__x=window.__t.x;BR.canvas.selectOnly(window.__t.id);BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": "g[data-type=table]",
+      "toWorld": {
+        "x": 400,
+        "y": 300
+      },
+      "points": [
+        {
+          "x": 300,
+          "y": 260
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "移动",
+      "script": "BR.data.get(window.__t.id).x!==window.__x",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(window.__t.id);BR.render.draw()"
+    },
+    {
+      "action": "dragSelector",
+      "selector": ".handle[data-handle=se]",
+      "dx": 60,
+      "dy": 40
+    },
+    {
+      "action": "assertEval",
+      "name": "缩放后轨道和=宽高",
+      "script": "(()=>{const n=BR.data.get(window.__t.id),body=n.height-(n.table.title?36:0);return n.table.col_sizes.reduce((a,b)=>a+b,0)===Math.round(n.width)&&Math.abs(n.table.row_sizes.reduce((a,b)=>a+b,0)-body)<=2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "if(!BR.data.get('B'))BoardReference.addNode({id:'B',type:'composite_shape',x:900,y:300,width:120,height:80,text:'对端'});BR.canvas.selectOnly(window.__t.id);BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=connect]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=B]"
+    },
+    {
+      "action": "assertEval",
+      "name": "表格边界锚定连线",
+      "script": "BR.data.board.nodes.some(c=>c.type==='connector'&&c.connector.start&&c.connector.start.attached_object&&c.connector.start.attached_object.id===window.__t.id)",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S146"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S146/"
+  ]
+}

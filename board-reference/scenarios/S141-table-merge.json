@@ -1,0 +1,108 @@
+{
+  "id": "S141",
+  "name": "S141 表格向右合并/取消/相邻内容拒绝",
+  "actor": "表格设计师",
+  "goal": "S141 表格向右合并/取消/相邻内容拒绝",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_tbl',title:'表格'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=table]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 540,
+        "y": 280
+      }
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=mergeR]"
+    },
+    {
+      "action": "assertEval",
+      "name": "向右合并锚格",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table'),a=n.table.cells.find(c=>c.row_index===2&&c.col_index===1);return !!a&&a.merge_info&&a.merge_info.col_span===2;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "覆盖格无 data-cell",
+      "script": "!document.querySelector('.table-cell[data-cell=\"2,2\"]')",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=unmerge]"
+    },
+    {
+      "action": "assertEval",
+      "name": "取消合并恢复格子",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table'),a=n.table.cells.find(c=>c.row_index===2&&c.col_index===1);return !a||!a.merge_info;})()",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": ".table-cell[data-cell=\"2,2\"]"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "占用"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=mergeR]"
+    },
+    {
+      "action": "assertEval",
+      "name": "相邻有内容拒绝合并",
+      "script": "(()=>{const n=BR.data.board.nodes.find(x=>x.type==='table'),a=n.table.cells.find(c=>c.row_index===2&&c.col_index===1);return (!a||!a.merge_info)&&document.querySelector('#toast').textContent.includes('内容');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S141"
+    }
+  ],
+  "expected": [
+    "表格 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据断言",
+  "evidence": [
+    "evidence/S141/"
+  ]
+}

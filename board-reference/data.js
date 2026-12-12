@@ -166,6 +166,7 @@
       node.style.border_color = o.color || "#64748b";
       node.style.fill_color = "transparent";
     }
+    if (BR.table && BR.table.isTable(node)) BR.table.init(node, type);
     return node;
   }
 
@@ -318,6 +319,7 @@
         if (n.text && typeof n.text === "object") created.text = Object.assign(nowText(), n.text);
         if (n.style && typeof n.style === "object") created.style = Object.assign(created.style, n.style);
         if (n.connector) created.connector = Object.assign(created.connector, n.connector);
+        if (n.table) created.table = JSON.parse(JSON.stringify(n.table));
         if (n.sticky_note) created.sticky_note = Object.assign(created.sticky_note || {}, n.sticky_note);
         if (n.paint) created.paint = Object.assign(created.paint || {}, n.paint);
         return created;
@@ -326,7 +328,14 @@
     b.nodes.forEach((n, i) => { if (!n.z_index) n.z_index = i + 1; });
     const out = migrateContainers(b);
     normalizeSegRefs(out);
-    out.nodes.forEach((n) => { if (n.type === "connector" && n.connector) normalizeSegmentTexts(n.connector); });
+    out.nodes.forEach((n) => {
+      if (n.type === "connector" && n.connector) normalizeSegmentTexts(n.connector);
+      if (BR.table && BR.table.isTable(n)) {
+        const legacyText = String((n.text && n.text.text) || "");
+        const looksLegacy = !n.table || (n.table.cells.length === 0 && n.table.title === BR.table.titles(n.type) && legacyText && legacyText !== n.table.title);
+        if (looksLegacy) { delete n.table; BR.table.migrate(n); } else BR.table.normalize(n);
+      }
+    });
     return out;
   }
   function migrateContainers(b) {
