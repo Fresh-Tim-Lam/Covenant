@@ -1,0 +1,61 @@
+{
+  "id": "S163",
+  "name": "S163 导出/导入 roundtrip+token 占位",
+  "actor": "内容节点用户",
+  "goal": "S163 导出/导入 roundtrip+token 占位",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S163',title:'S163'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',fit:'cover',alt:'图片',natural:{w:1,h:1}}},{id:'svg',type:'svg',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},svg:{svg_code:\"<svg xmlns=\\\"http://www.w3.org/2000/svg\\\" width=\\\"50\\\" height=\\\"40\\\"><rect width=\\\"50\\\" height=\\\"40\\\" fill=\\\"green\\\"/></svg>\",fit:'fill'}},{id:'tok',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'',token:'tok_123',fit:'contain',alt:''}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "图片字段保留",
+      "script": "(()=>{const n=BR.data.get('img');return n.image.url.startsWith('data:image/')&&n.image.fit==='cover'&&n.image.alt==='图片'&&n.image.natural.w===1;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "SVG 字段保留",
+      "script": "BR.data.get('svg').svg.svg_code.includes('<svg')&&BR.data.get('svg').svg.fit==='fill'",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "token 占位保留",
+      "script": "BR.data.get('tok').image.token==='tok_123'&&!!document.querySelector('.payload-placeholder[data-payload-state=token]')",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "导出无新增内联",
+      "script": "JSON.parse(BoardReference.exportJSON()).nodes.find(n=>n.id==='img').image.url===BR.data.get('img').image.url",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S163"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S163/"
+  ]
+}

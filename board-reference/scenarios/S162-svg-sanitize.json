@@ -1,0 +1,89 @@
+{
+  "id": "S162",
+  "name": "S162 SVG 代码清洗/渲染/非法拒绝",
+  "actor": "内容节点用户",
+  "goal": "S162 SVG 代码清洗/渲染/非法拒绝",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S162',title:'S162'},nodes:[{id:'svg',type:'svg',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},svg:{svg_code:'',fit:'contain'}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('svg');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-svg-code",
+      "value": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"100\" height=\"80\" onload=\"alert(1)\"><script>alert(1)</script><style>@import \"http://x\";</style><image href=\"http://x/a.png\"/><rect width=\"100\" height=\"80\" fill=\"blue\"/></svg>"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,120))"
+    },
+    {
+      "action": "assertEval",
+      "name": "清洗后无危险内容",
+      "script": "(()=>{const c=BR.data.get('svg').svg.svg_code;return c.includes('<svg')&&!c.includes('script')&&!c.includes('onload')&&!c.includes('@import')&&!c.includes('http://x');})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "渲染 data-url image",
+      "script": "(()=>{const im=document.querySelector('.node-payload[data-payload-kind=svg][data-payload-state=ok]');return !!im&&decodeURIComponent(im.getAttribute('href')).includes('<svg');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "window.__old=BR.data.get('svg').svg.svg_code;BR.canvas.selectOnly('svg');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-svg-code",
+      "value": "<svg><"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "非法保留旧值+toast",
+      "script": "BR.data.get('svg').svg.svg_code===window.__old&&document.querySelector('#toast').textContent.includes('无效')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S162"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S162/"
+  ]
+}

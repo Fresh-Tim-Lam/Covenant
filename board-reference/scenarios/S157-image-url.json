@@ -1,0 +1,23 @@
+{
+  "id": "S157",
+  "name": "S157 URL 图片渲染：dataURL/ok/pAR/clip/natural",
+  "actor": "给 image 节点设置图片的设计师",
+  "goal": "属性窗填 data:image PNG→确定→node-payload ok、href 一致、contain pAR、clipPath、natural 持久化",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s157',title:'S157'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'',fit:'contain',alt:''}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw();" },
+    { "action": "click", "selector": "#node-toolbar [data-action=edit]" },
+    { "action": "assertEval", "name": "image 属性字段可见", "script": "document.querySelector('#prop-dialog').open&&!document.querySelector('.image-field').hidden&&document.querySelector('#prop-img-url')!==null", "equals": true },
+    { "action": "fill", "selector": "#prop-img-url", "value": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" },
+    { "action": "click", "selector": "#prop-ok" },
+    { "action": "eval", "script": "new Promise(r=>setTimeout(r,120))" },
+    { "action": "assertEval", "name": "ok 载荷与 href", "script": "(()=>{const im=document.querySelector('.node-payload[data-payload-kind=image][data-payload-state=ok]');const n=BR.data.get('img');return !!im&&im.getAttribute('href')===n.image.url&&im.getAttribute('preserveAspectRatio')==='xMidYMid meet';})()", "equals": true },
+    { "action": "assertEval", "name": "clipPath 与 natural", "script": "(()=>{const im=document.querySelector('.node-payload');const n=BR.data.get('img');return !!document.querySelector('#payload-clip-img')&&!!n.image.natural&&n.image.natural.w>0&&im.getAttribute('clip-path').includes('payload-clip-img');})()", "equals": true },
+    { "action": "screenshot", "name": "s157-image" }
+  ],
+  "expected": ["image ok", "pAR contain", "clip", "natural"],
+  "passCriteria": "DOM+数据",
+  "evidence": ["evidence/S157/"]
+}

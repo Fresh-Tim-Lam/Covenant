@@ -170,6 +170,7 @@
       node.style.fill_color = "transparent";
     }
     if (BR.table && BR.table.isTable(node)) BR.table.init(node, type);
+    if (BR.payload && (type === "image" || type === "svg")) BR.payload.init(node);
     return node;
   }
 
@@ -323,6 +324,8 @@
         if (n.style && typeof n.style === "object") created.style = Object.assign(created.style, n.style);
         if (n.connector) created.connector = Object.assign(created.connector, n.connector);
         if (n.table) created.table = JSON.parse(JSON.stringify(n.table));
+        if (n.image && BR.payload) created.image = BR.payload.normalizeImage(n.image);
+        if (n.svg && BR.payload) created.svg = BR.payload.normalizeSvg(n.svg);
         if (n.sticky_note) created.sticky_note = Object.assign(created.sticky_note || {}, n.sticky_note);
         if (n.paint) created.paint = Object.assign(created.paint || {}, n.paint);
         return created;
@@ -515,6 +518,7 @@
   }
   function remove(id) {
     if (!board) return;
+    const doomedNode = get(id); if (doomedNode && BR.payload && BR.payload.clearNode) BR.payload.clearNode(doomedNode);
     const doomed = new Set([id]);
     let grew = true;
     while (grew) {

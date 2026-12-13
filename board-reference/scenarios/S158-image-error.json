@@ -1,0 +1,92 @@
+{
+  "id": "S158",
+  "name": "S158 图片加载失败占位/alt/重试恢复",
+  "actor": "内容节点用户",
+  "goal": "S158 图片加载失败占位/alt/重试恢复",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S158',title:'S158'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'',fit:'contain',alt:''}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-img-url",
+      "value": "data:image/png;base64,AAAA"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-img-alt",
+      "value": "坏图说明"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,120))"
+    },
+    {
+      "action": "assertEval",
+      "name": "失败占位/alt/数据保留",
+      "script": "(()=>{const p=document.querySelector('.payload-placeholder[data-payload-state=error]'),n=BR.data.get('img');return !!p&&document.querySelector('.payload-state').textContent.includes('失败')&&document.querySelector('.payload-alt').textContent==='坏图说明'&&n.image.url.includes('AAAA');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-img-url",
+      "value": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,120))"
+    },
+    {
+      "action": "assertEval",
+      "name": "恢复 ok",
+      "script": "!!document.querySelector('.node-payload[data-payload-state=ok]')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S158"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S158/"
+  ]
+}

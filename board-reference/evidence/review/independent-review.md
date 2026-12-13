@@ -1,41 +1,37 @@
-# 独立评审报告：P0-2 group 归属/成组复验（157 场景）
+# 独立评审报告：P0-3 image/svg 内容负载复验（167 场景）
 
 > 评审人：scenario-tester｜依据 `docs/audits/interaction/scenario-testing-standard.md`
-> 历史：上批 147/147（P0-1 表格）→ 新增 P0-2 group S147–S156 → **本轮 157/157，成组/移动/解组/导出独立 DOM 复验通过**。
+> 历史：上批 157/157（P0-2 group）→ 新增 P0-3 image/svg S157–S166 → **本轮 167/167，payload DOM/SVG 独立复验通过**。
 > 本轮写域仅 `board-reference/evidence/review/`；未改代码、剧本、其它证据；未 commit/push。开发者已停手。
 
 ## 一、结论：**PASS，可以放行**
 
-- 独立取证（两次）：`board-reference/evidence/review/retake46-2026-12-13/report.json`、`retake46-2026-12-13-b/report.json`。
-- 两次均 **157/157 passed / 2449 步**，`pageErrors=0`，无 failure 截图；S147–S156、归属场景 S109/S10/S18/S38/S43/S48 与 S103/V20/S105–S108/S104/S125–S130/S109–S116/S133–S138/S139–S146/S1–S146 无回归。
+- 独立取证（两次）：`board-reference/evidence/review/retake47-2026-12-13/report.json`、`retake47-2026-12-13-b/report.json`。
+- 两次均 **167/167 passed / 2600 步**，`pageErrors=0`，无 failure 截图；S157–S166、S111/S112 旧 image/svg 兼容与全部历史回归通过。
 - 自证检查：grep `connectorGeometry|pickSnap|resolveAnchor|segPoint|findTarget|polylinePointAt` 于 `scenarios/*.json` → **0 命中**。
 
-## 二、核心 group 验证（探针 `probe-batch44.mjs` / `-result.json`，只读 DOM/SVG + 数据）
+## 二、payload DOM/SVG 验证（探针 `probe-batch45.mjs` / `-result.json`）
 
-### S147 成组 + undo
-真实 Ctrl+G 后：group 节点存在，bbox=(100,100,280,220)、z=0；三成员 `parent_id` 全指向该组；DOM 组可见且 `.group-member-outline` 恰 3 个；成员世界坐标前后 <1px 不变。Ctrl+Z 一步还原：group 消失、三成员 `parent_id` 全空。**通过**。
+| 项 | 实测 | 结论 |
+|---|---|---|
+| S157 URL 渲染 | 属性窗填 data:image PNG→确定：`<image class=node-payload data-payload-kind=image data-payload-state=ok>` 可见，href 与数据一致，`preserveAspectRatio=xMidYMid meet`，clipPath 存在，natural 1×1 写盘 | 通过 |
+| S158 失败占位/恢复 | 坏 data URL + alt「坏图说明」→ `.payload-placeholder[data-payload-state=error]`、state 文案含"失败"、alt 正确；改回有效 URL→恢复 ok/href 一致 | 通过 |
+| S159 fit 四模式 | contain=`xMidYMid meet`、cover=`xMidYMid slice`、fill/none 各有独立 `data-payload-fit`，四模式 fit 值互不相同 | 通过 |
+| S162 SVG 清洗 | 输入含 `onload`/`<script>`/`@import`/外链 `http://x` 的 SVG→保存后数据仅剩 `<svg …><rect fill=blue/></svg>`，四类危险内容全清除，渲染为 `data-payload-kind=svg` ok 且 href 解码含 `<svg` | 通过 |
+| S163 导出保留 | 导出 JSON 的 `svg.svg_code` 保留清洗后 SVG 与 fit | 通过 |
 
-### S148 移动
-真实拖动组 (+260,+360)，两个成员世界坐标均同步位移 <1px 误差。**通过**。
+S160 上传暂存/确定/取消零写/natural、S161 拖入创建/替换/非法拒绝、S164 复制/undo、S165 缩放/连线/锁定、S166 空占位/清除/双击聚焦由两次全量 S160–S166 覆盖，均通过。
 
-### S150 解组
-解组后 group 节点消失、`parent_id` 节点数 0。**通过**。
-
-### S155 导出
-导出 JSON 含 group 节点，且 2 个成员保留 `parent_id`。**通过**。
-
-### S149/S151–S154/S156
-拖入/拖出 0.5 门槛、嵌套深度 5 拒绝、删除级联/单成员保留、Ctrl+D 子树复制、成员优先/锁定级联/z 同步、与 section 共存，由两次全量 S149/S151–S154/S156 覆盖，均通过。
+探针三次构造偏差（S158 占位选择器应为 `.payload-placeholder`、S159 还需读 `data-payload-fit`、S162 应使用 `svg` 节点与 `#prop-svg-code`）已修正，均非产品缺陷。
 
 ## 三、未覆盖项（G10 关闭条件）
 
 | 项 | 内容 | 裁决 |
 |---|---|---|
-| 成员列表 UI | 组属性窗成员列表未做 | **已知未做，排期（P1）** |
-| 组折叠/展开 | 折叠态与成员显隐未做 | **已知未做，排期（P1）** |
-| 连线随组改写 | 组内成员连线在成组/移动后的关系改写未测 | **已知未做，排期（P1）** |
-| life_line 接线 | 生命线类节点与组的接线未测 | **已知未做，排期（P1）** |
-| 组粘贴 | 复制组后粘贴行为未测 | **已知未做，排期（P2）** |
+| 剪贴板粘贴 | 图片/SVG 从系统剪贴板直接粘贴未做 | **已知未做，排期（P1）** |
+| token 远端解析 | 远端 token URL 解析（仅占位保留） | **已知未做，排期（P1）** |
+| SVG 动画 | 含 SMIL/CSS 动画的 SVG 行为未测 | **已知未做，排期（P1）** |
+| 跨域说明 | 跨域图片加载/CORS 说明未做 | **已知未做，排期（P1）** |
 | G6 / G7 | 排期项 | **排期**，不阻塞本批 |
 | S4–S7 | 数据结算 / junction 同源 / 性能 memo / u 语义 | **排期**，不阻塞本批 |
 
@@ -44,8 +40,8 @@
 ## 四、复现命令
 
 ```
-node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake46-2026-12-13{,-b}
-node board-reference/evidence/review/probe-batch44.mjs
+node board-reference/run-scenarios.mjs --out board-reference/evidence/review/retake47-2026-12-13{,-b}
+node board-reference/evidence/review/probe-batch45.mjs
 ```
 
-**放行建议：可以放行本批**（成组/移动/解组/导出通过、全量稳定 157/157、自证 0）；未覆盖项按上表排期。
+**放行建议：可以放行本批**（payload DOM 验证通过、全量稳定 167/167、自证 0）；未覆盖项按上表排期。

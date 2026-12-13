@@ -1,0 +1,84 @@
+{
+  "id": "S164",
+  "name": "S164 复制深拷贝/undo/redo payload",
+  "actor": "内容节点用户",
+  "goal": "S164 复制深拷贝/undo/redo payload",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S164',title:'S164'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',fit:'contain',alt:'原',natural:{w:1,h:1}}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Control+d"
+    },
+    {
+      "action": "assertEval",
+      "name": "复制深拷贝",
+      "script": "(()=>{const cs=BR.data.board.nodes.filter(n=>n.type==='image');const o=cs.find(n=>n.id==='img'),cp=cs.find(n=>n.id!=='img');cp.image.url='data:image/png;base64,changed';return cs.length===2&&o.image.url!==cp.image.url&&o.image.alt==='原';})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-img-alt",
+      "value": "改"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 旧 payload",
+      "script": "BR.data.get('img').image.alt==='原'",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+Shift+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "redo 新 payload",
+      "script": "BR.data.get('img').image.alt==='改'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S164"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S164/"
+  ]
+}

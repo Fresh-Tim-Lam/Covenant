@@ -51,6 +51,7 @@
     let items = n ? (n.type === "connector" ? connectorItems(n) : (BR.table && BR.table.isTable(n) ? tableItems(n) : elementItems(n))) : blankItems();
     if (BR.state.selection.size >= 2) items = items.concat([{ sep: true }, { key: "group", label: "成组 Ctrl+G", icon: "group" }]);
     if (n && n.type === "group") items = items.concat([{ sep: true }, { key: "ungroup", label: "解组 Ctrl+Shift+G", icon: "group" }]);
+    if (n && BR.payload && BR.payload.isPayload(n)) items = items.concat([{ sep: true }, { key: "payloadReplace", label: "替换内容…", icon: "edit" }, { key: "payloadClear", label: "清除内容", icon: "delete" }]);
     menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${BR.icons.svg(it.icon, 16)}<span class="cvn-ctx-label">${esc(it.label)}</span>${it.sub ? BR.icons.svg("chevron", 14) : ""}</button>`).join("");
     wrap.appendChild(menu);
     const rect = menu.getBoundingClientRect();
@@ -113,6 +114,8 @@
     if (key === "grid") { gridOn = !gridOn; wrap.classList.toggle("cvn-no-grid", !gridOn); return close(); }
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
+    if (key === "payloadReplace") { close(); BR.ui.openProperty(n.id); setTimeout(() => { const f = n.type === "image" ? document.getElementById("prop-img-url") : document.getElementById("prop-svg-code"); if (f) f.focus(); }, 0); return; }
+    if (key === "payloadClear") { close(); if (n.locked) { BR.ui.toast("节点已锁定，先解锁再编辑"); return; } BR.payload.setContent(n.id, n.type === "image" ? { url: "", token: "" } : { svg_code: "" }); return; }
     if (key === "group") { const g = BR.data.groupSelection([...BR.state.selection]); close(); if (g) { BR.canvas.selectOnly(g.id); BR.ui.showToolbarForSelection(); } return; }
     if (key === "ungroup") { const g = n.type === "group" ? n : null; close(); if (g && BR.data.ungroup(g.id)) { BR.canvas.clearSelection(); BR.data.save(); BR.render.draw(); } return; }
     if (key === "segmentEdit") { const u = contextSegU; close(); BR.ui.editSegmentText(n.id, Number(u)); return; }

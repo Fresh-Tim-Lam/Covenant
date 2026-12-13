@@ -89,6 +89,17 @@
       <label class="table-field" hidden>行数<input id="prop-rows" type="number" min="1" max="50"></label>
       <label class="table-field" hidden>列数<input id="prop-cols" type="number" min="1" max="20"></label>
       <label class="table-field" hidden>列宽<input id="prop-colsizes" type="text" placeholder="120,160,140"></label>
+      <label class="image-field" hidden>URL<input id="prop-img-url" type="text" placeholder="https://… 或 data:image/…"></label>
+      <label class="image-field" hidden>上传<input id="prop-img-upload" type="file" accept="image/*"></label>
+      <label class="image-field" hidden>适配<select id="prop-img-fit"><option value="contain">contain</option><option value="cover">cover</option><option value="fill">fill</option><option value="none">none</option></select></label>
+      <label class="image-field" hidden>替代文本<input id="prop-img-alt" type="text"></label>
+      <label class="image-field" hidden>状态<input id="prop-img-status" type="text" readonly></label>
+      <button type="button" class="image-field" id="prop-img-clear" hidden>清除图片内容</button>
+      <label class="svg-field" hidden>SVG 代码<textarea id="prop-svg-code" rows="5" spellcheck="false"></textarea></label>
+      <label class="svg-field" hidden>导入 SVG<input id="prop-svg-upload" type="file" accept=".svg,image/svg+xml"></label>
+      <label class="svg-field" hidden>适配<select id="prop-svg-fit"><option value="contain">contain</option><option value="cover">cover</option><option value="fill">fill</option><option value="none">none</option></select></label>
+      <label class="svg-field" hidden>状态<input id="prop-svg-status" type="text" readonly></label>
+      <button type="button" class="svg-field" id="prop-svg-clear" hidden>清除 SVG 内容</button>
       <label class="group-field" hidden>成员数<input id="prop-members" type="text" readonly></label>
       <label class="group-field" hidden>嵌套深度<input id="prop-depth" type="text" readonly></label>
       <label>X<input id="prop-x" type="number"></label>
@@ -124,6 +135,7 @@
   <script src="./data.js"></script>
   <script src="./shapes.js"></script>
   <script src="./table.js"></script>
+  <script src="./payload.js"></script>
   <script src="./anchor.js"></script>
   <script src="./route.js"></script>
   <script src="./preview.js"></script>

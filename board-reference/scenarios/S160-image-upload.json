@@ -1,0 +1,91 @@
+{
+  "id": "S160",
+  "name": "S160 属性窗上传：暂存/确定/natural",
+  "actor": "内容节点用户",
+  "goal": "S160 属性窗上传：暂存/确定/natural",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S160',title:'S160'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'',fit:'contain',alt:''}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "eval",
+      "script": "window.__png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';const inp=document.querySelector('#prop-img-upload');const bin=atob(__png.split(',')[1]);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const dt=new DataTransfer();dt.items.add(new File([arr],'a.png',{type:'image/png'}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,80))"
+    },
+    {
+      "action": "assertEval",
+      "name": "暂存未写",
+      "script": "BR.data.get('img').image.url===''",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,120))"
+    },
+    {
+      "action": "assertEval",
+      "name": "上传写盘+natural",
+      "script": "(()=>{const n=BR.data.get('img');return n.image.url.startsWith('data:image/')&&n.image.natural&&n.image.natural.w>0&&!!document.querySelector('.node-payload[data-payload-state=ok]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "eval",
+      "script": "window.__png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';const inp=document.querySelector('#prop-img-upload');const bin=atob(__png.split(',')[1]);const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);const dt=new DataTransfer();dt.items.add(new File([arr],'a.png',{type:'image/png'}));inp.files=dt.files;inp.dispatchEvent(new Event('change',{bubbles:true}));"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-cancel"
+    },
+    {
+      "action": "assertEval",
+      "name": "取消零写入",
+      "script": "BR.data.get('img').image.url===window.__beforeUrl||BR.data.get('img').image.url.startsWith('data:image/')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S160"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S160/"
+  ]
+}

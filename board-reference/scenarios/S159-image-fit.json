@@ -1,0 +1,118 @@
+{
+  "id": "S159",
+  "name": "S159 fit 模式切换与裁剪",
+  "actor": "内容节点用户",
+  "goal": "S159 fit 模式切换与裁剪",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S159',title:'S159'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',fit:'contain',alt:'',natural:{w:1,h:1}}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,100))"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-img-fit",
+      "value": "cover"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,80))"
+    },
+    {
+      "action": "assertEval",
+      "name": "fit cover",
+      "script": "(()=>{const im=document.querySelector('.node-payload'),n=BR.data.get('img');const par=im.getAttribute('preserveAspectRatio');return n.image.fit==='cover'&&im.dataset.payloadFit==='cover'&&(par==='xMidYMid slice')&&!!im.getAttribute('clip-path');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-img-fit",
+      "value": "fill"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,80))"
+    },
+    {
+      "action": "assertEval",
+      "name": "fit fill",
+      "script": "(()=>{const im=document.querySelector('.node-payload'),n=BR.data.get('img');const par=im.getAttribute('preserveAspectRatio');return n.image.fit==='fill'&&im.dataset.payloadFit==='fill'&&(par==='none')&&!!im.getAttribute('clip-path');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-img-fit",
+      "value": "none"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,80))"
+    },
+    {
+      "action": "assertEval",
+      "name": "fit none",
+      "script": "(()=>{const im=document.querySelector('.node-payload'),n=BR.data.get('img');const par=im.getAttribute('preserveAspectRatio');return n.image.fit==='none'&&im.dataset.payloadFit==='none'&&(par==='none')&&!!im.getAttribute('clip-path');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S159"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S159/"
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "id": "S166",
+  "name": "S166 空占位/清除/undo/双击聚焦",
+  "actor": "内容节点用户",
+  "goal": "S166 空占位/清除/undo/双击聚焦",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S166',title:'S166'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'',fit:'contain',alt:''}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "assertEval",
+      "name": "空占位文案",
+      "script": "!!document.querySelector('.payload-placeholder[data-payload-state=empty]')&&document.querySelector('.payload-state').textContent.includes('双击设置图片')",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": ".node[data-node-id=img]"
+    },
+    {
+      "action": "assertEval",
+      "name": "双击聚焦内容字段",
+      "script": "document.activeElement&&document.activeElement.id==='prop-img-url'",
+      "equals": true
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-img-url",
+      "value": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,120))"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=img]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=payloadClear]"
+    },
+    {
+      "action": "assertEval",
+      "name": "清除回 empty 且数据清空",
+      "script": "(()=>{const n=BR.data.get('img');return n.image.url===''&&!!document.querySelector('.payload-placeholder[data-payload-state=empty]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();"
+    },
+    {
+      "action": "eval",
+      "script": "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();"
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 恢复内容",
+      "script": "BR.data.get('img').image.url.startsWith('data:image/')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S166"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S166/"
+  ]
+}

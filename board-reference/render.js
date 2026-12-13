@@ -113,6 +113,7 @@
   const NODE_LABEL = { table: "表格", group: "分组", table_uml: "UML 类表", table_er: "ER 表", image: "图片", svg: "SVG", life_line: "生命线", activation: "激活块", combined_fragment: "组合片段", mind_map: "思维导图" };
   function row0(n, box, x, y, w, label) { return box + `<text class="group-name" x="${x + 2}" y="${y - 6}" font-size="12" font-weight="600" fill="#2563eb" pointer-events="none">${label}</text>`; }
   function specialBody(n, st) {
+    if (BR.payload && BR.payload.isPayload(n)) return BR.payload.render(n, st);
     const x = n.x, y = n.y, w = nw(n), h = nh(n), label = esc((n.text && n.text.text) || NODE_LABEL[n.type] || n.type);
     const box = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${st.fill}" fill-opacity="${n.type === "group" || n.type === "combined_fragment" ? ".25" : st.fillOpacity}" stroke="${st.stroke}" stroke-width="${st.strokeWidth}" stroke-dasharray="${n.type === "group" ? "8 4" : st.dash}"/>`;
     if (BR.table && BR.table.isTable(n)) return BR.table.render(n, st);

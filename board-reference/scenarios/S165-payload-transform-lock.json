@@ -1,0 +1,85 @@
+{
+  "id": "S165",
+  "name": "S165 缩放/选中/连线/锁定",
+  "actor": "内容节点用户",
+  "goal": "S165 缩放/选中/连线/锁定",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S165',title:'S165'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',fit:'contain',alt:'',natural:{w:1,h:1}}},{id:'B',type:'composite_shape',composite_shape:{type:'rect'},x:700,y:120,width:100,height:60,z_index:2,text:{text:'B'},style:{}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,100));BR.canvas.selectOnly(\"img\");BR.render.draw()"
+    },
+    {
+      "action": "eval",
+      "script": "window.__w=BR.data.get('img').width;BR.canvas.selectOnly('img');BR.render.draw()"
+    },
+    {
+      "action": "dragSelector",
+      "selector": ".handle[data-handle=se]",
+      "dx": 50,
+      "dy": 30
+    },
+    {
+      "action": "assertEval",
+      "name": "缩放后载荷跟随",
+      "script": "BR.data.get('img').width>window.__w&&!!document.querySelector('.node-payload')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=connect]"
+    },
+    {
+      "action": "click",
+      "selector": ".node[data-node-id=B]"
+    },
+    {
+      "action": "assertEval",
+      "name": "连线锚定节点边界",
+      "script": "BR.data.board.nodes.some(c=>c.type==='connector'&&c.connector.start.attached_object.id==='img')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.data.update('img',{locked:true});BR.data.save();BR.render.draw();BR.canvas.selectOnly('img');BR.ui.showToolbarForSelection();BR.render.draw()"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "锁定后字段只读",
+      "script": "document.querySelector('#prop-img-url').disabled===true",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S165"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S165/"
+  ]
+}

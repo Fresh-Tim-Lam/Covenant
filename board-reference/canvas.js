@@ -16,6 +16,25 @@
     stage.addEventListener("wheel", onWheel, { passive: false });
     stage.addEventListener("pointerdown", onDown); stage.addEventListener("pointermove", onMove); stage.addEventListener("pointerup", onUp); stage.addEventListener("pointercancel", onUp);
     stage.addEventListener("dblclick", onDbl);
+    function dropFile(file, world, targetNode) {
+      if (!file || !BR.payload) return;
+      const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name);
+      if (isSvg) {
+        if (file.size > 200 * 1024) { BR.ui.toast("SVG 文件超过 200KB"); return; }
+        const r = new FileReader(); r.onload = () => { if (targetNode) BR.payload.setContent(targetNode.id, { svg_code: String(r.result || "") }); else { const n = BR.data.createNode("svg", { x: Math.round(world.x), y: Math.round(world.y), width: 320, height: 240 }); BR.data.add(n); BR.payload.setContent(n.id, { svg_code: String(r.result || "") }); BR.canvas.selectOnly(n.id); } }; r.readAsText(file);
+        return;
+      }
+      if (!/^image\//.test(file.type) || file.size > 2 * 1024 * 1024) { BR.ui.toast("仅支持 ≤2MB 的 PNG/JPG/GIF/WebP"); return; }
+      const r = new FileReader(); r.onload = () => {
+        const url = String(r.result || "");
+        if (targetNode) { BR.payload.setContent(targetNode.id, { url, alt: file.name }); return; }
+        const im = new Image(); im.onload = () => { const sc = Math.min(1, 480 / im.naturalWidth, 360 / im.naturalHeight); const n = BR.data.createNode("image", { x: Math.round(world.x), y: Math.round(world.y), width: Math.round(im.naturalWidth * sc) || 320, height: Math.round(im.naturalHeight * sc) || 240 }); n.image = { url, fit: "contain", alt: file.name, natural: { w: im.naturalWidth, h: im.naturalHeight } }; BR.data.add(n); BR.data.save(); BR.canvas.selectOnly(n.id); BR.render.draw(); }; im.onerror = () => { const n = BR.data.createNode("image", { x: Math.round(world.x), y: Math.round(world.y), width: 320, height: 240 }); n.image = { url, fit: "contain", alt: file.name }; BR.data.add(n); BR.data.save(); BR.canvas.selectOnly(n.id); BR.render.draw(); }; im.src = url;
+      }; r.readAsDataURL(file);
+    }
+    wrap.addEventListener("dragover", (ev) => { if (!ev.dataTransfer || ![...(ev.dataTransfer.types || [])].includes("Files")) return; ev.preventDefault(); wrap.classList.add("drop-target"); });
+    wrap.addEventListener("dragleave", () => wrap.classList.remove("drop-target"));
+    wrap.addEventListener("drop", (ev) => { wrap.classList.remove("drop-target"); const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0]; if (!f) return; ev.preventDefault(); const el = ev.target.closest && ev.target.closest("[data-node-id]"); const tn = el ? BR.data.get(el.getAttribute("data-node-id")) : null; dropFile(f, toWorld(ev), tn && BR.payload && BR.payload.isPayload(tn) ? tn : null); });
+
     window.addEventListener("keydown", onKeyDown); window.addEventListener("keyup", onKeyUp);
     window.addEventListener("resize", () => resizeTemp());
     fit(); redraw();
@@ -258,6 +277,7 @@
     if (!n && BR.render.connectorAt) { const c = BR.render.connectorAt(toWorld(ev), 12); if (c) n = BR.data.get(c.id); }
     if (!n || n.type === "paint") return;
     if (BR.ui) BR.ui.openProperty(n.id);
+    if (BR.payload && BR.payload.isPayload(n)) setTimeout(() => { const f = n.type === "image" ? document.getElementById("prop-img-url") : document.getElementById("prop-svg-code"); if (f) f.focus(); }, 0);
   }
   function onKeyDown(ev) {
     if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;

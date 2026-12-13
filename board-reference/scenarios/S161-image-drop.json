@@ -1,0 +1,71 @@
+{
+  "id": "S161",
+  "name": "S161 拖入文件：空白创建/节点替换/非法拒绝",
+  "actor": "内容节点用户",
+  "goal": "S161 拖入文件：空白创建/节点替换/非法拒绝",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_p',title:'payload'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S161',title:'S161'},nodes:[{id:'img',type:'image',x:120,y:120,width:300,height:200,z_index:1,text:{text:''},style:{},image:{url:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',fit:'contain',alt:'已在节点',natural:{w:1,h:1}}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const bytes=[];const bin=atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);bytes.push(arr);const dt=new DataTransfer();dt.items.add(new File(bytes,'blank.png',{type:'image/png'}));const t=document.querySelector('#canvas-wrap')||document.querySelector('#canvas-wrap');const r=t.getBoundingClientRect();t.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt,clientX:r.left+r.width*0.4,clientY:r.top+r.height*0.4}));})()"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,800))"
+    },
+    {
+      "action": "assertEval",
+      "name": "空白创建 image 尺寸受限",
+      "script": "(()=>{const im=BR.data.board.nodes.filter(n=>n.type==='image');return im.length===2&&im.some(n=>n.image.alt==='blank.png'&&n.width<=480&&n.height<=360);})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const bytes=[];const bin=atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');const arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);bytes.push(arr);const dt=new DataTransfer();dt.items.add(new File(bytes,'replace.png',{type:'image/png'}));const t=document.querySelector('.node[data-node-id=img]')||document.querySelector('#canvas-wrap');const r=t.getBoundingClientRect();t.dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt,clientX:r.left+r.width*0.4,clientY:r.top+r.height*0.4}));})()"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,120))"
+    },
+    {
+      "action": "assertEval",
+      "name": "落到节点替换",
+      "script": "BR.data.get('img').image.alt==='replace.png'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "(()=>{const dt=new DataTransfer();dt.items.add(new File(['x'],'bad.txt',{type:'text/plain'}));document.querySelector('#canvas-wrap').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt,clientX:500,clientY:400}));})()"
+    },
+    {
+      "action": "assertEval",
+      "name": "非法类型不建节点",
+      "script": "BR.data.board.nodes.filter(n=>n.type==='image').length===2&&document.querySelector('#toast').textContent.includes('支持')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S161"
+    }
+  ],
+  "expected": [
+    "payload 状态/DOM"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S161/"
+  ]
+}

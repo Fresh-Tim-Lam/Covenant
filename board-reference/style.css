@@ -193,3 +193,5 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 
 #cvn-context, #cvn-context-sub { max-height: calc(100vh - 24px); overflow-y: auto; }
 
+
+.drop-target { outline: 2px dashed #2563eb; outline-offset: -2px; }

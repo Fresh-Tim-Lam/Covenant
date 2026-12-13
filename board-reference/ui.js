@@ -13,7 +13,7 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
-      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propImgUrl: $("#prop-img-url"), propImgUpload: $("#prop-img-upload"), propImgFit: $("#prop-img-fit"), propImgAlt: $("#prop-img-alt"), propImgStatus: $("#prop-img-status"), propSvgCode: $("#prop-svg-code"), propSvgUpload: $("#prop-svg-upload"), propSvgFit: $("#prop-svg-fit"), propSvgStatus: $("#prop-svg-status"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
     els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
@@ -257,7 +257,7 @@
     els.textInput.value = rec && rec.text ? rec.text.text || "" : "";
     els.dialog.showModal(); els.textInput.focus(); els.textInput.setSelectionRange(els.textInput.value.length, els.textInput.value.length);
   }
-  let propId = null, propOld = null;
+  let propId = null, propOld = null, pendingPayload = null, pendingClear = null;
   function openProperty(id) {
     const n = BR.data.get(id); if (!n || n.type === "paint") return;
     propId = id; const s = n.style || {}, w = BR.data.worldOf(n);
@@ -267,6 +267,19 @@
     const isTbl = !!(BR.table && BR.table.isTable(n)), tb = isTbl ? BR.table.normalize(n) : null;
     document.querySelectorAll(".table-field").forEach((el) => { el.hidden = !isTbl; });
     if (isTbl) { els.propRows.value = tb.row_sizes.length; els.propCols.value = tb.col_sizes.length; els.propColSizes.value = tb.col_sizes.join(","); }
+    const pkind = BR.payload ? BR.payload.kind(n) : null;
+    document.querySelectorAll(".image-field").forEach((el) => { el.hidden = pkind !== "image"; }); document.querySelectorAll(".svg-field").forEach((el) => { el.hidden = pkind !== "svg"; });
+    pendingPayload = null; pendingClear = null;
+    if (pkind === "image") {
+      const im = n.image || {}; els.propImgUrl.value = im.url || ""; els.propImgFit.value = im.fit || "contain"; els.propImgAlt.value = im.alt || "";
+      els.propImgStatus.value = im.natural ? `${im.natural.w}×${im.natural.h}` : im.token ? "token 未解析" : im.url ? "待加载" : "空";
+      els.propImgUrl.disabled = !!n.locked; els.propImgFit.disabled = !!n.locked; els.propImgAlt.disabled = !!n.locked;
+    }
+    if (pkind === "svg") {
+      const sv = n.svg || {}; els.propSvgCode.value = sv.svg_code || ""; els.propSvgFit.value = sv.fit || "contain";
+      els.propSvgStatus.value = sv.svg_code ? `${String(sv.svg_code.length)} 字符` : "空";
+      els.propSvgCode.disabled = !!n.locked; els.propSvgFit.disabled = !!n.locked;
+    }
     const isGrp = n.type === "group"; document.querySelectorAll(".group-field").forEach((el) => { el.hidden = !isGrp; }); if (isGrp) { els.propMembers.value = BR.data.membersOf(n.id).length; els.propDepth.value = BR.data.depthOf(n.id); }
     propOld = n.type === "connector" ? JSON.parse(JSON.stringify(conn)) : null;
     els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
@@ -297,6 +310,14 @@
   }
   function applyProperty() {
     const n = BR.data.get(propId); if (!n) return;
+    if (BR.payload && BR.payload.isPayload(n)) {
+      if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+      const k = BR.payload.kind(n);
+      if (pendingClear === k) { BR.payload.setContent(propId, k === "image" ? { url: "", token: "" } : { svg_code: "" }); pendingClear = null; pendingPayload = null; return; }
+      const patch = k === "image" ? { url: els.propImgUrl.value, fit: els.propImgFit.value, alt: els.propImgAlt.value } : { svg_code: els.propSvgCode.value, fit: els.propSvgFit.value };
+      if (pendingPayload && pendingPayload.kind === k) Object.assign(patch, k === "image" ? { url: pendingPayload.url } : { svg_code: pendingPayload.svg_code });
+      BR.payload.setContent(propId, patch); BR.data.update(propId, { text: String(els.propText.value || "") }); BR.data.save(); BR.render.draw(); pendingPayload = null; return;
+    }
     if (BR.table && BR.table.isTable(n)) {
       BR.data.tableOps.apply(propId, { title: els.propText.value, rows: els.propRows.value, cols: els.propCols.value, colSizes: String(els.propColSizes.value || "").split(",").map((v) => Number(v.trim())).filter((v) => Number.isFinite(v)) });
       const n2 = BR.data.get(propId) || n;
@@ -323,6 +344,23 @@
     BR.data.save(); BR.render.draw();
   }
   function bindProperty() {
+    function readPayloadFile(file, isSvg) {
+      if (!file) return;
+      if (isSvg) {
+        if (!/\.svg$/i.test(file.name) && file.type !== "image/svg+xml") { toast("请选择 SVG 文件"); return; }
+        if (file.size > 200 * 1024) { toast("SVG 文件超过 200KB"); return; }
+        const r = new FileReader(); r.onload = () => { pendingPayload = { kind: "svg", svg_code: String(r.result || "") }; if (els.propSvgStatus) els.propSvgStatus.value = "待提交：" + file.name; }; r.readAsText(file);
+        return;
+      }
+      if (!/^image\//.test(file.type) && !/\.(png|jpe?g|gif|webp)$/i.test(file.name)) { toast("请选择 PNG/JPG/GIF/WebP 图片"); return; }
+      if (file.size > 2 * 1024 * 1024) { toast("图片超过 2MB"); return; }
+      const r = new FileReader(); r.onload = () => { pendingPayload = { kind: "image", url: String(r.result || "") }; if (els.propImgStatus) els.propImgStatus.value = "待提交：" + file.name; }; r.readAsDataURL(file);
+    }
+    if (els.propImgUpload) els.propImgUpload.addEventListener("change", () => readPayloadFile(els.propImgUpload.files && els.propImgUpload.files[0], false));
+    if (els.propSvgUpload) els.propSvgUpload.addEventListener("change", () => readPayloadFile(els.propSvgUpload.files && els.propSvgUpload.files[0], true));
+    if (els.propImgClear) els.propImgClear.addEventListener("click", () => { pendingClear = "image"; pendingPayload = null; if (els.propImgStatus) els.propImgStatus.value = "待清除"; });
+    if (els.propSvgClear) els.propSvgClear.addEventListener("click", () => { pendingClear = "svg"; pendingPayload = null; if (els.propSvgStatus) els.propSvgStatus.value = "待清除"; });
+
     const restore = () => { if (propOld && propId) { const n = BR.data.get(propId); if (n && n.type === "connector") { BR.data.update(propId, { connector: JSON.parse(JSON.stringify(propOld)) }); BR.render.draw(); } } };
     els.propDialog.addEventListener("close", () => {
       if (els.propDialog.returnValue === "ok") applyProperty();
