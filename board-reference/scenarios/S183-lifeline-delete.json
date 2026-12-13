@@ -1,0 +1,57 @@
+{
+  "id": "S183",
+  "name": "S183 删除生命线级联激活块/undo",
+  "actor": "时序图用户",
+  "goal": "S183 删除生命线级联激活块/undo",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S183',title:'S183'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}},{\"id\":\"a\",\"type\":\"activation\",\"parent_id\":\"lf\",\"x\":38,\"y\":20,\"width\":24,\"height\":120,\"z_index\":2,\"text\":{\"text\":\"\"},\"style\":{}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('lf');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Delete"
+    },
+    {
+      "action": "assertEval",
+      "name": "级联删除",
+      "script": "!BR.data.get('lf')&&!BR.data.get('a')",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 一步恢复",
+      "script": "!!BR.data.get('lf')&&BR.data.get('a').parent_id==='lf'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S183"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S183/"
+  ]
+}

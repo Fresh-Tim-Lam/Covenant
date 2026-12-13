@@ -1,0 +1,45 @@
+{
+  "id": "S185",
+  "name": "S185 片段默认渲染：标签/2操作数/虚线/guard",
+  "actor": "时序图用户",
+  "goal": "S185 片段默认渲染：标签/2操作数/虚线/guard",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S185',title:'S185'},nodes:[{\"id\":\"f\",\"type\":\"combined_fragment\",\"x\":420,\"y\":160,\"width\":340,\"height\":200,\"z_index\":1,\"text\":{\"text\":\"\"},\"style\":{},\"table\":{\"title\":\"alt\",\"row_sizes\":[100,100],\"col_sizes\":[120,220],\"cells\":[{\"row_index\":1,\"col_index\":1,\"text\":{\"text\":\"[ok]\"}},{\"row_index\":1,\"col_index\":2,\"text\":{\"text\":\"消息 1\"}},{\"row_index\":2,\"col_index\":1,\"text\":{\"text\":\"[else]\"}},{\"row_index\":2,\"col_index\":2,\"text\":{\"text\":\"消息 2\"}}]}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "assertEval",
+      "name": "alt标签+2行+虚线+无M1标题",
+      "script": "(()=>{const tab=document.querySelector('.fragment-tab'),seps=document.querySelectorAll('.fragment-operand-sep'),n=BR.data.get('f');return !!tab&&tab.dataset.operator==='alt'&&tab.textContent==='alt'&&n.table.row_sizes.length===2&&seps.length===1&&!document.querySelector('.node[data-type=combined_fragment] .table-title-bar');})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "guard 竖线",
+      "script": "document.querySelectorAll('.node[data-type=combined_fragment] line').length>=2",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S185"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S185/"
+  ]
+}

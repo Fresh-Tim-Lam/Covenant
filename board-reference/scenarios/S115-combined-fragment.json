@@ -75,8 +75,8 @@
     },
     {
       "action": "assertEval",
-      "name": "文字渲染",
-      "script": "document.querySelector('g[data-type=combined_fragment]').textContent.includes('片段标题')",
+      "name": "片段标签 alt 渲染",
+      "script": "document.querySelector('.fragment-tab').dataset.operator==='alt'&&!!document.querySelector('.fragment-tab')",
       "equals": true
     },
     {

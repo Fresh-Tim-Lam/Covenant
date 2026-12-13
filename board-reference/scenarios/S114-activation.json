@@ -128,7 +128,7 @@
     {
       "action": "assertEval",
       "name": "缩放尺寸变化",
-      "script": "BR.data.board.nodes.find(n=>n.type==='activation').width>window.__w0",
+      "script": "BR.data.board.nodes.find(n=>n.type==='activation').height>window.__w0",
       "equals": true
     },
     {

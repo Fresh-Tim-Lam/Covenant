@@ -1,0 +1,57 @@
+{
+  "id": "S189",
+  "name": "S189 导出/导入/复制生命线/undo",
+  "actor": "时序图用户",
+  "goal": "S189 导出/导入/复制生命线/undo",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S189',title:'S189'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}},{\"id\":\"a\",\"type\":\"activation\",\"parent_id\":\"lf\",\"x\":38,\"y\":20,\"width\":24,\"height\":120,\"z_index\":2,\"text\":{\"text\":\"\"},\"style\":{}},{\"id\":\"f\",\"type\":\"combined_fragment\",\"x\":420,\"y\":160,\"width\":340,\"height\":200,\"z_index\":1,\"text\":{\"text\":\"\"},\"style\":{},\"table\":{\"title\":\"alt\",\"row_sizes\":[100,100],\"col_sizes\":[120,220],\"cells\":[{\"row_index\":1,\"col_index\":1,\"text\":{\"text\":\"[ok]\"}},{\"row_index\":1,\"col_index\":2,\"text\":{\"text\":\"消息 1\"}},{\"row_index\":2,\"col_index\":1,\"text\":{\"text\":\"[else]\"}},{\"row_index\":2,\"col_index\":2,\"text\":{\"text\":\"消息 2\"}}]}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw()"
+    },
+    {
+      "action": "assertEval",
+      "name": "导入字段保留",
+      "script": "(()=>{const l=BR.data.get('lf'),a=BR.data.get('a'),f=BR.data.get('f');return l.lifeline.type==='object_lifeline'&&l.lifeline.size===360&&a.parent_id==='lf'&&a.width===24&&f.table.title==='alt'&&f.table.row_sizes.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('lf');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Control+d"
+    },
+    {
+      "action": "assertEval",
+      "name": "复制生命线带激活块",
+      "script": "(()=>{const ls=BR.data.board.nodes.filter(n=>n.type==='life_line');const nl=ls.find(n=>n.id!=='lf');return ls.length===2&&!!nl&&BR.data.board.nodes.some(n=>n.type==='activation'&&n.parent_id===nl.id);})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S189"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S189/"
+  ]
+}

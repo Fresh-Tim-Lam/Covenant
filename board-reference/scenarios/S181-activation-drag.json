@@ -1,0 +1,57 @@
+{
+  "id": "S181",
+  "name": "S181 激活块属性窗相对 y/高度调整",
+  "actor": "时序图用户",
+  "goal": "activation y/高度通过属性窗更新",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s181',title:'S181'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}},{\"id\":\"a\",\"type\":\"activation\",\"parent_id\":\"lf\",\"x\":38,\"y\":20,\"width\":24,\"height\":120,\"z_index\":2,\"text\":{\"text\":\"\"},\"style\":{}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('a');BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-act-y",
+      "value": "80"
+    },
+    {
+      "action": "fill",
+      "selector": "#prop-act-h",
+      "value": "160"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "y/高度更新且 x 居中",
+      "script": "(()=>{const a=BR.data.get('a'),l=BR.data.get('lf');return a.y===80&&a.height===160&&a.width===24&&Math.abs(a.x-(l.width-24)/2)<1;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S181"
+    }
+  ],
+  "expected": [
+    "y/高度"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S181/"
+  ]
+}

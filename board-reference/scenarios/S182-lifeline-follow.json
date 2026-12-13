@@ -1,0 +1,73 @@
+{
+  "id": "S182",
+  "name": "S182 生命线移动/改宽/改高跟随",
+  "actor": "时序图用户",
+  "goal": "S182 生命线移动/改宽/改高跟随",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S182',title:'S182'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}},{\"id\":\"a\",\"type\":\"activation\",\"parent_id\":\"lf\",\"x\":38,\"y\":80,\"width\":24,\"height\":120,\"z_index\":2,\"text\":{\"text\":\"\"},\"style\":{}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__w0=BR.data.worldOf(BR.data.get('a')).x;window.__x0=BR.data.get('lf').x;BR.canvas.selectOnly('lf');BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=lf] rect",
+      "toWorld": {
+        "x": 250,
+        "y": 200
+      },
+      "points": [
+        {
+          "x": 200,
+          "y": 180
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "移动激活块跟随",
+      "script": "BR.data.worldOf(BR.data.get('a')).x!==window.__w0&&BR.data.get('a').parent_id==='lf'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('lf');BR.render.draw()"
+    },
+    {
+      "action": "dragSelector",
+      "selector": ".handle[data-handle=se]",
+      "dx": 60,
+      "dy": 60
+    },
+    {
+      "action": "assertEval",
+      "name": "改宽 x 重居中/改高 size 同步",
+      "script": "(()=>{const l=BR.data.get('lf'),a=BR.data.get('a');return Math.abs(a.x-(l.width-24)/2)<1&&l.height===l.lifeline.size&&a.y<=l.height-70;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S182"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S182/"
+  ]
+}

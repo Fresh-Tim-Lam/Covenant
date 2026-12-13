@@ -74,6 +74,8 @@
     const handle = target.closest && target.closest(".handle");
     const nodeEl = target.closest && target.closest("[data-node-id]");
     const node = nodeEl ? BR.data.get(nodeEl.getAttribute("data-node-id")) : null;
+    const lineEl = target.closest && target.closest(".lifeline-line");
+    if (lineEl && BR.sequence) { const g = lineEl.closest("[data-node-id]"); const ln = g ? BR.data.get(g.getAttribute("data-node-id")) : null; if (ln && ln.type === "life_line") { state.lifelineDrag = { id: ln.id, startY: toWorld(ev).y }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; } }
     const colEl = target.closest && target.closest(".mindmap-collapse");
     if (colEl && BR.mindmap) { ev.preventDefault(); BR.mindmap.toggleCollapse(colEl.getAttribute("data-owner")); return; }
     const p = toWorld(ev);
@@ -189,7 +191,9 @@
     }
     if (state.drag) { const moved = state.drag.moved, ids = state.drag.nodes.map((s) => s.id); state.drag = null; if (moved) { if (ids.some((id) => BR.data.get(id) && BR.data.get(id).type === "section")) BR.data.settleAll(); else ids.forEach((id) => BR.data.settleContainer(id)); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); } else if (BR.ui && state.selection.size === 1) BR.ui.showToolbarForSelection(); }
     if (state.resize) { const id = state.resize.id, rz = state.resize, nd = BR.data.get(id), was = nd && nd.type === "section"; state.resize = null; if (nd && BR.table && BR.table.isTable(nd)) BR.table.ops.fit(id, nd.width, nd.height, rz.w, rz.h);
-      if (nd && nd.type === "group") BR.data.scaleGroupMembers(id, rz.w, rz.h, nd.width, nd.height); if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
+      if (nd && nd.type === "group") BR.data.scaleGroupMembers(id, rz.w, rz.h, nd.width, nd.height);
+      if (nd && nd.type === "life_line" && BR.sequence) BR.sequence.afterResize(id);
+      if (nd && nd.type === "activation") { nd.width = 24; if (nd.parent_id) { const pp = BR.data.get(nd.parent_id); if (pp) { nd.x = Math.round((pp.width - 24) / 2); nd.y = Math.max(0, Math.min(pp.height - 46 - 24, nd.y)); } } } if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
     if (state.marquee) { finishMarquee(); }
     if (state.paint) { finishPaint(); }
   }

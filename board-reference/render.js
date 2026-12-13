@@ -17,7 +17,7 @@
     stage.innerHTML =
       `<defs>${arrowDefs()}</defs>` +
       `<g id="world" transform="translate(0,0) scale(1)">` +
-      `<g id="layer-sections"></g><g id="layer-branches"></g><g id="layer-connectors"></g><g id="layer-nodes"></g><g id="layer-overlay"></g>` +
+      `<g id="layer-sections"></g><g id="layer-fragments"></g><g id="layer-branches"></g><g id="layer-connectors"></g><g id="layer-nodes"></g><g id="layer-overlay"></g>` +
       `</g>`;
     world = stage.querySelector("#world");
   }
@@ -113,6 +113,7 @@
   const NODE_LABEL = { table: "表格", group: "分组", table_uml: "UML 类表", table_er: "ER 表", image: "图片", svg: "SVG", life_line: "生命线", activation: "激活块", combined_fragment: "组合片段", mind_map: "思维导图" };
   function row0(n, box, x, y, w, label) { return box + `<text class="group-name" x="${x + 2}" y="${y - 6}" font-size="12" font-weight="600" fill="#2563eb" pointer-events="none">${label}</text>`; }
   function specialBody(n, st) {
+    if (BR.sequence && (BR.sequence.isLifeline(n) || BR.sequence.isActivation(n) || n.type === "combined_fragment")) return BR.sequence.render(n, st);
     if (BR.mindmap && BR.mindmap.isMindMap(n)) return BR.mindmap.render(n, st);
     if (BR.payload && BR.payload.isPayload(n)) return BR.payload.render(n, st);
     const x = n.x, y = n.y, w = nw(n), h = nh(n), label = esc((n.text && n.text.text) || NODE_LABEL[n.type] || n.type);
@@ -238,11 +239,12 @@
     const st = getState();
     const board = BR.data.board;
     const scale = BR.view ? BR.view.state.scale : 1;
-    const groups = { section: [], connector: [], main: [] };
+    const groups = { section: [], fragment: [], connector: [], main: [] };
     const hidden = BR.connectorTool && BR.connectorTool.draggingId ? BR.connectorTool.draggingId() : null;
     const nodes = board.nodes.map((n) => BR.data.worldOf(n)).filter((n) => !(n.type === "connector" && n.id === hidden)).filter((n) => !(BR.mindmap && BR.mindmap.isMindMap(n) && !BR.mindmap.visible(BR.data.get(n.id))));
     for (const n of nodes) {
       if (n.type === "section") groups.section.push(n);
+      else if (n.type === "combined_fragment") groups.fragment.push(n);
       else if (n.type === "connector") groups.connector.push(n);
       else groups.main.push(n);
     }
@@ -250,6 +252,7 @@
     const branches = (BR.mindmap && BR.mindmap.branchesHtml) ? BR.mindmap.branchesHtml() : "";
     const lb = stage.querySelector("#layer-branches"); if (lb) lb.innerHTML = branches + junctionMarks(nodes, scale) + intersectionMarks(nodes, scale);
     stage.querySelector("#layer-sections").innerHTML = sort(groups.section).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
+    stage.querySelector("#layer-fragments").innerHTML = sort(groups.fragment).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-connectors").innerHTML = sort(groups.connector).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-nodes").innerHTML = sort(groups.main).map((n) => nodeSvg(n, st.selection.has(n.id))).join("");
     stage.querySelector("#layer-overlay").innerHTML = junctionMarks(nodes, scale) + intersectionMarks(nodes, scale) + selectionOverlay(nodes, st, scale);

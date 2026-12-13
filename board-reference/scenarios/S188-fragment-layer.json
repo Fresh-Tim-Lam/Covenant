@@ -1,0 +1,63 @@
+{
+  "id": "S188",
+  "name": "S188 片段独立图层/选中拖动",
+  "actor": "时序图用户",
+  "goal": "S188 片段独立图层/选中拖动",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S188',title:'S188'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}},{\"id\":\"f\",\"type\":\"combined_fragment\",\"x\":420,\"y\":160,\"width\":340,\"height\":200,\"z_index\":1,\"text\":{\"text\":\"\"},\"style\":{},\"table\":{\"title\":\"alt\",\"row_sizes\":[100,100],\"col_sizes\":[120,220],\"cells\":[{\"row_index\":1,\"col_index\":1,\"text\":{\"text\":\"[ok]\"}},{\"row_index\":1,\"col_index\":2,\"text\":{\"text\":\"消息 1\"}},{\"row_index\":2,\"col_index\":1,\"text\":{\"text\":\"[else]\"}},{\"row_index\":2,\"col_index\":2,\"text\":{\"text\":\"消息 2\"}}]}},{\"id\":\"a\",\"type\":\"activation\",\"parent_id\":\"lf\",\"x\":38,\"y\":20,\"width\":24,\"height\":120,\"z_index\":2,\"text\":{\"text\":\"\"},\"style\":{}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "assertEval",
+      "name": "fragment 层在 connector 前",
+      "script": "(()=>{const kids=[...document.querySelector('#world').children].map(x=>x.id);return kids.indexOf('layer-fragments')>kids.indexOf('layer-sections')&&kids.indexOf('layer-fragments')<kids.indexOf('layer-connectors')&&!!document.querySelector('#layer-fragments .node[data-type=combined_fragment]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('f');BR.render.draw()"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=f]",
+      "toWorld": {
+        "x": 500,
+        "y": 220
+      },
+      "points": [
+        {
+          "x": 450,
+          "y": 190
+        }
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "片段可拖动",
+      "script": "BR.data.get('f').x!==420",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S188"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S188/"
+  ]
+}

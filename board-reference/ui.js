@@ -13,7 +13,7 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
-      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propImgUrl: $("#prop-img-url"), propImgUpload: $("#prop-img-upload"), propImgFit: $("#prop-img-fit"), propImgAlt: $("#prop-img-alt"), propImgStatus: $("#prop-img-status"), propSvgCode: $("#prop-svg-code"), propSvgUpload: $("#prop-svg-upload"), propSvgFit: $("#prop-svg-fit"), propSvgStatus: $("#prop-svg-status"), propMmLayout: $("#prop-mm-layout"), propMmLine: $("#prop-mm-line"), propMmType: $("#prop-mm-type"), propMmCount: $("#prop-mm-count"), propMmDepth: $("#prop-mm-depth"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propImgUrl: $("#prop-img-url"), propImgUpload: $("#prop-img-upload"), propImgFit: $("#prop-img-fit"), propImgAlt: $("#prop-img-alt"), propImgStatus: $("#prop-img-status"), propSvgCode: $("#prop-svg-code"), propSvgUpload: $("#prop-svg-upload"), propSvgFit: $("#prop-svg-fit"), propSvgStatus: $("#prop-svg-status"), propMmLayout: $("#prop-mm-layout"), propMmLine: $("#prop-mm-line"), propMmType: $("#prop-mm-type"), propMmCount: $("#prop-mm-count"), propMmDepth: $("#prop-mm-depth"), propLfType: $("#prop-lf-type"), propLfSize: $("#prop-lf-size"), propActY: $("#prop-act-y"), propActH: $("#prop-act-h"), propFragOp: $("#prop-frag-op"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
     els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
@@ -292,6 +292,11 @@
       els.propMmCount.value = all.length; let dep = 0; const walk = (x, d) => { dep = Math.max(dep, d); BR.mindmap.children(x).forEach((c) => walk(c, d + 1)); }; walk(root, 0); els.propMmDepth.value = dep;
       els.propMmLayout.disabled = !mmRoot || n.locked; els.propMmLine.disabled = !mmRoot || n.locked; els.propMmType.disabled = !!n.locked;
     }
+    const lf = n.type === "life_line", act = n.type === "activation", frag = n.type === "combined_fragment";
+    document.querySelectorAll(".lifeline-field").forEach((el) => { el.hidden = !lf; }); document.querySelectorAll(".activation-field").forEach((el) => { el.hidden = !act; }); document.querySelectorAll(".fragment-field").forEach((el) => { el.hidden = !frag; });
+    if (lf) { els.propLfType.value = (n.lifeline && n.lifeline.type) || "object_lifeline"; els.propLfSize.value = (n.lifeline && n.lifeline.size) || n.height; els.propLfType.disabled = !!n.locked; els.propLfSize.disabled = !!n.locked; }
+    if (act) { els.propActY.value = Math.round(n.y); els.propActH.value = Math.round(n.height); }
+    if (frag && BR.sequence) { els.propFragOp.innerHTML = BR.sequence.OPERATORS.map((o) => `<option value="${o}">${o}</option>`).join("") + '<option value="__custom">自定义…</option>'; const op = (n.table && n.table.title) || "alt"; els.propFragOp.value = BR.sequence.OPERATORS.includes(op) ? op : "__custom"; }
     const isGrp = n.type === "group"; document.querySelectorAll(".group-field").forEach((el) => { el.hidden = !isGrp; }); if (isGrp) { els.propMembers.value = BR.data.membersOf(n.id).length; els.propDepth.value = BR.data.depthOf(n.id); }
     propOld = n.type === "connector" ? JSON.parse(JSON.stringify(conn)) : null;
     els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
@@ -322,6 +327,13 @@
   }
   function applyProperty() {
     const n = BR.data.get(propId); if (!n) return;
+    if (BR.sequence && (n.type === "life_line" || n.type === "activation" || n.type === "combined_fragment")) {
+      if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+      if (n.type === "life_line") { const size = Math.max(120, Math.min(4000, Number(els.propLfSize.value) || n.height)); const t = els.propLfType.value; BR.data.update(propId, { lifeline: Object.assign({}, n.lifeline, { type: t, size }), height: size, text: els.propText.value || n.text.text }); }
+      else if (n.type === "activation") { BR.data.update(propId, { y: Math.max(0, Number(els.propActY.value) || 0), height: Math.max(24, Number(els.propActH.value) || n.height), text: String(els.propText.value || "") }); }
+      else { let op = els.propFragOp.value; if (op === "__custom") op = prompt("自定义操作符", (n.table && n.table.title) || "alt") || "alt"; BR.data.tableOps.setTitle(propId, op); BR.data.update(propId, { text: String(els.propText.value || "") }); }
+      BR.data.save(); BR.render.draw(); return;
+    }
     if (BR.mindmap && BR.mindmap.isMindMap(n)) {
       if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
       const root = BR.mindmap.rootOf(n);

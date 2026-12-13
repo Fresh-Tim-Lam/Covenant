@@ -1,0 +1,55 @@
+{
+  "id": "S184",
+  "name": "S184 激活块拖离解绑/拖回吸附",
+  "actor": "时序图用户",
+  "goal": "S184 激活块拖离解绑/拖回吸附",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S184',title:'S184'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}},{\"id\":\"a\",\"type\":\"activation\",\"parent_id\":\"lf\",\"x\":38,\"y\":20,\"width\":24,\"height\":120,\"z_index\":2,\"text\":{\"text\":\"\"},\"style\":{}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=a]",
+      "toWorldEval": "(()=>({x:BR.data.worldOf(BR.data.get('lf')).x+180,y:BR.data.worldOf(BR.data.get('a')).y+120}))()"
+    },
+    {
+      "action": "assertEval",
+      "name": "超过阈值解绑",
+      "script": "!BR.data.get('a').parent_id&&!!document.querySelector('#toast').textContent",
+      "equals": true
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=a]",
+      "toWorldEval": "(()=>({x:BR.data.worldOf(BR.data.get('lf')).x+50,y:BR.data.worldOf(BR.data.get('lf')).y+200}))()"
+    },
+    {
+      "action": "assertEval",
+      "name": "拖回重新吸附居中",
+      "script": "(()=>{const a=BR.data.get('a'),l=BR.data.get('lf');return a.parent_id==='lf'&&Math.abs(a.x-(l.width-24)/2)<1;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S184"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S184/"
+  ]
+}

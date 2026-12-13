@@ -7,7 +7,7 @@
   const VERSION = "covenant/board-reference/v1";
   const STORAGE_KEY = "covenant.board-reference.v1";
   const SETTINGS_KEY = "covenant.board-reference.settings.v1";
-  const REGION_TYPES = ["section", "group"];
+  const REGION_TYPES = ["section", "group", "life_line"];
   const DETACH_RATIO = 0.5, MAX_DEPTH = 5, GROUP_MIN_SIZE = 24;
   const settings = { ownershipMode: "first" };
   try { const saved = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "null"); if (saved && (saved.ownershipMode === "first" || saved.ownershipMode === "later")) settings.ownershipMode = saved.ownershipMode; } catch (e) { /* ignore */ }
@@ -100,7 +100,7 @@
     if (type === "table_uml" || type === "table_er") return [340, 200];
     if (type === "group") return [320, 220];
     if (type === "image" || type === "svg") return [260, 180];
-    if (type === "life_line") return [120, 260];
+    if (type === "life_line") return [100, 360];
     if (type === "activation") return [24, 120];
     if (type === "combined_fragment") return [360, 240];
     if (type === "mind_map") return [360, 240];
@@ -172,6 +172,8 @@
     if (BR.table && BR.table.isTable(node)) BR.table.init(node, type);
     if (BR.payload && (type === "image" || type === "svg")) BR.payload.init(node);
     if (BR.mindmap && type === "mind_map") BR.mindmap.initRoot(node);
+    if (BR.sequence && (type === "life_line" || type === "activation")) BR.sequence.init(node);
+    if (BR.sequence && type === "combined_fragment") BR.sequence.initFragment(node);
     return node;
   }
 
@@ -329,6 +331,7 @@
         if (n.svg && BR.payload) created.svg = BR.payload.normalizeSvg(n.svg);
         if (n.mind_map_root) created.mind_map_root = JSON.parse(JSON.stringify(n.mind_map_root));
         if (n.mind_map_node) created.mind_map_node = JSON.parse(JSON.stringify(n.mind_map_node));
+        if (n.lifeline) created.lifeline = Object.assign({}, n.lifeline);
         if (n.sticky_note) created.sticky_note = Object.assign(created.sticky_note || {}, n.sticky_note);
         if (n.paint) created.paint = Object.assign(created.paint || {}, n.paint);
         return created;
@@ -346,6 +349,7 @@
       }
     });
     if (BR.mindmap) BR.mindmap.normalizeBoard(out);
+    if (BR.sequence) BR.sequence.normalizeBoard(out);
     out.nodes.filter((g) => g.type === "group").forEach((g) => { const ms = out.nodes.filter((n) => n.parent_id === g.id); if (ms.length) { const min = Math.min(...ms.map((n) => Number(n.z_index) || 0)); if ((Number(g.z_index) || 0) >= min) g.z_index = min - 1; } });
     return out;
   }
@@ -405,11 +409,12 @@
   function settleContainer(id) {
     const n = get(id);
     if (!n || n.type === "connector") return null;
-    if (n.parent_id) { const par = get(n.parent_id); if (par && par.type === "mind_map") return n; }
+    if (n.parent_id) { const par = get(n.parent_id); if (par && par.type === "mind_map") return n; if (par && par.type === "life_line") { if (n.type === "activation") { const w0 = worldOf(n); if (Math.abs(Number(n.x) - (par.width - n.width) / 2) > 80 || n.y < 0 || n.y > par.height - 46 - 24) { delete n.parent_id; n.x = Math.round(w0.x); n.y = Math.round(w0.y); if (BR.ui) BR.ui.toast("激活块已脱离生命线"); } else { n.x = Math.round((par.width - n.width) / 2); n.y = Math.max(0, Math.min(par.height - 46 - 24, Number(n.y) || 0)); } return n; } delete n.parent_id; n.x = Math.round(w0.x); n.y = Math.round(w0.y); return n; } }
     const w = worldOf(n), area = Math.max(1, w.width * w.height);
     const cands = [];
     board.nodes.forEach((s, idx) => {
       if (!REGION_TYPES.includes(s.type) || s.id === n.id) return;
+      if (s.type === "life_line" && n.type !== "activation") return;
       let p = s.parent_id, seen = new Set([s.id]);
       while (p && !seen.has(p)) { if (p === n.id) return; seen.add(p); const ps = get(p); p = ps && ps.parent_id; }
       const sw = worldOf(s), hit = overlapInfo(w, sw);
@@ -427,6 +432,7 @@
     const full = cands.filter((c) => c.ratio >= 0.995);
     const top = full.length ? full : cands.filter((c) => max - c.ratio < 0.05);
     const chosen = top.sort((a, b) => b.rank - a.rank || b.z - a.z || b.idx - a.idx)[0];
+    if (chosen.sec.type === "life_line" && n.type === "activation") { n.parent_id = chosen.sec.id; n.width = 24; n.x = Math.round((chosen.sec.width - 24) / 2); n.y = Math.max(0, Math.min(chosen.sec.height - 46 - 24, Math.round(w.y - chosen.sw.y - 46))); return n; }
     if (depthOf(chosen.sec.id) + 1 > MAX_DEPTH) {
       if (n.parent_id) { delete n.parent_id; n.x = Math.round(w.x); n.y = Math.round(w.y); }
       return n;
@@ -463,8 +469,8 @@
     if (!board) return null;
     if (BR.history && BR.history.pushNow) BR.history.pushNow();
     const all = (ids || []).map(get).filter(Boolean);
-    const ignored = all.filter((n) => n.type === "connector" || n.type === "paint");
-    let list = all.filter((n) => n.type !== "connector" && n.type !== "paint");
+    const ignored = all.filter((n) => n.type === "connector" || n.type === "paint" || n.type === "activation");
+    let list = all.filter((n) => n.type !== "connector" && n.type !== "paint" && n.type !== "activation");
     const picked = new Set(list.map((n) => n.id));
     list = list.filter((n) => { let p = n.parent_id, seen = new Set([n.id]); while (p && !seen.has(p)) { if (picked.has(p)) return false; seen.add(p); const par = get(p); p = par && par.parent_id; } return true; });
     if (list.length < 2) { if (BR.ui) BR.ui.toast(ignored.length ? "连线/画笔不参与成组" : "至少选择 2 个元素"); return null; }
@@ -550,7 +556,7 @@
     emit();
     if (degraded && BR.ui) BR.ui.toast(`宿主连线删除，${degraded} 条段锚定已降级为自由端点`);
   }
-  function load(b) { board = normalize(b); if (BR.mindmap && board) board.nodes.filter((n) => n.type === "mind_map" && BR.mindmap.isRoot(n, board)).forEach((r) => { try { BR.mindmap.layout(r.id); } catch (e) { /* ignore */ } }); save(); emit(); return board; }
+  function load(b) { board = normalize(b); if (BR.sequence) BR.sequence.normalizeBoard(board); if (BR.mindmap && board) board.nodes.filter((n) => n.type === "mind_map" && BR.mindmap.isRoot(n, board)).forEach((r) => { try { BR.mindmap.layout(r.id); } catch (e) { /* ignore */ } }); save(); emit(); return board; }
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(board)); } catch (e) { console.warn("localStorage 写入失败", e); } }
   function importJSON(text) { return load(JSON.parse(text)); }
   function degradeBrokenSegRefs() {

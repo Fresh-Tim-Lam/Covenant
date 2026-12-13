@@ -51,6 +51,8 @@
     let items = n ? (n.type === "connector" ? connectorItems(n) : (BR.table && BR.table.isTable(n) ? tableItems(n) : elementItems(n))) : blankItems();
     if (BR.state.selection.size >= 2) items = items.concat([{ sep: true }, { key: "group", label: "成组 Ctrl+G", icon: "group" }]);
     if (n && n.type === "group") items = items.concat([{ sep: true }, { key: "ungroup", label: "解组 Ctrl+Shift+G", icon: "group" }]);
+    if (n && n.type === "life_line" && BR.sequence) items = items.concat([{ sep: true }, { key: "addActivation", label: "添加激活块", icon: "plus" }]);
+    if (n && n.type === "combined_fragment" && BR.sequence) items = items.concat([{ sep: true }, { key: "fragAddOperand", label: "添加操作数（下方）", icon: "plus" }, { key: "fragDelOperand", label: "删除本操作数", icon: "minus" }]);
     if (n && BR.mindmap && BR.mindmap.isMindMap(n)) items = items.concat([{ sep: true }, { key: "mmChild", label: "添加子节点 Tab", icon: "plus" }, { key: "mmSibling", label: "添加兄弟 Enter", icon: "plus" }, { key: "mmCollapse", label: "折叠/展开 Space", icon: "minus" }]);
     if (n && BR.payload && BR.payload.isPayload(n)) items = items.concat([{ sep: true }, { key: "payloadReplace", label: "替换内容…", icon: "edit" }, { key: "payloadClear", label: "清除内容", icon: "delete" }]);
     menu.innerHTML = items.map((it) => it.sep ? `<div class="cvn-ctx-sep" role="separator"></div>` : `<button type="button" role="menuitem" tabindex="-1" data-key="${esc(it.key)}" data-sub="${esc(it.sub || "")}">${BR.icons.svg(it.icon, 16)}<span class="cvn-ctx-label">${esc(it.label)}</span>${it.sub ? BR.icons.svg("chevron", 14) : ""}</button>`).join("");
@@ -115,6 +117,9 @@
     if (key === "grid") { gridOn = !gridOn; wrap.classList.toggle("cvn-no-grid", !gridOn); return close(); }
     if (!n) return close();
     if (key === "edit") { BR.ui.editText(n.id); return close(); }
+    if (key === "addActivation") { close(); BR.sequence.addActivation(n.id); return; }
+    if (key === "fragAddOperand") { close(); const cell = contextCell || { r: 1 }; BR.data.tableOps.insertRow(n.id, Math.max(1, cell.r + 1)); return; }
+    if (key === "fragDelOperand") { close(); const cell = contextCell || { r: 1 }; BR.data.tableOps.deleteRow(n.id, Math.max(1, cell.r)); return; }
     if (key === "mmChild") { close(); BR.mindmap.addChild(n.id); return; }
     if (key === "mmSibling") { close(); BR.mindmap.addSibling(n.id); return; }
     if (key === "mmCollapse") { close(); BR.mindmap.toggleCollapse(n.id); return; }

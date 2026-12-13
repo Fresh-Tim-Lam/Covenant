@@ -1,0 +1,245 @@
+{
+  "id": "S179",
+  "name": "S179 life_line 创建默认与 8 类型渲染",
+  "actor": "画时序图的设计师",
+  "goal": "创建 life_line 默认 object/360，属性窗切换 8 类型，data-lifeline-type/头图形/虚线/端点",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s179',title:'S179'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=life_line]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 120,
+        "y": 100
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 220,
+        "y": 300
+      }
+    },
+    {
+      "action": "assertEval",
+      "name": "默认 object/360",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return !!n&&n.lifeline.type==='object_lifeline'&&n.lifeline.size===360&&n.height===360&&!!document.querySelector('[data-lifeline-type=object_lifeline]');})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "虚线与端点",
+      "script": "!!document.querySelector('.lifeline-line')&&!!document.querySelector('.node[data-type=life_line] circle')",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "actor_lifeline"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "切 actor 类型渲染",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='actor_lifeline'&&!!document.querySelector('[data-lifeline-type=actor_lifeline]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "boundary"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 boundary",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='boundary'&&!!document.querySelector('[data-lifeline-type=boundary]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "control"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 control",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='control'&&!!document.querySelector('[data-lifeline-type=control]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "entity"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 entity",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='entity'&&!!document.querySelector('[data-lifeline-type=entity]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "data_base"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 data_base",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='data_base'&&!!document.querySelector('[data-lifeline-type=data_base]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "queue"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 queue",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='queue'&&!!document.querySelector('[data-lifeline-type=queue]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "collection"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 collection",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='collection'&&!!document.querySelector('[data-lifeline-type=collection]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly(BR.data.board.nodes.find(n=>n.type==='life_line').id);BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-lf-type",
+      "value": "object_lifeline"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "类型 object_lifeline",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return n.lifeline.type==='object_lifeline'&&!!document.querySelector('[data-lifeline-type=object_lifeline]');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s179-lifeline"
+    }
+  ],
+  "expected": [
+    "默认 object/360",
+    "8 类型入口",
+    "虚线端点"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S179/"
+  ]
+}

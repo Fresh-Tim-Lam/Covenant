@@ -1,0 +1,80 @@
+{
+  "id": "S186",
+  "name": "S186 片段操作数增删/单元格编辑",
+  "actor": "时序图用户",
+  "goal": "S186 片段操作数增删/单元格编辑",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S186',title:'S186'},nodes:[{\"id\":\"f\",\"type\":\"combined_fragment\",\"x\":420,\"y\":160,\"width\":340,\"height\":200,\"z_index\":1,\"text\":{\"text\":\"\"},\"style\":{},\"table\":{\"title\":\"alt\",\"row_sizes\":[100,100],\"col_sizes\":[120,220],\"cells\":[{\"row_index\":1,\"col_index\":1,\"text\":{\"text\":\"[ok]\"}},{\"row_index\":1,\"col_index\":2,\"text\":{\"text\":\"消息 1\"}},{\"row_index\":2,\"col_index\":1,\"text\":{\"text\":\"[else]\"}},{\"row_index\":2,\"col_index\":2,\"text\":{\"text\":\"消息 2\"}}]}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"2,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=fragAddOperand]"
+    },
+    {
+      "action": "assertEval",
+      "name": "添加操作数 r3",
+      "script": "BR.data.get('f').table.row_sizes.length===3&&document.querySelectorAll('.fragment-operand-sep').length===2",
+      "equals": true
+    },
+    {
+      "action": "rightClick",
+      "selector": ".table-cell[data-cell=\"3,1\"]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=fragDelOperand]"
+    },
+    {
+      "action": "assertEval",
+      "name": "删除操作数回 r2",
+      "script": "BR.data.get('f').table.row_sizes.length===2",
+      "equals": true
+    },
+    {
+      "action": "dblclick",
+      "selector": ".table-cell[data-cell=\"2,2\"]"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "新消息"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "assertEval",
+      "name": "单元格文本 M1 编辑",
+      "script": "BR.data.get('f').table.cells.some(c=>c.row_index===2&&c.col_index===2&&c.text.text==='新消息')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S186"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S186/"
+  ]
+}

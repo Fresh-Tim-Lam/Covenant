@@ -95,7 +95,7 @@
     {
       "action": "assertEval",
       "name": "四类均渲染标题条/网格",
-      "script": "document.querySelectorAll('.table-title').length===4&&document.querySelectorAll('.table-grid').length>=8",
+      "script": "document.querySelectorAll('.table-title').length===3&&document.querySelectorAll('.table-grid').length>=6&&!!document.querySelector('.fragment-tab')",
       "equals": true
     },
     {

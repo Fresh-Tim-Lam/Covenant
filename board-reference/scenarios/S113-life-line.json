@@ -35,7 +35,7 @@
     {
       "action": "assertEval",
       "name": "创建节点与默认尺寸",
-      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return !!n&&n.width===120&&n.height===260;})()",
+      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='life_line');return !!n&&n.width===100&&n.height===360&&!!n.lifeline&&n.lifeline.type==='object_lifeline';})()",
       "equals": true
     },
     {
@@ -103,7 +103,7 @@
     },
     {
       "action": "dragPath",
-      "fromSelector": "g[data-type=life_line]",
+      "fromSelector": "g[data-type=life_line] rect",
       "toWorld": {
         "x": 400,
         "y": 300

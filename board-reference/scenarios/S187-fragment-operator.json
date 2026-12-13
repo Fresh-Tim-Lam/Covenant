@@ -1,0 +1,79 @@
+{
+  "id": "S187",
+  "name": "S187 操作符标签切换/取消零写入",
+  "actor": "时序图用户",
+  "goal": "S187 操作符标签切换/取消零写入",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S187',title:'S187'},nodes:[{\"id\":\"f\",\"type\":\"combined_fragment\",\"x\":420,\"y\":160,\"width\":340,\"height\":200,\"z_index\":1,\"text\":{\"text\":\"\"},\"style\":{},\"table\":{\"title\":\"alt\",\"row_sizes\":[100,100],\"col_sizes\":[120,220],\"cells\":[{\"row_index\":1,\"col_index\":1,\"text\":{\"text\":\"[ok]\"}},{\"row_index\":1,\"col_index\":2,\"text\":{\"text\":\"消息 1\"}},{\"row_index\":2,\"col_index\":1,\"text\":{\"text\":\"[else]\"}},{\"row_index\":2,\"col_index\":2,\"text\":{\"text\":\"消息 2\"}}]}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('f');BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-frag-op",
+      "value": "loop"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "loop 标签",
+      "script": "BR.data.get('f').table.title==='loop'&&document.querySelector('.fragment-tab').dataset.operator==='loop'&&document.querySelector('.fragment-tab').textContent==='loop'",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('f');BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-frag-op",
+      "value": "opt"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-cancel"
+    },
+    {
+      "action": "assertEval",
+      "name": "取消仍 loop",
+      "script": "BR.data.get('f').table.title==='loop'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S187"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S187/"
+  ]
+}

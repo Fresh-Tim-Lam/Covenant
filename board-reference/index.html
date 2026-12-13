@@ -100,6 +100,11 @@
       <label class="svg-field" hidden>适配<select id="prop-svg-fit"><option value="contain">contain</option><option value="cover">cover</option><option value="fill">fill</option><option value="none">none</option></select></label>
       <label class="svg-field" hidden>状态<input id="prop-svg-status" type="text" readonly></label>
       <button type="button" class="svg-field" id="prop-svg-clear" hidden>清除 SVG 内容</button>
+      <label class="lifeline-field" hidden>生命线类型<select id="prop-lf-type"><option value="boundary">边界</option><option value="control">控制</option><option value="entity">实体</option><option value="data_base">数据库</option><option value="queue">队列</option><option value="collection">集合</option><option value="actor_lifeline">角色</option><option value="object_lifeline">对象</option></select></label>
+      <label class="lifeline-field" hidden>长度<input id="prop-lf-size" type="number" min="120" max="4000"></label>
+      <label class="activation-field" hidden>相对 y<input id="prop-act-y" type="number" min="0"></label>
+      <label class="activation-field" hidden>高度<input id="prop-act-h" type="number" min="24"></label>
+      <label class="fragment-field" hidden>操作符<select id="prop-frag-op"></select></label>
       <label class="mindmap-field" hidden>导图布局<select id="prop-mm-layout"><option value="left_right">左右</option><option value="up_down">上下</option><option value="tree_left">左树</option><option value="tree_right">右树</option><option value="tree_balance">平衡树</option><option value="horizontal_time_line">水平时间线</option><option value="vertical_time_line">垂直时间线</option></select></label>
       <label class="mindmap-field" hidden>线条<select id="prop-mm-line"><option value="curve">曲线</option><option value="right_angle">直角折线</option><option value="round_angle">圆角折线</option></select></label>
       <label class="mindmap-field" hidden>节点样式<select id="prop-mm-type"><option value="mind_map_text">文本</option><option value="mind_map_full_round_rect">全圆角矩形</option><option value="mind_map_round_rect">圆角矩形</option></select></label>
@@ -140,6 +145,7 @@
   <script src="./data.js"></script>
   <script src="./shapes.js"></script>
   <script src="./table.js"></script>
+  <script src="./sequence.js"></script>
   <script src="./mindmap.js"></script>
   <script src="./payload.js"></script>
   <script src="./anchor.js"></script>

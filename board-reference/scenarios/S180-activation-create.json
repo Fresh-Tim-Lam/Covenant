@@ -1,0 +1,47 @@
+{
+  "id": "S180",
+  "name": "S180 右键生命线添加激活块",
+  "actor": "时序图用户",
+  "goal": "S180 右键生命线添加激活块",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_seq',title:'时序'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_S180',title:'S180'},nodes:[{\"id\":\"lf\",\"type\":\"life_line\",\"x\":120,\"y\":100,\"width\":100,\"height\":360,\"z_index\":1,\"text\":{\"text\":\"对象\"},\"style\":{},\"lifeline\":{\"type\":\"object_lifeline\",\"size\":360}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "rightClick",
+      "selector": ".node[data-node-id=lf]"
+    },
+    {
+      "action": "click",
+      "selector": "#cvn-context [data-key=addActivation]"
+    },
+    {
+      "action": "assertEval",
+      "name": "parent/x 居中/y 头下/DOM",
+      "script": "(()=>{const l=BR.data.get('lf'),as=BR.data.board.nodes.filter(n=>n.type==='activation');const a=as[0];return as.length===1&&a.parent_id==='lf'&&Math.abs(a.x-(l.width-a.width)/2)<1&&a.y===20&&a.width===24&&a.height===120&&!!document.querySelector('[data-owner-lifeline=\"lf\"]');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S180"
+    }
+  ],
+  "expected": [
+    "时序 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S180/"
+  ]
+}
