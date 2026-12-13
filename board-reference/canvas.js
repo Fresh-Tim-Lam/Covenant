@@ -63,6 +63,13 @@
   }
   function onDown(ev) {
     if (ev.button === 2) {
+      if (state.mode === "paint") {
+        BR.canvas.setMode("select");
+        document.querySelectorAll(".type-row").forEach((b) => b.classList.remove("active"));
+        const sb = document.querySelector(".type-row[data-type=select]"); if (sb) sb.classList.add("active");
+        const stt = document.getElementById("status-text"); if (stt) stt.textContent = "选取：左键拖框选中完全包含的元素；Shift 加选；右键拖拽平移";
+        redraw(); return;
+      }
       state.rightMenuSuppress = false;
       state.rightPan = { sx: ev.clientX, sy: ev.clientY, tx: view.state.tx, ty: view.state.ty, active: false, pointerId: ev.pointerId };
       stage.setPointerCapture(ev.pointerId);
@@ -257,10 +264,12 @@
     const p = state.paint; state.paint = null; clearTemp();
     if (!p || p.points.length < 2) { redraw(); return; }
     const xs = p.points.map((q) => q.x), ys = p.points.map((q) => q.y);
-    const node = BR.data.createNode("paint", { paintType: p.type, lines: p.points, x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), color: p.type === "marker" ? "#2563eb" : "#fbbf24" });
+    const minX = Math.min(...xs), minY = Math.min(...ys);
+    if (BR.history && BR.history.pushNow) BR.history.pushNow();
+    const node = BR.data.createNode("paint", { paintType: p.type, lines: p.points.map((q) => ({ x: Math.round(q.x - minX), y: Math.round(q.y - minY) })), x: Math.min(...xs), y: Math.min(...ys), width: Math.max(...xs) - Math.min(...xs), height: Math.max(...ys) - Math.min(...ys), color: p.type === "marker" ? "#2563eb" : "#fbbf24" });
     const sec = BR.data.sectionAt(node.x + node.width / 2, node.y + node.height / 2);
     if (sec) { const sw = BR.data.worldOf(sec); node.parent_id = sec.id; node.x -= sw.x; node.y -= sw.y; }
-    BR.data.add(node); save(); selectOnly(node.id); redraw();
+    BR.data.add(node); save(); selectOnly(node.id); setMode("paint", p.type); redraw();
   }
   function onDbl(ev) {
     if (BR.connectorTool && BR.connectorTool.state() !== "idle") return;
@@ -348,6 +357,7 @@
     const nodes = selectedNodes();
     const guard = BR.data.copyGuard(nodes);
     if (!guard.ok) { if (BR.ui) BR.ui.toast(guard.reason); return false; }
+    if (BR.history && BR.history.pushNow) BR.history.pushNow();
     const selectedSet = new Set(nodes.map((n) => n.id));
     const roots = nodes.filter((n) => { let p = n.parent_id, seen = new Set([n.id]); while (p && !seen.has(p)) { if (selectedSet.has(p)) return false; seen.add(p); const par = BR.data.get(p); p = par && par.parent_id; } return true; });
     const subtree = BR.data.collectSubtree(nodes.map((n) => n.id));

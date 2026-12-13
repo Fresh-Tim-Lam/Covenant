@@ -1,0 +1,29 @@
+{
+  "id": "S192",
+  "name": "S192 高亮笔/马克笔渲染差异与复制删除",
+  "actor": "讲解批注的设计师",
+  "goal": "两种画笔颜色/不透明度/线宽不同；复制保留 paintType；删除/导出正常",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    { "action": "goto", "desc": "打开画板" },
+    { "action": "eval", "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s192',title:'S192'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();" },
+    { "action": "click", "selector": ".type-row[data-paint=highlight]" },
+    { "action": "mouseDrag", "from": [120, 250], "to": [430, 330] },
+    { "action": "click", "selector": ".type-row[data-paint=marker]" },
+    { "action": "mouseDrag", "from": [120, 420], "to": [430, 500] },
+    { "action": "assertEval", "name": "两笔类型/颜色/线宽", "script": "(()=>{const ps=BR.data.board.nodes.filter(n=>n.type==='paint');return ps.length===2&&ps[0].paint.type==='highlight'&&ps[1].paint.type==='marker'&&ps[0].paint.color==='#fbbf24'&&ps[1].paint.color==='#2563eb'&&ps[0].paint.width===18&&ps[1].paint.width===6&&ps.every(p=>p.paint.lines.length>=5);})()", "equals": true },
+    { "action": "assertEval", "name": "DOM 不透明度差异", "script": "(()=>{const ls=[...document.querySelectorAll('g[data-type=paint] polyline')];return ls.length===2&&ls[0].getAttribute('stroke')==='#fbbf24'&&ls[1].getAttribute('stroke')==='#2563eb'&&ls[0].getAttribute('opacity')==='.45'&&ls[1].getAttribute('opacity')==='.85';})()", "equals": true },
+    { "action": "eval", "script": "BR.canvas.selectOnly(BR.data.board.nodes.filter(n=>n.type==='paint')[1].id);BR.render.draw()" },
+    { "action": "key", "key": "Control+d" },
+    { "action": "assertEval", "name": "复制保留马克笔", "script": "(()=>{const ps=BR.data.board.nodes.filter(n=>n.type==='paint');return ps.length===3&&ps.some((p,i)=>i>1&&p.paint.type==='marker'&&p.paint.lines.length>=5);})()", "equals": true },
+    { "action": "eval", "script": "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();" },
+    { "action": "key", "key": "Control+z" },
+    { "action": "assertEval", "name": "撤销复制", "script": "BR.data.board.nodes.filter(n=>n.type==='paint').length===2", "equals": true },
+    { "action": "assertEval", "name": "导出保留 paintType", "script": "(()=>{const d=JSON.parse(BoardReference.exportJSON());const ps=d.nodes.filter(n=>n.type==='paint');return ps.length===2&&ps.some(p=>p.paint.type==='highlight')&&ps.some(p=>p.paint.type==='marker');})()", "equals": true },
+    { "action": "screenshot", "name": "s192-paint-types" }
+  ],
+  "expected": ["高亮/马克笔差异", "复制保留", "撤销", "导出"],
+  "passCriteria": "DOM+数据",
+  "evidence": ["evidence/S192/"]
+}

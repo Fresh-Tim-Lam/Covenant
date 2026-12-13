@@ -1,0 +1,132 @@
+{
+  "id": "S191",
+  "name": "S191 画笔自由绘制：多采样/连续绘制/Esc/撤销",
+  "actor": "讲解批注的设计师",
+  "goal": "画笔模式拖动采样成曲线而非两点框；连续绘制；Esc 退出；撤销",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s191',title:'S191'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-paint=highlight]"
+    },
+    {
+      "action": "assertEval",
+      "name": "画笔模式与提示",
+      "script": "(()=>{const b=document.querySelector('.type-row[data-paint=highlight]');return b.classList.contains('active')&&document.querySelector('#status-text').textContent.includes('画笔');})()",
+      "equals": true
+    },
+    {
+      "action": "mouseDrag",
+      "from": [
+        100,
+        250
+      ],
+      "to": [
+        520,
+        380
+      ]
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,60))"
+    },
+    {
+      "action": "assertEval",
+      "name": "生成 paint 节点且 lines≥5",
+      "script": "(()=>{const ps=BR.data.board.nodes.filter(n=>n.type==='paint');if(ps.length!==1)return false;const n=ps[0];return n.paint.type==='highlight'&&n.paint.lines.length>=5&&n.width>10&&n.height>10&&n.paint.lines.every(q=>q.x>=0&&q.y>=0);})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "DOM 曲线 path 可见",
+      "script": "(()=>{const pl=document.querySelector('g[data-type=paint] polyline');if(!pl)return false;const pts=pl.getAttribute('points').trim().split(/\\s+/);return pts.length>=5&&pl.getAttribute('opacity')==='.45';})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,150))"
+    },
+    {
+      "action": "mouseDrag",
+      "from": [
+        180,
+        460
+      ],
+      "to": [
+        620,
+        540
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "连续绘制第二笔",
+      "script": "(()=>{const ps=BR.data.board.nodes.filter(n=>n.type==='paint');return ps.length===2&&ps[1].paint.lines.length>=5&&document.querySelectorAll('g[data-type=paint] polyline').length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Escape"
+    },
+    {
+      "action": "mouseDrag",
+      "from": [
+        700,
+        300
+      ],
+      "to": [
+        760,
+        340
+      ]
+    },
+    {
+      "action": "assertEval",
+      "name": "Esc 后拖动不创建",
+      "script": "BR.data.board.nodes.filter(n=>n.type==='paint').length===2",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();"
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "撤销移除最后一笔",
+      "script": "BR.data.board.nodes.filter(n=>n.type==='paint').length===1",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "导出保留笔迹",
+      "script": "(()=>{const d=JSON.parse(BoardReference.exportJSON());const p=d.nodes.filter(n=>n.type==='paint')[0];return !!p&&p.paint.lines.length>=5;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s191-paint"
+    }
+  ],
+  "expected": [
+    "多采样曲线",
+    "连续绘制",
+    "Esc 退出",
+    "撤销",
+    "导出"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S191/"
+  ]
+}

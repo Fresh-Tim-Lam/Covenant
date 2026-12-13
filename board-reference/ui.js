@@ -71,7 +71,7 @@
     if (BR.connectorTool && BR.connectorTool.state() !== "idle") BR.connectorTool.exit();
     els.typeGroups.querySelectorAll(".type-row").forEach((b) => b.classList.toggle("active", b === btn));
     if (spec.type === "select") { BR.canvas.setMode("select"); status("选取：左键拖框选中完全包含的元素；Shift 加选；右键拖拽平移"); BR.canvas.redraw(); return; }
-    if (spec.type === "paint") BR.canvas.setMode("place", spec);
+    if (spec.type === "paint") { BR.canvas.setMode("paint", spec.paintType); status(`画笔（${spec.label}）：按住左键拖动绘制，松手成笔；可连续绘制，右键/Esc 退出`); BR.canvas.redraw(); return; }
     else if (spec.type === "connector") { BR.canvas.setMode("connector"); status("连线：点击第一端点开始，完成后继续点击下一根（连续画线）；右键/Esc 退出"); }
     else { BR.canvas.setMode("place", spec); status(`放置 ${spec.label}：两次点击确定对角，第一点后预览跟随鼠标；Esc 退出`); BR.canvas.redraw(); }
   }
