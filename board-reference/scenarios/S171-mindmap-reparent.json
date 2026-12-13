@@ -1,0 +1,52 @@
+{
+  "id": "S171",
+  "name": "S171 拖拽改父/后代拒绝",
+  "actor": "导图用户",
+  "goal": "拖拽改父/改序、防环拒绝",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":3,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=a]",
+      "toWorldEval": "(()=>({x:BR.data.worldOf(BR.data.get('b')).x+BR.data.get('b').width/2,y:BR.data.worldOf(BR.data.get('b')).y+BR.data.get('b').height/2}))()"
+    },
+    {
+      "action": "assertEval",
+      "name": "拖到 B 改父",
+      "script": "BR.data.get('a').parent_id==='b'",
+      "equals": true
+    },
+    {
+      "action": "dragPath",
+      "fromSelector": ".node[data-node-id=b]",
+      "toWorldEval": "(()=>({x:BR.data.worldOf(BR.data.get('a')).x+BR.data.get('a').width/2,y:BR.data.worldOf(BR.data.get('a')).y+BR.data.get('a').height/2}))()"
+    },
+    {
+      "action": "assertEval",
+      "name": "拖到自身后代拒绝",
+      "script": "BR.data.get('b').parent_id==='r'&&document.querySelector('#toast').textContent.includes('后代')",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S171"
+    }
+  ],
+  "expected": [
+    "改父",
+    "后代拒绝"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S171/"
+  ]
+}

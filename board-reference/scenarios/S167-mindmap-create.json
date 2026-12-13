@@ -1,0 +1,72 @@
+{
+  "id": "S167",
+  "name": "S167 创建默认导图：根+2分支+分支线",
+  "actor": "创建思维导图的设计师",
+  "goal": "工具栏创建 mind_map→根+2子；默认枚举；2 条分支线；子树相对坐标",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_s167',title:'S167'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": ".type-row[data-type=mind_map]"
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 200,
+        "y": 200
+      }
+    },
+    {
+      "action": "mouseClickWorld",
+      "world": {
+        "x": 380,
+        "y": 320
+      }
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,80))"
+    },
+    {
+      "action": "assertEval",
+      "name": "根+2子与默认枚举",
+      "script": "(()=>{const ms=BR.data.board.nodes.filter(n=>n.type==='mind_map');const root=ms.find(n=>BR.mindmap.isRoot(n));const ch=ms.filter(n=>n.parent_id===root.id);return ms.length===3&&ch.length===2&&root.mind_map_root.layout==='left_right'&&root.mind_map_root.type==='mind_map_round_rect'&&root.mind_map_root.line_style==='round_angle';})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "2 条分支线 DOM",
+      "script": "(()=>{const bs=[...document.querySelectorAll('path.mindmap-branch')];const root=BR.data.board.nodes.find(n=>BR.mindmap.isRoot(n));return bs.length===2&&bs.every(b=>b.dataset.parent===root.id)&&bs.every(b=>b.textContent===''&&b.getAttribute('pointer-events')==='none')&&document.querySelectorAll('.mindmap-collapse').length===1;})()",
+      "equals": true
+    },
+    {
+      "action": "assertEval",
+      "name": "子节点相对坐标与不重叠",
+      "script": "(()=>{const ms=BR.data.board.nodes.filter(n=>n.type==='mind_map'),root=ms.find(n=>BR.mindmap.isRoot(n)),ch=ms.filter(n=>n.parent_id===root.id);return ch.every(c=>c.x>root.width)&&Math.abs(ch[0].x-ch[1].x)<1&&Math.abs(ch[0].y-ch[1].y)>=18;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "s167-create"
+    }
+  ],
+  "expected": [
+    "根+2分支",
+    "枚举默认",
+    "分支线",
+    "相对坐标"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S167/"
+  ]
+}

@@ -74,6 +74,8 @@
     const handle = target.closest && target.closest(".handle");
     const nodeEl = target.closest && target.closest("[data-node-id]");
     const node = nodeEl ? BR.data.get(nodeEl.getAttribute("data-node-id")) : null;
+    const colEl = target.closest && target.closest(".mindmap-collapse");
+    if (colEl && BR.mindmap) { ev.preventDefault(); BR.mindmap.toggleCollapse(colEl.getAttribute("data-owner")); return; }
     const p = toWorld(ev);
     const jm = target.closest && target.closest(".junction-mark");
     if (jm && ev.button === 0) {
@@ -98,6 +100,7 @@
     if (node) {
       if (!ev.shiftKey && !state.selection.has(node.id)) selectOnly(node.id);
       else if (ev.shiftKey) toggleSelect(node.id);
+      if (BR.mindmap && BR.mindmap.isMindMap(node) && !BR.mindmap.isRoot(node) && !node.locked && !BR.data.isLockedByAncestor(node.id) && !state.connectorTool) { state.mindmapDrag = { id: node.id, moved: false, target: null }; stage.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
       if (!node.locked && !BR.data.isLockedByAncestor(node.id) && !state.connectorTool) {
         state.drag = { sx: ev.clientX, sy: ev.clientY, nodes: selectedNodes().filter((n) => !n.locked && !BR.data.isLockedByAncestor(n.id)).map((n) => { const w = BR.data.worldOf(n); return { id: n.id, x: n.x, y: n.y, wx: w.x, wy: w.y, lines: n.type === "paint" && n.paint ? n.paint.lines.map((q) => ({ x: q.x, y: q.y })) : null }; }), moved: false };
         stage.setPointerCapture(ev.pointerId);
@@ -142,6 +145,7 @@
       state.drag.nodes.forEach((s) => BR.data.settleContainer(s.id));
       redraw(); return;
     }
+    if (state.mindmapDrag) { const els = document.elementsFromPoint(ev.clientX, ev.clientY); let tn = null; for (const e of els) { const g = e.closest && e.closest("[data-node-id]"); if (g) { const c = BR.data.get(g.getAttribute("data-node-id")); if (c && BR.mindmap.isMindMap(c)) { tn = c; break; } } } state.mindmapDrag.target = tn && BR.mindmap.isMindMap(tn) && tn.id !== state.mindmapDrag.id ? tn.id : null; return; }
     if (state.resize) {
       const r = state.resize; const dx = p.x - r.sx, dy = p.y - r.sy; let x = r.x, y = r.y, w = r.w, h = r.h;
       if (r.handle.includes("e")) w = Math.max(24, r.w + dx);
@@ -173,6 +177,16 @@
     }
     if (state.pan) { state.pan = null; if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId); }
     if (BR.connectorTool.finish(toWorld(ev), ev)) return;
+    if (state.mindmapDrag) {
+      const md = state.mindmapDrag; state.mindmapDrag = null;
+      if (stage.hasPointerCapture(ev.pointerId)) stage.releasePointerCapture(ev.pointerId);
+      const el = document.elementFromPoint(ev.clientX, ev.clientY);
+      const g = el && el.closest && el.closest("[data-node-id]"); const tn = g ? BR.data.get(g.getAttribute("data-node-id")) : null;
+      const t = (tn && BR.mindmap.isMindMap(tn) && tn.id !== md.id) ? tn : (md.target ? BR.data.get(md.target) : null);
+      if (t && BR.mindmap.isMindMap(t) && t.id !== md.id) BR.mindmap.reparent(md.id, t.id);
+      else redraw();
+      return;
+    }
     if (state.drag) { const moved = state.drag.moved, ids = state.drag.nodes.map((s) => s.id); state.drag = null; if (moved) { if (ids.some((id) => BR.data.get(id) && BR.data.get(id).type === "section")) BR.data.settleAll(); else ids.forEach((id) => BR.data.settleContainer(id)); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); } else if (BR.ui && state.selection.size === 1) BR.ui.showToolbarForSelection(); }
     if (state.resize) { const id = state.resize.id, rz = state.resize, nd = BR.data.get(id), was = nd && nd.type === "section"; state.resize = null; if (nd && BR.table && BR.table.isTable(nd)) BR.table.ops.fit(id, nd.width, nd.height, rz.w, rz.h);
       if (nd && nd.type === "group") BR.data.scaleGroupMembers(id, rz.w, rz.h, nd.width, nd.height); if (was) BR.data.settleAll(); else BR.data.settleContainer(id); save(); redraw(); if (BR.ui) BR.ui.refreshProperties(); }
@@ -275,6 +289,7 @@
       const raw = n ? BR.data.get(n.id) : null; n = raw || n;
     }
     if (!n && BR.render.connectorAt) { const c = BR.render.connectorAt(toWorld(ev), 12); if (c) n = BR.data.get(c.id); }
+    if (n && BR.mindmap && BR.mindmap.isMindMap(n)) { if (n.locked) { if (BR.ui) BR.ui.toast("节点已锁定，先解锁再编辑"); return; } if (BR.ui) BR.ui.editText(n.id); return; }
     if (!n || n.type === "paint") return;
     if (BR.ui) BR.ui.openProperty(n.id);
     if (BR.payload && BR.payload.isPayload(n)) setTimeout(() => { const f = n.type === "image" ? document.getElementById("prop-img-url") : document.getElementById("prop-svg-code"); if (f) f.focus(); }, 0);
@@ -291,6 +306,13 @@
     }
     if (ev.key === " ") { state.space = true; stage.style.cursor = "grab"; ev.preventDefault(); }
     if (state.selection.size && !state.mode.match(/paint|place|connector/)) {
+      const mmNode = selectedNodes().find((n) => BR.mindmap && BR.mindmap.isMindMap(n));
+      if (mmNode && !ev.ctrlKey && !ev.metaKey) {
+        if (ev.key === "Tab") { ev.preventDefault(); BR.mindmap.addChild(mmNode.id); return; }
+        if (ev.key === "Enter") { ev.preventDefault(); BR.mindmap.addSibling(mmNode.id); return; }
+        if (ev.key === "F2") { ev.preventDefault(); if (!mmNode.locked) BR.ui.editText(mmNode.id); return; }
+        if (ev.key === " ") { ev.preventDefault(); BR.mindmap.toggleCollapse(mmNode.id); return; }
+      }
       if (ev.key === "Delete" || ev.key === "Backspace") {
         const locked = selectedNodes().filter((n) => n.locked || BR.data.isLockedByAncestor(n.id));
         if (locked.length) { if (BR.ui) BR.ui.status(`已锁定 ${locked.length} 个节点，无法删除`); return; }
@@ -329,7 +351,7 @@
     const rootIds = new Set(roots.map((n) => n.id));
     const base = BR.data.maxZ() + 1;
     subtree.forEach((n) => {
-      const c = JSON.parse(JSON.stringify(n)); c.id = map[n.id]; c.parent_id = n.parent_id && map[n.parent_id] ? map[n.parent_id] : null;
+      const c = JSON.parse(JSON.stringify(n)); c.id = map[n.id]; c.parent_id = n.parent_id && map[n.parent_id] ? map[n.parent_id] : null; c.__noAuto = true;
       if (rootIds.has(n.id)) { c.x += 24; c.y += 24; }
       c.z_index = base + (Number(n.z_index) || 0);
       BR.data.add(c);

@@ -1,0 +1,57 @@
+{
+  "id": "S170",
+  "name": "S170 Delete 删除子树/undo",
+  "actor": "导图用户",
+  "goal": "S170 Delete 删除子树/undo",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"a1\",\"type\":\"mind_map\",\"parent_id\":\"a\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":3,\"text\":{\"text\":\"子 A1\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"a\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('a');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Delete"
+    },
+    {
+      "action": "assertEval",
+      "name": "子树删除布局压缩",
+      "script": "!BR.data.get('a')&&!BR.data.get('a1')&&!!BR.data.get('b')",
+      "equals": true
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 一步恢复",
+      "script": "!!BR.data.get('a')&&BR.data.get('a1').parent_id==='a'",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S170"
+    }
+  ],
+  "expected": [
+    "导图 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S170/"
+  ]
+}

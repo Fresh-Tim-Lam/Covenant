@@ -171,6 +171,7 @@
     }
     if (BR.table && BR.table.isTable(node)) BR.table.init(node, type);
     if (BR.payload && (type === "image" || type === "svg")) BR.payload.init(node);
+    if (BR.mindmap && type === "mind_map") BR.mindmap.initRoot(node);
     return node;
   }
 
@@ -326,6 +327,8 @@
         if (n.table) created.table = JSON.parse(JSON.stringify(n.table));
         if (n.image && BR.payload) created.image = BR.payload.normalizeImage(n.image);
         if (n.svg && BR.payload) created.svg = BR.payload.normalizeSvg(n.svg);
+        if (n.mind_map_root) created.mind_map_root = JSON.parse(JSON.stringify(n.mind_map_root));
+        if (n.mind_map_node) created.mind_map_node = JSON.parse(JSON.stringify(n.mind_map_node));
         if (n.sticky_note) created.sticky_note = Object.assign(created.sticky_note || {}, n.sticky_note);
         if (n.paint) created.paint = Object.assign(created.paint || {}, n.paint);
         return created;
@@ -342,6 +345,7 @@
         if (looksLegacy) { delete n.table; BR.table.migrate(n); } else BR.table.normalize(n);
       }
     });
+    if (BR.mindmap) BR.mindmap.normalizeBoard(out);
     out.nodes.filter((g) => g.type === "group").forEach((g) => { const ms = out.nodes.filter((n) => n.parent_id === g.id); if (ms.length) { const min = Math.min(...ms.map((n) => Number(n.z_index) || 0)); if ((Number(g.z_index) || 0) >= min) g.z_index = min - 1; } });
     return out;
   }
@@ -357,6 +361,7 @@
     }
     for (const n of b.nodes) {
       if (REGION_TYPES.includes(n.type) || n.type === "connector" || n.parent_id) continue;
+      const parentNode = n.parent_id ? b.nodes.find((x) => x.id === n.parent_id) : null; if (parentNode && parentNode.type === "mind_map") continue;
       const cands = sorted.filter((r) => contains(r, n)).sort((x, y) => area(x) - area(y));
       const parent = cands[0];
       if (parent) { n.parent_id = parent.id; n.x -= parent.x; n.y -= parent.y; }
@@ -400,6 +405,7 @@
   function settleContainer(id) {
     const n = get(id);
     if (!n || n.type === "connector") return null;
+    if (n.parent_id) { const par = get(n.parent_id); if (par && par.type === "mind_map") return n; }
     const w = worldOf(n), area = Math.max(1, w.width * w.height);
     const cands = [];
     board.nodes.forEach((s, idx) => {
@@ -509,7 +515,7 @@
     if (board) save();
     return settings.ownershipMode;
   }
-  function add(node) { board.nodes.push(node); emit(); return node; }
+  function add(node) { board.nodes.push(node); const noAuto = node.__noAuto; delete node.__noAuto; if (!noAuto && BR.mindmap && node.type === "mind_map" && node.mind_map_root && !node.parent_id) { try { BR.mindmap.afterAddRoot(node); } catch (e) { /* ignore */ } } emit(); return node; }
   function update(id, patch) {
     const n = get(id); if (!n) return null;
     Object.assign(n, patch);
@@ -544,7 +550,7 @@
     emit();
     if (degraded && BR.ui) BR.ui.toast(`宿主连线删除，${degraded} 条段锚定已降级为自由端点`);
   }
-  function load(b) { board = normalize(b); save(); emit(); return board; }
+  function load(b) { board = normalize(b); if (BR.mindmap && board) board.nodes.filter((n) => n.type === "mind_map" && BR.mindmap.isRoot(n, board)).forEach((r) => { try { BR.mindmap.layout(r.id); } catch (e) { /* ignore */ } }); save(); emit(); return board; }
   function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(board)); } catch (e) { console.warn("localStorage 写入失败", e); } }
   function importJSON(text) { return load(JSON.parse(text)); }
   function degradeBrokenSegRefs() {

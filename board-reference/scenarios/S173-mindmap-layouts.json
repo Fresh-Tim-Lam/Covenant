@@ -1,0 +1,131 @@
+{
+  "id": "S173",
+  "name": "S173 7 种布局投影方向",
+  "actor": "导图用户",
+  "goal": "S173 7 种布局投影方向",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','left_right');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 left_right",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=BR.data.get('r').mind_map_root.layout;const dir=cs.map(c=>c.x>=root.width?'right':c.x<0?'left':c.y<0?'up':'down');if(l!=='left_right')return false;if('left_right'==='up_down')return dir.every(d=>d==='up'||d==='down');if('left_right'==='tree_left')return dir.every(d=>d==='left');if('left_right'==='tree_right')return dir.every(d=>d==='right');if('left_right'==='horizontal_time_line')return cs[0].x!==cs[1].x;if('left_right'==='vertical_time_line')return cs[0].y!==cs[1].y;return cs.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','up_down');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 up_down",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=root.mind_map_root.layout;return l==='up_down'&&cs.length===2&&cs.every(c=>c.y>0)&&Math.abs(cs[0].y-cs[1].y)<1;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','tree_left');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 tree_left",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=BR.data.get('r').mind_map_root.layout;const dir=cs.map(c=>c.x>=root.width?'right':c.x<0?'left':c.y<0?'up':'down');if(l!=='tree_left')return false;if('tree_left'==='up_down')return dir.every(d=>d==='up'||d==='down');if('tree_left'==='tree_left')return dir.every(d=>d==='left');if('tree_left'==='tree_right')return dir.every(d=>d==='right');if('tree_left'==='horizontal_time_line')return cs[0].x!==cs[1].x;if('tree_left'==='vertical_time_line')return cs[0].y!==cs[1].y;return cs.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','tree_right');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 tree_right",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=BR.data.get('r').mind_map_root.layout;const dir=cs.map(c=>c.x>=root.width?'right':c.x<0?'left':c.y<0?'up':'down');if(l!=='tree_right')return false;if('tree_right'==='up_down')return dir.every(d=>d==='up'||d==='down');if('tree_right'==='tree_left')return dir.every(d=>d==='left');if('tree_right'==='tree_right')return dir.every(d=>d==='right');if('tree_right'==='horizontal_time_line')return cs[0].x!==cs[1].x;if('tree_right'==='vertical_time_line')return cs[0].y!==cs[1].y;return cs.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','tree_balance');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 tree_balance",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=BR.data.get('r').mind_map_root.layout;const dir=cs.map(c=>c.x>=root.width?'right':c.x<0?'left':c.y<0?'up':'down');if(l!=='tree_balance')return false;if('tree_balance'==='up_down')return dir.every(d=>d==='up'||d==='down');if('tree_balance'==='tree_left')return dir.every(d=>d==='left');if('tree_balance'==='tree_right')return dir.every(d=>d==='right');if('tree_balance'==='horizontal_time_line')return cs[0].x!==cs[1].x;if('tree_balance'==='vertical_time_line')return cs[0].y!==cs[1].y;return cs.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','horizontal_time_line');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 horizontal_time_line",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=BR.data.get('r').mind_map_root.layout;const dir=cs.map(c=>c.x>=root.width?'right':c.x<0?'left':c.y<0?'up':'down');if(l!=='horizontal_time_line')return false;if('horizontal_time_line'==='up_down')return dir.every(d=>d==='up'||d==='down');if('horizontal_time_line'==='tree_left')return dir.every(d=>d==='left');if('horizontal_time_line'==='tree_right')return dir.every(d=>d==='right');if('horizontal_time_line'==='horizontal_time_line')return cs[0].x!==cs[1].x;if('horizontal_time_line'==='vertical_time_line')return cs[0].y!==cs[1].y;return cs.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','vertical_time_line');"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,20))"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局 vertical_time_line",
+      "script": "(()=>{const root=BR.data.get('r'),cs=BR.mindmap.children(root),l=BR.data.get('r').mind_map_root.layout;const dir=cs.map(c=>c.x>=root.width?'right':c.x<0?'left':c.y<0?'up':'down');if(l!=='vertical_time_line')return false;if('vertical_time_line'==='up_down')return dir.every(d=>d==='up'||d==='down');if('vertical_time_line'==='tree_left')return dir.every(d=>d==='left');if('vertical_time_line'==='tree_right')return dir.every(d=>d==='right');if('vertical_time_line'==='horizontal_time_line')return cs[0].x!==cs[1].x;if('vertical_time_line'==='vertical_time_line')return cs[0].y!==cs[1].y;return cs.length===2;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S173"
+    }
+  ],
+  "expected": [
+    "导图 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S173/"
+  ]
+}

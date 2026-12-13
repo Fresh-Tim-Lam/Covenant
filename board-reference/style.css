@@ -195,3 +195,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, [role="button
 
 
 .drop-target { outline: 2px dashed #2563eb; outline-offset: -2px; }
+
+.mindmap-branch { pointer-events: none; }
+.mindmap-collapse { pointer-events: all; }
+.mindmap-drop-target { filter: drop-shadow(0 0 3px #2563eb); }

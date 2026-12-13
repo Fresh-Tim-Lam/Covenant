@@ -1,0 +1,74 @@
+{
+  "id": "S168",
+  "name": "S168 双击编辑文本/宽高重排/undo",
+  "actor": "导图用户",
+  "goal": "S168 双击编辑文本/宽高重排/undo",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "window.__oldW=BR.data.get('a').width"
+    },
+    {
+      "action": "eval",
+      "script": "document.querySelector('.node[data-node-id=a]').dispatchEvent(new MouseEvent('dblclick',{bubbles:true,cancelable:true}));"
+    },
+    {
+      "action": "fill",
+      "selector": "#text-input",
+      "value": "这是一个很长的新分支文本"
+    },
+    {
+      "action": "click",
+      "selector": "#text-save"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,60))"
+    },
+    {
+      "action": "assertEval",
+      "name": "文本/宽高/分支跟随",
+      "script": "(()=>{const a=BR.data.get('a'),b=BR.data.get('b');return a.text.text==='这是一个很长的新分支文本'&&a.width>80&&a.width> window.__oldW&&!!document.querySelector('path.mindmap-branch[data-child=a]');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();"
+    },
+    {
+      "action": "key",
+      "key": "Control+z"
+    },
+    {
+      "action": "assertEval",
+      "name": "undo 恢复旧文本/坐标",
+      "script": "BR.data.get('a').text.text==='分支 A'&&BR.data.get('a').width<120",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S168"
+    }
+  ],
+  "expected": [
+    "导图 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S168/"
+  ]
+}

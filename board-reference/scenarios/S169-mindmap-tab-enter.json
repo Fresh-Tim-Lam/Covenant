@@ -1,0 +1,79 @@
+{
+  "id": "S169",
+  "name": "S169 Tab 子节点/Enter 兄弟与 z 顺序",
+  "actor": "导图用户",
+  "goal": "S169 Tab 子节点/Enter 兄弟与 z 顺序",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('a');BR.render.draw()"
+    },
+    {
+      "action": "key",
+      "key": "Tab"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,50))"
+    },
+    {
+      "action": "assertEval",
+      "name": "Tab 新子节点并选中",
+      "script": "(()=>{const sel=[...BR.state.selection][0],n=BR.data.get(sel);return !!n&&n.parent_id==='a'&&n.text.text==='新分支'&&document.querySelector('#text-dialog').open;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#text-dialog button[value=cancel]"
+    },
+    {
+      "action": "key",
+      "key": "Enter"
+    },
+    {
+      "action": "eval",
+      "script": "new Promise(r=>setTimeout(r,50))"
+    },
+    {
+      "action": "assertEval",
+      "name": "Enter 兄弟 parent/z 正确",
+      "script": "(()=>{const cs=BR.mindmap.children(BR.data.get('a'));return cs.length===2&&cs[1].mind_map_node.z_index===1&&document.querySelector('#text-dialog').open;})()",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#text-dialog button[value=cancel]"
+    },
+    {
+      "action": "assertEval",
+      "name": "布局不重叠",
+      "script": "(()=>{const cs=BR.mindmap.children(BR.data.get('a')).map(n=>({y:n.y,h:n.height})).sort((x,y)=>x.y-y.y);return cs.length===2&&cs[1].y>=cs[0].y+cs[0].h;})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S169"
+    }
+  ],
+  "expected": [
+    "导图 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S169/"
+  ]
+}

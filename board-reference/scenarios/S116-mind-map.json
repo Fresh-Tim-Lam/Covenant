@@ -35,7 +35,7 @@
     {
       "action": "assertEval",
       "name": "创建节点与默认尺寸",
-      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='mind_map');return !!n&&n.width===360&&n.height===240;})()",
+      "script": "(()=>{const ms=BR.data.board.nodes.filter(n=>n.type==='mind_map'),root=ms.find(n=>BR.mindmap.isRoot(n));return ms.length===3&&!!root&&root.width>=64&&root.height>=34&&BR.mindmap.children(root).length===2;})()",
       "equals": true
     },
     {
@@ -46,33 +46,33 @@
     },
     {
       "action": "dblclick",
-      "selector": "g[data-type=mind_map]"
+      "selector": ".node[data-type=mind_map]"
     },
     {
       "action": "assertEval",
-      "name": "双击打开属性窗",
-      "script": "document.querySelector('#prop-dialog').open",
+      "name": "双击打开文本编辑",
+      "script": "document.querySelector('#text-dialog').open",
       "equals": true
     },
     {
       "action": "fill",
-      "selector": "#prop-text",
+      "selector": "#text-input",
       "value": "中心主题"
     },
     {
       "action": "click",
-      "selector": "#prop-ok"
+      "selector": "#text-save"
     },
     {
       "action": "assertEval",
       "name": "文字写入节点",
-      "script": "(()=>{const n=BR.data.board.nodes.find(n=>n.type==='mind_map');return !!n&&n.text&&n.text.text==='中心主题';})()",
+      "script": "BR.data.board.nodes.find(n=>n.type==='mind_map'&&BR.mindmap.isRoot(n)).text.text==='中心主题'",
       "equals": true
     },
     {
       "action": "assertEval",
       "name": "文字渲染",
-      "script": "document.querySelector('g[data-type=mind_map]').textContent.includes('中心主题')",
+      "script": "document.querySelector('.node[data-type=mind_map]').textContent.includes('中心主题')",
       "equals": true
     },
     {

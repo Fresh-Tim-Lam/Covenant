@@ -13,7 +13,7 @@
       typeGroups: $("#type-groups"), list: $("#element-list"), count: $("#element-count"), search: $("#element-search"),
       status: $("#status-text"), selInfo: $("#selection-info"), zoomInfo: $("#zoom-info"), zoomValue: $("#zoom-value"),
       dialog: $("#text-dialog"), textInput: $("#text-input"), help: $("#help-dialog"), toast: $("#toast"),
-      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propImgUrl: $("#prop-img-url"), propImgUpload: $("#prop-img-upload"), propImgFit: $("#prop-img-fit"), propImgAlt: $("#prop-img-alt"), propImgStatus: $("#prop-img-status"), propSvgCode: $("#prop-svg-code"), propSvgUpload: $("#prop-svg-upload"), propSvgFit: $("#prop-svg-fit"), propSvgStatus: $("#prop-svg-status"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
+      propDialog: $("#prop-dialog"), propText: $("#prop-text"), propFill: $("#prop-fill"), propStroke: $("#prop-stroke"), propWidth: $("#prop-width"), propLine: $("#prop-line"), propArrowStart: $("#prop-arrow-start"), propArrowEnd: $("#prop-arrow-end"), propRows: $("#prop-rows"), propCols: $("#prop-cols"), propColSizes: $("#prop-colsizes"), propMembers: $("#prop-members"), propDepth: $("#prop-depth"), propImgUrl: $("#prop-img-url"), propImgUpload: $("#prop-img-upload"), propImgFit: $("#prop-img-fit"), propImgAlt: $("#prop-img-alt"), propImgStatus: $("#prop-img-status"), propSvgCode: $("#prop-svg-code"), propSvgUpload: $("#prop-svg-upload"), propSvgFit: $("#prop-svg-fit"), propSvgStatus: $("#prop-svg-status"), propMmLayout: $("#prop-mm-layout"), propMmLine: $("#prop-mm-line"), propMmType: $("#prop-mm-type"), propMmCount: $("#prop-mm-count"), propMmDepth: $("#prop-mm-depth"), propX: $("#prop-x"), propY: $("#prop-y"), propW: $("#prop-w"), propH: $("#prop-h"),
     };
     buildTypes();
     els.typeGroups.querySelector('[data-type="select"]')?.classList.add("active");
@@ -135,6 +135,7 @@
         const n = id ? BR.data.get(id) : null;
         if (n) {
           const text = els.textInput.value;
+          if (BR.mindmap && BR.mindmap.isMindMap(n) && BR.history && BR.history.pushNow) BR.history.pushNow();
           if (n.type === "section") { BR.data.update(id, { section: Object.assign({}, n.section, { title: text || "分区" }) }); BR.data.save(); BR.render.draw(); return; }
           const fs = Number(n.text && n.text.font_size) || 14;
           const maxLine = Math.max(0, ...text.split(/\n/).map((line) => BR.render.textW(line, fs)));
@@ -142,6 +143,7 @@
           BR.data.update(id, { text, width });
           BR.data.save();
           BR.render.draw();
+          if (BR.mindmap && BR.mindmap.isMindMap(n)) BR.mindmap.afterText(id);
         }
       }
     });
@@ -280,6 +282,16 @@
       els.propSvgStatus.value = sv.svg_code ? `${String(sv.svg_code.length)} 字符` : "空";
       els.propSvgCode.disabled = !!n.locked; els.propSvgFit.disabled = !!n.locked;
     }
+    const isMm = !!(BR.mindmap && BR.mindmap.isMindMap(n)), mmRoot = isMm && BR.mindmap.isRoot(n);
+    document.querySelectorAll(".mindmap-field").forEach((el) => { el.hidden = !isMm; });
+    if (isMm) {
+      const root = BR.mindmap.rootOf(n), all = [root, ...BR.mindmap.descendants(root)];
+      els.propMmLayout.value = (root.mind_map_root && root.mind_map_root.layout) || "left_right";
+      els.propMmLine.value = (root.mind_map_root && root.mind_map_root.line_style) || "round_angle";
+      els.propMmType.value = (mmRoot ? root.mind_map_root.type : n.mind_map_node.type) || "mind_map_round_rect";
+      els.propMmCount.value = all.length; let dep = 0; const walk = (x, d) => { dep = Math.max(dep, d); BR.mindmap.children(x).forEach((c) => walk(c, d + 1)); }; walk(root, 0); els.propMmDepth.value = dep;
+      els.propMmLayout.disabled = !mmRoot || n.locked; els.propMmLine.disabled = !mmRoot || n.locked; els.propMmType.disabled = !!n.locked;
+    }
     const isGrp = n.type === "group"; document.querySelectorAll(".group-field").forEach((el) => { el.hidden = !isGrp; }); if (isGrp) { els.propMembers.value = BR.data.membersOf(n.id).length; els.propDepth.value = BR.data.depthOf(n.id); }
     propOld = n.type === "connector" ? JSON.parse(JSON.stringify(conn)) : null;
     els.propText.value = n.type === "section" ? (n.section && n.section.title) || "分区" : (n.text && n.text.text) || "";
@@ -310,6 +322,13 @@
   }
   function applyProperty() {
     const n = BR.data.get(propId); if (!n) return;
+    if (BR.mindmap && BR.mindmap.isMindMap(n)) {
+      if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
+      const root = BR.mindmap.rootOf(n);
+      if (BR.mindmap.isRoot(n)) { if (els.propMmLayout.value !== root.mind_map_root.layout) BR.mindmap.setLayout(n.id, els.propMmLayout.value); if (els.propMmLine.value !== root.mind_map_root.line_style) BR.mindmap.setLineStyle(n.id, els.propMmLine.value); }
+      if (els.propMmType.value !== (BR.mindmap.isRoot(n) ? root.mind_map_root.type : n.mind_map_node.type)) BR.mindmap.setType(n.id, els.propMmType.value);
+      return;
+    }
     if (BR.payload && BR.payload.isPayload(n)) {
       if (n.locked) { toast("节点已锁定，先解锁再编辑"); return; }
       const k = BR.payload.kind(n);

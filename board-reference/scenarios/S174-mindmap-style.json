@@ -1,0 +1,79 @@
+{
+  "id": "S174",
+  "name": "S174 节点样式/线型/属性窗回显",
+  "actor": "导图用户",
+  "goal": "S174 节点样式/线型/属性窗回显",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('r');BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-mm-type",
+      "value": "mind_map_full_round_rect"
+    },
+    {
+      "action": "selectOption",
+      "selector": "#prop-mm-line",
+      "value": "curve"
+    },
+    {
+      "action": "click",
+      "selector": "#prop-ok"
+    },
+    {
+      "action": "assertEval",
+      "name": "胶囊框+曲线分支",
+      "script": "(()=>{const root=BR.data.get('r'),p=document.querySelector('path.mindmap-branch');return root.mind_map_root.type==='mind_map_full_round_rect'&&root.mind_map_root.line_style==='curve'&&p.getAttribute('d').includes('C');})()",
+      "equals": true
+    },
+    {
+      "action": "eval",
+      "script": "BR.canvas.selectOnly('r');BR.ui.showToolbarForSelection();BR.render.draw();"
+    },
+    {
+      "action": "click",
+      "selector": "#node-toolbar [data-action=edit]"
+    },
+    {
+      "action": "assertEval",
+      "name": "属性窗回显",
+      "script": "document.querySelector('#prop-mm-type').value==='mind_map_full_round_rect'&&document.querySelector('#prop-mm-line').value==='curve'",
+      "equals": true
+    },
+    {
+      "action": "click",
+      "selector": "#prop-cancel"
+    },
+    {
+      "action": "screenshot",
+      "name": "S174"
+    }
+  ],
+  "expected": [
+    "导图 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S174/"
+  ]
+}

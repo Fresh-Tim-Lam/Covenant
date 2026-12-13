@@ -1,0 +1,43 @@
+{
+  "id": "S175",
+  "name": "S175 导出/导入树/枚举/collapsed/重排",
+  "actor": "导图用户",
+  "goal": "S175 导出/导入树/枚举/collapsed/重排",
+  "preconditions": "打开干净画板",
+  "flowType": "正常流",
+  "steps": [
+    {
+      "action": "goto",
+      "desc": "打开画板"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BoardReference.setBoard({version:'covenant/board-reference/v1',whiteboard:{id:'wb_mm',title:'导图'},nodes:[{\"id\":\"r\",\"type\":\"mind_map\",\"x\":200,\"y\":200,\"width\":80,\"height\":34,\"z_index\":1,\"text\":{\"text\":\"中心主题\"},\"style\":{},\"mind_map_root\":{\"layout\":\"left_right\",\"type\":\"mind_map_round_rect\",\"line_style\":\"round_angle\",\"collapsed\":false}},{\"id\":\"a\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 A\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"a1\",\"type\":\"mind_map\",\"parent_id\":\"a\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":3,\"text\":{\"text\":\"子 A1\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"a\",\"type\":\"mind_map_round_rect\",\"z_index\":0,\"layout_position\":\"right\",\"collapsed\":false}},{\"id\":\"b\",\"type\":\"mind_map\",\"parent_id\":\"r\",\"x\":120,\"y\":0,\"width\":80,\"height\":34,\"z_index\":2,\"text\":{\"text\":\"分支 B\"},\"style\":{},\"mind_map_node\":{\"parent_id\":\"r\",\"type\":\"mind_map_round_rect\",\"z_index\":1,\"layout_position\":\"right\",\"collapsed\":false}}]});BR.canvas.view.state.scale=1;BR.canvas.view.state.tx=0;BR.canvas.view.state.ty=0;BR.render.draw();"
+    },
+    {
+      "action": "eval",
+      "script": "BR.mindmap.setLayout('r','up_down');BR.data.get('r').mind_map_root.line_style='right_angle';BR.mindmap.toggleCollapse('a');window.__pos={x:BR.data.get('b').x,y:BR.data.get('b').y};window.__exp=BoardReference.exportJSON();BoardReference.setBoard(JSON.parse(window.__exp));BR.render.draw();"
+    },
+    {
+      "action": "assertEval",
+      "name": "树/枚举/collapsed 保留且重排",
+      "script": "(()=>{const a=BR.data.get('a'),r=BR.data.get('r'),b=BR.data.get('b'),a1=BR.data.get('a1');return a.parent_id==='r'&&a1.parent_id==='a'&&r.mind_map_root.layout==='up_down'&&r.mind_map_root.line_style==='right_angle'&&a.mind_map_node.collapsed===true&&b.parent_id==='r'&&!!document.querySelector('path.mindmap-branch');})()",
+      "equals": true
+    },
+    {
+      "action": "screenshot",
+      "name": "S175"
+    }
+  ],
+  "expected": [
+    "导图 DOM+数据"
+  ],
+  "passCriteria": "DOM+数据",
+  "evidence": [
+    "evidence/S175/"
+  ]
+}
