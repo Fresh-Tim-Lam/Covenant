@@ -1,7 +1,7 @@
 # 任务计划（plan）
 
 > **规则**：状态仅取 `待办 / 进行中 / 已完成 / 阻塞` 四值。完成项必须写**证据**（文件路径、命令、输出摘要）；只做过静态检查必须标"仅静态、未运行"，不得写成"已通过"。
-> **更新时刻**：2026-12-08 23:58 +08:00（最近：v0.5.0 B 批收尾——命名空间/原子/工厂/图例/crossings；L6 用户点检与 B3 冻结等待）；**维护**：todo-scribe；**负责人**：lead（T5 由 todo-scribe）。
+> **更新时刻**：2026-12-13 22:06 +08:00（最近：新增「P0：移植引擎与格式重构（v0.2）」版本计划，含旧计划审计 + P0-1~P0-5 拆解）；**维护**：todo-scribe；**负责人**：lead（T5 由 todo-scribe）。
 > **依据**：本文件的"证据"列只引用**只读检查**所见，实现与验证由 lead 负责。
 
 ## 状态图例
@@ -216,6 +216,74 @@
 - **L6 未点检 = 交互未最终验收**：F7–F11 剧本全绿只是必要条件，真实浏览器手感/图例/contact 视觉需用户点检。
 - **B3 冻结**：CDV profiles/示例未启动；解冻前不得改 `dist/**` 口径与示例。
 
+## P0：移植引擎与格式重构（v0.2）
+
+> **版本标识**：Covenant **v0.2（移植工程第一阶段 P0）**；依据 [porting-plan-v1.md](../docs/guides/porting-plan-v1.md)（2026-12-13 生效，甲方 Q1–Q13 全裁决）+ [porting-architecture-v1.md](../docs/design/porting-architecture-v1.md) + [graph-v0.2-spec.md](../docs/design/graph-v0.2-spec.md)（G2 已批准，commit `19740e05`）。
+> **状态**：**计划（本计划待 Lead 建版本级任务时作 `plan_ref`）**；P0 设计已 G1/G2 通过，代码任务可开，但须先满足 §「P0 前置条件 C1–C5」。
+> **命名消歧**：本节的 `P0-x` 一律指**移植工程 P0**；与上文「2026-12 批次」里旧 v0.5 线使用的 P0-1~P0-4（原子交互/元素工厂）**不是同一编号**，旧 v0.5 线随 v0.2 重构暂停，不重复排期。
+
+### 0. 审计结论：旧计划项（防重复排期）
+
+> 审计对象：`todo/plan.md` 既有 T0–T49（2026-11-03 线）+「2026-12 批次（v0.5.0）」；按 porting v1 决定 **保持 / 带入 P0 / 作废 / 暂停**。结论记录于此，后续排期只引用本节，不再重复创建同名任务。
+
+| 旧项 | 结论 | 处理 |
+|---|---|---|
+| T3/T4 编辑 v0 + 落盘/diff、T6 patch-check 信任边界 | **带入 P0**（资产复用） | 编辑后端 v0 作为 P0-3 写回原型参考；T6 的 patch-check 信任边界→P0-3 的 `patch-gate`（复用 `@covenant/patch`，Q13 保留）；旧格式写路径 P2 迁 L3 |
+| T10/T22/T30/T38/T41/T49 流程与治理（范式门禁/owner/子代理/收件箱/GitHub 骨架/一人一模块） | **保持**（已完成） | 继续作为 P0 的派发与验收治理依据；不重排 |
+| T40 kit、T35 bundle、T42 首发 v0.1.0 Release | **暂停/不阻塞 P0** | kit/bundle 属发布链（L4 产物），P0 不动；T42 版本线变化（v0.2 重构）——是否随 P0 后重发待 Lead/甲方（Q15 未决），**不纳入 P0 排期** |
+| T1/T2/T7/T8/T9/T15/T31b/T37 旧 viewer 交互（文字拖选/复制按钮/双击缩放/悬浮窗/侧栏/junction 拖拽/人工验收） | **作废（旧 viewer 冻结）** | I5：`packages/render/{index,html}.ts` 只读冻结、P4 删除；旧 viewer 不再投入。对应需求转入新引擎 P1 重做，不沿用 T 编号 |
+| T43–T48 旧渲染/交互特性（绕框圆点/画布变宽/段批注/引导线中点/hover/侧栏分组） | **旧 viewer 已完成；新引擎按需重做** | 需求本身有效（P1 引擎 render/connector/segment-text + P3 complex 覆盖），但旧实现不迁移；**不重复创建**，在 P1/P3 任务中以"能力重做"引用 |
+| T11 架构守卫 / T12 git init+CI / T13 FSA 通道 | T12 已完成、T13 **作废**、T11 保留非 P0 | T13（File System Access 写回）被 R3 取代：**sidecar only（P0–P2）**，FSA 仅导出/降级；T11 只读守卫非 P0 前置 |
+| 2026-12 批次失败/未做项：G7 泳道、snapshot 回放、C1–C3（port/区域含线/节点 compartment）、L6 点检、B3 冻结 | **暂停/作废** | 随 v0.5 线暂停：G7/snapshot/C1–C3 在 v0.2 中重新由 graph-v0.2-spec §5 校验/§9 边界承接（**不是 P0 范围**）；L6 旧点检作废（新 P0 有自己的甲方点检）；B3 冻结不再启动 |
+| 2026-12 批次**仍有效**资产：A 批 schema 7 项（labels/representation/role/frame）、四类身份+namespace 六段、contact 语义、projection 声明驱动、机制 vs 语义分离、E3/G5/G4 需求 | **带入 P0（作为 L5 输入）** | D-058~D-063 的语义成果进入 L5 契约层与 graph v0.2 语义承载：labels→`graph.labels[]`、contact/representation→edge semantic、namespace/profile→`notation/presets`、projection/图例/crossings→P1 引擎 `render/` 重做；**P0-1 需完成格式对齐，P2 完成全链** |
+
+**审计结论一句话**：旧计划 **约 24 项已完成/保持、8 项旧 viewer 交互作废、1 项 FSA 作废、3 项发布链暂停、v0.5 语义成果带入 L5**；P0 不重复排期旧 T 编号，只新建 P0-1~P0-5。
+
+### 1. 目标与范围
+
+- **目标（P0 出口，来自 architecture §9）**：①两份设计已 G2 批准（✅ commit `19740e05`）；②engine 骨架（core/scene/store/renderer stub）+ 10 基础模块骨架/移植起步；③graph model/schema 草案 + **迁移 PoC 3 例**；④**写回原型**（锁/rev/备份/审计/undo/冲突稿）；⑤**10 节点/3 边/table 纵切 demo**（旧图→迁移→画板操作→写回新格式→再打开）；⑥I1/I2/I3 检查脚本可跑；⑦甲方 P0 点检。
+- **范围（做）**：5 层架构 L1 `packages/board-engine`、L2 `packages/core/src/graph`、L3 `packages/command`、L4 最小 `packages/web` 挂载 + CLI 接线、L5 契约对齐。
+- **不做（P0 明确排除）**：完整引擎行为（P1）、21 文件全量迁移与 schema 全链适配（P2）、complex 4 类行为（P3）、旧 viewer 删除（P4）；不引入 yaml@2（见 C1/降级②）；不做多人协作/前端框架/自动 merge（porting-plan §9）。
+
+### 2. 顺序与子任务拆解
+
+> 执行顺序：**P0-5（C2 首件，先建红线）→ P0-1 → P0-2（与 P0-1 并行）→ P0-3 → P0-4（纵切 demo）**。门禁统一按 `docs/guides/engineering-process-v1.md`：**G3 实现 → G4 自检 → G5 独立复验 → G6 Lead 验收 → G7 提交**；设计阶段 G1/G2 已完成（G2 复核记录 `docs/guides/g2-review-2-porting-arch-2026-12-13.md`）。甲方点检=L6，Agent 不得替代。
+
+| 子任务 | 内容 | owner 建议（依据 owns.yaml R8） | 写域 | 依赖 | 验收门 | 粗估 |
+|---|---|---|---|---|---|---|
+| **P0-1** | **graph v0.2 数据层骨架**：`packages/core/src/graph` 的 model/types + parse/serialize 骨架 + L1/L2 校验骨架（v0.2 错误码起步）+ **迁移 PoC**：v0.1→v0.2 3 例（含 1 个多视图、1 个 table、1 个 sequence；report `{lossless,warnings,remaps}`） | **core-owner** | `packages/core/src/graph/**`（新目录 + 子目录 README，单文件≤300 行） | P0-5 的 I3 基线（红线先立）；设计 spec §1/§2/§4/§5 | G3+G4（`pnpm typecheck/test` + 迁移 PoC 对 3 fixture 断言）→G5（独立复验：迁移报告 + 双读单写初检）→G6（Lead 亲跑） | **3–4 人日** |
+| **P0-2** | **引擎包骨架**：`packages/board-engine` 目录/子目录 README（F/R/A/S）+ **10 基础模块 TS 移植起步**（core/scene/geometry/interaction/render/connector/shapes/serialize 的接口与最小实现，纯函数优先）+ **complex 4 stub**（table/payload/mindmap/sequence 仅接口/骨架，行为 P3）+ 场景 harness 最小可跑 | **diagram-owner** | `packages/board-engine/src/**`（含子目录 README） | P0-1 的 model 接口（adapter 类型）；设计 architecture §2 | G3+G4（`typecheck/test` + 子目录 README 齐 + ≤300 行/文件）→G5（独立复验 I1 检查脚本反例）→G6 | **5–6 人日** |
+| **P0-3** | **命令层 + 自动写回原型**：`packages/command` 的 bus/undo/redo + writeback（**sidecar only**、原子写 tmp+fsync+rename、备份 rotate 20、审计 append、rev/CAS、锁、外部变更检测、冲突稿 `*.conflict-<ts>.cvn.yaml`、recover）+ patch-gate 复用 `@covenant/patch` + **故障注入最小集**（C3：backup/tmp/rename/audit 失败+进程中继恢复） | **tools-owner** | `packages/command/src/**`（含子目录 README；新文件≤300 行） | P0-1（rev/CAS 字段）+ P0-2（scene adapter）；C2 先完成；C3 故障注入 | G3+G4（写回单测 + 故障注入证据）→G5（独立复验：失败不静默、原文不丢）→G6 | **5–6 人日** |
+| **P0-4** | **纵切 demo**：旧图（10 节点/3 边/table）→ P0-1 迁移 → P0-2 画板操作 → P0-3 写回新格式 → 再打开校验；产出 demo 脚本/录屏 + 甲方点检清单（C4：明示"单文件 HTML=查看/导出态零外部请求；编辑需本地 sidecar"） | **Lead（协调）+ diagram-owner/tools-owner 分工实现** | `packages/web` 最小挂载 + `scripts/interaction/` 剧本 + demo 说明（共享文件仅 Lead 可写） | P0-1+2+3 | G3+G4→G5（独立复验 DOM/数据双判据）→G6→**甲方 L6 点检** | **2–3 人日** |
+| **P0-5** | **I3 写盘基线 + 扫描脚本（C2 首件）**：`docs/guides/i3-write-baseline.json`（现有 18 处/6 文件基线）+ `scripts/` 扫描脚本（grep `writeFile/appendFile/rename` 命中 `.cvn.yaml` 仅允许 `packages/command/src/writeback/**`；产物写点白名单）+ **反例 fixture**（注入越界必须 FAIL） | **Lead**（共享 `docs/`/`scripts/` 仅 Lead；脚本可先由 tools-owner 起草） | `docs/guides/i3-write-baseline.json`、`scripts/`（共享文件，Lead 入库） | 无（**P0 首个代码任务前完成**） | G3+G4（脚本自测：正例 PASS/反例 FAIL）→G5（独立复验）→G6 | **1–1.5 人日** |
+
+**P0 合计粗估 16–20.5 人日**（3 线并行墙钟约 **8–10 天**；P0-2 与 P0-1 可并行，P0-3 紧随，P0-4 收口）。粗估仅用于排期，Lead 可按实际校准。
+
+### 3. P0 前置条件 C1–C5（来自 G2 复核 §3，必须写进各任务验收）
+
+| # | 前置条件 | P0 落法 |
+|---|---|---|
+| **C1** | yaml 注释/格式：`yaml@2` 依赖须 Lead 正式批准，未批走降级② | **甲方已表态"不应该有注释"→ 采用降级②：不引入 yaml@2，用现有 js-yaml 跑通，注释丢失写入迁移/写回报告，G6 按②验收**；现有注释清理见 `todo/Q17` |
+| **C2** | P0 首个代码任务前补齐 `docs/guides/i3-write-baseline.json` + 写盘扫描脚本（含反例 fixture） | **P0-5，且先于 P0-1 开工**（否则 I3 第 1 天即红线） |
+| **C3** | 写回原型必须跑故障注入矩阵**最小集**（backup/tmp/rename/audit 失败 + 中断恢复）并出证据 | P0-3 验收硬门槛（G5 复验） |
+| **C4** | demo/甲方点检须明示"单文件 HTML=查看/导出态（零外部请求），编辑/自动写回需本地 sidecar"，UI 首次进编辑态一次性提示 | P0-4 demo 说明 + 点检清单 |
+| **C5** | P2 迁移验收须选 **≥2 个真实多视图文档**做 fixture（逐视图布局 + conflicts 报告） | P0-1 迁移 PoC 先含 1 个多视图；**P2 补齐 ≥2 并断言**（P0 只做 PoC，不追全量） |
+
+### 4. 版本级验收与出口
+
+- **P0 出口（G6 Lead 亲跑 + 甲方 L6 点检）**：C1–C5 全满足；`pnpm typecheck/test/verify` 全绿（旧 golden 零 diff：I5 冻结）；`pnpm check:layers`（I1/I2）反例 FAIL 正例 PASS；I3 扫描 0 越界；迁移 PoC 3 例报告落盘；写回原型故障注入最小集证据齐；纵切 demo 可复现（旧图→迁移→操作→写回→再打开，数据/DOM 双判据）。
+- **不在 P0 出口内**：21 文件全量迁移、schema 全链适配（patch/diff/validate/indexer）、新 golden 基线、complex 4 类行为、旧 viewer 删除——分别归 P2/P3/P4。
+- **甲方点检**：P0 一次（porting-plan §8 四次之一）。
+
+### 5. 风险（P0 特有）
+
+- **格式重构牵动全链**（patch/diff/validate/indexer/golden）：P0 只做 PoC，P2 需重定基线；P0 期间旧 `packages/render`/`html.ts` 冻结（I5），不得借 P0 顺手改。
+- **写回丢数据**：C3 故障注入是硬门槛；audit 失败禁止静默成功（R2）。
+- **命名冲突**：旧 v0.5 批次 P0-1~P0-4 与本 P0 编号同名——排期与日志必须带「（v0.2）」限定。
+- **P0-2 范围口径**：architecture §9 将"10 基础模块完整实现"放在 P1；本计划按 task-210 把**骨架/移植起步**放 P0、完整行为验收仍留 P1——若 Lead 认为口径需收紧，以 Lead 裁决为准（见 todo/Q18 同类待定记录方式）。
+- **依赖待批**：C1 若甲方后续改口要注释保留 → 需 Lead 批 yaml@2 并重估 P2 前置（当前按降级②推进）。
+- **交付节奏**：P0 墙钟 ~8–10 天为 3 线并行粗估；单线串行将接近 16–20 天。
+
 ## 计划维护记录
 
 | 日期 | 变更 | 记录人 |
@@ -260,3 +328,4 @@
 | 2026-11-03 21:02 +08:00（lead 同步 #37） | R-040（看板=架构图查看器命名；侧栏分组；一人一模块）→ 新增 **T48 进行中**（viewer-owner；`html.ts` 已实现 GROUP_ORDER/docGroup/groupFromId/.views-group，**dist 待重建；本行已被 #38 更正**）、**T49 已完成**（`docs/team/architecture-team.md` §6 20 行责任人表 + 职责四条，commit `ea738b6`）；新增 **D-055**（看板命名约定 + 一人一模块责任制）；Q16 保持（v.libs 待定） | todo-scribe |
 | 2026-11-03 21:08 +08:00（lead 更正 #38） | **T48 → 已完成**：dist 已重建（commit **ba5157a**），`dist/covenant.html` **296,708 B** @21:04:54，`views-group` **12** / `views-group-title` **4** / `data-group` 3（静态复核一致）；移除风险"T48 分组仅源码、dist 未重建"；口径更正：covenant-self **rev 8**（非 7）、covenant.html **296,708 B**（打印 274.4 KB 为字符数口径）、arch.html 静态实测 **235,671 B**（lead 报 234,767——**口径待确认**，以磁盘为准记录） | todo-scribe |
 | 2026-12-08 23:58 +08:00（task-49 收尾 #39） | 补记 **2026-12 批次进度（v0.5.0）**：A 批 schema/gate、P0-1~P0-3、P0-4 catalog + viewer 迁移、task-1 拆分、B 批（四类身份+namespace 六段+loader、CLI check、contact 语义+渲染、bridge 身份、projection 消费）、P1 E3/G5/G4 均已完成（证据到 commit/产物）；**等待** L6 用户点检与 B3 冻结；**未做** G7 泳道/snapshot 回放/C1–C3；基线 615 tests / dist 26 docs。同步修 `pnpm agent:audit` **A5 WARN**（plan.md 落后于最后派发）| todo-scribe |
+| 2026-12-13 22:06 +08:00（task-210 收尾 #40） | 新增 **v0.2 版本计划「P0：移植引擎与格式重构」**（依据 porting-plan-v1.md 生效 + G2 批准 commit `19740e05`）：①旧计划审计（约 24 项保持/带入、8 项旧 viewer 交互作废、FSA 作废、发布链暂停、v0.5 语义成果带入 L5）；②P0-1~P0-5 子任务（owner/写域/依赖/G3–G7 门/粗估，合计 16–20.5 人日、3 线墙钟 8–10 天）；③C1–C5 前置条件落法（C1 甲方"不应该有注释"→降级②不加 yaml@2；C2=P0-5 首件；C3 故障注入最小集；C4 demo sidecar 口径；C5 P2 补 ≥2 多视图 fixture）；④P0 出口与风险。**命名消歧**：与旧 v0.5 批次 P0-1~P0-4 不同编号 | todo-scribe |

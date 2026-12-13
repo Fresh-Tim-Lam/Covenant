@@ -55,6 +55,8 @@ importers:
         specifier: workspace:*
         version: link:../patch
 
+  packages/board-engine: {}
+
   packages/cli:
     dependencies:
       '@covenant/adr':
@@ -93,6 +95,15 @@ importers:
       '@covenant/web':
         specifier: workspace:*
         version: link:../web
+
+  packages/command:
+    dependencies:
+      '@covenant/board-engine':
+        specifier: workspace:*
+        version: link:../board-engine
+      '@covenant/core':
+        specifier: workspace:*
+        version: link:../core
 
   packages/core:
     dependencies:

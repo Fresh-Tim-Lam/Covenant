@@ -9,11 +9,10 @@
 1. **四原子统一**：Node（点/形状/媒体）、Edge（线/树边/消息）、Container（Region：section/group/table/lifeline/fragment/tree）、Label（标签）；复杂节点 = **preset 组合**，不新增硬编码类型。
 2. **机制固定、语义声明**：几何/路由/命中/布局由引擎固定；kind 词表、preset 绑定、必填/枚举/规则由 profile/notation 声明（L5）。
 3. **语义与表现分离**：`semantic` 保留设计精神（name/summary/impl_status/evidence/links/constraints/props）；`style/text/at` 是画板表现，可重构。
-4. **纯数据、确定性、可迁移**：同输入同序列化；v0.1 双读；写永远 v0.2；注释/格式尽量保留（迁移报告列不可保留项）。
+4. **纯数据、确定性、可迁移**：同输入同序列化；v0.1 双读；写永远 v0.2；**图文件为数据、不支持注释**（注释迁移清理并归档，见 §1）。
 5. **派生不落盘**：路由 points、junction、crossing、table 行列数、mindmap children、world 坐标派生值不写入；只存权威字段与手工 waypoints。
 
 ## 1. 顶层结构
-
 ```yaml
 covenant: "0.2"                  # 版本；v0.1 为 "0.1"（双读，P4 删）
 id: board/main                   # 文档 id，沿用 v0.1 docId pattern
@@ -45,6 +44,8 @@ imports: [{ from: payments/context, select: [nodes, containers] }]  # 可选
 ```
 
 - 顶层 `additionalProperties: false`，仅允许 `x-*` 扩展；`graph/canvas/views/annotations` 可选但推荐存在。
+- **注释规范（2026-12-13 甲方补充裁决）**：图文件是数据、**不支持注释**；新文件禁写 `#`，serialize 只输出数据字段；写回不保留注释（继续 `js-yaml`，不新增 `yaml@2`）；迁移时清理全部注释并归档到 `migrate --report` 的 `comments[]`（file/line/text），含设计价值的信息转 `meta.purpose/non_goals`、`semantic.summary` 或 annotation。
+- **校验/验收**：新文档含注释 → L1 schema/loader 报 `graph/comment-not-allowed`（error）；G3/G6 验收 = “注释不存在 + 迁移报告 comments[] 归档完整（数量与原文对账）”。
 - **ID 命名空间**（全局唯一，迁移时统一 remap）：`n.*` 节点、`ed.*` 边、`c.*` 容器、`l.*` 标签、`i.*` 画笔、`em.*` 嵌入、`v.*` 视图、`a.*` 批注（ULID）、`k.*` 约束。pattern 沿用 `^[a-z][a-z0-9-]{0,62}$` slug。
 
 ## 2. 字段定义
@@ -227,7 +228,7 @@ canvas:
 ## 5. 校验规则
 | 层 | 规则（错误码建议） |
 |---|---|
-| **L1 schema** | 版本/根结构/字段类型/必填/枚举/pattern/additionalProperties（`graph/*`）；preset 与载体匹配（node/container）；id pattern；x-* 允许 |
+| **L1 schema** | 版本/根结构/字段类型/必填/枚举/pattern/additionalProperties（`graph/*`）；preset 与载体匹配（node/container）；id pattern；x-* 允许；含注释 `graph/comment-not-allowed`(error) |
 | **L2 引用/不变量** | 全局 id 唯一 `graph/duplicate-id`；端点存在 `graph/dangling-ref`；容器成员存在/排重 `graph/member-invalid`；exclusive 归属唯一 `graph/member-multi`；嵌套环/深度>5 `graph/container-cycle`；preset 与载体错配 `graph/preset-carrier`；自由端点 `graph/free-endpoint`(warning)；geometryOverrides 新文档 `graph/geometry-override`(warning，P4 error)；table T1–T8 `graph/table-*`；sequence L1–L7 `graph/sequence-*`；mindmap T1–T7 `graph/mindmap-*`；embeds 协议/上限 `graph/embed-*`；seg_ref 环/降级 `graph/segref-*`；label attach/anchor `label/*`；annotation target `annotation/target` |
 | **L3 语义** | profile 词表/关系矩阵/requiredProps/roles `profile/*`；constraints `k.*`；FRAS code-binding `index/*`；representation contact 端点限制；preset 允许的功能由 profile `presets` 声明 |
 | **迁移** | v0.1 双读；migrate 报告 `{lossless,warnings,remaps}`；不可无损项（多视图 pins 差异、段索引、注释锚点）必须列出 |
@@ -239,7 +240,6 @@ canvas:
 - **agent 约定**：MCP `graph.read/graph.patch/graph.validate`；CLI `graph check/render/migrate`；patch 路径 `/graph/nodes/-`、`/graph/edges/<id>/...`；agent 写入仍过 patch-check 信任边界（actor/rev/intent）。
 
 ## 7. 示例
-
 ### 7.1 简单图
 ```yaml
 covenant: "0.2"
@@ -288,13 +288,13 @@ graph:
 |---|---|---|
 | G1 | **schema 可校验**：v0.2 正例通过、8 类反例（缺必填/未知字段/坏引用/table 越界/sequence 枚举/seg_ref 环/embed 超限/preset 错配）必须报对应码 | `schema/graph-0.2.schema.json` + validate 测试 |
 | G2 | **示例可加载**：§7 两份示例 parse→serialize→parse 等字节稳定；YAML/JSON 双向 | loader + 确定性测试 |
-| G3 | **迁移可跑**：21 份 `.cvn.yaml`（27 视图）v0.1→v0.2；逐视图布局/overrides/conflicts 报告无未解释 lossy；**多视图 fixture** 必过；抽检节点/边/容器/批注/视图数量守恒 | `graph migrate` + 报告 + 甲方抽检 |
+| G3 | **迁移可跑**：21 份 `.cvn.yaml`（27 视图）v0.1→v0.2；逐视图布局/overrides/conflicts 报告无未解释 lossy；**多视图 fixture** 必过；注释归档完整；抽检节点/边/容器/批注/视图数量守恒 | `graph migrate` + 报告 + 甲方抽检 |
 | G4 | **双读单写**：v0.1/v0.2 均可打开；写回只产生 v0.2；P4 删除 v0.1 后旧文件按既定迁移完成 | CLI/服务集成测试 |
 | G5 | **不丢设计精神**：name/summary/impl_status/evidence/links/constraints/annotations/profile/FRAS 映射逐项守恒；FRAS 重建后条目可追 | 映射对账表 + index 检查 |
-| G6 | **确定性**：同输入 serialize 字节一致；注释保留按 R5 决定①（`yaml@2` Document/CST）验收；若 Lead 不批则降级②（js-yaml、注释丢失入迁移报告，G6 改验报告） | 重复序列化 hash + 注释 fixture / 报告 |
+| G6 | **确定性+注释规范**：同输入 serialize 字节一致；文件无注释（`graph/comment-not-allowed` 反例必报 error）；迁移报告 comments[] 归档完整（数量与原文对账） | 重复序列化 hash + 注释 fixture + 报告对账 |
 | G7 | **迁移无静默丢弃**：多视图 pins 差异、段索引、旧 id remap 均进报告 conflicts；旧 id 只进报告（不保留别名） | 报告 schema + 人工抽检 |
 
 ## 9. 待 G2 裁决（按 G2 §4 建议默认落文）
 1. table 行列取 1-based（与 board-v1/引擎一致）；自由端点保留（L2 `graph/free-endpoint` warning，不阻断画板）。
 2. `views.geometryOverrides` 仅迁移期（新文档 warning，P4 后 error）；旧 id 只进迁移报告，不保留别名。
-3. YAML 依赖按 R5 决定①（`yaml@2` Document/CST，Lead 批准 P2 前置；未批则降级②）；**保留 `graph:` 嵌套层**。
+3. YAML 写回按 2026-12-13 补充裁决（R5 决定②）：继续 `js-yaml`、不保留注释、不新增 `yaml@2`；**保留 `graph:` 嵌套层**。

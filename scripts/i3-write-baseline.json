@@ -1,0 +1,179 @@
+{
+  "schema": "covenant-i3-write-baseline/v1",
+  "version": 1,
+  "updated": "2026-12-13",
+  "note": "I3 写盘基线（v0.2 P0-5 / C2）：.cvn.yaml 文档写入唯一走 L3 writeback；本文件只减不增，新写点必须 Lead 批准后登记。扫描器：scripts/check-i3-write.mjs。",
+  "owner_rules": {
+    "sites": "每条 = 一个现存写点；kind 说明写的是什么，plan 说明处置（migrate=P2 迁 packages/command/src/writeback；allow=长期允许的仓库元数据写入；lead-signature=edit-flow 过渡例外，Lead 签名、P2 迁 L3），owner=整改责任人。基线后禁止新增；迁移完成后删除条目（扫描器报 warning 提示更新）。",
+    "whitelist": "产物/工具白名单：不是文档写入的写点（dist/evidence/审计/导出/开发脚本等）。命中白名单不失败；文档写入语义（.cvn.yaml / docPath / .yaml 字面量）优先于白名单，永远需要登记。",
+    "limitation": "扫描为 TypeScript AST + 关键字启发式（不是数据流分析）：文档路径若经未知中间变量传导且无 .yaml/文档语义线索，可能落入白名单；因此白名单规则应尽量窄，新增宽规则须 Lead 评审。"
+  },
+  "sites": [
+    {
+      "file": "packages/patch/src/apply.ts",
+      "line": 221,
+      "callee": "writeFileSync",
+      "target": "tmp",
+      "kind": "document-temp-write",
+      "plan": "migrate",
+      "owner": "tools-owner",
+      "note": "原子写第一步：写 <doc>.tmp-<pid>-<ts>，复验后 rename 覆盖原文档；P2 迁 packages/command/src/writeback"
+    },
+    {
+      "file": "packages/patch/src/apply.ts",
+      "line": 239,
+      "callee": "renameSync",
+      "target": "tmp",
+      "kind": "document-rename",
+      "plan": "migrate",
+      "owner": "tools-owner",
+      "note": "原子写第二步：tmp → docPath（同目录 rename）；P2 迁 writeback 的原子写事务"
+    },
+    {
+      "file": "packages/cli/src/edit-flow.ts",
+      "line": 123,
+      "callee": "copyFileSync",
+      "target": "docPath",
+      "kind": "document-backup",
+      "plan": "lead-signature",
+      "owner": "iface-owner",
+      "note": "accept 前把原文档备份到 .audit/<doc>.<stamp>.bak；edit-flow 过渡例外（I3 R4，Lead 签名，P2 迁 L3 backup）"
+    },
+    {
+      "file": "packages/cli/src/edit-flow.ts",
+      "line": 124,
+      "callee": "writeFileSync",
+      "target": "docPath",
+      "kind": "document-write",
+      "plan": "lead-signature",
+      "owner": "iface-owner",
+      "note": "covenant edit --accept / serve /api/edit 写回原 .cvn.yaml（序列化整文档）；edit-flow 过渡例外，P2 迁 L3"
+    },
+    {
+      "file": "packages/cli/src/edit-flow.ts",
+      "line": 152,
+      "callee": "writeFileSync",
+      "target": "out",
+      "kind": "document-preview-write",
+      "plan": "lead-signature",
+      "owner": "iface-owner",
+      "note": "非 accept 预览：写 <doc>.edited.cvn.yaml 供人工审阅；仍属 .cvn.yaml 文档写入，edit-flow 例外，P2 迁 L3"
+    },
+    {
+      "file": "packages/indexer/src/index.ts",
+      "line": 155,
+      "callee": "writeFileSync",
+      "target": "indexPath",
+      "kind": "index-write",
+      "plan": "allow",
+      "owner": "lead",
+      "note": "写 arch/index.yaml（FRAS 索引，非 .cvn.yaml 文档）；由 Lead 统一 pnpm index --write，不属 I3 文档写入"
+    },
+    {
+      "file": "packages/command/src/writeback/backup.ts",
+      "line": 32,
+      "callee": "copyFile",
+      "target": "docPath",
+      "kind": "document-backup",
+      "plan": "allow",
+      "owner": "tools-owner",
+      "note": "L3 唯一写盘口：写回前备份原文档到 .covenant/backups/<doc>/<rev>-<ts>.cvn.yaml（P0-3）"
+    },
+    {
+      "file": "packages/command/src/writeback/writer.ts",
+      "line": 202,
+      "callee": "rename",
+      "target": "tmp",
+      "kind": "document-rename",
+      "plan": "allow",
+      "owner": "tools-owner",
+      "note": "L3 原子写提交点：tmp+fsync → rename 覆盖 docPath（P0-3）"
+    }
+  ],
+  "whitelist": [
+    {
+      "id": "cli-ai-patch-export",
+      "file": "^packages/cli/src/ai-command\\.ts$",
+      "callee": "writeFileSync",
+      "target": "^out$",
+      "reason": "covenant ai annotate 导出补丁 JSON（产物，非文档）"
+    },
+    {
+      "id": "cli-bridge-export",
+      "file": "^packages/cli/src/bridge\\.ts$",
+      "callee": "writeFileSync",
+      "target": "^outPath$",
+      "reason": "bridge chorus 导出 JSONL 任务（产物）"
+    },
+    {
+      "id": "cli-build-html",
+      "file": "^packages/cli/src/build\\.ts$",
+      "callee": "writeFileSync",
+      "target": "^outPath$",
+      "reason": "build 输出 HTML 产物"
+    },
+    {
+      "id": "cli-bundle",
+      "file": "^packages/cli/src/bundle\\.ts$",
+      "callee": "writeFileSync",
+      "target": "^resolve\\(outDir",
+      "reason": "bundle 输出 views/*.svg、index.html、manifest/annotations.json（产物）"
+    },
+    {
+      "id": "cli-edit-audit",
+      "file": "^packages/cli/src/edit-flow\\.ts$",
+      "callee": "appendFileSync",
+      "target": "^auditFile$",
+      "reason": "edit 审计 jsonl 追加（.audit/ 产物；注意该文件其余文档写点已登记在 sites）"
+    },
+    {
+      "id": "cli-render-svg",
+      "file": "^packages/cli/src/index\\.ts$",
+      "callee": "writeFileSync",
+      "target": "^outPath$",
+      "reason": "covenant render 输出 SVG 产物"
+    },
+    {
+      "id": "mcp-render-build",
+      "file": "^packages/mcp/src/index\\.ts$",
+      "callee": "writeFileSync",
+      "target": "^out$",
+      "reason": "MCP render/build 工具输出 SVG/HTML 产物"
+    },
+    {
+      "id": "patch-apply-audit",
+      "file": "^packages/patch/src/audit\\.ts$",
+      "callee": "appendFileSync",
+      "target": "^join\\(dir",
+      "reason": "patch apply write-ahead 审计 jsonl（.audit/ 产物）"
+    },
+    {
+      "id": "web-build-scripts",
+      "file": "^packages/web/scripts/",
+      "callee": "writeFileSync",
+      "target": ".*",
+      "reason": "web 构建脚本产物（app.css / 单文件 HTML 等）"
+    },
+    {
+      "id": "dev-scripts",
+      "file": "^scripts/",
+      "callee": "",
+      "target": ".*",
+      "reason": "开发/发布工具脚本（build-kit、golden、release-bump、interaction 产物等）；文档写入语义（DOC_HINT）优先于本规则，仍会被基线强制"
+    },
+    {
+      "id": "l3-fs-port",
+      "file": "^packages/command/src/writeback/fs\\.ts$",
+      "callee": "",
+      "target": ".*",
+      "reason": "L3 writeback 底层文件端口实现（唯一真实写盘口，I3 的设计归属）"
+    },
+    {
+      "id": "l3-tests",
+      "file": "^packages/command/tests/",
+      "callee": "",
+      "target": ".*",
+      "reason": "L3 写回/恢复测试在 temp 目录的真实 IO（测试产物）"
+    }
+  ]
+}

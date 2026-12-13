@@ -1,11 +1,12 @@
 # board-reference 画板 → Covenant 移植工程方案 v1（甲方裁决版）
 
-> **状态**：**v1 已生效（2026-12-13，甲方裁决 Q1–Q13 全部拍板）**。v0 保留为历史（`docs/guides/porting-plan-v0.md`）。本文件不写实现、不改源码/scenarios/evidence。
+> **状态**：**v1 已生效（2026-12-13，甲方裁决 Q1–Q13 全部拍板）**；**2026-12-13 补充裁决：图文件为数据、不支持注释，不引入 `yaml@2` 依赖（R5 决定②），迁移清理注释并归档迁移报告**。v0 保留为历史（`docs/guides/porting-plan-v0.md`）。本文件不写实现、不改源码/scenarios/evidence。
 > **甲方裁决（2026-12-13，逐字）**：
 > - Q1「画板的内核和引擎移植到 covenant，covenant 只保留他的设计精神」→ **引擎整体 TS 重写为 Covenant 正式包、成为核心交互层**，不是 adapter；Covenant 保留形式化定义/schema/agent 共同约定图。
 > - Q2「重构级别，不是增补」→ 图格式可大改/重构，不被旧格式绑住；旧数据给出迁移/换代/双格式方案。
 > - Q3「复杂节点可能要重做，因为设计不完善」→ **先重新设计（甲方确认）再实现**，不是修补。
 > - Q4 接受双轨替换；Q5「自动写回」→ 画完直接写文件+备份+审计，撤销在内存层，**不做 preview+accept**；Q6 图片 A 全内嵌 vs B 网络地址待定（两案影响见 §4.3）。**Q7–Q13 已于 2026-12-13 全部拍板（见 §7；其中 Q9 与建议默认不同：P4 后删除旧格式支持）**。
+> - **补充裁决（2026-12-13）**：图文件不应有人手写注释（"不应该有注释吧"）→ **不新增 `yaml@2` 依赖（R5 决定②）**；现有注释在迁移时清理并归档迁移报告；新文件禁注释（细则见 §3.5）。
 > **依据**：`board-reference/` 18 模块/192 场景、`packages/*` 现状、`schema/kernel.schema.json`、`docs/design/{complex-node-gap-analysis-v0,table-m1,group-m3,image-svg-m2,mindmap-m4,sequence-m5,frontend-architecture-v1}.md`、`docs/guides/engineering-process-v1.md`（G0–G7）。
 
 ## 0. 结论摘要（先看 6 条）
@@ -107,6 +108,20 @@ annotations: […]; constraints: […]
 | L3 双格式 | 读 v0.1+v0.2，**只写 v0.2**；旧文档可编辑（转换后存 v0.2） | 双解析/双校验成本 | ✅ 兼容期采用；**Q9：P4 删除 v0.1 读取** |
 
 **推荐（Q7 已批准）**：**L1+L3**——双读单写；迁移工具 + 示例批量迁移（甲方抽检）；**Q9 已裁决：P4 后删除 v0.1 读取支持（不长期只读，与建议默认不同）**。
+
+### 3.5 注释规范（R5 决定②+迁移清理，甲方 2026-12-13 补充裁决）
+
+**口径**：图文件是**数据**，不是手写文档——**不支持注释**（新文件禁写 `#` 注释）；原因：注释无法被 schema/校验/agent/patch 可靠消费，且保留注释需新增 `yaml@2` Document/CST 依赖，甲方已否决。
+
+| 项 | 规则 |
+|---|---|
+| 新文件 | 禁止注释；serialize 只输出数据字段（确定性键序、无注释、无空行装饰） |
+| 写回 | 不保留注释（**R5 决定②**，不新增 `yaml@2`；继续用 `js-yaml`）；写回不得把注释"顺带"带回 |
+| 现有注释迁移 | Lead 已核实 examples/+arch/ 共 21 份 `.cvn.yaml` 中 **20 份有注释**（各 1–6 行，约 20 行说明性文字）→ 迁移时**清理**；注释文本**逐条归档进迁移报告**（`migrate --report` 的 `comments[]`，含 file/line/text），确保信息不丢 |
+| 校验/验收 | 新文档含注释 → L1 schema/loader 报 `graph/comment-not-allowed`（error）；迁移报告必须包含全部注释归档条目（数量与原文对账），作为 G3/G6 验收项 |
+| 语义去向 | 注释若含真实设计信息，人工评估后迁入 `meta.purpose/non_goals`、`semantic.summary` 或 annotation/ADR；不允许丢弃 |
+
+> 影响：graph spec（arch-owner 写域）需同步一句"文件不支持注释/迁移清理"；P2 迁移验收新增"注释归档完整"检查；原"注释保留（yaml Document/CST）"从验收 G6 移除，改为"注释不存在 + 迁移报告归档完整"。
 
 ## 4. 自动写回管线（Q5）
 
