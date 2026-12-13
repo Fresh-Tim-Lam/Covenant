@@ -1,7 +1,11 @@
 # 机器可读团队编制（schema: covenant-team/v0）
 # 共享文件只有 lead 可写；owner 写域互不重叠。
 version: 0
-updated: "2026-11-03"
+updated: "2026-12-13"
+# 2026-12-13 移植架构 v1（docs/design/porting-architecture-v1.md）新增写域：
+#   packages/board-engine → visualization（diagram-owner），L1 核心交互引擎
+#   packages/command      → authoring（tools-owner），L3 命令与写回层
+#   packages/core/src/graph → core-semantics（core-owner），L2 纯数据集（随 packages/core 归属）
 shared_files:
   - arch/index.yaml
   - package.json
@@ -16,11 +20,11 @@ groups:
   visualization:
     domain: viewer
     owner: diagram-owner
-    packages: [packages/layout, packages/render]
+    packages: [packages/layout, packages/render, packages/board-engine]
   authoring:
     domain: authoring
     owner: tools-owner
-    packages: [packages/patch, packages/diff, packages/indexer, packages/ai, packages/adr, packages/editor]
+    packages: [packages/patch, packages/diff, packages/indexer, packages/ai, packages/adr, packages/editor, packages/command]
   interfaces:
     domain: interface
     owner: iface-owner

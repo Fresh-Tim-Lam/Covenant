@@ -8,10 +8,10 @@
 | 成员 | 组 | 域 | 包（写域） | 工作区 |
 |---|---|---|---|---|
 | lead | — | — | 共享文件、发布、验收 | 全仓 |
-| core-owner | core-semantics | core | core, profile, validate | 上述 3 包 |
-| diagram-owner | visualization | viewer | layout, render | 上述 2 包（viz-owner 为历史角色，已由 diagram-owner 接管） |
+| core-owner | core-semantics | core | core（含 core/src/graph L2 数据集）, profile, validate | 上述 3 包 |
+| diagram-owner | visualization | viewer | layout, render, **board-engine**（L1 核心交互引擎，2026-12-13 移植架构 v1 新增） | 上述 3 包（viz-owner 为历史角色，已由 diagram-owner 接管） |
 | arch-owner | architecture | architecture | 无（架构文档） | `arch/`、`examples/covenant-self.cvn.yaml`、`docs/design/` |
-| tools-owner | authoring | authoring | patch, diff, indexer, ai, adr, editor | 上述 6 包 |
+| tools-owner | authoring | authoring | patch, diff, indexer, ai, adr, editor, **command**（L3 命令与写回，2026-12-13 新增） | 上述 7 包 |
 | iface-owner | interfaces | interface | cli, mcp | 上述 2 包 |
 | arch-guard | governance | architecture | 无（只读） | `docs/audits/` |
 | interaction-owner | interaction | interaction | 无（只读） | `docs/audits/` |
