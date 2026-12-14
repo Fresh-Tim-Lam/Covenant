@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { COVENANT_VERSION } from "@covenant/core/version";
 import {
   emptyViewerData,
   isViewerData,
@@ -26,7 +27,7 @@ const MIN_DOC: ViewerDoc = {
 
 const DATA: ViewerData = {
   version: VIEWER_DATA_VERSION,
-  generator: { name: "covenant", version: "0.5.0" },
+  generator: { name: "covenant", version: COVENANT_VERSION },
   meta: { title: "示例", docs: 1, annotations: 0 },
   docs: [MIN_DOC],
 };
