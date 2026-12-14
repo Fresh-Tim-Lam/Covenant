@@ -13,9 +13,11 @@
 | `e2e-html-patch.mjs` | 端到端演练：jsdom 打开构建好的 HTML → 点选批注 → 状态流转 → 导出补丁到 `dist/e2e/html.patch.json` | `node scripts/e2e-html-patch.mjs` |
 | `check-i3-write.mjs` | I3 写盘门禁（v0.2 P0-5）：扫描 `packages/**`、`scripts/**` 的写文件调用，对照基线；未登记文档写点 → 退出 1 | `node scripts/check-i3-write.mjs`（`--json` / `--strict`） |
 | `i3-write-baseline.json` | 基线数据（非脚本）：`sites[]` 现存文档写入位置 + `whitelist[]` 产物/工具白名单 | 由 `check-i3-write.mjs` 读取；维护见下节 |
-| `append-dispatch-log.mjs` | dispatch-log 原子追加（Lead 唯一写者用）：末尾无换行先补 `\n`，单次 O_APPEND 写整行；写前校验单行 JSON、写后校验末行，失败非零退出且不留半条 | `node scripts/append-dispatch-log.mjs '<json>'` 或 `... --stdin`（`--file` 换目标） |
+| `append-dispatch-log.mjs` | dispatch-log 原子追加（Lead 唯一写者用）：**先校验目标文件已有全部行合法**（已有损坏 → 拒绝追加、退出 1、不改文件）；末尾无换行先补 `\n`；单次 O_APPEND 写整行；写前校验单行 JSON、写后校验末行；失败非零退出且不留半条 | `node scripts/append-dispatch-log.mjs '<json>'` 或 `... --stdin`（`--file` 换目标） |
+| `repair-dispatch-log.mjs` | dispatch-log 损坏行修复：字符串感知括号切分把"一行粘多条 JSON"拆回多条；拆不动的行原样保留并列出；修复后全文件校验；`--dry-run` 只报告 | `node scripts/repair-dispatch-log.mjs [--file <path>] [--dry-run]` |
 
-> **dispatch-log 追加纪律（2026-12-14）**：禁止再用裸 `AppendAllText`/`echo >>`（文件末尾无换行时会把两条记录粘成一行，曾产生 28 行损坏）。一律走 `append-dispatch-log.mjs`，或调用方自行保证"先补 `\n` 再单次追加"。
+> **dispatch-log 追加纪律（2026-12-14）**：禁止再用裸 `AppendAllText`/`echo >>`（文件末尾无换行时会把两条记录粘成一行，曾产生 28 行损坏）。一律走 `append-dispatch-log.mjs`；目标文件若已损坏，它会**拒绝追加**——先用 `repair-dispatch-log.mjs` 修复。
+> **注意**：`team/dispatch-log.jsonl` 当前被 `.gitignore:39` 排除（本地运行记录，不随 git 分发）；修复与追加只作用于工作树，换机/CI 需重新生成。
 
 ## I3 写盘基线（v0.2 / P0-5）
 

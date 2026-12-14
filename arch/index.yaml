@@ -1978,4 +1978,13 @@ entries:
     s:
       - 文件末尾无换行时必须先补换行，否则两条记录粘成一行（2026-12-14 修复 28 行损坏）
       - 写前写后均校验 JSON；失败非零退出且不留半条记录
-    source_sha256: 21c682b897bc79db111821417fe93802de4fa52e78370ae78392edd2226ad097
+    source_sha256: 5b2b974c1038cc2d2166454ec1007057df38be9ace0ec3c882e8a186c6675d79
+  - file: scripts/repair-dispatch-log.mjs
+    f: dispatch-log 损坏行修复：粘连 JSON 拆分+全文件校验
+    r: []
+    a:
+      - scripts/append-dispatch-log.mjs（损坏时先修复再追加）
+    s:
+      - 拆不动的行原样保留并列报告，不静默丢弃；存在不可修复行时拒绝写入
+      - 修复只作用于工作树文件（dispatch-log 被 .gitignore 排除）
+    source_sha256: e26708d36330c981a70fb2936898566c32d9590521cdae01a3fe301cf14e82a5
