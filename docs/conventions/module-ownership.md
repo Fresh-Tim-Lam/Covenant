@@ -44,11 +44,18 @@ packages/<pkg>/src/
 
 | 组 | 域名 | Owner | 包（写域） | 说明 |
 |---|---|---|---|---|
-| `core-semantics` | `core` | **core-owner** | `core`、`profile`、`validate` | 契约模型、剖面、校验；不改渲染/CLI |
-| `visualization` | `viewer` | **viz-owner** | `layout`、`render` | 布局、SVG、HTML 查看器；黄金图守卫 |
-| `authoring` | `authoring` | **tools-owner** | `patch`、`diff`、`indexer`、`ai`、`adr`、`editor` | 补丁/编辑/索引/ADR/语义 diff |
+| `core-semantics` | `core` | **core-owner** | `core`（含 `core/src/graph` L2 数据集）、`profile`、`validate` | 契约模型、剖面、校验；不改渲染/CLI |
+| `visualization` | `viewer` | **diagram-owner** | `layout`、`render`、`board-engine`（L1 交互引擎） | 布局、SVG、HTML 查看器、画板引擎；黄金图守卫（`viz-owner` 历史角色已接管） |
+| `frontend` | `viewer` | **viewer-owner** | `web`（2026-12-14 补：前端应用壳/查看器交互，此前漏归属） | 前端壳、悬浮窗、交互接线 |
+| `authoring` | `authoring` | **tools-owner** | `patch`、`diff`、`indexer`、`ai`、`adr`、`editor`、`command`（L3 命令与写回） | 补丁/编辑/索引/ADR/语义 diff/写回 |
 | `interfaces` | `interface` | **iface-owner** | `cli`、`mcp` | 命令入口与 MCP 工具；不写业务逻辑 |
 | `governance` | `architecture` | **arch-guard**（只读） | 无代码写域；只写 `docs/audits/` | 规范/耦合/索引/README 审计，发整改单 |
+| `aoci` | `governance` | **aoci-scribe** | `aoci.txt`、`.aoci/`（不 commit） | AOCI 仓库认知资产维护 |
+| `interaction` | `interaction` | **interaction-owner**（只读） | 无代码写域；只写 `docs/audits/` | 交互验收/反馈报告 |
+| `verification` | `interaction` | **scenario-tester** | 只读代码；写 `board-reference/evidence/review/`、`board-reference/scenarios/` | 独立验收（真实浏览器，禁自证） |
+| `interaction-design` | `interaction` | **connector-designer** | 只写 `docs/design/` | 连线/锚点/声明交互规范 |
+| `process-engineering` | `interaction` | **engineering-expert** | 只写 `docs/guides/` | 软件工程流程、G0–G7、缺口监督 |
+| `legacy-viewer` | `viewer` | **element-editor** | `packages/render/src/viewer/`（旧 viewer 元素编辑，冻结至 P4 删除） | 旧查看器元素编辑维护 |
 | `planning` | `planning` | **todo-scribe** | 仅 `todo/` | 原话、计划、决策、开放问题 |
 
 - **共享文件只有 Lead 可改**：`arch/index.yaml`、根 `package.json`、`docs/` 全局文档、`covenant.yaml`。
