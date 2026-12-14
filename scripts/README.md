@@ -13,6 +13,9 @@
 | `e2e-html-patch.mjs` | 端到端演练：jsdom 打开构建好的 HTML → 点选批注 → 状态流转 → 导出补丁到 `dist/e2e/html.patch.json` | `node scripts/e2e-html-patch.mjs` |
 | `check-i3-write.mjs` | I3 写盘门禁（v0.2 P0-5）：扫描 `packages/**`、`scripts/**` 的写文件调用，对照基线；未登记文档写点 → 退出 1 | `node scripts/check-i3-write.mjs`（`--json` / `--strict`） |
 | `i3-write-baseline.json` | 基线数据（非脚本）：`sites[]` 现存文档写入位置 + `whitelist[]` 产物/工具白名单 | 由 `check-i3-write.mjs` 读取；维护见下节 |
+| `append-dispatch-log.mjs` | dispatch-log 原子追加（Lead 唯一写者用）：末尾无换行先补 `\n`，单次 O_APPEND 写整行；写前校验单行 JSON、写后校验末行，失败非零退出且不留半条 | `node scripts/append-dispatch-log.mjs '<json>'` 或 `... --stdin`（`--file` 换目标） |
+
+> **dispatch-log 追加纪律（2026-12-14）**：禁止再用裸 `AppendAllText`/`echo >>`（文件末尾无换行时会把两条记录粘成一行，曾产生 28 行损坏）。一律走 `append-dispatch-log.mjs`，或调用方自行保证"先补 `\n` 再单次追加"。
 
 ## I3 写盘基线（v0.2 / P0-5）
 

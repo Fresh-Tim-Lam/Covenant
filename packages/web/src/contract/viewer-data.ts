@@ -3,8 +3,11 @@
  *
  * 边界：只含类型/常量/纯守卫函数；不 import DOM、Node、@covenant/layout 或
  * @covenant/patch（浏览器 bundle 必须保持零运行时依赖）。
+ * 版本号唯一事实源：@covenant/core 的 COVENANT_VERSION（A9 禁硬编码）。
  * 设计：docs/design/frontend-architecture-v1.md §2（字段全可选兼容旧数据）。
  */
+
+import { COVENANT_VERSION } from "@covenant/core/version";
 
 export const VIEWER_DATA_VERSION = "covenant/viewer-data/v2" as const;
 export type ViewerDataVersion = typeof VIEWER_DATA_VERSION;
@@ -254,7 +257,7 @@ export function isViewerData(value: unknown): value is ViewerData {
 export function emptyViewerData(title = "Covenant"): ViewerData {
   return {
     version: VIEWER_DATA_VERSION,
-    generator: { name: "covenant", version: "0.5.0" },
+    generator: { name: "covenant", version: COVENANT_VERSION },
     meta: { title, docs: 0, annotations: 0 },
     docs: [],
   };

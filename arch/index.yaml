@@ -300,7 +300,7 @@ entries:
       - packages/web/src/app/main.ts
     s:
       - 旧 .cvn.yaml 零改动；build 期投影新语义；DATA 深冻结只读
-    source_sha256: 155d27ae6f3ad2d1b7d4e160c7e4f1a6f94cb6614fcbf9e15e7db8eaf48b10d4
+    source_sha256: 2f9a027c63853f178bf414336fbcd5cb4f1523ba080c8ec4b8eea82ff4b96e93
   - file: packages/web/src/shell/cdv-projection.ts
     f: shell 投影：CDV 字段与 crossings（line 段与 frame 相交）
     r:
@@ -321,7 +321,7 @@ entries:
       - packages/web/src/shell/renderShell.ts
     s:
       - 只 import 不改 render/layout；静态 SVG 与旧 dist 逐字节一致
-    source_sha256: 3272a610a35f54addf34181a7be7d60323f4216c51456bb300f7b7a4159c4fef
+    source_sha256: 4b8f188dba1018e5468407e97a4ef752c87152b1956447e8be85af2b527c22c5
   - file: packages/web/src/shell/group.ts
     f: 侧栏分组规则（meta.group/来源路径/doc id）
     r:
@@ -1970,3 +1970,12 @@ entries:
       - sites 只减不增；未登记写点退出 1；--strict 下陈旧条目也失败
       - 必须保持 0 退出才能进 pnpm verify
     source_sha256: 0e617fc91991a568ba048da1a7a016e10308803ebc0f1acce53c8281f6fc762c
+  - file: scripts/append-dispatch-log.mjs
+    f: dispatch-log 原子追加器：补换行、单次追加、写后校验
+    r: []
+    a:
+      - team/dispatch-log.jsonl（Lead 追加记录）
+    s:
+      - 文件末尾无换行时必须先补换行，否则两条记录粘成一行（2026-12-14 修复 28 行损坏）
+      - 写前写后均校验 JSON；失败非零退出且不留半条记录
+    source_sha256: 21c682b897bc79db111821417fe93802de4fa52e78370ae78392edd2226ad097

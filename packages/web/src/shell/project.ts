@@ -4,7 +4,7 @@
  * 边界：只 import @covenant/core|layout|profile|render；不修改这些包，也不读文件系统。
  * 浏览器 bundle 不 import 本文件（app 只消费 shell 内联的 DATA）。
  */
-import type { CovenantDoc } from "@covenant/core";
+import { COVENANT_VERSION, type CovenantDoc } from "@covenant/core";
 import { layout, selectView } from "@covenant/layout";
 import { buildCatalog, getProfile } from "@covenant/profile";
 import { renderSvg } from "@covenant/render";
@@ -272,7 +272,7 @@ export function projectShellData(inputs: ShellDocInput[], title = "Covenant"): V
   });
   return {
     version: VIEWER_DATA_VERSION,
-    generator: { name: "covenant", version: "0.5.0" },
+    generator: { name: "covenant", version: COVENANT_VERSION },
     meta: {
       title,
       docs: docs.length,
